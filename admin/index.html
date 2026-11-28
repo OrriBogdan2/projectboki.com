@@ -57,7 +57,7 @@ svg{display:block}
 .row{display:flex;gap:var(--s2);align-items:center}.row.wrap{flex-wrap:wrap}.grow{flex:1;min-width:0}
 h1,h2,h3{margin:0;font-weight:650;letter-spacing:-.01em}h1{font-size:var(--t-xl)}h2{font-size:var(--t-lg)}
 h3{font-size:var(--t-xs);color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:650}
-.ulane{margin-top:4px;line-height:1.35}.ureset{margin-top:10px}.ucount{font-weight:650;font-size:14px;letter-spacing:.02em}.ukv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:12px 0 0;padding-top:10px;border-top:1px solid var(--line);font-size:13px}.ukv dt{color:var(--muted)}.ukv dd{margin:0;min-width:0}.uj-done{color:var(--good)}.uj-failed{color:var(--crit)}.uj-blocked{color:var(--serious)}
+.ufable{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}.ufable .row{justify-content:space-between;gap:8px}.ulane{margin-top:4px;line-height:1.35}.ureset{margin-top:10px}.ucount{font-weight:650;font-size:14px;letter-spacing:.02em}.ukv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:12px 0 0;padding-top:10px;border-top:1px solid var(--line);font-size:13px}.ukv dt{color:var(--muted)}.ukv dd{margin:0;min-width:0}.uj-done{color:var(--good)}.uj-failed{color:var(--crit)}.uj-blocked{color:var(--serious)}
 
 /* verdict colours: v-good / v-watch / v-bad set --v; cards get a left rule, numbers and pills take the colour */
 .v-good{--v:var(--good)}.v-watch{--v:var(--warn)}.v-bad{--v:var(--crit)}.v-none{--v:var(--line2)}
@@ -1208,6 +1208,23 @@ VIEWS.money = (m, el) => {
   table($('#cl', el), {state: fs.cl = fs.cl || {}, rows: m.claude.accounts, cols: [{k:'label',label:'Account',get:a=>a.label,lead:true,render:a=>acct(a.label)},{k:'plan',label:'Plan',get:a=>a.plan||''},{k:'m',label:'$/month',get:a=>a.monthly_usd,num:true,render:a=>money(a.monthly_usd,0)}]});
 };
 
+// Fable meter block for a usage card (data from fable-meters via admin_data.fable_meters). Plain words, age shown, 3-day trend.
+const FABLE_WORDS = {ok:['Has room','var(--good)'], limited:['Used up until reset','var(--crit)'], 'no-limit':['No Fable limit on this account','var(--good)'], unknown:['Unknown','var(--muted)']};
+function fableBlock(a){
+  const f = a.fable;
+  if (!f) return a.fable_pct != null ? `<div class="ufable"><div class="small muted">Fable</div><div class="num">${pct(a.fable_pct)} used</div></div>` : '';
+  const w = FABLE_WORDS[f.state] || FABLE_WORDS.unknown, rs = f.resets_at ? Date.parse(f.resets_at)/1000 : null, rd = f.read_at ? Date.parse(f.read_at)/1000 : null;
+  const hold = f.hold_until ? `<div class="small" style="color:var(--serious)">On hold until ${esc(tEST(Date.parse(f.hold_until)/1000))} (monthly spend limit)</div>` : '';
+  const tr = (f.trend || []).map(p => p[1]);
+  return `<div class="ufable"><div class="small muted">Fable (the big model)</div>
+    <div class="row"><span class="num" style="font-weight:650">${f.fable_pct != null ? pct(f.fable_pct) + ' used' : '—'}</span><span class="small" style="color:${w[1]}">${esc(w[0])}${f.state==='unknown' && f.why ? ' (' + esc(f.why) + ')' : ''}</span></div>
+    ${f.fable_pct != null ? `<div class="ubar" style="margin:6px 0 2px"><i style="width:${Math.max(0,Math.min(100,f.fable_pct))}%;background:${w[1]}"></i></div>` : ''}
+    ${rs ? `<div class="small muted">resets ${esc(tEST(rs))} · ${esc(resetIn(rs))}</div>` : ''}
+    ${f.seven_day_pct != null ? `<div class="small muted">All models, 7 days: ${pct(f.seven_day_pct)}</div>` : ''}
+    ${tr.length > 1 ? `<div class="small muted" title="Fable % used, last 3 days">Last 3 days</div>${sparkline(tr, w[1], 150, 24)}` : ''}
+    <div class="small muted">${rd ? 'read ' + esc(ago(rd)) : 'never read'}${f.source && f.source !== 'none' ? ' · ' + esc(f.source) : ''}</div>${hold}</div>`;
+}
+
 // ---------- usage
 VIEWS.usage = (u, el) => {
   el.innerHTML = `<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr))" id="accs"></div>
@@ -1222,7 +1239,8 @@ VIEWS.usage = (u, el) => {
     <div class="ubar" style="margin:10px 0 2px"><i style="width:${Math.max(0,Math.min(100,a.pct||0))}%;background:${ACC[a.label]||'var(--accent)'}"></i>${a.pace_pct!=null?`<b style="left:${Math.max(0,Math.min(100,a.pace_pct))}%"></b>`:''}</div>
     <div class="verdict">${vd(v, v==='bad'?'Nearly out':v==='watch'?'Ahead of pace':'On pace')}<span>${gap != null ? `${gap} point${gap===1?'':'s'} ${a.pace_gap < 0 ? 'behind' : 'ahead of'} pace` : ''}</span></div>
     <div class="ureset"><div class="ucount num" data-reset="${a.resets_at || ''}">${resetIn(a.resets_at)}</div>${a.resets_at ? `<div class="small muted">${esc(tEST(a.resets_at))}</div>` : ''}</div>
-    ${fold('us-'+a.label, 'Detail', `${a.running} running`, `<dl class="ukv">${a.fable_pct != null ? `<dt>Fable</dt><dd>${pct(a.fable_pct)}</dd>` : ''}
+    ${fableBlock(a)}
+    ${fold('us-'+a.label, 'Detail', `${a.running} running`, `<dl class="ukv">${a.fable_pct != null && !a.fable ? `<dt>Fable</dt><dd>${pct(a.fable_pct)}</dd>` : ''}
       <dt>Running</dt><dd>${a.running}</dd>
       <dt>Last 24h</dt><dd>${jobs}</dd>
       <dt>Spent 24h</dt><dd>${a.spent_24h != null ? a.spent_24h + '%' : '—'}</dd>
