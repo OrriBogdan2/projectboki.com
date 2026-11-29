@@ -1216,7 +1216,7 @@ function fableBlock(a){
   const w = FABLE_WORDS[f.state] || FABLE_WORDS.unknown, rs = f.resets_at ? Date.parse(f.resets_at)/1000 : null, rd = f.read_at ? Date.parse(f.read_at)/1000 : null;
   const hold = f.hold_until ? `<div class="small" style="color:var(--serious)">On hold until ${esc(tEST(Date.parse(f.hold_until)/1000))} (monthly spend limit)</div>` : '';
   const tr = (f.trend || []).map(p => p[1]);
-  return `<div class="ufable"><div class="small muted">Fable (the big model)</div>
+  return `<div class="ufable"><div class="small muted">Fable</div>
     <div class="row"><span class="num" style="font-weight:650">${f.fable_pct != null ? pct(f.fable_pct) + ' used' : '—'}</span><span class="small" style="color:${w[1]}">${esc(w[0])}${f.state==='unknown' && f.why ? ' (' + esc(f.why) + ')' : ''}</span></div>
     ${f.fable_pct != null ? `<div class="ubar" style="margin:6px 0 2px"><i style="width:${Math.max(0,Math.min(100,f.fable_pct))}%;background:${w[1]}"></i></div>` : ''}
     ${rs ? `<div class="small muted">resets ${esc(tEST(rs))} · ${esc(resetIn(rs))}</div>` : ''}
