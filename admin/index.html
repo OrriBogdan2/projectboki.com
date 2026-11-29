@@ -413,25 +413,25 @@ const SWORD = {done:'Done', running:'Working now', partial:'Partly done', failed
 const SHELP = {done:'finished, nothing left over', running:'an agent or machine is on it right now', partial:'finished part of it; what is left is written up as a follow-up', failed:'stopped with an error; it is retried or gets a fix job', blocked:'needs a fix somewhere else first, cannot continue until then', skipped:'the job found the work already done or no longer needed', redo:'an earlier result was thrown out and the task was run again', other:'ended without a clear result', queued:'ready to start, waiting for a free machine or account', parked:'held on purpose; nobody works on it until it is brought back'};
 const sw = s => (SWORD[s] || s || '').toLowerCase();
 function badge(s, text){ const w = SWORD[s]; return `<span class="badge s-${esc(s)}"${w ? ` title="${esc(w + ': ' + SHELP[s])}"` : ''}>${esc(text || w || s)}</span>`; }
-const legend = keys => `<div class="note" style="margin:6px 0 10px"><b>What the words mean:</b> ${keys.map(k => `<b>${SWORD[k]}</b> = ${SHELP[k]}`).join(' · ')}</div>`;
+const legend = keys => fold('legend-' + keys.join(''), 'What the words mean', '', `<div class="note">${keys.map(k => `<b>${SWORD[k]}</b>: ${SHELP[k]}`).join('<br>')}</div>`, {plain: true});
 // One sentence at the top of every tab: what this tab says right now. Each is wrapped in try/catch by render(); '' = no line.
 const LEAD = {
-  home: o => `The fleet has <b>${o.running.count}</b> agents working now and finished <b>${o.done_24h}</b> jobs in the last 24 h; the box below lists anything that needs you.`,
-  patches: p => { const np = p.next_patch || {}, b = (np.blockers || []).length; return `The last version players can download is <b>${esc(np.last_tag || '—')}</b>; the next one (${esc(np.version || '—')}) has <b>${(np.contents || []).length}</b> changes lined up and ${b ? `<b class="vc v-bad">${b} thing${b > 1 ? 's' : ''} holding it</b>` : 'nothing holding it'}.`; },
-  agents: a => { const L = a.last24 || {}, r = a.jobs.filter(j => j.running).length; return `<b>${r}</b> AI agents are working right now; in the last 24 h <b>${L.total ?? '—'}</b> jobs ended and <b>${L.done ?? '—'}</b> of them finished cleanly.` + legend(['running','done','partial','failed','blocked','skipped','redo','queued']); },
-  progress: p => { const A = p.areas || [], act = A.filter(a => a.running).length; return `Game work by area: <b>${act}</b> of ${A.length} areas have an agent on them now, and <b>${A.reduce((x, a) => x + (a.done_24h || 0), 0)}</b> jobs finished in the last 24 h.` + legend(['running','queued','partial']); },
-  hunters: c => `Where each hunter's 3D model is on the way to "in the game": the score is how close it looks to the approved 2D art (10 = identical).`,
-  servers: s => { const w = s.workers || [], on = w.filter(x => x.online).length; return `<b>${on}</b> of ${w.length} worker computers are online, plus the main box; render jobs: <b>${s.jobq.running.length}</b> running, <b>${s.jobq.queue.length}</b> queued.` + legend(['running','queued']); },
-  capacity: c => `How much of what we pay for is busy right now: <b>${Math.round(c.cpu.pct)}%</b> of the processors. The aim is 80% or more on everything.`,
-  system: c => `How much of the work the system does by itself, without you noticing problems first; each number has a verdict and its change.`,
-  money: m => `We are spending about <b>$${Math.round(m.burn.day)}</b> a day (<b>$${(Math.round(m.burn.hr * 10) / 10)}</b> an hour) at the current rate; most of it is rented graphics machines.`,
-  usage: u => { const A = u.accounts || [], hi = A.filter(a => (a.week_pct ?? a.weekly_pct ?? 0) >= 90).length; return `Each Claude account has a weekly allowance; the aim is to use close to all of it without running out early.${hi ? ` <b>${hi}</b> account${hi > 1 ? 's are' : ' is'} at 90% or more of the week.` : ''}`; },
-  backlog: b => `Two lists: finished changes waiting to get into the game (top), and tasks nobody has started yet (bottom).` + legend(['queued','parked','blocked']),
+  home: o => `<b>${o.running.count}</b> agents working now, <b>${o.done_24h}</b> jobs finished in the last 24 h.`,
+  patches: p => { const np = p.next_patch || {}, b = (np.blockers || []).length; return `Players have <b>${esc(np.last_tag || '—')}</b>. Next, ${esc(np.version || '—')}: <b>${(np.contents || []).length}</b> changes, ${b ? `<b class="vc v-bad">${b} holding it up</b>` : 'nothing holding it up'}.`; },
+  agents: a => { const L = a.last24 || {}, r = a.jobs.filter(j => j.running).length; return `<b>${r}</b> agents working now. Last 24 h: <b>${L.done ?? '—'}</b> of <b>${L.total ?? '—'}</b> jobs finished cleanly.` + legend(['running','done','partial','failed','blocked','skipped','redo','queued']); },
+  progress: p => { const A = p.areas || [], act = A.filter(a => a.running).length; return `<b>${act}</b> of ${A.length} areas have an agent on them. <b>${A.reduce((x, a) => x + (a.done_24h || 0), 0)}</b> jobs finished in 24 h.` + legend(['running','queued','partial']); },
+  hunters: c => '',
+  servers: s => { const w = s.workers || [], on = w.filter(x => x.online).length; return `<b>${on}</b> of ${w.length} worker computers online. Render jobs: <b>${s.jobq.running.length}</b> running, <b>${s.jobq.queue.length}</b> waiting.` + legend(['running','queued']); },
+  capacity: c => '',
+  system: c => '',
+  money: m => `Spending <b>$${Math.round(m.burn.day)}</b> a day (<b>$${(Math.round(m.burn.hr * 10) / 10)}</b> an hour).`,
+  usage: u => { const A = u.accounts || [], hi = A.filter(a => (a.week_pct ?? a.weekly_pct ?? 0) >= 90).length; return hi ? `<b>${hi}</b> account${hi > 1 ? 's are' : ' is'} at 90% or more of the week.` : ''; },
+  backlog: b => legend(['queued','parked','blocked']),
   alerts: a => '',
-  signups: s => `People who gave their email on projectboki.com, newest first.`,
-  site: t => `Visitors to projectboki.com and how many of them signed up.`,
+  signups: s => '',
+  site: t => '',
 };
-function leadLine(k, d){ try { const t = LEAD[k] ? LEAD[k](d) : ''; return t ? `<div class="leadline" style="margin:0 0 12px;font-size:14px;line-height:1.45"><span class="muted">What this means right now: </span>${t}</div>` : ''; } catch(e) { return ''; } }
+function leadLine(k, d){ try { const t = LEAD[k] ? LEAD[k](d) : ''; return t ? `<div class="leadline" style="margin:0 0 12px;font-size:14px;line-height:1.45">${t}</div>` : ''; } catch(e) { return ''; } }
 function acct(a){ return `<span class="acct" style="white-space:nowrap"><i style="background:${ACC[a]||ACC.acct}"></i>${esc(a==='corybogdan'?'Cory':a)}</span>`; }
 function dot(level){ return `<span class="dot ${esc(level)}"></span>`; }
 function notconn(src, what){ return `<span class="notconn" title="${esc(src && src.err || '')}">● ${esc(what||'not connected')}${src && src.err ? ': '+esc(src.err.slice(0,80)) : ''}</span>`; }
@@ -522,7 +522,7 @@ function showApp(){
   $('#who').textContent = me.display || me.role;
   $('#sidenav').innerHTML = `<div class="wordmark">Project Boki<small>Control Room</small></div>` +
     GROUPS.map(([g,gl]) => `<div class="navgroup">${gl}</div>` + SECTIONS.filter(x => x[3] === g).map(([k,l,d]) => `<a class="navitem" data-s="${k}" href="#${k}">${icon(d)}<span>${l}</span><span class="cnt" id="cnt-${k}"></span></a>`).join('')).join('') +
-    `<div class="foot">Times in ET · refreshes every 60 s · each panel shows its data age (red = stale)</div>`;
+    `<div class="foot">Times in ET · refreshes every minute</div>`;
   $('#bottomnav').innerHTML = PRIMARY_MOBILE.map(k => { const s = SECTIONS.find(x=>x[0]===k); return `<a class="navitem" data-s="${k}" href="#${k}">${icon(s[2])}<span>${s[1]}</span></a>`; }).join('') +
     `<a class="navitem" id="more" href="#more">${icon('M5 12h.01M12 12h.01M19 12h.01')}<span>More</span></a>`;
   $('#more').onclick = ev => { ev.preventDefault(); openSheet(); };
@@ -752,7 +752,7 @@ VIEWS.home = (o, el) => {
   const gw = gateWords(o.gate, o.sources && o.sources.gate);
   const lvl = h.level || 'warning', hv = vOf(lvl) || 'watch';
   const ny = ((o.needs_you && o.needs_you.items) || []).filter(i => !/^(cleared|done|coming|fyi|note)\b[^:]{0,40}:/i.test(i));   // coordinator notes are not asks (shown on the Alerts tab)
-  const hero = `<div class="hero ${ny.length?'v-watch':'v-good'}"><div class="hh"><b>${ny.length ? `${ny.length} thing${ny.length>1?'s':''} need${ny.length>1?'':'s'} you` : 'Nothing needs you'}</b>${o.needs_you && o.needs_you.updated ? `<span class="small muted" title="This list is written by the coordinator and only changes when an ask changes">list last rewritten ${esc(ago(o.needs_you.updated))}</span>` : ''}<a class="small" href="#alerts" style="margin-left:auto">All alerts</a></div>${
+  const hero = `<div class="hero ${ny.length?'v-watch':'v-good'}"><div class="hh"><b>${ny.length ? `${ny.length} thing${ny.length>1?'s':''} need${ny.length>1?'':'s'} you` : 'Nothing needs you'}</b>${o.needs_you && o.needs_you.updated ? `<span class="small muted" title="Written by the coordinator">updated ${esc(ago(o.needs_you.updated))}</span>` : ''}<a class="small" href="#alerts" style="margin-left:auto">All alerts</a></div>${
     ny.length ? capped('home-ny', ny.map(i => `<li>${esc(i)}</li>`), 4, x => `<ol class="todo">${x}</ol>`) : '<div class="note">The coordinator has no open questions for you.</div>'}</div>`;
   const tr = mgp ? (mgp.change_day < -1 ? 'good' : mgp.change_day > 1 ? 'bad' : 'watch') : '';
   const rp = sp.runway && sp.runway.runpod, series = mgp ? (mgp.series||[]).map(x => x.n) : [];
@@ -769,7 +769,7 @@ VIEWS.home = (o, el) => {
     stat({href:'#agents', label:'Agents', value: r.count ?? '—', unit:'running now', v: a24 ? (a24.stalled ? 'bad' : a24.fail_pct > 10 ? 'watch' : 'good') : '',
       word: a24 ? (a24.stalled ? `${a24.stalled} stalled` : a24.fail_pct != null ? `${a24.fail_pct}% failed` : 'Idle') : '',
       line: a24 ? `${a24.done} done, ${a24.partial} partly done${a24.blocked?', '+a24.blocked+' blocked':''} in 24 h` : `${o.done_24h ?? 0} done in 24 h`,
-      sub: `${by || 'none running'}${o.backlog != null ? ` · ${o.backlog} tasks queued (not started)` : ''}`}),
+      sub: `${by || 'none running'}${o.backlog != null ? ` · ${o.backlog} tasks waiting` : ''}`}),
     stat({href:'#money', label:'Spend today', value: money(sp.today,0), unit: sp.estimate ? 'estimate' : '', v: rp ? (vOf(rp.level) || 'good') : '',
       word: rp && rp.level ? 'Top up' : 'Funded', line: `RunPod balance ${money(sp.runpod_balance,0)}${rp && rp.out_text ? ` · ${rp.level ? 'runs out ' : ''}${esc(rp.out_text)}` : ''}`,
       sub: `${money(sp.month,0)} this month · ${money(sp.hr)}/h`}),
@@ -803,8 +803,8 @@ VIEWS.focus = (f, el) => {
   const ST = {hit:'Target hit', better:'Getting better', worse:'Getting worse', flat:'No change', nodata:'No number yet'};
   const nBad = goals.filter(g => g.colour==='bad').length, nGood = goals.filter(g => g.colour==='good').length;
   const head = `<div class="hero v-${nBad?'bad':nGood===goals.length&&goals.length?'good':'watch'}"><div class="hh"><b>${esc(f.title||'Focus')}</b>
-      <span class="small ${late?'vc v-bad':'muted'}">updated ${age == null ? 'never' : age + ' min ago'}${late ? ' (should be under 15 min: the refresh is late)' : ''}</span></div>
-    <div class="sub" style="margin-top:0">What this means right now: ${goals.length} goals we are working toward; ${nGood} on track, ${goals.length-nGood-nBad} moving but not there, ${nBad} going the wrong way or far off. Every number measures itself every 15 minutes.</div>
+      <span class="small ${late?'vc v-bad':'muted'}">updated ${age == null ? 'never' : age + ' min ago'}${late ? ' (late)' : ''}</span></div>
+    <div class="sub" style="margin-top:0">${goals.length} goals: ${nGood} on track, ${goals.length-nGood-nBad} moving, ${nBad} off track.</div>
     ${f.owner_words ? `<div class="quote" style="margin-top:var(--s2)">Owner: “${esc(f.owner_words)}”</div>` : ''}
     ${(f.errors||[]).length ? `<div class="note vc v-bad" style="margin-top:6px">Could not read: ${esc(f.errors.join('; '))}</div>` : ''}</div>`;
   const metricRow = m => `<tr><td class="lead" data-l="Number"><span class="cell">${esc(m.label)}<div class="note">${esc(m.trend||'')}</div></span></td>
@@ -894,7 +894,7 @@ VIEWS.patches = (p, el) => {
     ${stat({label:'Release build check', value: dr ? (dr.ok == null ? 'Running' : dr.ok ? 'Pass' : 'Failing') : '—', v: dr ? (dr.ok == null ? '' : dr.ok ? 'good' : 'bad') : '', word: dr ? (dr.ok == null ? 'Check in progress' : dr.ok ? 'Exports build' : 'Exports broken') : '', line: dr ? esc(ago(dr.at)) : '', sub: dr ? dr.rows.map(r=>`${esc(r[0])} ${esc(r[1])}: ${esc(r[2])}`).join(' · ') : ''})}
   </div>
   <div id="pn"></div>
-  ${sectionH('Records', `commits from the local clone, fetched ${esc(ago(p.main_fetched))}`)}
+  ${sectionH('Records')}
   ${fold('pt-rel', 'Releases', `${p.releases.length} on GitHub`, '', {id:'rel'})}
   ${fold('pt-prs', 'Merged pull requests', `latest ${p.prs.length}`, '', {id:'prs'})}
   ${fold('pt-ready', 'Passed, waiting to merge', `${mgp ? `${mgp.today} waiting (${mgp.yesterday} yesterday)` : 'count not available'} · latest ${p.ready.length} lines`, '', {id:'ready'})}
@@ -920,9 +920,9 @@ function patchNotesMount(el, p, fs){
   const notes = p.patch_notes || [], S = fs.notes = fs.notes || {open: {}, q: ''}, CAP = 5;
   const CLS = {'New':'s-new','Fixes':'s-fix','Performance':'s-perf','Art & models':'s-art'};
   const box = $('#pn', el);
-  if (!notes.length){ box.innerHTML = sectionH('Patch notes') + '<div class="card muted small">No patch notes yet. The patch-notes tool writes one file per release into the data folder.</div>'; return; }
+  if (!notes.length){ box.innerHTML = sectionH('Patch notes') + '<div class="card muted small">No patch notes yet.</div>'; return; }
   const hl = (t, q) => { const s = esc(t); if (!q) return s; const i = s.toLowerCase().indexOf(esc(q).toLowerCase()); return i < 0 ? s : s.slice(0,i) + '<mark>' + s.slice(i, i+esc(q).length) + '</mark>' + s.slice(i+esc(q).length); };
-  box.innerHTML = sectionH('Patch notes', `newest first · notes written ${esc(ago(p.patch_notes_at))} · checked every 60 s`) + `
+  box.innerHTML = sectionH('Patch notes', `newest first · ${esc(ago(p.patch_notes_at))}`) + `
     <div class="pn-bar"><input type="search" id="pnq" placeholder="Search the notes (a hunter, a fix, a word)…" aria-label="Search patch notes" value="${esc(S.q)}"><button id="pnopen">Open all</button><button id="pnshut">Close all</button><span class="small muted" id="pncnt"></span></div>
     <div id="pnlist"></div><button class="more" id="pnmore" hidden></button>`;
   const list = box.querySelector('#pnlist');
@@ -973,7 +973,7 @@ VIEWS.agents = (a, el) => {
     ${stat({label:'Finished in 24 h', value: fin24, unit:'jobs', v: fv, word: L && L.fail_pct != null ? `${L.fail_pct}% failed` : '', line: L ? `${L.unclean_pct}% did not finish cleanly` : '',
       sub: ['done','partial','failed','blocked','skipped'].map(s => { const n = L ? L[s] : jobs.filter(j=>!j.running && j.status===s && t-j.finished<=86400).length; return n ? badge(s, `${n} ${sw(s)}`) : ''; }).join(' ')})}
     ${stat({label:`Last ${a.days} days`, value: jobs.length.toLocaleString('en-US'), unit:'jobs', sub: Object.entries(c).sort((x,y)=>y[1]-x[1]).map(([k,v])=>`${k} ${v}`).join(' · ')})}
-    ${stat({label:'Typical job time', value: med, sub:'median of finished jobs, excluding rebase chores'})}
+    ${stat({label:'Typical job time', value: med, sub:'typical finished job'})}
   </div>
   ${sectionH('All agents', 'newest first · tap a row for the task and report')}
   <div id="tbl"></div>`;
@@ -1011,11 +1011,11 @@ VIEWS.progress = (p, el) => {
   const asof = t => t ? `<span title="${esc(tEST(t))}">data ${esc(ago(t))}</span>` : '<span class="vc v-bad">data age unknown</span>';
   const ranked = p.areas.filter(a => (a.rank||99) < 99).length;
   el.innerHTML = srcLine(p.sources) +
-  `<div class="note" style="margin-bottom:var(--s3)">${fo.title ? `<b>Focus now:</b> ${esc(fo.title)}${fo.updated ? ` <span class="muted">· plan updated ${esc(ago(fo.updated))}</span>` : ''}<br>` : ''}Areas follow the Focus tab, then 24 h activity. ${ranked} of ${p.areas.length} areas are on the focus list; the rest are ordered by what finished in the last 24 h. Counts are jobs by finish time; a job counts in one area only.</div>
-  ${sectionH('Areas', `${asof(p.generated)} · jobs by label and task words (config updated ${esc(ago(p.config_at))})`)}
+  `<div class="note" style="margin-bottom:var(--s3)">${fo.title ? `<b>Focus now:</b> ${esc(fo.title)}${fo.updated ? ` <span class="muted">· plan updated ${esc(ago(fo.updated))}</span>` : ''}<br>` : ''}${ranked} of ${p.areas.length} areas are on the focus list.</div>
+  ${sectionH('Areas', asof(p.generated))}
   <div class="grid cols3" id="areas"></div>
   <div class="small muted" style="margin-top:8px">${un.total_7d ? `<b class="${un.total_7d > 0.1 * (un.tagged_7d + un.total_7d) ? 'vc v-watch' : ''}">${un.total_7d} job${un.total_7d === 1 ? '' : 's'}</b> in the last 7 d (${un.running || 0} running) and ${un.queued || 0} queued ha${un.total_7d === 1 ? 's' : 've'} no area` : 'Every job has an area'} · ${p.chores_skipped || 0} housekeeping jobs (bringing a branch up to date) not counted. ${(un.labels || []).length ? `<details style="display:inline"><summary style="display:inline;cursor:pointer">show some</summary><div class="small">${un.labels.map(l => `<div>${esc(l)}</div>`).join('')}</div></details>` : ''}</div>
-  ${sectionH('Art generations', g.connected ? `${asof(g.scanned_at)} · ${g.total} in /gens, all subjects` : '')}<div id="gens"></div>`;
+  ${fold('pg-gens', 'Details: art generations', g.connected ? `${asof(g.scanned_at)} · ${g.total} total` : '', '<div id="gens"></div>')}`;
   const areas = $('#areas', el);
   const fbadge = a => (a.focus||[]).length ? `<span class="badge plain" title="Focus lane: ${esc((a.focus_names||[]).join(', '))}">focus #${a.focus[0]}</span>` : '';
   areas.innerHTML = p.areas.map(a => `<div class="card click" data-a="${a.area}">
@@ -1061,7 +1061,7 @@ VIEWS.servers = (s, el) => {
     ${stat({label:'Hetzner Cloud', value: s.hcloud.servers.length || '—', unit:'servers', sub: s.hcloud.total_hr!=null ? `${money(s.hcloud.total_hr,3)}/h before tax` : notconn(s.sources.hcloud)})}
   </div>
   ${sectionH('Machines', 'tap a row for memory, disks and GPU')}<div id="work"></div>
-  ${sectionH('More detail')}
+  ${sectionH('Details')}
   ${fold('sv-jq', 'GPU workers', `${s.jobq.workers.filter(w=>w.online).length} of ${s.jobq.workers.length} online · owner machines and pod lanes`, '', {id:'jq'})}
   ${fold('sv-jqq', 'GPU jobs', `${s.jobq.running.length} running · ${s.jobq.queue.length} waiting · ${(s.jobq.recent_done||[]).length} recent`, '', {id:'jqq'})}
   ${fold('sv-rp', 'RunPod pods', `${podsUp} running of ${s.runpod.pods.length}`, '', {id:'rp'})}
@@ -1091,23 +1091,25 @@ VIEWS.capacity = (c, el) => {
   const hist = window._caphist || [];
   const tone = v => v >= 70 ? 'var(--good)' : v >= 30 ? 'var(--accent)' : 'var(--warn)';
   const tl = (t, v, sub) => stat({label:t, value: Math.round(v), unit:'%', v: v >= 70 ? 'good' : v >= 30 ? '' : 'watch', word: v >= 70 ? 'Well used' : v >= 30 ? 'Partly used' : 'Mostly idle', extra: meter(v, tone(v)), sub});
-  const idleTxt = `${Math.round(c.cpu.idle_cores)} cores idle while backlog has ${c.agents.backlog} items`;
+  const idleTxt = `Idle server capacity: ${Math.round(c.cpu.idle_cores)} of ${c.cpu.cores} cores free`;
+  const A = c.agents, fund = A.funded != null, run = fund ? (A.running_accts != null ? A.running_accts : A.funded_running) : 0;
+  const agentTile = fund ? stat({label:'Agents running', value: run, unit:`of ${A.funded} the weekly budget allows`, v: run >= A.funded - 1 ? 'good' : run >= A.funded / 2 ? 'watch' : 'bad', word: run >= A.funded - 1 ? 'On target' : run >= A.funded / 2 ? 'Under' : 'Far under', extra: meter(run, run >= A.funded - 1 ? 'var(--good)' : run >= A.funded / 2 ? 'var(--warn)' : 'var(--crit)', Math.max(1, A.funded))}) : tl('Agents working', A.pct, `${A.running} running`);
   const idleN = c.hosts.filter(h => h.online && h.idle).length, offN = c.hosts.filter(h => !h.online).length;
   el.innerHTML = `<div class="hero ${c.cpu.pct < 30 ? 'v-watch' : c.cpu.pct >= 70 ? 'v-good' : ''}"><div class="hh"><b>${esc(idleTxt)}</b></div>
-    <div class="sub" style="margin-top:0">${c.cost && c.cost.idle_hr ? `Paid machines sitting idle right now cost about <b>${money(c.cost.idle_hr)} an hour</b>${c.idle_hosts && c.idle_hosts.length ? ' (' + esc(c.idle_hosts.join(', ')) + ')' : ''}. ` : ''}${c.cost && c.cost.total_hr ? `Everything together costs about ${money(c.cost.total_hr)} an hour.` : ''}</div>
-    <div class="note" style="margin-top:6px">As of <b id="capage">${esc(ago(c.ts))}</b> · sampled every minute, this page checks every 5 seconds</div></div>
+    <div class="sub" style="margin-top:0">${c.cost && c.cost.idle_hr ? `Idle paid machines cost <b>${money(c.cost.idle_hr)} an hour</b>${c.idle_hosts && c.idle_hosts.length ? ': ' + esc(c.idle_hosts.join(', ')) : ''}. ` : ''}${c.cost && c.cost.total_hr ? `All machines: ${money(c.cost.total_hr)} an hour.` : ''}</div>
+    <div class="note" style="margin-top:6px">As of <b id="capage">${esc(ago(c.ts))}</b></div></div>
   <div class="grid tiles t4" style="margin-top:var(--s3)">
-    ${tl('Computers in use (CPU)', c.cpu.pct, `${Math.round(c.cpu.busy_cores)} of ${c.cpu.cores} cores busy, ${c.cpu.hosts_online} of ${c.cpu.hosts_total} machines up`)}
-    ${tl('Graphics machines in use (GPU)', c.gpu.pct, `${c.gpu.busy} of ${c.gpu.online} online, ${c.gpu.queued} jobs waiting for one`)}
-    ${tl('Agents working', c.agents.pct, `${c.agents.running} running of ${c.agents.slots} slots (slots are generous, so this reads low)`)}
-    ${tl('Claude accounts used this week', c.accounts.week_avg, `average of ${c.accounts.rows.length} accounts, 5-hour window ${Math.round(c.accounts.h5_avg)}%`)}
+    ${agentTile}
+    ${tl('Claude weekly budget used', c.accounts.week_avg, `average of ${c.accounts.rows.length} accounts`)}
+    ${tl('Servers busy', c.cpu.pct, `${Math.round(c.cpu.busy_cores)} of ${c.cpu.cores} cores, ${c.cpu.hosts_online} of ${c.cpu.hosts_total} machines up`)}
+    ${tl('Graphics machines busy', c.gpu.pct, `${c.gpu.busy} of ${c.gpu.online} online, ${c.gpu.queued} jobs waiting`)}
   </div>
-  ${sectionH('Last 24 hours', 'percent of what we pay for')}<div class="card"><div class="chart" id="caph"></div><div class="small muted" id="capleg"></div></div>
-  ${fold('cap-hosts', 'Machines', `${c.hosts.length} checked · ${idleN} idle${offN ? ` · ${offN} no reading` : ''}`, `<div class="tw"><table class="plain"><thead><tr><th>Machine</th><th>Kind</th><th class="right">Cores</th><th>Busy</th><th class="right">Jobs / slots</th><th class="right">Godot</th><th></th></tr></thead><tbody>
+  ${sectionH('Last 24 hours')}<div class="card"><div class="chart" id="caph"></div><div class="small muted" id="capleg"></div></div>
+  ${fold('cap-hosts', 'Machines', `${idleN} idle${offN ? ` · ${offN} not reporting` : ''}`, `<div class="tw"><table class="plain"><thead><tr><th>Machine</th><th>Kind</th><th class="right">Cores</th><th>Busy</th><th class="right">Jobs / slots</th><th class="right">Godot</th><th></th></tr></thead><tbody>
   ${c.hosts.map(h => h.online ? `<tr><td class="lead"><b>${esc(h.name)}</b></td><td class="muted" data-l="Kind">${esc(h.kind)}</td><td class="num right" data-l="Cores">${h.cores ?? '-'}</td><td style="min-width:110px" data-l="Busy"><span class="cell">${h.cpu_pct == null ? '-' : Math.round(h.cpu_pct) + '%' + meter(h.cpu_pct, tone(h.cpu_pct))}</span></td><td class="num right" data-l="Jobs / slots">${h.jobs}${h.slots == null ? '' : ' / ' + h.slots}</td><td class="num right" data-l="Godot">${h.godot ?? '-'}</td><td class="${h.idle?'':'nil'}">${h.idle ? vd('watch', 'Idle') : ''}</td></tr>`
     : `<tr><td class="lead"><b>${esc(h.name)}</b></td><td class="muted" data-l="Kind">${esc(h.kind)}</td><td colspan="5" class="full">${badge('offline', 'no reading')} <span class="small muted">${esc(h.err || '')}</span></td></tr>`).join('')}</tbody></table></div>`)}
-  <div class="note" style="margin-top:var(--s3)">${c.cost ? esc(c.cost.note) : ''}</div>`;
-  const keys = [['cpu','var(--accent)','CPU'],['gpu','var(--c-yellow)','GPU'],['agents','var(--good)','Agents'],['acct','var(--c-magenta)','Claude accounts']];
+`;
+  const keys = [['cpu','var(--accent)','CPU'],['gpu','var(--c-yellow)','GPU'],['agents','var(--good)','Agents running'],['acct','var(--c-magenta)','Claude weekly budget']];
   const W = 600, Hh = 110, t0 = now() - 86400;
   const lines = keys.map(([k, col]) => { const pts = hist.filter(r => typeof r[k] === 'number').map(r => `${((r.t - t0) / 86400 * W).toFixed(1)},${(Hh - 4 - Math.min(100, r[k]) / 100 * (Hh - 8)).toFixed(1)}`);
     return pts.length > 1 ? `<polyline fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round" points="${pts.join(' ')}"/>` : ''; }).join('');
@@ -1152,9 +1154,9 @@ VIEWS.system = (c, el) => {
     ${h.score == null ? '' : meter(h.score, hv)}
     <div class="verdict">${vd(h.verdict, VW[h.verdict])}<span>${esc(h.sentence)}</span></div>
     <div class="note" style="margin-top:6px">As of ${esc(ago(c.ts))} · refreshed every hour</div></div>
-  ${sectionH('Today', 'with change vs yesterday and vs 7 days ago')}
+  ${sectionH('Today')}
   <div class="grid tiles">${c.metrics.map(tile).join('')}</div>
-  ${sectionH('Last 14 days', 'one bar per day')}
+  ${sectionH('Last 14 days')}
   <div class="grid cols3">${trend('owner', 'var(--crit)', 'You had to catch')}${trend('system', 'var(--good)', 'System caught')}${trend('merges', 'var(--accent)', 'Merged to main')}</div>
   ${fold('sys-days', 'Day by day', `${days.length} days`, `<div class="tw"><table class="plain"><thead><tr><th>Day</th><th class="right">You caught</th><th class="right">Repeats</th><th class="right">System caught</th><th class="right">Merges</th></tr></thead><tbody>
   ${days.slice().reverse().map(r => `<tr><td class="lead">${esc(dayLbl(r.day))}</td><td class="num right" data-l="You caught">${r.owner}</td><td class="num right" data-l="Repeats">${r.repeat}</td><td class="num right" data-l="System caught">${r.system}${r.partial_system ? ' <span class="muted" title="alert history only counts what left a dated record">*</span>' : ''}</td><td class="num right" data-l="Merges">${r.merges ?? '-'}</td></tr>`).join('')}</tbody></table></div>`)}
@@ -1177,28 +1179,27 @@ VIEWS.money = (m, el) => {
   const rw = m.runway || {}, rp = rw.runpod, ms = rw.meshy, left = m.runpod.balance && m.runpod.spend_hr ? dur(m.runpod.balance/m.runpod.spend_hr*3600)+' left at this rate' : '';
   el.innerHTML = srcLine(m.sources) + `
   <div class="grid tiles t3">
-    ${stat({label:'Burn rate', value: money(b.hr), unit:'/ hour', sub:`${money(b.day)} / day · ${money(b.month,0)} / month`})}
-    ${stat({label:'Today', value: money(t.runpod+t.hetzner+t.claude,0), sub:`RunPod ${money(t.runpod)}${t.runpod_since?` (measured since ${esc(t.runpod_since)})`:''} · Hetzner ${money(t.hetzner)} · Claude ${money(t.claude)}`})}
-    ${stat({label:'This month', value: money(mo.runpod+mo.hetzner+mo.claude+mo.other,0), sub:`RunPod ${money(mo.runpod,0)} (${mo.runpod_basis==='billing'?'billed':'measured'}${mo.runpod_since?' since '+esc(mo.runpod_since):''}) · Hetzner ${money(mo.hetzner,0)} · Claude ${money(mo.claude,0)}`})}
+    ${stat({label:'Spending rate', value: money(b.hr), unit:'/ hour', sub:`${money(b.day)} / day · ${money(b.month,0)} / month`})}
+    ${stat({label:'Today', value: money(t.runpod+t.hetzner+t.claude,0), sub:`RunPod ${money(t.runpod)} · Hetzner ${money(t.hetzner)} · Claude ${money(t.claude)}`})}
+    ${stat({label:'This month', value: money(mo.runpod+mo.hetzner+mo.claude+mo.other,0), sub:`RunPod ${money(mo.runpod,0)} · Hetzner ${money(mo.hetzner,0)} · Claude ${money(mo.claude,0)}`})}
     ${stat({label:'RunPod balance', value: money(m.runpod.balance), v: rp ? (rp.level ? vOf(rp.level) : rp.auto ? 'good' : '') : '', word: rp && rp.level ? (rp.level==='critical'?'Under 24 h':'Under 48 h') : 'Funded',
-      line: rp ? `${rp.level ? 'runs out ' : ''}${esc(rp.out_text||'')}` : '', sub: m.runpod.spend_hr!=null ? `${money(m.runpod.spend_hr)}/h${left ? ' → '+left : ''} · limit ${money(m.runpod.spend_limit,0)}` : notconn(m.sources.runpod)})}
+      line: rp ? `${rp.level ? 'runs out ' : ''}${esc(rp.out_text||'')}` : '', sub: m.runpod.spend_hr!=null ? `${money(m.runpod.spend_hr)}/h${left ? ': '+left : ''}` : notconn(m.sources.runpod)})}
     ${stat({label:'Meshy credits', value: m.meshy ? m.meshy.balance.toLocaleString() : '—', v: m.meshy ? (ms && ms.level ? vOf(ms.level) : 'good') : '', word: ms && ms.level ? (ms.level==='critical'?'Almost out':'Running low') : 'Enough',
-      sub: m.meshy ? `${m.meshy.monthly} monthly + ${m.meshy.permanent} permanent · resets ${esc(tDay(m.meshy.monthly_resets_at))}` : notconn(m.sources.meshy)})}
-    ${stat({label: m.claude.agent_cost_label || 'API-priced value (subscriptions, not billed)', value: m.claude.agent_cost_usd_14d!=null ? money(m.claude.agent_cost_usd_14d,0) : '—', sub: m.claude.agent_cost_usd_14d!=null ? `${m.claude.agent_cost_jobs} jobs reported cost_usd in 14 d` : 'jobs do not report cost_usd (subscription accounts)'})}
+      sub: m.meshy ? `${m.meshy.monthly + m.meshy.permanent} credits` : notconn(m.sources.meshy)})}
   </div>
   <div class="grid cols2" style="margin-top:var(--s3)">
     <div class="card"><h3>Burn by source ($/h)</h3>${hbars(parts.map(([l,k,c])=>({label:l,v:b.parts_hr[k]||0,fmt:money(b.parts_hr[k]||0),color:c})))}</div>
-    <div class="card"><h3>RunPod balance over time</h3>${m.runpod.balance_series.length>1 ? '<div class="chart" id="bal"></div>' : '<div class="muted small">collecting; needs a few samples (one per collector run)</div>'}<div class="note" style="margin-top:6px">${m.runpod.measured_since ? `measured spend since ${esc(tEST(m.runpod.measured_since))}: ${money(m.runpod.measured_usd)}` : ''}</div></div>
+    <div class="card"><h3>RunPod balance over time</h3>${m.runpod.balance_series.length>1 ? '<div class="chart" id="bal"></div>' : '<div class="muted small">collecting</div>'}</div>
   </div>
-  ${m.api_spend ? `${sectionH('Meshy, OpenAI and Google image spend', 'estimated from our own logs, not from invoices')}
+  ${m.api_spend ? `${sectionH('Image spend', 'estimate')}
   <div class="card"><div class="grid cols2">${m.api_spend.providers.map(a => `<div><h3>${esc(a.label)}</h3><div class="kpi">${money(a.usd_24h,0)}<small>last 24 hours</small></div><div class="small muted">${money(a.usd_7d,0)} in the last 7 days</div></div>`).join('')}</div>
-  <div class="note" style="margin-top:8px">${m.api_spend.have ? `Together ${money(m.api_spend.total_24h,0)} in the last 24 hours and ${money(m.api_spend.total_7d,0)} in the last 7 days. ` : 'Collecting: the first hourly sample has not run yet. '}All three are estimates: Meshy credits used times about 1.3 cents a credit, OpenAI and Google images counted from the generation logs times the published price per image.</div></div>` : ''}
+  <div class="note" style="margin-top:8px">${m.api_spend.have ? `Together ${money(m.api_spend.total_24h,0)} in 24 hours, ${money(m.api_spend.total_7d,0)} in 7 days.` : 'Collecting.'}</div></div>` : ''}
   ${sectionH('Where it goes')}
   ${fold('mn-rp', 'RunPod pods', `${m.runpod.pods.length} pods · ${money(b.parts_hr.runpod||0)}/h`, '', {id:'rp'})}
   ${fold('mn-hc', 'Hetzner Cloud servers', `${m.hetzner.servers.length} servers · month to date ${money(m.hetzner.month_to_date)}`, '', {id:'hc'})}
-  ${fold('mn-cl', 'Claude subscriptions', `${m.claude.accounts.length} accounts · fixed monthly figures, estimate`, '', {id:'cl'})}
-  ${(m.to_date && Object.values(m.to_date).some(v=>typeof v==='number')) ? fold('mn-life', 'Lifetime totals (manual)', '', hbars(Object.entries(m.to_date).filter(([k,v])=>typeof v==='number').map(([k,v])=>({label:k,v,fmt:money(v,0)})))) : ''}
-  ${fold('mn-how', 'Where these numbers come from', '', `<div class="note">RunPod today is measured from the spend history, RunPod month is the billed total, Hetzner is server prices × hours, Claude is the billed subscription total (Max plans) from the monthly figure in <span class="mono">${esc(m.costs_file.path)}</span> (${m.costs_file.state==='edited'?'edited '+esc(m.costs_file.edited):'defaults, not edited yet'}).</div>`)}`;
+  ${fold('mn-cl', 'Claude subscriptions', `${m.claude.accounts.length} accounts`, '', {id:'cl'})}
+  ${(m.to_date && Object.values(m.to_date).some(v=>typeof v==='number')) ? fold('mn-life', 'Lifetime totals', '', hbars(Object.entries(m.to_date).filter(([k,v])=>typeof v==='number').map(([k,v])=>({label:k,v,fmt:money(v,0)})))) : ''}
+  ${fold('mn-how', 'Details: where the numbers come from', '', `<div class="note">RunPod is billed spend, Hetzner is price times hours, Claude is the monthly subscription total.</div>`)}`;
   const fs = fstate('money');
   if (m.runpod.balance_series.length>1){ const pts = m.runpod.balance_series; const ymax = Math.max(...pts.map(p=>p[1]))*1.1;
     const el2 = $('#bal', el); const W = chartWidth(el2), H = 120, ml=40; const x0=pts[0][0], x1=pts[pts.length-1][0]||x0+1; const X=t=>ml+(t-x0)/Math.max(1,x1-x0)*(W-ml-8), Y=v=>8+(1-v/ymax)*(H-30);
@@ -1228,7 +1229,7 @@ function fableBlock(a){
 // ---------- usage
 VIEWS.usage = (u, el) => {
   el.innerHTML = `<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr))" id="accs"></div>
-  ${sectionH('Weekly usage, last 7 days', `snapshot ${esc(ago(u.snapshot_at))} · pacer ${u.pacer_last_t ? esc(tEST(u.pacer_last_t)) : esc(u.pacer_last||'—')}`)}<div class="card"><div class="chart" id="uc"></div></div>
+  ${sectionH('Weekly usage, last 7 days', `updated ${esc(ago(u.snapshot_at))}`)}<div class="card"><div class="chart" id="uc"></div></div>
   <div class="grid cols2" style="margin-top:var(--s3)"><div class="card"><h3>Jobs per day (${u.jobs_per_day.length} days, ET)</h3><div class="chart" id="pd"></div></div><div class="card"><h3>Jobs per hour of day (ET)</h3><div class="chart" id="ph"></div></div></div>`;
   $('#accs', el).innerHTML = u.accounts.map(a => { const b = a.ballistic, d = a.done_24h || {};
     const jobs = ['done','partial','failed','skipped','blocked'].filter(k => d[k]).map(k => `<span class="uj-${k}" title="${esc(SHELP[k]||'')}">${d[k]} ${sw(k)}</span>`).join(' · ') || 'none';
@@ -1314,20 +1315,20 @@ function mtRender(t, el){
     tiles.push(stat({label:'Wait from finished to merged', value: H(a.p90_h), unit:'for 9 in 10', v: p90ok ? 'good' : 'bad', word: p90ok ? 'On target' : 'Too slow', line:`target under ${w.target_p90_h} h`, sub:`typical (median) ${H(a.median_h)} · ${a.n} PRs merged in the last 3 days`}));
     tiles.push(stat({label:'Oldest still waiting', value: o ? H(o.age_h) : 'none', v: oldok ? 'good' : 'bad', word: oldok ? 'On target' : 'Too old', line:`target: nothing older than ${Math.round(w.target_max_h / 24)} days`, sub: `${w.waiting_now.over_3d} of ${w.waiting_now.n} are older than 3 days${o ? `<div class="mono ell" title="${esc(o.branch)}">${esc(o.branch)}</div>` : ''}`})); }
   tiles.push(stat({label:'Merged into main, last 24 h', value: t.merged_24h, unit:'pull requests', v: t.verdict.red_flag ? 'bad' : t.merged_24h ? 'good' : 'watch', word: t.merged_24h ? 'Flowing' : 'Nothing merged', line:`last merge ${esc(ago(t.last_merge ? t.last_merge.t : t.last_merge_t))}`}));
-  tiles.push(stat({label:'Tasks queued', value: bl.queued, unit:'not started: waiting for a free machine or account', sub: bl.oldest ? 'oldest: '+esc(bl.oldest.label)+', waiting '+esc(dur(now()-bl.oldest.since)) : bl.oldest_since ? 'oldest waiting '+esc(dur(now()-bl.oldest_since)) : ''}));
-  if (t.parked && t.parked.n != null) { const pk = t.parked; tiles.push(stat({label:'Parked (held on purpose)', value: pk.n, unit:'branches set aside, nobody is working on them', sub:`${pk.bring_back} being brought back · ${pk.landed} of those in main${pk.bring_back && pk.landed >= pk.bring_back ? ' (all)' : ''}${(pk.bundles||[]).length ? ' · bundle '+esc(pk.bundles.map(x=>x.state).join(', ')) : ''} · to restore one, tell coord the name${pk.since ? ' · parked '+esc(pk.since.slice(0,10)) : ''}`})); }
+  tiles.push(stat({label:'Tasks queued', value: bl.queued, unit:'not started', sub: bl.oldest ? 'oldest: '+esc(bl.oldest.label)+', waiting '+esc(dur(now()-bl.oldest.since)) : bl.oldest_since ? 'oldest waiting '+esc(dur(now()-bl.oldest_since)) : ''}));
+  if (t.parked && t.parked.n != null) { const pk = t.parked; tiles.push(stat({label:'Parked (held on purpose)', value: pk.n, unit:'set aside', sub:`${pk.bring_back} being brought back · ${pk.landed} of those in main${pk.bring_back && pk.landed >= pk.bring_back ? ' (all)' : ''}${(pk.bundles||[]).length ? ' · bundle '+esc(pk.bundles.map(x=>x.state).join(', ')) : ''} · to restore one, tell coord the name${pk.since ? ' · parked '+esc(pk.since.slice(0,10)) : ''}`})); }
   el.innerHTML = `<div class="hero v-${lv||'none'}"><div class="hh"><b>${u.n} finished branches waiting to merge</b>${vd(lv, trendW)}</div>
     <div class="sub" style="margin-top:0">Over the last ${r.window_days || 3} days the pile changed by <b class="vc v-${r.change_day > 0 ? 'bad' : 'good'}">${r.change_day>=0?'+':''}${Math.round(r.change_day)} a day</b>: ${Math.round(r.ready_day)} newly finished, ${Math.round(r.merged_day)} pull requests merged${r.closed_day!=null ? `, ${Math.round(Math.abs(r.closed_day))} left the list unmerged (parked, retired, replaced)` : ''}. Oldest waiting since ${esc(u.oldest_t ? fmtWd.format(new Date(u.oldest_t*1000+43200000))+' '+tDay(u.oldest_t+43200) : '—')}${lanesTxt ? '. Biggest lanes: '+esc(lanesTxt) : ''}.</div>
     ${t.verdict.red_flag ? `<div class="verdict">${vd('bad','No merges')}<span><b>Nothing merged into main in the last 24 hours.</b> Last merge ${esc(tWk(t.last_merge ? t.last_merge.t : t.last_merge_t))}.</span></div>` : ''}
-    <div class="note" style="margin-top:6px">A "finished" (READY) branch is done work waiting for the merge check. Updated ${esc(ago(t.at))}.</div>
+    <div class="note" style="margin-top:6px">Updated ${esc(ago(t.at))}.</div>
     ${fold('bl-line', 'Full tracker line', '', `<div class="note">${esc(plain(t.verdict.text))}</div>`, {plain:true})}</div>
   <div class="grid tiles t3" style="margin-top:var(--s3)">${tiles.join('')}</div>
   <div class="grid cols2" style="margin-top:var(--s3)">
-    <div class="card"><h3>Waiting to merge, end of each day</h3><div class="chart" id="mt-u"></div><div class="note">Faded = rebuilt from branch history (no live count that day).</div></div>
-    <div class="card"><h3>New finished vs merged, per day</h3><div class="chart" id="mt-io"></div><div class="note">One PR can carry many branches: blue = branches that reached main inside the green PRs.</div></div>
+    <div class="card"><h3>Waiting to merge, end of each day</h3><div class="chart" id="mt-u"></div><div class="note">Faded = no live count that day.</div></div>
+    <div class="card"><h3>New finished vs merged, per day</h3><div class="chart" id="mt-io"></div><div class="note">Blue = branches inside the green pull requests.</div></div>
   </div>
   ${s ? waitWhy(s) : ''}
-  ${sectionH('More detail')}
+  ${sectionH('Details')}
   ${mtHourHTML(t)}
   ${fold('bl-lanes', 'Waiting by lane, and the oldest branches', `${(u.lanes||[]).length} lanes`, `<div class="grid cols2">
     <div><div class="lbl">By lane (guessed from the branch name)</div>${hbars((u.lanes||[]).map(l=>({label:l.lane, v:l.n, fmt:`${l.n}`})))}</div>
@@ -1339,7 +1340,7 @@ function mtRender(t, el){
       <div><div class="lbl">Next release (daily, about 6 PM ET)</div>${esc(tWk(p.next_train))} (${esc(ago(p.next_train))}) · <b>${inTrain}</b> branches merged since the last release${p.in_train && p.in_train.branches.length ? `<div class="small muted mono" style="margin-top:4px;overflow-wrap:anywhere">${esc(p.in_train.branches.join(', '))}</div>` : ''}</div>
     </div>`)}
   ${fold('bl-tasks', 'Task backlog: per day, by role and lane', `${bl.queued} queued`, `<div class="grid cols2">
-    <div><div class="lbl">Per day</div><div class="chart" id="mt-bl" data-lazy></div><div class="note">Started = tasks the pacer took from the queue. Finished = all jobs that ended (any result). Added is estimated from starts and the queue size.</div></div>
+    <div><div class="lbl">Per day</div><div class="chart" id="mt-bl" data-lazy></div><div class="note">Started = taken from the queue. Finished = ended, any result.</div></div>
     <div><div class="lbl">Queued now, by role</div>${hbars(Object.entries(bl.by_role||{}).sort((a,b)=>b[1]-a[1]).map(([k,v])=>({label:k,v})))}
       <div class="lbl" style="margin-top:12px">Queued now, by lane</div>${hbars(Object.entries(bl.by_lane||{}).sort((a,b)=>b[1]-a[1]).map(([k,v])=>({label:k,v})), 'var(--c-magenta)')}
       <div class="lbl" style="margin-top:12px">Started in the last 7 days, by role</div>${hbars(Object.entries(bl.started_by_role_7d||{}).sort((a,b)=>b[1]-a[1]).map(([k,v])=>({label:k,v})), 'var(--good)')}</div></div>`)}
@@ -1649,27 +1650,27 @@ VIEWS.alerts = (a, el) => {
   const lv = l => vOf(l) || 'none', rank = {bad:0, watch:1, none:2, good:3};
   const WHOV = {'Nobody yet':'watch', 'Fix job':'good', 'Automatic':'good', 'Coordinator':'none', 'Nobody needed':'none'};
   const rows = list => list.slice().sort((x, y) => rank[lv(x.level)] - rank[lv(y.level)]).map(f => `<li class="v-${lv(f.level)}"><span class="arow-d"></span><span>${esc(plain(f.text))}
-      <div class="small muted" style="margin-top:3px">${f.since ? `Open since ${esc(tEST(f.since))} (${esc(dur(now() - f.since))})` : 'Open now'}${f.who ? ` · <b class="vc v-${WHOV[f.who] || 'none'}" title="Who handles this alert">${esc(f.who)}</b>: ${esc(f.todo || '')}` : ''}${!f.owner && f.level !== 'info' && (f.handler || 'none') === 'none' && !f.miss ? ' <span class="muted">(no job on it yet)</span>' : ''}${f.miss ? ` <b class="vc v-bad" title="Open more than 6 hours with nobody on it">Over 6 h with nobody on it: the coordinator's miss</b>` : ''}</div></span></li>`);
+      <div class="small muted" style="margin-top:3px">${f.since ? `Open since ${esc(tEST(f.since))} (${esc(dur(now() - f.since))})` : 'Open now'}${f.who ? ` · <b class="vc v-${WHOV[f.who] || 'none'}" title="Who handles this alert">${esc(f.who)}</b>: ${esc(f.todo || '')}` : ''}${!f.owner && f.level !== 'info' && (f.handler || 'none') === 'none' && !f.miss ? ' <span class="muted">(nobody on it yet)</span>' : ''}${f.miss ? ` <b class="vc v-bad" title="Open more than 6 hours with nobody on it">Over 6 h, nobody on it</b>` : ''}</div></span></li>`);
   const worst = list => list.reduce((w, f) => rank[lv(f.level)] < rank[w] ? lv(f.level) : w, 'good');
   const box = (key, title, list, none, sub) => { const w = list.length ? worst(list) : 'good'; return `<div class="card v-${w === 'none' ? 'good' : w}"><div class="hh"><h3 style="margin:0">${title}</h3>${vd(w === 'none' ? 'good' : w, list.length ? `${list.length} open` : 'Clear')}</div>${list.length ? capped(key, rows(list), 8, x => `<ul class="arows">${x}</ul>`) : `<div class="note">${none}</div>`}${sub || ''}</div>`; };
   const all = (a.fleet || []).concat(a.system || []).filter(f => f.level !== 'info'), mine = all.filter(f => f.owner), open = all.filter(f => !f.owner), nobody = open.filter(f => (f.handler || 'none') === 'none').length, misses = open.filter(f => f.miss).length;
   const notOwner = l => (l || []).filter(f => !f.owner), nAsk = n + mine.length;
-  const needs = `<div class="hero ${nAsk ? 'v-watch' : 'v-good'}"><div class="hh"><b>${nAsk ? `Needs you: ${nAsk} thing${nAsk > 1 ? 's' : ''}` : 'Needs you: nothing'}</b><span class="small muted">these stay open as long as you need · list last rewritten ${esc(ago(ny.updated))}</span></div>
-    ${nAsk ? `<ol class="todo">${mine.map(f => `<li>${esc(plain(f.text))} <span class="small muted">(open since ${esc(f.since ? tEST(f.since) : 'now')})</span></li>`).join('')}${asks.map(i => `<li>${esc(i)}</li>`).join('')}</ol>` : '<div class="note">No decision, approval, login or purchase is waiting on you.</div>'}${notes.length ? fold('al-notes', `Coordinator notes (${notes.length}): nothing to do, for your information`, '', notes.map(i => `<div class="note">${esc(i)}</div>`).join(''), {plain: true}) : ''}</div>`;
+  const needs = `<div class="hero ${nAsk ? 'v-watch' : 'v-good'}"><div class="hh"><b>${nAsk ? `Needs you: ${nAsk} thing${nAsk > 1 ? 's' : ''}` : 'Needs you: nothing'}</b><span class="small muted">updated ${esc(ago(ny.updated))}</span></div>
+    ${nAsk ? `<ol class="todo">${mine.map(f => `<li>${esc(plain(f.text))} <span class="small muted">(open since ${esc(f.since ? tEST(f.since) : 'now')})</span></li>`).join('')}${asks.map(i => `<li>${esc(i)}</li>`).join('')}</ol>` : '<div class="note">Nothing is waiting on you.</div>'}${notes.length ? fold('al-notes', `Notes (${notes.length}), nothing to do`, '', notes.map(i => `<div class="note">${esc(i)}</div>`).join(''), {plain: true}) : ''}</div>`;
   const chkOld = a.checked_at && now() - a.checked_at > 1800;
-  el.innerHTML = srcLine(a.sources) + `<div class="leadline" style="margin:0 0 12px;font-size:14px;line-height:1.45"><span class="muted">What this means right now: </span><b>${nAsk}</b> thing${nAsk === 1 ? '' : 's'} need${nAsk === 1 ? 's' : ''} you (listed first). <b>${open.length}</b> other alert${open.length === 1 ? ' is' : 's are'} open and belong to the coordinator: ${nobody ? `<b>${nobody}</b> ${nobody === 1 ? 'has' : 'have'} no job on ${nobody === 1 ? 'it' : 'them'} yet` : 'every one has a job or tool on it'}${misses ? `, <b class="vc v-bad">${misses} open over 6 h with nobody on it (the coordinator's miss)</b>` : ''}.</div>
+  el.innerHTML = srcLine(a.sources) + `<div class="leadline" style="margin:0 0 12px;font-size:14px;line-height:1.45"><b>${nAsk}</b> need${nAsk === 1 ? 's' : ''} you. <b>${open.length}</b> other${open.length === 1 ? '' : 's'} open: ${nobody ? `<b>${nobody}</b> with nobody on ${nobody === 1 ? 'it' : 'them'}` : 'all being handled'}${misses ? `, <b class="vc v-bad">${misses} over 6 h</b>` : ''}.</div>
   ${needs}
   <div class="grid tiles">
-    ${stat({label:'Checked', value: a.checked_at ? esc(ago(a.checked_at)) : '—', v: chkOld ? 'bad' : 'good', word: chkOld ? 'Late' : 'Fresh', sub:'when every alert below was last re-measured (runs at least every 15 min)'})}
-    ${stat({label:'Last new alert', value: a.last_new_at ? esc(ago(a.last_new_at)) : 'none', sub:'when the newest alert started. A long time here is good: nothing new has gone wrong'})}
-    ${stat({label:'Handled by coordinator', value: open.length, v: misses ? 'bad' : (C.need_action ? 'watch' : (open.length ? '' : 'good')), word: misses ? `${misses} missed` : (C.need_action ? `${C.need_action} serious` : ''), sub: `oldest open ${C.oldest_h ?? 0} h · ${C.being_fixed ?? 0} with a fix job running`})}
+    ${stat({label:'Checked', value: a.checked_at ? esc(ago(a.checked_at)) : '—', v: chkOld ? 'bad' : 'good', word: chkOld ? 'Late' : 'Fresh', sub:'all alerts re-measured'})}
+    ${stat({label:'Last new alert', value: a.last_new_at ? esc(ago(a.last_new_at)) : 'none', sub:'longer is better'})}
+    ${stat({label:'Handled by coordinator', value: open.length, v: misses ? 'bad' : (C.need_action ? 'watch' : (open.length ? '' : 'good')), word: misses ? `${misses} missed` : (C.need_action ? `${C.need_action} serious` : ''), sub: `oldest ${C.oldest_h ?? 0} h · ${C.being_fixed ?? 0} being fixed`})}
   </div>
-  ${sectionH('Handled by coordinator', 'open right now. Each line: what is wrong, since when, who handles it. Red tag = open over 6 h with nobody on it')}
+  ${sectionH('Handled by coordinator')}
   <div class="grid cols2">
-    ${box('al-fleet', 'Agents and merges', notOwner(a.fleet), 'No alerts.', `<div class="note" style="margin-top:8px">Checked ${esc(ago(a.fleet_at))}</div>${a.fleet_summary ? fold('al-sum', 'Raw summary line (for agents)', '', `<div class="note">${esc(a.fleet_summary)}</div>`, {plain: true}) : ''}`)}
+    ${box('al-fleet', 'Agents and merges', notOwner(a.fleet), 'No alerts.', `<div class="note" style="margin-top:8px">Checked ${esc(ago(a.fleet_at))}</div>${a.fleet_summary ? fold('al-sum', 'Summary line', '', `<div class="note">${esc(a.fleet_summary)}</div>`, {plain: true}) : ''}`)}
     ${box('al-sys', 'Servers and accounts', notOwner(a.system), 'All checks pass.')}
   </div>
-  ${sectionH('History', `past events, newest first. This list only grows when something new happens, so an old top entry is normal`)}<div class="card">${(a.log || []).length ? capped('al-log', a.log.map(l => `<li class="v-none"><span class="t">${esc(l.t ? tShort(l.t) : '')}</span><span>${esc(plain(l.text))}</span></li>`), 5, x => `<ul class="arows log">${x}</ul>`) : '<div class="muted">empty</div>'}</div>`;
+  ${sectionH('History')}<div class="card">${(a.log || []).length ? capped('al-log', a.log.map(l => `<li class="v-none"><span class="t">${esc(l.t ? tShort(l.t) : '')}</span><span>${esc(plain(l.text))}</span></li>`), 5, x => `<ul class="arows log">${x}</ul>`) : '<div class="muted">empty</div>'}</div>`;
 };
 
 // ---------- signups
@@ -1697,21 +1698,21 @@ function signupStats(all, withInternal){
 }
 VIEWS.signups = (s, el) => {
   const all = s.rows || s.last || [], ph = s.posthog, fs = fstate('signups');
-  const note = ph && ph !== 'ok' ? `<div class="small" style="margin-bottom:12px;color:var(--crit)">${ph === 'no key' ? 'PostHog not connected (no API key on the server): showing only signups stored since the backup path went live.' : 'PostHog lookup failed (' + esc(ph) + '): showing only locally stored signups.'}</div>` : '';
+  const note = ph && ph !== 'ok' ? `<div class="small" style="margin-bottom:12px;color:var(--crit)">${ph === 'no key' ? 'Site stats not connected: showing only signups stored on the server.' : 'Site stats lookup failed: showing only signups stored on the server.'}</div>` : '';
   const x = signupStats(all, !!fs.internal), n = x.rows.length, rate = n ? Math.round(x.ver / n * 100) : 0;
   const delta = x.last7 - x.prev7, refd = x.rows.filter(r => r.referred_by).length;
   const dv = delta > 0 ? 'good' : delta < 0 ? 'watch' : '';
   el.innerHTML = `${note}<div class="grid tiles">
     ${stat({label:'Waitlist', value: n, unit:'people', v: s.enabled ? '' : 'watch', word: s.enabled ? '' : 'Signups closed', sub: `${s.enabled ? 'signups open' : 'signups closed'}${x.hidden ? ` · ${x.hidden} internal/test hidden` : ''}`})}
-    ${stat({label:'Verified', value: x.ver, unit:`of ${n} · ${rate}%`, extra: meter(x.ver, 'var(--good)', Math.max(1, n)), sub:'clicked the link in the welcome email'})}
+    ${stat({label:'Verified', value: x.ver, unit:`of ${n} · ${rate}%`, extra: meter(x.ver, 'var(--good)', Math.max(1, n)), sub:'clicked the email link'})}
     ${stat({label:'Last 7 days', value: x.last7, unit:'new', v: dv, word: delta > 0 ? 'Up' : delta < 0 ? 'Down' : '', line: `${delta > 0 ? '+' : ''}${delta} vs the week before`, sub: `${x.prev7} the week before`})}
-    ${stat({label:'Referred', value: refd, unit:`${n ? Math.round(refd/n*100) : 0}%`, sub:'joined through an invite link'})}</div>
-  ${sectionH('Signups per day', 'last 30 days, ET')}<div class="card"><div id="su-days"></div></div>
+    ${stat({label:'Referred', value: refd, unit:`${n ? Math.round(refd/n*100) : 0}%`, sub:'via an invite link'})}</div>
+  ${sectionH('Signups per day', '30 days')}<div class="card"><div id="su-days"></div></div>
   <div class="grid cols3" style="margin-top:14px">
     <div class="card"><h3>Form</h3>${hbars(x.bySource.slice(0,8).map(([k,v]) => ({label:k, v})))||'<div class="muted">none</div>'}</div>
-    <div class="card"><h3>Came from</h3>${hbars(x.byCame.slice(0,8).map(([k,v]) => ({label:k, v}))) || '<div class="muted">none</div>'}<div class="small muted" style="margin-top:6px">UTM source if the link had one, else the site they came from. UTM tags are recorded from now on.</div></div>
+    <div class="card"><h3>Came from</h3>${hbars(x.byCame.slice(0,8).map(([k,v]) => ({label:k, v}))) || '<div class="muted">none</div>'}</div>
     <div class="card"><h3>Who referred who</h3>${x.board.length ? capped('su-board', x.board.slice(0,20).map(b => `<div><div class="row"><span class="mono ell">${esc(b.who || b.code)}</span><span class="grow"></span><span class="num">${b.n} <span class="muted small">(${b.v} verified)</span></span></div><div class="small muted" style="margin:0 0 8px 12px">${b.kids.map(k => `<div class="mono ell">→ ${esc(k.email)}${k.verified ? ' ✓' : ''}</div>`).join('')}</div></div>`), 4, h => `<div class="list">${h}</div>`) : '<div class="muted">No referred signups yet.</div>'}</div></div>
-  ${sectionH('All signups', 'newest first · the only place an email is shown')}
+  ${sectionH('All signups', 'newest first')}
   <div class="toolbar"><button class="chip ${fs.internal?'on':''}" id="su-int" title="Our own and test addresses">Show internal/test${x.hidden ? `<span class="n">${x.hidden}</span>` : ''}</button><button class="chip" id="su-csv">Download CSV</button></div><div id="tbl"></div>`;
   stackedBars($('#su-days', el), x.days.map(d => ({label: d.slice(5).replace('-','/'), title: d, parts: {v: x.per[d].v, u: x.per[d].u}})), [{k:'v',label:'Verified',color:'var(--good)'},{k:'u',label:'Not verified yet',color:'var(--c-cory)'}], {h:150});
   $('#su-int', el).onclick = () => { fs.internal = !fs.internal; saveState(); render(); };
@@ -1730,7 +1731,7 @@ VIEWS.signups = (s, el) => {
 
 // ---------- site traffic (PostHog, 30 days; the server caches it for 5 minutes)
 VIEWS.site = (t, el) => {
-  if (t.status !== 'ok') { el.innerHTML = `<div class="card"><h3>Site traffic</h3><div class="muted">${t.status === 'no key' ? 'PostHog is not connected on the server (no API key).' : 'PostHog lookup failed (' + esc(t.status || 'no data') + '). Try again in a minute.'}</div></div>`; return; }
+  if (t.status !== 'ok') { el.innerHTML = `<div class="card"><h3>Site traffic</h3><div class="muted">${t.status === 'no key' ? 'Site stats are not connected.' : 'Site stats lookup failed. Try again in a minute.'}</div></div>`; return; }
   const T = t.totals, F = t.funnel, dayLabel = d => fmtD.format(new Date(d + 'T12:00:00Z'));
   const conv = (a, b) => b ? (a / b * 100).toFixed(1).replace(/\.0$/, '') + '%' : '-';
   const maxV = Math.max(1, F.visitors);
@@ -1741,17 +1742,16 @@ VIEWS.site = (t, el) => {
     ${stat({label:'Visitors, 30 days', value: T.visitors_30d, unit:'people', sub:`${T.views_30d} pageviews`})}
     ${stat({label:'Visit to signup', value: conv(F.signups, F.visitors), sub:`${F.signups} signups from ${F.visitors} visitors, 30 days`, href:'#signups'})}
     ${stat({label:'Signup to verified', value: conv(F.verified, F.signups), sub:`${F.verified} of ${F.signups} clicked the email link`})}</div>
-  ${sectionH('Visitors and pageviews per day', 'last 30 days, UTC days')}<div class="card"><div id="tr-days"></div>
-    <div class="small muted" style="margin-top:6px">Visitors is an upper bound: before cookie consent a returning person can count twice.</div></div>
+  ${sectionH('Visitors and pageviews per day', '30 days')}<div class="card"><div id="tr-days"></div></div>
   <div class="grid cols2" style="margin-top:14px">
-    <div class="card"><h3>Funnel, 30 days</h3>${step('Visitors', F.visitors, 'var(--c-cory)')}${step('Signed up', F.signups, 'var(--c-coord)')}${step('Verified', F.verified, 'var(--good)')}<div class="small muted" style="margin-top:6px">Signups exclude internal/test addresses.</div></div>
+    <div class="card"><h3>Funnel, 30 days</h3>${step('Visitors', F.visitors, 'var(--c-cory)')}${step('Signed up', F.signups, 'var(--c-coord)')}${step('Verified', F.verified, 'var(--good)')}</div>
     <div class="card wide"><h3>Top pages</h3>${hbars(t.pages.slice(0,8).map(p => ({label:p.path, v:p.views}))) || '<div class="muted">none</div>'}</div>
     <div class="card wide"><h3>Where visitors come from</h3>${hbars(ref.slice(0,10))}</div>
-  </div>${fold('st-more', 'Campaign links, devices and countries', '', `<div class="grid cols3">
-    <div class="card"><h3>Campaign links (UTM)</h3>${t.utm.length ? `<div class="list">${t.utm.map(u => `<div class="row"><span class="ell">${esc([u.source,u.medium,u.campaign].filter(Boolean).join(' / '))}</span><span class="grow"></span><span class="num">${u.views} views</span></div>`).join('')}</div>` : '<div class="muted">No tagged links seen yet. Add ?utm_source=NAME&amp;utm_campaign=NAME to any link you post and it shows up here and on each signup.</div>'}</div>
+  </div>${fold('st-more', 'Details: campaign links, devices, countries', '', `<div class="grid cols3">
+    <div class="card"><h3>Campaign links (UTM)</h3>${t.utm.length ? `<div class="list">${t.utm.map(u => `<div class="row"><span class="ell">${esc([u.source,u.medium,u.campaign].filter(Boolean).join(' / '))}</span><span class="grow"></span><span class="num">${u.views} views</span></div>`).join('')}</div>` : '<div class="muted">none yet</div>'}</div>
     <div class="card"><h3>Devices</h3>${hbars(t.devices.map(d => ({label:d.name, v:d.visitors})))}</div>
     <div class="card"><h3>Countries</h3>${hbars(t.countries.map(c => ({label:c.name, v:c.visitors})))}</div></div>`)}
-  <div class="note" style="margin-top:12px">Updated ${esc(ago(t.generated))} · PostHog, cached 5 min</div>`;
+  <div class="note" style="margin-top:12px">Updated ${esc(ago(t.generated))}</div>`;
   const by = Object.fromEntries(t.daily.map(d => [d.day, d])), span = [];   // a full 30-day axis, zero days included
   for (let i = 29; i >= 0; i--) span.push(new Date(Date.now() - i*86400000).toISOString().slice(0,10));
   groupBars($('#tr-days', el), span.map(day => ({label: day.slice(5).replace('-','/'), title: dayLabel(day), parts: {vis:(by[day]||{}).visitors||0, views:(by[day]||{}).views||0}})), [{k:'vis',label:'Visitors',color:'var(--c-cory)'},{k:'views',label:'Pageviews',color:'var(--c-gc)'}], {h:170});
