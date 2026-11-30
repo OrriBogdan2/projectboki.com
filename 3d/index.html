@@ -360,7 +360,7 @@ async function unlock(pw,remember){KEY=await deriveKey(pw);
   try{if(remember)localStorage.setItem("bmr",pw);}catch(e){}
   boot(man)}
 document.getElementById("lf").addEventListener("submit",async e=>{e.preventDefault();const err=document.getElementById("err");err.textContent="Checking…";
-  try{await unlock(document.getElementById("pw").value,document.getElementById("rem").checked);err.textContent=""}catch(x){KEY=null;err.textContent="Wrong password."}});
+  try{await unlock(document.getElementById("pw").value.trim(),document.getElementById("rem").checked);err.textContent=""}catch(x){const wp=KEY===null&&String(x&&x.message)==="wrong password";KEY=null;err.textContent=wp?"Wrong password.":"Password OK, but the room failed to load: "+(x&&x.message||x)}});
 (async()=>{let p=null;try{p=localStorage.getItem("bmr")}catch(e){} if(p){try{await unlock(p,false)}catch(e){try{localStorage.removeItem("bmr")}catch(_){}}}})();
 </script>
 </body></html>
