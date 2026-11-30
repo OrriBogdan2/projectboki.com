@@ -2,6 +2,10 @@
 <meta name="robots" content="noindex,nofollow"><title>Boki Model Room</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script>(function(){function show(m){var e=document.getElementById("err");if(e)e.textContent="Debug: "+m;}
+window.addEventListener("error",function(ev){var t=ev.target;show((ev.message||"file failed to load")+(ev.filename?" @ "+ev.filename.split("/").pop()+":"+ev.lineno:"")+(t&&t.src?" "+t.src:""))},true);
+window.addEventListener("unhandledrejection",function(ev){show("promise: "+(ev.reason&&ev.reason.message||ev.reason))});
+document.addEventListener("submit",function(ev){if(ev.target&&ev.target.id==="lf"&&!window.__roomReady){ev.preventDefault();show("page code did not load (a script file failed). Send Claude this line.")}},true);})();</script>
 <style>
 /* Layout: one big turntable stage on top, two rosters (Heroes, Boki) of pick-chips below. Dark-first: models read best on a deep stage. */
 :root{
@@ -362,5 +366,6 @@ async function unlock(pw,remember){KEY=await deriveKey(pw);
 document.getElementById("lf").addEventListener("submit",async e=>{e.preventDefault();const err=document.getElementById("err");err.textContent="Checking…";
   try{await unlock(document.getElementById("pw").value.trim(),document.getElementById("rem").checked);err.textContent=""}catch(x){const wp=KEY===null&&String(x&&x.message)==="wrong password";KEY=null;err.textContent=wp?"Wrong password.":"Password OK, but the room failed to load: "+(x&&x.message||x)}});
 (async()=>{let p=null;try{p=localStorage.getItem("bmr")}catch(e){} if(p){try{await unlock(p,false)}catch(e){try{localStorage.removeItem("bmr")}catch(_){}}}})();
+window.__roomReady=true;
 </script>
 </body></html>
