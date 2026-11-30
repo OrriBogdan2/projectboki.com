@@ -193,7 +193,7 @@
     "key": "RMB",
     "kind": "Ability",
     "name": "Sticky Fingers",
-    "line": "Reach through rocks, grab the first enemy and pull them to you, stunned."
+    "line": "Reach through rocks, grab the first enemy and drag them to you. They land Grounded: no jump, dash or glide."
    },
    {
     "key": "E",
