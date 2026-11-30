@@ -1,7 +1,7 @@
 # Model Room source manifest (not secret). Stale check: build3d.py WORK --check
 ref origin/main
-commit f960bbf1c96550cbdb72f84c39a0b2a0c82630e5
-built 2026-11-30T07:30Z
+commit f6adcaa0be4d1a15ac1b218993d39fb3056d5105
+built 2026-11-30T12:10Z
 h_vex d63493dae6f33fe4f85d69c32d947fa1e1bd8a57 art/wardens/vex/vex_meshy.glb 20f90384984 2026-11-27
 h_breaker bcfdb0558a5965b48f95447f67a9c6d6c80e3b3f art/wardens/breaker/breaker.glb 7acaed12d1c 2026-11-18
 h_claire 6aa5bc94811a8162affef52ef3d00a052a7c336b art/wardens/claire/claire_meshy.glb 91d02047bec 2026-11-26
@@ -42,7 +42,7 @@ b_howlop f1ddae22e799fcd81c586dbb11895e95c0dd5abd art/kin/howlop/howlop.glb 685f
 b_basaltoad a53758242648582a63667922b80e4aa1e4413bde art/kin/basaltoad/basaltoad.glb 685f40d2c1f 2026-11-18
 b_seamwyrm c9dc8845537971504f9186482dcbb2935415e2cb art/kin/seamwyrm/seamwyrm.glb 685f40d2c1f 2026-11-18
 b_anchorhorn fb932c7d892dcf0d6ff90bdeb9644e7eb890edca art/kin/anchorhorn/anchorhorn.glb 685f40d2c1f 2026-11-18
-b_floenatee a616454c15ff8370081f8848eed6d5ce4b71fa20 art/kin/floenatee/floenatee.glb 33388158b6a 2026-11-13
+b_floenatee 39ed638e74bd2c01fa3e2ed02ebd94effc913d92 art/kin/floenatee/floenatee.glb ba98a780fb1 2026-11-20
 b_glaciatee a730a93b1dd1be4152544730a7175e516d3ca4a6 art/kin/glaciatee/glaciatee.glb c15b8718031 2026-11-28
 b_gibbelle 038c358c8010df8651492d60add9c04a0978acb0 art/kin/gibbelle/gibbelle.glb c15b8718031 2026-11-28
 b_gongrowl 410899db11a7e68eb2324db408cdc6aa74c9eead art/kin/gongrowl/gongrowl.glb 685f40d2c1f 2026-11-18
