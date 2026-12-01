@@ -1,7 +1,7 @@
 # Model Room source manifest (not secret). Stale check: build3d.py WORK --check
 ref origin/main
-commit b24a6de4cce73a546ab0579b04a98ad297e0c434
-built 2026-12-01T15:11Z
+commit c2d25014b3031c88153653fe2147f364d2767b2c
+built 2026-12-01T17:31Z
 h_vex bf837800a3419a7a358a164085143f20d370f24d art/wardens/vex/vex_meshy.glb ba433db56a0e 2026-11-29
 h_breaker b96d7ec42dcfbd2b53d45cb43678c8db097fce47 art/wardens/breaker/breaker_meshy.glb ee4f8b2038bc 2026-12-01
 c_breaker_0 c10d94468b28caae73afbb53abbc92f8946ce8af art/wardens/breaker/breaker_clips.glb clips=6
@@ -56,7 +56,7 @@ b_glomwort 954d1b2a4268eda1578ac26031f1c9b71b4e271a art/kin/glomwort/glomwort.gl
 b_glomworth cbd6c89e51a27f4614f3a4bb3116aceda78a7289 art/kin/glomworth/glomworth.glb 685f40d2c1fa 2026-11-18
 b_effigoon 9acfa2e30acde64ae08ea62334efd5a699e3f6f8 art/kin/effigoon/effigoon.glb 685f40d2c1fa 2026-11-18
 b_heatherhorn b1646121ec8f5c2eafedeba696d302bc1a3a6083 art/kin/heatherhorn/heatherhorn.glb a40086da6f37 2026-11-22
-b_crofthollow 825f8bda1a5b922f0a51601c085b6ff420101af5 art/kin/crofthollow/crofthollow.glb 685f40d2c1fa 2026-11-18
+b_crofthollow 58c9cd840496afd2f813d4f03462a66ad671741d art/kin/crofthollow/crofthollow.glb 4d6790b768be 2026-11-28
 b_hoarheron 43faff1eae719461efe5c46d438322d13f0ffa94 art/kin/hoarheron/hoarheron.glb 269c641fb7c7 2026-11-13
 b_lanceron 8f0a12225ef9978638fdf6fcc4c1714b114bf21d art/kin/lanceron/lanceron.glb 24dd90a75df3 2026-11-29
 b_kestrike b79ddb56fe2837ee51e43adaded33aa687cae8b8 art/kin/kestrike/kestrike.glb 966076c36765 2026-11-18
@@ -68,7 +68,7 @@ b_embrook 64932fe90c3dbae376fc828b43c70778ac54bb65 art/kin/embrook/embrook.glb 6
 b_lilybara e23ea7b29bcc6a500a817c6154acadaea1ec184f art/kin/lilybara/lilybara.glb 876901d401fd 2026-11-19
 b_geysirbara b57245d76efe13b9e63e71d4242a3a4cb58392d6 art/kin/geysirbara/geysirbara.glb c15b87180319 2026-11-28
 b_limpetor 3d5b6d03cca2c146949dbb8eb253ea9d6d604f02 art/kin/limpetor/limpetor.glb e83afbdc5788 2026-11-22
-b_citadoad caa64c59c2fa58b76bb4ca123d0ce3c009ae3bb4 art/kin/citadoad/citadoad.glb 685f40d2c1fa 2026-11-18
+b_citadoad a6e75b6a310c51ecf85b5657f21cf051cf52f442 art/kin/citadoad/citadoad.glb 4d6790b768be 2026-11-28
 b_lodestaff 6df8578571be0d8aa274efe3c3e81a938a32c7aa art/kin/lodestaff/lodestaff.glb 685f40d2c1fa 2026-11-18
 b_marchleaf 3a94147eaa3a5348b92974763198d23f846b7228 art/kin/marchleaf/marchleaf.glb 476011edaee5 2026-11-17
 b_shinobant 959ce957c1d9a5dedaf4a3cadf8f008b0e62795f art/kin/shinobant/shinobant.glb d643249d952f 2026-11-28
@@ -94,7 +94,7 @@ b_scaldamus aba6eb86b7389dc16a882c5a87a697752a3a6fc1 art/kin/scaldamus/scaldamus
 b_selenwhale f459522dde5ce3720933787d7bd9b7ef8b5f41f9 art/kin/selenwhale/selenwhale.glb c8089b85dfb1 2026-11-28
 b_sentrikat ce3eb98cc81252575bdb8abcbcad20cf050b8166 art/kin/sentrikat/sentrikat.glb d643249d952f 2026-11-28
 b_barostorm 63704140cb7080bd771d235f554edd1b8e4fc240 art/kin/barostorm/barostorm.glb 685f40d2c1fa 2026-11-18
-b_cisternmander fd1ac6eaabee820130a7751df4bbe46713019632 art/kin/cisternmander/cisternmander.glb 685f40d2c1fa 2026-11-18
+b_cisternmander 1a13e404650565a7871efa3dfda6eec049ad7065 art/kin/cisternmander/cisternmander.glb 4d6790b768be 2026-11-28
 b_squalltross d64f76cb45909ec64551b6e24188c4301ee34e3d art/kin/squalltross/squalltross.glb 5a49c647e03f 2026-11-18
 b_threadwyrm f489210014767ec3e57a077b305f1ab3cec109a5 art/kin/threadwyrm/threadwyrm.glb 216ade04d893 2026-11-24
 b_thrumbird 157a14ad3155a46260a0adbc4163e8bc90aedce5 art/kin/thrumbird/thrumbird.glb 6c3b6dd023f5 2026-11-24
@@ -106,7 +106,7 @@ b_pipeworth 4072483df042137b8ce4e524c1fddd1fc7ea9131 art/kin/pipeworth/pipeworth
 b_cairnback 3ef5132ed52da000bdca7a0c6a33871843c6e071 art/kin/cairnback/cairnback.glb 5b2141d2fef1 2026-11-18
 b_hivara 728ea3eba0961d4b19cc979c7845bfbc505b29ba art/kin/hivara/hivara.glb 476011edaee5 2026-11-17
 b_zephyrak eb3cbd77aca0bf1adfbba326ad9aac2867718f8f art/kin/zephyrak/zephyrak.glb f60fc9ed518d 2026-11-24
-b_casquebill 7c1d134fbf9a74464cb179c9923ee0b0d8cb47ff art/kin/casquebill/casquebill.glb 476011edaee5 2026-11-17
+b_casquebill 623d7f6f3e108d540915075d9d4b0d4db0f80a2d art/kin/casquebill/casquebill.glb 4d6790b768be 2026-11-28
 b_spatewader 583783e5d9292a37704441ed99de2213efc61467 art/kin/spatewader/spatewader.glb d643249d952f 2026-11-28
 b_goliathite 51fdca8c356691a6b3da02b0163a231f7e70a0e1 art/kin/goliathite/goliathite.glb 269c641fb7c7 2026-11-13
 b_gloamshell d174c48f5b3196b5b8362b736044677059d481ae art/kin/gloamshell/gloamshell.glb 476011edaee5 2026-11-17
