@@ -1,7 +1,7 @@
 # Model Room source manifest (not secret). Stale check: build3d.py WORK --check
 ref origin/main
-commit 3ae51631a05b393b8d34dd288d10c7405e55df49
-built 2026-12-01T03:48Z
+commit 9a038f135da8865511f0807b5bd8289c5846a2dd
+built 2026-12-01T06:51Z
 h_vex bf837800a3419a7a358a164085143f20d370f24d art/wardens/vex/vex_meshy.glb ba433db56a0e 2026-11-29
 h_breaker bcfdb0558a5965b48f95447f67a9c6d6c80e3b3f art/wardens/breaker/breaker.glb 7acaed12d1cd 2026-11-18
 h_claire 6aa5bc94811a8162affef52ef3d00a052a7c336b art/wardens/claire/claire_meshy.glb 91d02047bec4 2026-11-26
@@ -12,7 +12,7 @@ c_kael_1 66bc5d884224366e78806d91fa7542dded67248e art/wardens/kael/kael_state_cl
 h_cinder 571b1b66c1692dda15f341b8163559b2c64201ff art/wardens/cinder/cinder_meshy.glb 31946902db96 2026-11-28
 c_cinder_0 76cda77af9499172f989399e88aa1d927b7bdebd art/wardens/cinder/cinder_clips.glb clips=9
 c_cinder_1 7c372a7b5ae29cfe582040ee908146b20cfdee4a art/wardens/cinder/cinder_state_clips.glb clips=6
-h_tarek 05d43d9c11479424cef9cc2faabb5e11227646eb art/wardens/tarek/tarek_meshy.glb 63486cea0b28 2026-11-25
+h_tarek 3796c9246f91d40ab94c7cc6bd1359e55167b196 art/wardens/tarek/tarek_meshy.glb cb1840b623af 2026-11-28
 c_tarek_0 06401a255e75039be34964fb3835f857524d646e art/wardens/tarek/tarek_clips.glb clips=6
 h_ryzz b5c215d397041f5eb3d7d0d5522841cb251da269 art/wardens/ryzz/ryzz_meshy.glb f01b41151577 2026-11-28
 c_ryzz_0 425a1051936608c04f992040ca251ced3544d932 art/wardens/ryzz/ryzz_clips.glb clips=6
