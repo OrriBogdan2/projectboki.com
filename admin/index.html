@@ -1308,22 +1308,36 @@ function mtRangeGet(){ try { const v = localStorage.getItem(MT_RANGE_KEY); if (M
 function mtRangeSet(v){ try { localStorage.setItem(MT_RANGE_KEY, v); } catch(e){} }
 const mtPeakTxt = p => p ? `<b>${p.n}</b> on ${esc(p.wd)} ${esc(p.day.slice(5))} EST` : 'no data';
 function mtPeakOf(days){ let b = null; for (const d of days) if (d.max != null && (!b || d.max > b.n)) b = {n: d.max, wd: d.wd, day: d.day}; return b; }
-window._mtRangeCache = window._mtRangeCache || {};
+// Owner 12-01: range picks must be instant. Fetch the full history ONCE (in the background on first draw), then every
+// range is a slice of it in memory. 3/7/14 come from the page's own 14-day payload, so they never wait at all.
+function mtAllFetch(){
+  const c = window._mtAll;
+  if (c && c.d && Date.now() - c.at > 300000 && !c.p) {        // stale: keep showing the old copy, refresh behind it
+    c.p = api('/admin/backlog/range?days=all').then(r => { if (r && r.days) { c.d = {days: r.days, peak_ever: r.peak_ever, avail: r.n_days_available, first: r.first_day}; c.at = Date.now(); } }).catch(() => {}).finally(() => { c.p = null; });
+  }
+  if (c && c.d) return Promise.resolve(c.d);
+  if (c && c.first) return c.first;
+  const w = window._mtAll = {at: 0, d: null, p: null};
+  w.first = api('/admin/backlog/range?days=all').then(r => {
+    if (!r || !r.days) throw new Error((r && r.error) || 'no data');
+    w.d = {days: r.days, peak_ever: r.peak_ever, avail: r.n_days_available, first: r.first_day}; w.at = Date.now(); return w.d;
+  });
+  w.first.catch(() => { if (window._mtAll === w) window._mtAll = null; });
+  return w.first;
+}
+function mtAllReady(){ return !!(window._mtAll && window._mtAll.d); }
 async function mtRangeData(t, v){
   if (v === '14') return {days: t.days, peak_ever: t.peak_ever, avail: t.days.length};
-  const c = window._mtRangeCache[v];
-  if (c && Date.now() - c.at < 60000) return c.d;
-  const r = await api('/admin/backlog/range?days=' + v);
-  if (!r || !r.days) throw new Error((r && r.error) || 'no data');
-  const d = {days: r.days, peak_ever: r.peak_ever, avail: r.n_days_available, first: r.first_day};
-  window._mtRangeCache[v] = {at: Date.now(), d};
-  return d;
+  if (v === '3' || v === '7') return {days: t.days.slice(-(+v)), peak_ever: t.peak_ever, avail: t.days.length};
+  const a = await mtAllFetch();
+  return {days: v === 'all' ? a.days : a.days.slice(-(+v)), peak_ever: a.peak_ever, avail: a.avail, first: a.first};
 }
 async function mtRange(el, t){
   const v = mtRangeGet(), box = $('#mt-range', el), note = $('#mt-range-note', el), seq = window._mtSeq = (window._mtSeq || 0) + 1;
   box.querySelectorAll('button').forEach(b => { const on = b.dataset.r === v; b.setAttribute('aria-pressed', on); b.style.borderColor = on ? 'var(--accent)' : ''; b.style.color = on ? 'var(--ink)' : ''; b.onclick = () => { if (b.dataset.r !== mtRangeGet()) { mtRangeSet(b.dataset.r); mtRange(el, t); } }; });
   let r;
-  try { note.textContent = v === '14' ? '' : 'Loading…'; r = await mtRangeData(t, v); }
+  mtAllFetch().catch(() => {});                          // warm the full history so 30 / All switch instantly
+  try { note.textContent = (v === '30' || v === 'all') && !mtAllReady() ? 'Loading…' : ''; r = await mtRangeData(t, v); }
   catch(e) { if (seq !== window._mtSeq) return; note.textContent = 'Could not load that range, showing 14 days.'; r = await mtRangeData(t, '14'); }
   if (seq !== window._mtSeq) return;                    // a newer pick or refresh is drawing
   const days = r.days, dn = d => fmtWd.format(new Date(d.day+'T12:00:00Z')), long = days.length > 14, lab = d => long ? d.day.slice(5) : dn(d).slice(0,2);
