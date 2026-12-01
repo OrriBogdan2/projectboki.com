@@ -495,7 +495,7 @@ async function boot(){
     try { me = (await api('/me')).user; } catch(e) { me = null; }
   }
   if (!me) return showSignin();
-  if (!['owner','admin'].includes(me.role)) { token=null; try{localStorage.removeItem(TOKEN_KEY);}catch(e){} return showSignin('This account is not an admin.'); }
+  if (!['owner','admin','team'].includes(me.role)) { token=null; try{localStorage.removeItem(TOKEN_KEY);}catch(e){} return showSignin('This account is not an admin.'); }
   showApp();
 }
 async function showSignin(err){
@@ -510,7 +510,7 @@ async function showSignin(err){
   } else if (cfg) { $('#gsi-msg').textContent = 'Google sign-in is not configured on this server.'; }
 }
 async function onGoogle(resp){
-  try { const r = await api('/signin/google', {method:'POST', body:{credential: resp.credential}}); setToken(r.token); me = r.user; if(!['owner','admin'].includes(me.role)) return showSignin('Signed in, but this Google account is not an admin.'); showApp(); }
+  try { const r = await api('/signin/google', {method:'POST', body:{credential: resp.credential}}); setToken(r.token); me = r.user; if(!['owner','admin','team'].includes(me.role)) return showSignin('Signed in, but this Google account is not an admin.'); showApp(); }
   catch(e) { $('#signin-err').textContent = e.message; }
 }
 function setToken(t){ token = t; try{ localStorage.setItem(TOKEN_KEY, t); }catch(e){} }
@@ -519,7 +519,16 @@ $('#signout').onclick = () => signout(true);
 
 // ------------------------------------------------------------------ app shell & routing
 function icon(d){ return `<svg viewBox="0 0 24 24"><path d="${d}"/></svg>`; }
+// 12-01 team role: sees everything but the owner's money and the waitlist emails. The API refuses those too (403 "team: not allowed") and strips
+// $ fields from every response; this only keeps the screens tidy: no Money / Signups tab, no spend tile, no $/h columns.
+const isTeam = () => !!me && me.role === 'team';
+function teamMode(){
+  if (!isTeam()) return;
+  for (const k of ['money','signups']) { const i = SECTIONS.findIndex(x => x[0] === k); if (i >= 0) SECTIONS.splice(i, 1); delete ENDPOINT[k]; }
+  GROUPS.find(g => g[0] === 'money')[1] = 'Accounts';
+}
 function showApp(){
+  teamMode();
   $('#signin').classList.add('hide'); $('#app').classList.remove('hide');
   $('#who').textContent = me.display || me.role;
   $('#sidenav').innerHTML = `<div class="wordmark">Project Boki<small>Control Room</small></div>` +
@@ -603,8 +612,9 @@ $('#dclose').onclick = closeDrawer; addEventListener('keydown', e => { if (e.key
 // cols: [{k,label,get(row),render?(row),num?,w?,lead?,hm? (hide on phone),full? (full row on phone)}], filters: [{k,label,get(row)}], state: persisted {sort,dir,q,f:{k:[vals]}}
 // Short by default: `lim` rows (20 desktop, 6 phone) then "Show more"; filters sit behind one Filters button, active ones stay visible.
 const LIM = new WeakMap();
-function table(el, {cols, rows, filters=[], state, onRow, empty='Nothing here', searchKeys, lim: lim0, noun='rows'}){
+function table(el, {cols: cols0, rows, filters=[], state, onRow, empty='Nothing here', searchKeys, lim: lim0, noun='rows'}){
   state.f = state.f || {};
+  const cols = isTeam() ? cols0.filter(c => !/^\$/.test(c.label || '')) : cols0;   // team: no $/h, $/day, $/month columns
   const base = lim0 || (phone() ? 6 : 20), step = phone() ? 20 : 50;
   const wrap = document.createElement('div');
   const tb = document.createElement('div'); tb.className = 'toolbar';
@@ -773,7 +783,7 @@ VIEWS.home = (o, el) => {
       word: a24 ? (a24.stalled ? `${a24.stalled} stalled` : a24.fail_pct != null ? `${a24.fail_pct}% failed` : 'Idle') : '',
       line: a24 ? `${a24.done} done, ${a24.partial} partly done${a24.blocked?', '+a24.blocked+' blocked':''} in 24 h` : `${o.done_24h ?? 0} done in 24 h`,
       sub: `${by || 'none running'}${o.backlog != null ? ` · ${o.backlog} tasks waiting` : ''}`}),
-    stat({href:'#money', label:'Spend today', value: money(sp.today,0), unit: sp.estimate ? 'estimate' : '', v: rp ? (vOf(rp.level) || 'good') : '',
+    isTeam() ? '' : stat({href:'#money', label:'Spend today', value: money(sp.today,0), unit: sp.estimate ? 'estimate' : '', v: rp ? (vOf(rp.level) || 'good') : '',
       word: rp && rp.level ? 'Top up' : 'Funded', line: `RunPod balance ${money(sp.runpod_balance,0)}${rp && rp.out_text ? ` · ${rp.level ? 'runs out ' : ''}${esc(rp.out_text)}` : ''}`,
       sub: `${money(sp.month,0)} this month · ${money(sp.hr)}/h`}),
     stat({href:'#patches', label:'Last patch', value: lp ? esc(lp.tag) : '—', line: lp ? `${esc(ago(lp.published))} · ${esc(tEST(lp.published))}` : notconn(o.sources && o.sources.releases),
@@ -783,7 +793,7 @@ VIEWS.home = (o, el) => {
   const srvs = o.servers || [], att = srvs.filter(s => srvV(s) !== 'good'), sv = att.some(s => srvV(s) === 'bad') ? 'bad' : att.length ? 'watch' : 'good', on = srvs.filter(s => s.online).length;
   const feed = (o.feed||[]).slice(0,30).map(f => `<div data-id="${esc(f.id||'')}" data-kind="${f.kind}"><span class="t">${esc(tShort(f.t))}</span><span class="ell">${f.status?badge(f.status)+' ':''}<span class="muted">${esc(f.kind)}</span> · ${esc(f.text)}</span></div>`);
   el.innerHTML = srcLine(o.sources) + hero + `
-  <div class="grid tiles t3" style="margin-top:var(--s3)">${tiles.join('')}</div>
+  <div class="grid tiles t3" style="margin-top:var(--s3)">${tiles.filter(Boolean).join('')}</div>
   <div class="grid cols2" style="margin-top:var(--s3)">
     <div class="card v-${uv}"><h3>Claude usage this week</h3><div class="verdict">${vd(uv, uv==='good'?'On pace':uv==='bad'?'Nearly out':'Ahead of pace')}<span>${hot.length ? `${hot.length} of ${us.length} accounts are using their week faster than planned` : 'every account is at or under its planned pace'}</span></div>
       <div style="margin-top:var(--s2)">${usageRows(us)}</div><div class="note" style="margin-top:var(--s2)">The tick on each bar is where usage should be by now. <a href="#usage">Charts and resets</a></div></div>
@@ -1380,7 +1390,7 @@ function mtRender(t, el){
     ${t.verdict.red_flag ? `<div class="verdict">${vd('bad','No merges')}<span><b>Nothing merged into main in the last 24 hours.</b> Last merge ${esc(tWk(t.last_merge ? t.last_merge.t : t.last_merge_t))}.</span></div>` : ''}
     <div class="note" style="margin-top:6px">Updated ${esc(ago(t.at))}.</div>
     ${fold('bl-line', 'Full tracker line', '', `<div class="note">${esc(plain(t.verdict.text))}</div>`, {plain:true})}</div>
-  <div class="grid tiles t3" style="margin-top:var(--s3)">${tiles.join('')}</div>
+  <div class="grid tiles t3" style="margin-top:var(--s3)">${tiles.filter(Boolean).join('')}</div>
   <div class="pn-jump" id="mt-range" role="group" aria-label="How many days to show" style="margin-top:var(--s3);flex-wrap:wrap;overflow:visible">${MT_RANGES.map(r => `<button type="button" class="chip" data-r="${r[0]}" aria-pressed="false" style="min-height:34px;height:auto;padding:4px 14px">${r[1]}</button>`).join('')}<span class="small muted" id="mt-range-note" style="align-self:center;flex:1 1 180px"></span></div>
   <div class="grid cols2" style="margin-top:var(--s2)">
     <div class="card"><h3>Waiting to merge, end of each day and highest of the day</h3><div class="chart" id="mt-u"></div><div class="note"><div id="mt-peaks"></div>Faded = no live count that day (rebuilt from history, an estimate).</div></div>

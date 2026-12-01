@@ -37,7 +37,7 @@
     return fetch(API + path, { method: opts.method || "GET", headers: hd, body: opts.body ? JSON.stringify(opts.body) : undefined })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { j._status = r.status; return j; }); });
   }
-  function isAdminRole(u) { return !!u && (u.role === "owner" || u.role === "admin"); }
+  function isAdminRole(u) { return !!u && (u.role === "owner" || u.role === "admin" || u.role === "team"); }   /* team = read-mostly admin (no money/signups); the API enforces it */
   function initial(u) { var n = (u && (u.display || u.email) || "?").trim(); return (n.charAt(0) || "?").toUpperCase(); }
 
   /* ---------- CSS ---------- */
@@ -168,11 +168,11 @@
     var admin = isAdminRole(user);
     if (!user) { var b = h("button", { class: "tb-sign", type: "button", text: "Sign in", "aria-haspopup": "dialog" }); b.onclick = function () { openModal(); }; acct.appendChild(b); return; }
     var name = user.display || user.email || "Signed in";
-    var ub = h("button", { class: "tb-user" + (admin ? " adm" : ""), type: "button", "aria-haspopup": "menu", "aria-expanded": "false", "aria-label": "Account: " + name + (admin ? ", admin" : "") },
-      [h("span", { class: "tb-av", text: initial(user) }), h("span", { class: "tb-nm", text: name }), admin ? h("span", { class: "tb-badge", text: "Admin" }) : null]);
+    var ub = h("button", { class: "tb-user" + (admin ? " adm" : ""), type: "button", "aria-haspopup": "menu", "aria-expanded": "false", "aria-label": "Account: " + name + (admin ? (user.role === "team" ? ", team" : ", admin") : "") },
+      [h("span", { class: "tb-av", text: initial(user) }), h("span", { class: "tb-nm", text: name }), admin ? h("span", { class: "tb-badge", text: user.role === "team" ? "Team" : "Admin" }) : null]);
     ub.onclick = function (e) { e.stopPropagation(); setMenu(!menuOpen); };
     menu = h("div", { class: "tb-menu", role: "menu" });
-    menu.appendChild(h("div", { class: "tb-who" }, [h("b", { text: name }), h("span", { text: admin ? (user.role === "owner" ? "Owner" : "Admin") + (isDex ? " \u00b7 admin tools unlock here" : "") : "Signed in" })]));
+    menu.appendChild(h("div", { class: "tb-who" }, [h("b", { text: name }), h("span", { text: admin ? (user.role === "owner" ? "Owner" : user.role === "team" ? "Team" : "Admin") + (isDex ? " \u00b7 admin tools unlock here" : "") : "Signed in" })]));
     if (admin) menu.appendChild(h("a", { href: "/admin/", role: "menuitem", text: "Admin console" }));
     if (admin && isDex && window.BKXOwner) {
       var bt = h("button", { type: "button", role: "menuitem", text: "Bokidex admin tools" });

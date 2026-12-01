@@ -71,9 +71,7 @@ footer{color:var(--muted);font-size:13px}
 .stage.lineup + .anim{display:none}
 </style>
 
-<div class="wrap lock" id="lock"><form id="lf"><h1>Boki Model Room</h1><label for="pw">Password</label>
-<input id="pw" type="password" autocomplete="current-password" required><label style="font-size:14px;color:var(--muted)"><input id="rem" type="checkbox"> Remember on this device</label>
-<button type="submit">Open</button><p class="err" id="err"></p><p id="lockasof" style="color:var(--muted);font-size:13px"></p><a href="../" style="color:var(--accent)">Back to the in-game model room</a></form></div>
+<div class="wrap lock" id="lock"><form id="lf" onsubmit="return false"><h1>Boki Model Room</h1><p id="gmsg" style="margin:0;color:var(--muted)">Checking your sign-in…</p><div id="gbtn"></div><p class="err" id="err"></p><p id="lockasof" style="color:var(--muted);font-size:13px"></p><a href="../" style="color:var(--accent)">Back to the in-game model room</a></form></div>
 <div class="wrap" id="app" hidden>
   <header>
     <div class="top"><h1>v95 masters</h1><a href="../">&larr; In-game model room</a></div>
@@ -113,6 +111,7 @@ footer{color:var(--muted);font-size:13px}
   <footer><span id="asof2"></span> <span id="asof"></span> v95 pass. Scored by a Fable judge on: silhouette 25, costume 20, colour 15, hair and loose parts 15, face 10, props and sides 10, clean geometry 5.</footer>
 </div>
 
+<script src="/assets/room-gate.js"></script>
 <script type="module">
 import * as THREE from "three";
 import {GLTFLoader} from "three/addons/loaders/GLTFLoader.js";
@@ -142,16 +141,8 @@ const clock=new THREE.Clock(); const kit=clipKit(THREE,$("ckroot"));
 
 const loader=new GLTFLoader();
 loader.register(p=>{p.textureLoader=new THREE.TextureLoader(p.options.manager);return {name:"img_textures"}});
-// Encrypted data: d/key.json (the room's password wrap, one level up) -> AES-GCM key; every file is iv(12) + ciphertext.
+// Encrypted data: the AES-GCM key comes from the admin auth server after Google sign-in (assets/room-gate.js); every file is iv(12) + ciphertext.
 let KEY=null; const cache=new Map();
-async function deriveKey(pw){const k=await (await fetch("../d/key.json",{cache:"no-store"})).json();
-  const b64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
-  const base=await crypto.subtle.importKey("raw",new TextEncoder().encode(pw),"PBKDF2",false,["deriveBits"]);
-  const d=new Uint8Array(await crypto.subtle.deriveBits({name:"PBKDF2",salt:b64(k.salt),iterations:k.iter,hash:"SHA-256"},base,512));
-  const chk=[...new Uint8Array(await crypto.subtle.digest("SHA-256",d.slice(32)))].map(x=>x.toString(16).padStart(2,"0")).join("");
-  if(chk!==k.check)throw new Error("wrong password");
-  const w=b64(k.wrapped), m=w.map((x,i)=>x^d[i]);
-  return crypto.subtle.importKey("raw",m,{name:"AES-GCM"},false,["decrypt"])}
 // 12-01: model files are gzip-packed before they are encrypted (encrypted bytes do not compress); sniff the 1f 8b magic so old plain files (and the webp images) still open
 async function gunz(buf){const u=new Uint8Array(buf); if(u[0]!==0x1f||u[1]!==0x8b)return buf;
   return new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer()}
@@ -335,12 +326,9 @@ function start(d){rows=d.hunters; $("asof").textContent="Updated "+d.asof+"."+(d
     const n=document.createElement("b");n.textContent=h.name;const s=document.createElement("span");s.className="sc "+cls(h.score);s.textContent=h.score;
     b.append(n,s);b.onclick=()=>pick(i);$("chips").appendChild(b)});
   $("lock").hidden=true; $("app").hidden=false; resize(); if(location.hash==="#lineup")showLineup(false,"true");else if(location.hash==="#heights")showLineup(false,"acc");else pick(0)}
-async function unlock(pw,remember){const pre=fetch("d/manifest.bin",{cache:"no-store"}); pre.catch(()=>{}); // manifest downloads while the key is derived
-  KEY=await deriveKey(pw);
+async function unlock(key){const pre=fetch("d/manifest.bin",{cache:"no-store"}); pre.catch(()=>{});
+  KEY=key;
   const d=JSON.parse(new TextDecoder().decode(await decFetch("d/manifest.bin",true,pre)));
-  try{if(remember)localStorage.setItem("bmr",pw)}catch(e){}
   start(d)}
-$("lf").addEventListener("submit",async e=>{e.preventDefault();const err=$("err");err.textContent="Checking…";
-  try{await unlock($("pw").value,$("rem").checked);err.textContent=""}catch(x){KEY=null;err.textContent=String(x.message||x).includes("password")?"Wrong password.":"Could not load: "+(x.message||x)}});
-(async()=>{let p=null;try{p=localStorage.getItem("bmr")}catch(e){} if(p){try{await unlock(p,false)}catch(e){try{if(String(e.message).includes("password"))localStorage.removeItem("bmr")}catch(_){}}}})();
+RoomGate.start({onKey:unlock});   // Google sign-in: the server hands the key to admin/team sessions only
 </script>

@@ -98,9 +98,7 @@ summary{cursor:pointer;font-weight:700;font-size:14px}
 .tabs a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 </style>
 <style>body{margin:0}[hidden]{display:none!important}</style></head><body>
-<div class="wrap lock" id="lock"><form id="lf"><h1>Boki Model Room</h1><label for="pw">Password</label>
-<input id="pw" type="password" autocomplete="current-password" required><label style="font-size:14px;color:var(--muted)"><input id="rem" type="checkbox"> Remember on this device</label>
-<button type="submit">Open</button><p class="err" id="err"></p><p id="lockasof" style="color:var(--muted);font-size:13px"></p></form></div>
+<div class="wrap lock" id="lock"><form id="lf" onsubmit="return false"><h1>Boki Model Room</h1><p id="gmsg" style="margin:0;color:var(--muted)">Checking your sign-in…</p><div id="gbtn"></div><p class="err" id="err"></p><p id="lockasof" style="color:var(--muted);font-size:13px"></p></form></div>
 <div class="wrap" id="app" hidden>
   <header>
     <h1>Boki Model Room</h1>
@@ -144,6 +142,7 @@ summary{cursor:pointer;font-weight:700;font-size:14px}
   <footer><span id="asof2"></span> <span id="asof"></span> Display names follow the latest renames; file ids in brackets.</footer>
 </div>
 
+<script src="/assets/room-gate.js"></script>
 <script type="module">
 import * as THREE from "three";
 import {GLTFLoader} from "three/addons/loaders/GLTFLoader.js";
@@ -340,14 +339,6 @@ function chip(x,i){const b=document.createElement("button");b.className="chip";b
   b.innerHTML=`<b>${x.kind==="h"?`<span class="dot ${x.s==="new"?"new":""}"></span>`:""}${x.n}</b><span>${x.m} [${x.id}]</span>`;
   b.onclick=()=>window.__show&&window.__show(i,true);chips.push(b);return b}
 let KEY=null;
-async function deriveKey(pw){const k=await (await fetch("d/key.json",{cache:"no-store"})).json();
-  const b64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
-  const base=await crypto.subtle.importKey("raw",new TextEncoder().encode(pw),"PBKDF2",false,["deriveBits"]);
-  const d=new Uint8Array(await crypto.subtle.deriveBits({name:"PBKDF2",salt:b64(k.salt),iterations:k.iter,hash:"SHA-256"},base,512));
-  const chk=[...new Uint8Array(await crypto.subtle.digest("SHA-256",d.slice(32)))].map(x=>x.toString(16).padStart(2,"0")).join("");
-  if(chk!==k.check)throw new Error("wrong password");
-  const w=b64(k.wrapped), m=w.map((x,i)=>x^d[i]);
-  return crypto.subtle.importKey("raw",m,{name:"AES-GCM"},false,["decrypt"])}
 // 12-01: model files are gzip-packed before they are encrypted (encrypted bytes do not compress); sniff the 1f 8b magic so old plain files still open
 async function gunz(buf){const u=new Uint8Array(buf); if(u[0]!==0x1f||u[1]!==0x8b)return buf;
   return new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer()}
@@ -382,14 +373,10 @@ function fromHash(){const h=location.hash.slice(1);if(h==="lineup"){showLineup(f
 
   chips.forEach((c,i)=>{const r=REV[(all[i].kind==="h"?"h_":"b_")+all[i].id];if(r)c.querySelector("b").insertAdjacentHTML("beforeend",`<span class="sc ${cls(r.score)}">${r.score}</span>`)});
   addEventListener("hashchange",fromHash);fromHash()}
-async function unlock(pw,remember){const pre=fetch("d/manifest.bin"); pre.catch(()=>{}); // manifest downloads while the key is derived
-  KEY=await deriveKey(pw);
+async function unlock(key){KEY=key; const pre=fetch("d/manifest.bin");pre.catch(()=>{});
   const man=JSON.parse(new TextDecoder().decode(await decFetch("d/manifest.bin",pre)));
-  try{if(remember)localStorage.setItem("bmr",pw);}catch(e){}
   boot(man)}
-document.getElementById("lf").addEventListener("submit",async e=>{e.preventDefault();const err=document.getElementById("err");err.textContent="Checking…";
-  try{await unlock(document.getElementById("pw").value.trim(),document.getElementById("rem").checked);err.textContent=""}catch(x){const wp=KEY===null&&String(x&&x.message)==="wrong password";KEY=null;err.textContent=wp?"Wrong password.":"Password OK, but the room failed to load: "+(x&&x.message||x)}});
-(async()=>{let p=null;try{p=localStorage.getItem("bmr")}catch(e){} if(p){try{await unlock(p,false)}catch(e){try{localStorage.removeItem("bmr")}catch(_){}}}})();
+RoomGate.start({onKey:unlock});   // Google sign-in: the server hands the key to admin/team sessions only
 window.__roomReady=true;
 </script>
 </body></html>

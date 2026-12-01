@@ -106,9 +106,7 @@ summary{cursor:pointer;font-weight:700;font-size:14px}
 .why{max-width:70ch}
 </style>
 <style>body{margin:0}[hidden]{display:none!important}</style></head><body>
-<div class="wrap lock" id="lock"><form id="lf"><h1>Boki 3D</h1><label for="pw">Password</label>
-<input id="pw" type="password" autocomplete="current-password" required><label style="font-size:14px;color:var(--muted)"><input id="rem" type="checkbox"> Remember on this device</label>
-<button type="submit">Open</button><p class="err" id="err"></p></form></div>
+<div class="wrap lock" id="lock"><form id="lf" onsubmit="return false"><h1>Boki 3D</h1><p id="gmsg" style="margin:0;color:var(--muted)">Checking your sign-in…</p><div id="gbtn"></div><p class="err" id="err"></p></form></div>
 <div class="wrap" id="app" hidden>
   <header>
     <h1>Boki Model Room</h1>
@@ -128,6 +126,7 @@ summary{cursor:pointer;font-weight:700;font-size:14px}
     <p class="sub">The newest candidate model per hunter from the v95 work folders (newest file by time). Candidates, not shipped.</p><div class="tiles" id="cgrid"></div></section>
   <footer id="foot"></footer>
 </div>
+<script src="/assets/room-gate.js"></script>
 <script type="module">
 import * as THREE from "three";
 import {GLTFLoader} from "three/addons/loaders/GLTFLoader.js";
@@ -154,14 +153,6 @@ const draco=new DRACOLoader().setDecoderPath("https://cdn.jsdelivr.net/npm/three
 const loader=new GLTFLoader().setDRACOLoader(draco);
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 let KEY=null;
-async function deriveKey(pw){const k=await (await fetch("../d/key.json",{cache:"no-store"})).json();
-  const b64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
-  const base=await crypto.subtle.importKey("raw",new TextEncoder().encode(pw),"PBKDF2",false,["deriveBits"]);
-  const d=new Uint8Array(await crypto.subtle.deriveBits({name:"PBKDF2",salt:b64(k.salt),iterations:k.iter,hash:"SHA-256"},base,512));
-  const chk=[...new Uint8Array(await crypto.subtle.digest("SHA-256",d.slice(32)))].map(x=>x.toString(16).padStart(2,"0")).join("");
-  if(chk!==k.check)throw new Error("wrong password");
-  const w=b64(k.wrapped), m=w.map((x,i)=>x^d[i]);
-  return crypto.subtle.importKey("raw",m,{name:"AES-GCM"},false,["decrypt"])}
 async function decFetch(path){const r=await fetch(path);if(!r.ok)throw new Error("missing file");const b=new Uint8Array(await r.arrayBuffer());
   return crypto.subtle.decrypt({name:"AES-GCM",iv:b.slice(0,12)},KEY,b.slice(12))}
 // Box of the posed model (skinned meshes need their bones updated first).
@@ -220,12 +211,9 @@ function boot(man){
   $("foot").textContent="Built "+man.asof+". Web copies: about 25k triangles (hunter candidates 40k), 1024 px base-colour texture, no animation or lighting maps.";
   const fromHash=()=>{const i=list.findIndex(x=>x.id===location.hash.slice(1));show(i>=0?i:0,false)};
   addEventListener("hashchange",fromHash);fromHash()}
-async function unlock(pw,remember){KEY=await deriveKey(pw);
+async function unlock(key){KEY=key;
   const man=JSON.parse(new TextDecoder().decode(await decFetch("d/manifest.bin")));
-  try{if(remember)localStorage.setItem("bmr",pw)}catch(e){}
   boot(man)}
-$("lf").addEventListener("submit",async e=>{e.preventDefault();const err=$("err");err.textContent="Checking…";
-  try{await unlock($("pw").value,$("rem").checked);err.textContent=""}catch(x){KEY=null;err.textContent=x.message==="wrong password"?"Wrong password.":"Could not open: "+x.message}});
-(async()=>{let p=null;try{p=localStorage.getItem("bmr")}catch(e){} if(p){try{await unlock(p,false)}catch(e){$("err").textContent=e.message==="wrong password"?"":"Could not open: "+e.message;if(e.message==="wrong password"){try{localStorage.removeItem("bmr")}catch(_){}}}}})();
+RoomGate.start({onKey:unlock});   // Google sign-in: the server hands the key to admin/team sessions only
 </script>
 </body></html>

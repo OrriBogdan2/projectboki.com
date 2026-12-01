@@ -323,7 +323,7 @@
     /* the top bar tells us about sign-in/out; the bundle tells us when the page is ready. Either may come first. */
     document.addEventListener("boki-auth", function (e) {
       var u = e.detail && e.detail.user;
-      if (u && (u.role === "owner" || u.role === "admin")) tryUnlock().then(afterUnlock);
+      if (u && (u.role === "owner" || u.role === "admin" || u.role === "team")) tryUnlock().then(afterUnlock);
       else if (isOn) lock();
     });
     document.addEventListener("bokidex-unlocked", function () { tryUnlock().then(afterUnlock); });

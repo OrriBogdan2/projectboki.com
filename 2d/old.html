@@ -43,12 +43,8 @@ body { font-size: 16px; }
   <p class="lede">Drop an image on a Boki to upload it. Each upload is resized and saved to the website, and shows up in the press kit about a minute later.</p>
 
   <section class="card" id="lock">
-    <h2>Password</h2>
-    <form class="row" id="lf">
-      <input id="pw" type="password" autocomplete="current-password" placeholder="Same as the 3D room" required>
-      <button class="btn btn-solid btn-sm" type="submit">Unlock</button>
-      <label><input id="rem" type="checkbox"> Remember on this device</label>
-    </form>
+    <h2>Sign in</h2>
+    <p id="lmsg">Checking your sign-in…</p>
     <p class="err" id="lerr" hidden></p>
   </section>
 
@@ -76,20 +72,17 @@ const store = { get: (k) => { try { return localStorage.getItem(k) || sessionSto
   set: (k, v, keep) => { try { (keep ? localStorage : sessionStorage).setItem(k, v); } catch (e) {} },
   del: (k) => { try { localStorage.removeItem(k); sessionStorage.removeItem(k); } catch (e) {} } };
 
-/* ---- password: the same key file as /3d, so changing that password changes this one too ---- */
-const b64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
-const hex = (buf) => [...new Uint8Array(buf)].map((x) => x.toString(16).padStart(2, "0")).join("");
-async function check(pw) {
-  const k = await (await fetch("/3d/d/key.json", { cache: "no-store" })).json();
-  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveBits"]);
-  const d = new Uint8Array(await crypto.subtle.deriveBits({ name: "PBKDF2", salt: b64(k.salt), iterations: k.iter, hash: "SHA-256" }, base, 512));
-  return hex(await crypto.subtle.digest("SHA-256", d.slice(32))) === k.check;
+/* ---- gate: the Google admin session (same sign-in as /admin/ and /3d; the room password is retired) ---- */
+async function gate() {
+  store.del("b2d-ok");
+  let role = "";
+  try {
+    const t = localStorage.getItem("boki_admin_token");
+    if (t) { const j = await (await fetch("https://87-99-130-182.sslip.io/api/me", { headers: { Authorization: "Bearer " + t } })).json(); role = (j.user && j.user.role) || ""; }
+  } catch (x) {}
+  if (role === "owner" || role === "admin") return open();
+  $("lmsg").innerHTML = 'Sign in with Google on <a href="/admin/">projectboki.com/admin</a> (owner or admin account), then reload this page.';
 }
-$("lf").addEventListener("submit", async (e) => {
-  e.preventDefault(); $("lerr").hidden = true;
-  try { if (!(await check($("pw").value))) throw 0; store.set("b2d-ok", "1", $("rem").checked); open(); }
-  catch (x) { $("lerr").textContent = "Wrong password."; $("lerr").hidden = false; }
-});
 
 /* ---- GitHub token ---- */
 const token = () => store.get("b2d-token");
@@ -196,7 +189,7 @@ async function open() {
   Object.keys(manifest).filter((id) => !known.some((b) => b.id === id)).forEach((id) => grid.append(slot({ id, name: manifest[id].name || id, isNew: true })));
   grid.append(newSlot());
 }
-if (store.get("b2d-ok")) open();
+gate();
 })();
 </script>
 </body>
