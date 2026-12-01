@@ -267,10 +267,10 @@ function shrinkTextures(root){
     }
   });
 }
-async function loadGlb(file, tries = 3){
+async function loadGlb(file, v, tries = 3){   // v = the file's version tag from the manifest: a changed model is a new URL, an unchanged one comes from the browser cache
   for (let t = 1; ; t++) {
     try {
-      const r = await fetch(API + '/admin/lineup3d-glb?f=' + encodeURIComponent(file), {headers: {Authorization: 'Bearer ' + token}});
+      const r = await fetch(API + '/admin/lineup3d-glb?f=' + encodeURIComponent(file) + (v ? '&v=' + encodeURIComponent(v) : ''), {headers: {Authorization: 'Bearer ' + token}});
       if (!r.ok) throw Object.assign(new Error(file + ': HTTP ' + r.status), {final: r.status < 500});
       return await loader.parseAsync(await r.arrayBuffer(), '');
     } catch(e) {   // a dropped download (big file, slow link) is retried; a 4xx is not
@@ -526,14 +526,31 @@ function wireUi(){
   };
   document.querySelectorAll('[data-view]').forEach(b => b.onclick = () => { touched = true; b.dataset.view === 'game' ? gameView() : frameView(b.dataset.view); });
 }
+// load order: the pairs of the page you are looking at first, then the next pages (the default sort's pair order), so the first screen fills in seconds
+function loadOrder(jobs){
+  const rk = n => (manifest.theirs.find(t => t.name === n) || {}).size_rank ?? 99;
+  const ps = (manifest.pairs || []).slice().sort((a, b) => rk(a[1]) - rk(b[1])), first = (page - 1) * PER_PAGE, w = new Map();
+  ps.forEach((p, i) => p.forEach(n => w.set(n, (i - first + ps.length) % ps.length)));
+  return jobs.map((j, i) => [w.get(j[1].base || j[1].name) ?? 99, i, j]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(x => x[2]);
+}
+// "Models as of": when the game's hunter models in this lineup were taken from main, and when the auto-refresh last looked (EST)
+function modelsAsOf(m){
+  if (!m || !m.commit) return '';
+  const est = iso => new Date(iso).toLocaleString('en-US', {timeZone: 'America/New_York', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false}) + ' EST';
+  const utc = x => x && x.replace(' UTC', 'Z').replace(' ', 'T'), ck = utc(m.checked);
+  const late = ck && Date.now() - new Date(ck) > 3 * 3600e3;
+  return 'Hunter models as of main ' + esc(m.commit.slice(0, 8)) + (m.commit_date ? ' (' + est(m.commit_date) + ')' : '') + '. Auto-refresh checked ' + (ck ? est(ck) : 'never')
+    + (late ? ' — <b style="color:#c0392b">overdue, the refresh may be stuck</b>' : ', every 30 min') + '.';
+}
 async function loadJobs(jobs){
+  jobs = loadOrder(jobs);
   let done = 0, failed = 0, next = 0;
   const st = () => { $('#st').textContent = done + failed < jobs.length ? `loading ${done} / ${jobs.length} models…` : `${done} models` + (failed ? `, ${failed} failed` : '') + ' · ' + (me.display || me.role); };
   st();
   const worker = async () => {
     while (next < jobs.length) {
       const [grp, row] = jobs[next++];
-      try { addModel(row, grp, await loadGlb(row.file)); done++; } catch(e) { failed++; console.warn(e); }
+      try { addModel(row, grp, await loadGlb(row.file, row.v)); done++; } catch(e) { failed++; console.warn(e); }
       st(); layout(); if (!touched) frameView('all');
     }
   };
@@ -550,7 +567,7 @@ async function showApp(){
   initScene(); wireUi(); $('#pend').checked = pending; $('#sort').value = sortKey;
   document.querySelectorAll('[data-mode]').forEach(x => x.setAttribute('aria-pressed', x.dataset.mode === mode));
   $('#vis').textContent = (+manifest.vis_scale).toFixed(3);
-  $('#built').textContent = 'Lineup built ' + manifest.built + '.';
+  $('#built').innerHTML = 'Lineup built ' + esc(manifest.built) + '. ' + modelsAsOf(manifest.models);
   let jobs = [...manifest.ours.map(r => ['o', r]), ...manifest.theirs.map(r => ['r', r])];
   if (SHEET) {   // a sheet only needs its own page's pairs: load those, not all 38 models
     const rk = n => (manifest.theirs.find(t => t.name === n) || {}).size_rank ?? 99;
