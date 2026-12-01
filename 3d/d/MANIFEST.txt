@@ -1,7 +1,7 @@
 # Model Room source manifest (not secret). Stale check: build3d.py WORK --check
 ref origin/main
-commit 0631a1d82abf17cb9e6d9019f8eb33dcfeee0ae9
-built 2026-12-01T10:51Z
+commit 878d33ff73469957b6af32a7f2996895659eac56
+built 2026-12-01T11:01Z
 h_vex bf837800a3419a7a358a164085143f20d370f24d art/wardens/vex/vex_meshy.glb ba433db56a0e 2026-11-29
 h_breaker bcfdb0558a5965b48f95447f67a9c6d6c80e3b3f art/wardens/breaker/breaker.glb 7acaed12d1cd 2026-11-18
 h_claire 6aa5bc94811a8162affef52ef3d00a052a7c336b art/wardens/claire/claire_meshy.glb 91d02047bec4 2026-11-26
@@ -25,8 +25,8 @@ h_hem 424da0ba7eb80d81cf2fc1bf22cbf635f74d95cc art/wardens/hem/hem_meshy.glb 3b4
 c_hem_0 08eddbc4205a07259c56e28b45bbda9757f8a6a7 art/wardens/hem/hem_clips.glb clips=16
 h_ostra 465fcdcc34c4fa47afad5423894562a21cc8dd61 art/wardens/ostra/ostra_meshy.glb c2b505408131 2026-12-01
 c_ostra_0 3fd8f7c8138e84e31fd133522d25bf0186f27dfa art/wardens/ostra/ostra_clips.glb clips=6
-h_gil 235d1c63bfcb5354816446b8ec5cb789a9a78847 art/wardens/gil/gil_meshy.glb 9ea09465a616 2026-11-22
-c_gil_0 4f46243849b93dac4db2ea85dc744f4def8a76b5 art/wardens/gil/gil_clips.glb clips=6
+h_gil 32f7cdf00ec0f1789ab54ebabaf989a605a2c1bd art/wardens/gil/gil_meshy.glb 11cf891daf1d 2026-12-01
+c_gil_0 3dd32b68b452dc6791e9e64cf1c013f216a6839c art/wardens/gil/gil_clips.glb clips=6
 b_cindle bbfab1bae15962eeae323420364baa82ab350531 art/kin/cindle/cindle.glb 2704b01fe598 2026-11-18
 b_vespox c5eabc4c55544537533817d59f26eed6dd6cdd0e art/kin/vespox/vespox.glb 685f40d2c1fa 2026-11-18
 b_puddlet 9783026076642cda4126074934eac5f165314865 art/kin/puddlet/puddlet.glb 80f5f5e4d13d 2026-11-23
@@ -115,7 +115,7 @@ b_duskapi 46c1736e5f60811bdd787fea8aa914de1909d25a art/kin/duskapi/duskapi.glb 0
 b_orchisloth 52b3fe1fc784939321ef02c674d0d09fcf7325cd art/kin/orchisloth/orchisloth.glb 084e6df4c0c1 2026-11-18
 b_umbrathere 4a80781651c3651e57d452721c4055811d75788e art/kin/umbrathere/umbrathere.glb 876901d401fd 2026-11-19
 b_caecilith c5c39ca8478e56a3fc1047bfe23721f9398a91fb art/kin/caecilith/caecilith.glb 52ad55e3aa2e 2026-11-24
-spec_warden_native.json 8fd26acfcf2fff3a7d2b9a009ad2ed5956d15b02 content/rules/warden_native.json
+spec_warden_native.json 5ccdbb5d3481a0acd91b9a64530af187cd9e6499 content/rules/warden_native.json
 spec_breaker.json 2ad8f4c728054340c8408d2c96e6ff267eb27fbe content/rules/warden_anim/breaker.json
 spec_pip.json e7b6d2f172840974330dac75f9fd90fcfc6b6ac2 content/rules/warden_anim/pip.json
 clips_vex 9 slots=9/18 moves=0
@@ -130,4 +130,4 @@ clips_pip 12 slots=12/18 moves=0
 clips_sable 12 slots=12/18 moves=0
 clips_hem 22 slots=12/18 moves=12
 clips_ostra 12 slots=12/18 moves=0
-clips_gil 13 slots=12/18 moves=3
+clips_gil 14 slots=12/18 moves=3
