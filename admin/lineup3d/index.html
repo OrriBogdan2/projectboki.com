@@ -13,17 +13,21 @@
    this file holds no private data. Same look as the Model Room (/3d/v95). */
 :root{
   --bg:#14121c; --panel:#1d1a29; --line:#332e47; --fg:#ece8f6; --muted:#9d96b8;
-  --accent:#ffb347; --ref:#6fd3ff; --good:#3fbf7f; --low:#e8585c; --stage1:#2a2540; --stage2:#100e17;
+  --accent:#ffb347; --ref:#6fd3ff; --rev:#e07bff; --good:#3fbf7f; --low:#e8585c; --stage1:#2a2540; --stage2:#100e17;
   --display:"Bricolage Grotesque","Trebuchet MS",system-ui,sans-serif;
   --body:"Atkinson Hyperlegible",system-ui,sans-serif; color-scheme:dark}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.45}
 .hide{display:none!important}
+#revbar{flex:1 1 100%;margin:0;padding:6px 12px;border:1px solid var(--rev);border-radius:8px;background:#2a1636;color:#f0c8ff;font-size:13px;font-weight:700}
+body.sheet #revbar{display:none}
 #app{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 35%,var(--stage1),var(--stage2))}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
 #labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .lbl{position:absolute;left:0;top:0;text-align:center;font-size:12px;line-height:1.15;white-space:nowrap;text-shadow:0 0 4px #000,0 0 2px #000;will-change:transform}
 .lbl b{display:block;font-family:var(--display);font-weight:800;font-size:13px}
-.lbl.o b{color:var(--accent)} .lbl.r b{color:var(--ref)}
+.lbl.o b{color:var(--accent)} .lbl.r b{color:var(--ref)} .lbl.v b{color:var(--rev)}
+.lbl i.rv{display:block;font-style:normal;font-size:11px;font-weight:700;letter-spacing:.04em;color:var(--rev)}
+.big .lbl i.rv{font-size:17px}
 .lbl span{display:block;font-variant-numeric:tabular-nums}
 .lbl .w{color:var(--muted)}
 .lbl.sel b{text-decoration:underline}
@@ -31,6 +35,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:
 /* pairs view: ruler + ticks are SVG layers (behind / in front of the canvas), labels sit under the feet and are big enough to read in a screenshot */
 .ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:hidden}
 #ovb{z-index:0} #cv{z-index:1} #ovf{z-index:2} #labels{z-index:3}
+.bar,#info,.note{z-index:4}   /* toolbar + panels must sit above the canvas/overlay layers or they cannot be clicked */
 .big .lbl{font-size:21px;line-height:1.12;text-shadow:0 0 6px #000,0 0 3px #000}
 .big .lbl b{font-size:30px;margin-bottom:1px}
 .big .lbl em{display:block;font-style:normal;font-family:var(--display);font-weight:800;font-size:36px;line-height:1.05;color:#fff}
@@ -94,6 +99,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:
     </div>
     <label>Sort <select id="sort"><option value="game">by on-screen size in a match</option><option value="head">by body height</option><option value="all">by tallest point</option><option value="name">by name</option></select></label>
     <div class="grp" id="pager" role="group" aria-label="Pairs page"><button id="pg-prev" aria-label="Previous page">‹</button><span id="pg-n"></span><button id="pg-next" aria-label="Next page">›</button></div>
+    <label id="rev-lbl" class="hide" title="Draft model PRs not on main yet (the PR number is on each label). Shown apart from the live models, never mixed in."><input type="checkbox" id="rev"> In review (draft PRs)</label>
     <label title="ext/hunter-size-onscreen-1127: Hunter.VIS_SCALE = 1.12 x match_k per hunter"><input type="checkbox" id="pend"> Pending sizes</label>
     <div class="grp" role="group" aria-label="Camera">
       <button data-view="fit">Fit all</button>
@@ -101,8 +107,9 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:
       <button data-view="ref">Reference</button>
       <button data-view="game" aria-pressed="false">Game camera</button>
     </div>
-    <span class="key"><span><i style="background:var(--accent)"></i>ours</span><span><i style="background:var(--ref)"></i>reference</span></span>
+    <span class="key"><span id="key-live"><i style="background:var(--accent)"></i>ours</span><span><i style="background:var(--ref)"></i>reference</span><span id="key-rev" class="hide"><i style="background:var(--rev)"></i>in review</span></span>
     <span class="st" id="st">loading…</span>
+  <div id="revbar" class="hide">IN REVIEW · draft model PRs, not in the game yet. The live models are hidden while this is on; untick to go back to them.</div>
   </div>
   <p class="note" id="note">Our world body_scale is 1.16 (our base hunter 2.04 m vs the reference 1.76 m, decision 0061). Reference models in their standing idle pose, one facing for everyone.</p>
   <details id="info">
@@ -111,6 +118,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:
     <p><b>Reference:</b> true height in metres, in the standing idle pose, all turned to face the camera, no scaling (the reference mesh is drawn at 1.00 in its game).</p>
     <p><b>Body height</b> = the crown of the head, feet on the floor: no hats, ears, horns, weapons or props. <b>Tallest point</b> = the highest point of the whole model, shown as a second number. Pairs are ordered by the reference's size on screen in a match (biggest first), which is what a player sees; crown height alone can order two hunters differently.</p>
     <p>Our world body_scale is 1.16 (our base hunter 2.04 m vs the reference 1.76 m, decision 0061).</p>
+    <p><b>In review</b> (purple, off by default) swaps the live models for the draft-model PRs that are not on main yet, each labelled with its PR number. They are exported the same way as the live ones, from a scratch merge of those PRs, and are never drawn together with the live set.</p>
     <p>Ruler lines every 0.25 m (brighter every 0.5 m and 1 m). Drag to orbit, scroll or pinch to zoom, right-drag to pan. Click a hunter for its numbers, double-click to fly to it.</p>
     <div id="sel"></div>
     <p id="built" style="font-size:12px"></p>
@@ -169,7 +177,8 @@ async function onGoogle(resp){
 // ------------------------------------------------------------------ scene
 const PHONE = () => innerWidth < 720;
 const MAX_TEX = PHONE() ? 512 : 1024;   // the lineup is seen from metres away: smaller textures keep 38 models in GPU memory
-const C_OURS = 0xffb347, C_REF = 0x6fd3ff;
+const C_OURS = 0xffb347, C_REF = 0x6fd3ff, C_REV = 0xe07bff;
+let review = false, reviewLoaded = false;   // 'In review' toggle: draft-PR models, group 'v', off by default
 const RULER_TOP = 4, GAP = 0.32, PAIR_GAP = 1.4, GROUP_GAP = 3;
 const ORTHO_FOV = 4;   // pairs view: a long lens from far away reads as a flat front elevation, so heights compare at any depth
 const GAME = {pitch: 66, dist: 23, fov: 32, focusY: 1.0};   // content/rules/camera.json "default" style (match camera)
@@ -278,9 +287,9 @@ function addModel(row, grp, gltf){
   const box = new THREE.Box3().setFromObject(inner), c = box.getCenter(new THREE.Vector3());
   inner.position.x -= c.x; inner.position.z -= c.z;   // centred on its slot; the feet stay at y = 0
   const w = Math.max(box.max.x - box.min.x, 0.5), d = Math.max(box.max.z - c.z, c.z - box.min.z);
-  const m = {grp, row, g, w, d, top: box.max.y, bottom: box.min.y, name: row.name, head: row.crown_h ?? row.head_h, all: row.top_h ?? row.all_h, rank: rankOf(row, grp), k: grp === 'o' ? row.pending_k : 1};
+  const m = {grp, row, g, w, d, top: box.max.y, bottom: box.min.y, name: row.name, head: row.crown_h ?? row.head_h, all: row.top_h ?? row.all_h, rank: rankOf(row, grp), k: grp !== 'r' ? row.pending_k : 1};
   // head (solid) and with-weapon (faint) ticks just outside the model's sides: exact heights, nothing pierces the model
-  const col = grp === 'o' ? C_OURS : C_REF, t = 0.22, tk = new THREE.Group(), ticks = (y, op) => {
+  const col = grp === 'o' ? C_OURS : grp === 'v' ? C_REV : C_REF, t = 0.22, tk = new THREE.Group(), ticks = (y, op) => {
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.Float32BufferAttribute([-w/2 - t, y, 0, -w/2 - 0.03, y, 0, w/2 + 0.03, y, 0, w/2 + t, y, 0], 3));
     const l = new THREE.LineSegments(geo, new THREE.LineBasicMaterial({color: col, transparent: op < 1, opacity: op})); tk.add(l);
@@ -288,22 +297,25 @@ function addModel(row, grp, gltf){
   ticks(m.head, 1); if (m.all - m.head > TALL_MIN) ticks(m.all, 0.45);
   g.add(tk); m.tk = tk;   // 3D ticks for the free-camera views; the pairs view draws its own crisp ones in SVG
   g.traverse(o => { o.userData.model = m; });
-  const el = document.createElement('div'); el.className = 'lbl ' + (grp === 'o' ? 'o' : 'r'); m.el = el; $('#labels').appendChild(el);
+  const el = document.createElement('div'); el.className = 'lbl ' + grp; m.el = el; $('#labels').appendChild(el);
   models.push(m); return m;
 }
 const TALL_MIN = 0.05;   // a second number only when the tallest point clears the crown by this much (metres)
-const scaleOf = m => (pending && m.grp === 'o') ? m.k : 1;
+// the 'ours' side of the page: the live models, or (toggle on) the draft-PR models instead -- the two sets are never on screen together
+const liveGrp = () => review ? 'v' : 'o';
+const scaleOf = m => (pending && m.grp !== 'r') ? m.k : 1;
 // size rank in a match (1 = biggest on screen): a reference hunter has its own, ours takes its kit match's
 function rankOf(row, grp){
   if (grp === 'r') return row.size_rank ?? 99;
-  const pr = (manifest.pairs || []).find(p => p[0] === row.name), r = pr && manifest.theirs.find(t => t.name === pr[1]);
+  const pr = (manifest.pairs || []).find(p => p[0] === (row.base || row.name)), r = pr && manifest.theirs.find(t => t.name === pr[1]);
   return r ? (r.size_rank ?? 99) : 99;
 }
+const rvTag = m => m.grp === 'v' ? `<i class="rv">IN REVIEW #${esc(m.row.pr)}</i>` : '';
 function labelHtml(m){
   const s = scaleOf(m), h = (m.head * s).toFixed(2), a = (m.all * s).toFixed(2), tall = m.all - m.head > TALL_MIN;
-  if (overlayOn()) return `<b>${esc(m.name)}</b><em>${h} m</em>` + (tall ? `<span class="w">tallest ${a} m</span>` : '')
+  if (overlayOn()) return `<b>${esc(m.name)}</b>${rvTag(m)}<em>${h} m</em>` + (tall ? `<span class="w">tallest ${a} m</span>` : '')
     + (m.grp === 'r' && m.row.size_rank ? `<span class="rk">size #${m.row.size_rank} of ${manifest.theirs.length}</span>` : '');
-  return `<b>${esc(m.name)}</b><span>${h} m</span>` + (tall ? `<span class="w">${a} m tallest</span>` : '');
+  return `<b>${esc(m.name)}</b>${rvTag(m)}<span>${h} m</span>` + (tall ? `<span class="w">${a} m tallest</span>` : '');
 }
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'})[c]);
 
@@ -313,19 +325,20 @@ function sorted(list){
   return list.slice().sort((a, b) => sortKey === 'name' ? a.name.localeCompare(b.name) : (v(a) - v(b)) || a.name.localeCompare(b.name));
 }
 function layout(){
-  const ours = models.filter(m => m.grp === 'o'), refs = models.filter(m => m.grp === 'r');
+  const ours = models.filter(m => m.grp === liveGrp()), refs = models.filter(m => m.grp === 'r');
   let order = [];   // [model, gap before]
   if (mode === 'split') {
     sorted(ours).forEach((m, i) => order.push([m, i ? GAP : 0]));
     sorted(refs).forEach((m, i) => order.push([m, i ? GAP : (ours.length ? GROUP_GAP : 0)]));
   } else if (mode === 'mixed') {
-    sorted(models).forEach((m, i) => order.push([m, i ? GAP : 0]));
+    sorted(models.filter(m => m.grp !== (review ? 'o' : 'v'))).forEach((m, i) => order.push([m, i ? GAP : 0]));
   } else {
     const byName = Object.fromEntries(refs.map(m => [m.name, m]));
-    const pairs = (manifest.pairs || []).map(([o, r]) => [ours.find(m => m.name === o), byName[r]]).filter(p => p[0] || p[1]);
+    const pairs = (manifest.pairs || []).map(([o, r]) => [ours.find(m => (m.row.base || m.name) === o), byName[r]]).filter(p => review ? p[0] : (p[0] || p[1]));   // in review, only references that have a draft twin
+    if (review) for (const m of ours) if (!pairs.some(p => p[0] === m)) pairs.push([m, undefined]);   // a draft model with no reference twin still gets a slot
     const pk = p => sortKey === 'game' ? ((p[1] || p[0]).rank) : p[0] ? p[0][sortKey] * scaleOf(p[0]) : 0;
     pairs.sort((a, b) => sortKey === 'name' ? (a[0] || a[1]).name.localeCompare((b[0] || b[1]).name) : pk(a) - pk(b));
-    pages = Math.max(1, Math.ceil((manifest.pairs || []).length / PER_PAGE)); page = Math.min(Math.max(page, 1), pages);
+    pages = Math.max(1, Math.ceil(pairs.length / PER_PAGE)); page = Math.min(Math.max(page, 1), pages);
     (SHEET ? pairs : pairs.slice((page - 1) * PER_PAGE, page * PER_PAGE)).forEach((p, i) => p.filter(Boolean).forEach((m, j) => order.push([m, j ? 0.12 : (i ? PAIR_GAP : 0)])));
   }
   const shown = new Set(order.map(o => o[0]));
@@ -334,6 +347,7 @@ function layout(){
   for (const [m, gap] of order) { const w = Math.max(m.w * scaleOf(m), slotMin); if (gap >= GROUP_GAP) posts.push(x + gap / 2); x += gap + w / 2; xs.push(x); x += w / 2; }
   const off = x / 2;
   order.forEach(([m], i) => { m.g.position.set(xs[i] - off, 0, 0); m.g.scale.setScalar(scaleOf(m)); });
+  document.body.classList.toggle('rev-on', review); $('#key-rev').classList.toggle('hide', !review); $('#key-live').classList.toggle('hide', review);
   for (const m of models) { m.g.visible = shown.has(m); m.el.style.display = shown.has(m) ? '' : 'none'; m.el.innerHTML = labelHtml(m); m.wd = 0; m.x = m.g.position.x; }
   document.body.classList.toggle('pairs-on', overlayOn()); $('#labels').classList.toggle('big', overlayOn());
   for (const m of models) m.tk.visible = !overlayOn();
@@ -359,7 +373,7 @@ function setGame(on){
 const reserve = () => SHEET ? 205 : PHONE() ? 130 : 160, topPad = () => SHEET ? 70 : 64;
 function frameOverlay(which){
   setGame(false);
-  const e = extent(which === 'ours' ? models.filter(m => m.grp === 'o') : which === 'ref' ? models.filter(m => m.grp === 'r') : models);
+  const e = extent(which === 'ours' ? models.filter(m => m.grp === liveGrp()) : which === 'ref' ? models.filter(m => m.grp === 'r') : models);
   if (!e) return;
   const W = innerWidth, H = innerHeight, R = reserve(), padX = 0.55;
   const sc = Math.min(W / (e.x1 - e.x0 + 2 * padX), (H - R - topPad()) / (e.top + 0.12));   // px per metre
@@ -369,7 +383,7 @@ function frameOverlay(which){
 function frameView(which){
   if (overlayOn()) return frameOverlay(which);
   setGame(false);
-  const e = extent(which === 'ours' ? models.filter(m => m.grp === 'o') : which === 'ref' ? models.filter(m => m.grp === 'r') : models);
+  const e = extent(which === 'ours' ? models.filter(m => m.grp === liveGrp()) : which === 'ref' ? models.filter(m => m.grp === 'r') : models);
   if (!e) return;
   const cx = (e.x0 + e.x1) / 2, halfW = (e.x1 - e.x0) / 2 + 0.8, halfH = Math.max(e.top, 2.5) / 2 + 0.6;
   const tv = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
@@ -407,23 +421,24 @@ function showSel(m){
   if (selected) selected.el.classList.remove('sel');
   selected = m; m.el.classList.add('sel'); $('#info').open = true;
   const r = m.row, f = v => v == null ? '–' : (+v).toFixed(2) + ' m', rows = [];
-  if (m.grp === 'o') {
+  if (m.grp !== 'r') {
+    if (m.grp === 'v') rows.push(['Status', 'IN REVIEW · draft PR #' + esc(r.pr) + ' (not on main)']);
     rows.push(['Body height (main)', f(m.head)], ['Tallest point (main)', f(m.all)],
       ['Body height (pending sizes)', f(m.head * r.pending_k)], ['Tallest point (pending)', f(m.all * r.pending_k)],
       ['Pending / main', '× ' + r.pending_k.toFixed(3)], ['Model', esc(r.src)], ['Triangles', r.tris.toLocaleString()]);
   } else {
     rows.push(['Body height (idle)', f(m.head)], ['Tallest point (idle)', f(m.all)], ['Size on screen, rank', r.size_rank ? '#' + r.size_rank + ' of ' + manifest.theirs.length : '–'], ['Triangles', (r.tris || 0).toLocaleString()]);
   }
-  const pr = (manifest.pairs || []).find(p => p[0] === m.name || p[1] === m.name);
-  if (pr) rows.push(['Pair', esc(m.grp === 'o' ? pr[1] : pr[0])]);
+  const pr = (manifest.pairs || []).find(p => p[0] === (r.base || m.name) || p[1] === m.name);
+  if (pr) rows.push(['Pair', esc(m.grp !== 'r' ? pr[1] : pr[0])]);
   rows.push(['Measured box top', f(m.top * scaleOf(m))]);
-  $('#sel').innerHTML = `<h2 style="color:${m.grp === 'o' ? 'var(--accent)' : 'var(--ref)'}">${esc(m.name)}</h2><table>${rows.map(([a, b]) => `<tr><td>${a}</td><td>${b}</td></tr>`).join('')}</table>`;
+  $('#sel').innerHTML = `<h2 style="color:${m.grp === 'o' ? 'var(--accent)' : m.grp === 'v' ? 'var(--rev)' : 'var(--ref)'}">${esc(m.name)}</h2><table>${rows.map(([a, b]) => `<tr><td>${a}</td><td>${b}</td></tr>`).join('')}</table>`;
 }
 
 // ------------------------------------------------------------------ labels (HTML, projected every frame; up to three rows so neighbours don't collide)
 const v3 = new THREE.Vector3();
 const SVGNS = 'http://www.w3.org/2000/svg';
-const col = m => m.grp === 'o' ? '#ffb347' : '#6fd3ff';
+const col = m => m.grp === 'o' ? '#ffb347' : m.grp === 'v' ? '#e07bff' : '#6fd3ff';
 function drawOverlay(){
   const w = innerWidth, h = innerHeight, P = (x, y) => { v3.set(x, y, 0).project(camera); return [(v3.x + 1) / 2 * w, (1 - v3.y) / 2 * h]; };
   const y0 = P(0, 0)[1], sc = y0 - P(0, 1)[1], fs = SHEET ? 22 : 15;
@@ -439,7 +454,7 @@ function drawOverlay(){
   $('#ovb').innerHTML = b;
   let f = '';
   const tick = (m, y, dash, label) => {
-    const s = scaleOf(m), [xa, ya] = P(m.x - m.w * s / 2 - 0.1, y), [xb] = P(m.x + m.w * s / 2 + 0.1, y), c = col(m), left = m.grp === 'o';
+    const s = scaleOf(m), [xa, ya] = P(m.x - m.w * s / 2 - 0.1, y), [xb] = P(m.x + m.w * s / 2 + 0.1, y), c = col(m), left = m.grp !== 'r';
     f += `<line x1="${xa}" x2="${xb}" y1="${ya}" y2="${ya}" stroke="${c}" stroke-width="${dash ? 2 : 4}"${dash ? ' stroke-dasharray="9 6"' : ''}/>`;
     f += `<text x="${left ? xa - 8 : xb + 8}" y="${ya + 6}" text-anchor="${left ? 'end' : 'start'}" font-size="${dash ? fs : fs + 4}" font-weight="800" fill="${c}" stroke="#14121c" stroke-width="4" paint-order="stroke" font-family="Bricolage Grotesque,system-ui,sans-serif">${label}</text>`;
   };
@@ -504,7 +519,25 @@ function wireUi(){
   $('#pg-prev').onclick = () => { page = page <= 1 ? pages : page - 1; layout(); frameView('all'); };
   $('#pg-next').onclick = () => { page = page >= pages ? 1 : page + 1; layout(); frameView('all'); };
   $('#pend').onchange = e => { pending = e.target.checked; layout(); };
+  $('#rev').onchange = async e => {   // draft-PR models: loaded only when first asked for, shown instead of (never beside) the live set
+    review = e.target.checked;
+    if (review && !reviewLoaded) { reviewLoaded = true; await loadJobs((manifest.review || []).map(r => ['v', r])); }
+    $('#revbar').classList.toggle('hide', !review); layout(); frameView('all');
+  };
   document.querySelectorAll('[data-view]').forEach(b => b.onclick = () => { touched = true; b.dataset.view === 'game' ? gameView() : frameView(b.dataset.view); });
+}
+async function loadJobs(jobs){
+  let done = 0, failed = 0, next = 0;
+  const st = () => { $('#st').textContent = done + failed < jobs.length ? `loading ${done} / ${jobs.length} models…` : `${done} models` + (failed ? `, ${failed} failed` : '') + ' · ' + (me.display || me.role); };
+  st();
+  const worker = async () => {
+    while (next < jobs.length) {
+      const [grp, row] = jobs[next++];
+      try { addModel(row, grp, await loadGlb(row.file)); done++; } catch(e) { failed++; console.warn(e); }
+      st(); layout(); if (!touched) frameView('all');
+    }
+  };
+  await Promise.all([worker(), worker(), worker(), worker()]);
 }
 async function showApp(){
   $('#signin').classList.add('hide'); $('#app').classList.remove('hide');
@@ -524,24 +557,16 @@ async function showApp(){
     const ps = (manifest.pairs || []).slice().sort((a, b) => rk(a[1]) - rk(b[1])).slice((SHEET - 1) * PER_PAGE, SHEET * PER_PAGE), want = new Set(ps.flat());
     page = SHEET; jobs = jobs.filter(([, r]) => want.has(r.name));
   }
-  let done = 0, failed = 0, next = 0;
-  const st = () => { $('#st').textContent = done + failed < jobs.length ? `loading ${done} / ${jobs.length} models…` : `${done} models` + (failed ? `, ${failed} failed` : '') + ' · ' + (me.display || me.role); };
-  st();
-  const worker = async () => {
-    while (next < jobs.length) {
-      const [grp, row] = jobs[next++];
-      try { addModel(row, grp, await loadGlb(row.file)); done++; } catch(e) { failed++; console.warn(e); }
-      st(); layout(); if (!touched) frameView('all');
-    }
-  };
-  await Promise.all([worker(), worker(), worker(), worker()]);
+  await loadJobs(jobs);
+  $('#rev-lbl').classList.toggle('hide', !(manifest.review || []).length || !!SHEET);
+  if (Q.get('review') === '1' && (manifest.review || []).length && !SHEET) { $('#rev').checked = true; review = reviewLoaded = true; await loadJobs(manifest.review.map(r => ['v', r])); $('#revbar').classList.remove('hide'); }
   layout(); if (!touched) { Q.get('view') === 'game' ? gameView(0) : frameView(Q.get('view') || 'all'); }
   document.fonts && await document.fonts.ready; redraw();
   window.__lineupReady = true;
 }
 // read-only hook for the screenshot check: per model, where it stands and how tall its box is
 window.__lineup = () => models.map(m => ({grp: m.grp, name: m.name, x: +m.x.toFixed(3), visible: m.g.visible, head: m.head, all: m.all,
-  scale: scaleOf(m), top: +(new THREE.Box3().setFromObject(m.g.children[0], true).max.y).toFixed(3), bottom: +m.bottom.toFixed(3)}));
+  review, scale: scaleOf(m), top: +(new THREE.Box3().setFromObject(m.g.children[0], true).max.y).toFixed(3), bottom: +m.bottom.toFixed(3)}));
 boot();
 </script>
 </body>
