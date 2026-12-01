@@ -760,7 +760,7 @@ VIEWS.home = (o, el) => {
   const tiles = [
     stat({href:'#alerts', label:'Fleet health', value: esc({good:'All good',warning:'Watch',serious:'Attention',critical:'Critical'}[lvl]||lvl), v:hv,
       word: h.alerts ? `${h.alerts} open` : 'Clear', line: (lvl!=='good' && h.top && h.top[0]) ? `<span class="clamp3">${esc(plain(h.top[0]))}</span>` : 'No open problems',
-      sub: h.alerts ? (h.need_action ? `<b class="vc v-bad">${h.need_action} need action from you</b>` : 'None need action from you') : ''}),
+      sub: ny.length ? `<b class="vc v-bad">${ny.length} need${ny.length>1?'':'s'} you</b>${h.need_action ? ` · ${h.need_action} serious, coordinator on it` : ''}` : (h.need_action ? `${h.need_action} serious, coordinator on it · none need you` : 'None need you')}),
     mgp ? stat({href:'#backlog', label:'Waiting to merge', value: mgp.today, unit:'finished branches', v:tr, word: {good:'Shrinking',bad:'Growing',watch:'Flat'}[tr],
       line: `${mgp.change_day!=null?`${mgp.change_day>0?'+':''}${Math.round(mgp.change_day)} a day`:''}${mgp.days_to_zero!=null?` · clear in ~${Math.round(mgp.days_to_zero)} days`:''}`,
       extra: series.length ? `<div class="sparkrow">${sparkline(series, 'var(--line2)', 120, 26)}<span>${series.length} days: ${series[0]} → ${series[series.length-1]}</span></div>` : '',
