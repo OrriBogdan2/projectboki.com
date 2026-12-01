@@ -1,7 +1,7 @@
 # Model Room source manifest (not secret). Stale check: build3d.py WORK --check
 ref origin/main
-commit 645f8a6bd2f373b103ff0dd681e78a7d492dec6b
-built 2026-12-01T20:01Z
+commit bac976fd70f14757f418785ff7b876db3bdab62f
+built 2026-12-01T21:31Z
 h_vex bf837800a3419a7a358a164085143f20d370f24d art/wardens/vex/vex_meshy.glb ba433db56a0e 2026-11-29
 h_breaker b96d7ec42dcfbd2b53d45cb43678c8db097fce47 art/wardens/breaker/breaker_meshy.glb ee4f8b2038bc 2026-12-01
 c_breaker_0 c10d94468b28caae73afbb53abbc92f8946ce8af art/wardens/breaker/breaker_clips.glb clips=6
@@ -40,9 +40,9 @@ b_wisplet ed225aadcf48be948ae1fc30a4d043a6b5fb9d50 art/kin/wisplet/wisplet.glb 4
 b_eclipsowl d694bf6b5a8739d23989d2617c0753e1237ae1c3 art/kin/eclipsowl/eclipsowl.glb 685f40d2c1fa 2026-11-18
 b_zapple 1c2d8f8a8e59087e27c12bd10056fddff2134a0f art/kin/zapple/zapple.glb 0dd0e57fb159 2026-11-18
 b_howlop d8b4ad649ad943e358e9e3cb5747e1abfe011246 art/kin/howlop/howlop.glb 24dd90a75df3 2026-11-29
-b_basaltoad a53758242648582a63667922b80e4aa1e4413bde art/kin/basaltoad/basaltoad.glb 685f40d2c1fa 2026-11-18
+b_basaltoad e088e833e09d5d808b5238a1846b6576241d0a8f art/kin/basaltoad/basaltoad.glb 2f96ddb57c34 2026-11-28
 b_seamwyrm cd2aa665d56ca36796d6ec803aed132af6db0ca3 art/kin/seamwyrm/seamwyrm.glb 182d29dce2af 2026-11-29
-b_anchorhorn fb932c7d892dcf0d6ff90bdeb9644e7eb890edca art/kin/anchorhorn/anchorhorn.glb 685f40d2c1fa 2026-11-18
+b_anchorhorn 9ff2b2b0744dfb6129a572314ddb76535dd92403 art/kin/anchorhorn/anchorhorn.glb 2f96ddb57c34 2026-11-28
 b_floenatee 39ed638e74bd2c01fa3e2ed02ebd94effc913d92 art/kin/floenatee/floenatee.glb ba98a780fb15 2026-11-20
 b_glaciatee a730a93b1dd1be4152544730a7175e516d3ca4a6 art/kin/glaciatee/glaciatee.glb c15b87180319 2026-11-28
 b_gibbelle 038c358c8010df8651492d60add9c04a0978acb0 art/kin/gibbelle/gibbelle.glb c15b87180319 2026-11-28
@@ -60,7 +60,7 @@ b_crofthollow 58c9cd840496afd2f813d4f03462a66ad671741d art/kin/crofthollow/croft
 b_hoarheron 43faff1eae719461efe5c46d438322d13f0ffa94 art/kin/hoarheron/hoarheron.glb 269c641fb7c7 2026-11-13
 b_lanceron 8f0a12225ef9978638fdf6fcc4c1714b114bf21d art/kin/lanceron/lanceron.glb 24dd90a75df3 2026-11-29
 b_kestrike b79ddb56fe2837ee51e43adaded33aa687cae8b8 art/kin/kestrike/kestrike.glb 966076c36765 2026-11-18
-b_arcestrel ced8e3cbaa99cc4a19ff83dcb4921ec9803648bf art/kin/arcestrel/arcestrel.glb 685f40d2c1fa 2026-11-18
+b_arcestrel eafbcaa749beda43f22dfae4632f31813b2b6aa0 art/kin/arcestrel/arcestrel.glb 2f96ddb57c34 2026-11-28
 b_kilnbadger 0360446b4f8da651b49bc5d5b9b64a7818ae90a2 art/kin/kilnbadger/kilnbadger.glb a40086da6f37 2026-11-22
 b_forgebrock a8a8d12ca5b87e566df0dfc0d0fd74cd0a99b135 art/kin/forgebrock/forgebrock.glb 685f40d2c1fa 2026-11-18
 b_kindlewren 12ef604ff9d3096ffeaa809771576b0c3339e0ff art/kin/kindlewren/kindlewren.glb 476011edaee5 2026-11-17
@@ -93,7 +93,7 @@ b_rimefang df3a7a66f9eedf5a123b80563053ae5b9e0949c3 art/kin/rimefang/rimefang.gl
 b_scaldamus aba6eb86b7389dc16a882c5a87a697752a3a6fc1 art/kin/scaldamus/scaldamus.glb 182d29dce2af 2026-11-29
 b_selenwhale f459522dde5ce3720933787d7bd9b7ef8b5f41f9 art/kin/selenwhale/selenwhale.glb c8089b85dfb1 2026-11-28
 b_sentrikat ce3eb98cc81252575bdb8abcbcad20cf050b8166 art/kin/sentrikat/sentrikat.glb d643249d952f 2026-11-28
-b_barostorm 63704140cb7080bd771d235f554edd1b8e4fc240 art/kin/barostorm/barostorm.glb 685f40d2c1fa 2026-11-18
+b_barostorm 3b07a7f651920203b010b1414925d9181ced0cd8 art/kin/barostorm/barostorm.glb 2f96ddb57c34 2026-11-28
 b_cisternmander 1a13e404650565a7871efa3dfda6eec049ad7065 art/kin/cisternmander/cisternmander.glb 4d6790b768be 2026-11-28
 b_squalltross d64f76cb45909ec64551b6e24188c4301ee34e3d art/kin/squalltross/squalltross.glb 5a49c647e03f 2026-11-18
 b_threadwyrm f489210014767ec3e57a077b305f1ab3cec109a5 art/kin/threadwyrm/threadwyrm.glb 216ade04d893 2026-11-24
@@ -117,7 +117,7 @@ b_orchisloth 52b3fe1fc784939321ef02c674d0d09fcf7325cd art/kin/orchisloth/orchisl
 b_umbrathere 4a80781651c3651e57d452721c4055811d75788e art/kin/umbrathere/umbrathere.glb 876901d401fd 2026-11-19
 b_caecilith c5c39ca8478e56a3fc1047bfe23721f9398a91fb art/kin/caecilith/caecilith.glb 52ad55e3aa2e 2026-11-24
 spec_warden_native.json 8a4f508041899d169cfc4be3455c96db2087d41c content/rules/warden_native.json
-spec_breaker.json 2ad8f4c728054340c8408d2c96e6ff267eb27fbe content/rules/warden_anim/breaker.json
+spec_breaker.json 460fbfe0f9084f422fdfb1aa2db2dd564cd7c460 content/rules/warden_anim/breaker.json
 spec_pip.json e7b6d2f172840974330dac75f9fd90fcfc6b6ac2 content/rules/warden_anim/pip.json
 clips_vex 9 slots=9/18 moves=0
 clips_breaker 13 slots=6/18 moves=8
