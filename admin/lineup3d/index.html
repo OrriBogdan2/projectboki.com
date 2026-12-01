@@ -267,12 +267,25 @@ function shrinkTextures(root){
     }
   });
 }
+// 12-01: a tagged model URL (&v=<md5>) names one exact file, so it is kept in this browser's Cache Storage: a repeat visit
+// downloads only models that changed, whatever cache header the API sends. Entries no longer in the manifest are pruned.
+const glbCache = {
+  c: ('caches' in window) ? caches.open('lineup3d-glb').catch(() => null) : Promise.resolve(null),
+  async get(url){ try { const c = await this.c, r = c && await c.match(url); return r ? await r.arrayBuffer() : null; } catch(e) { return null; } },
+  async put(url, buf){ try { const c = await this.c; if (c) await c.put(url, new Response(buf, {headers: {'Content-Type': 'model/gltf-binary'}})); } catch(e) {} },
+  async prune(keep){ try { const c = await this.c; if (!c) return; for (const q of await c.keys()) if (!keep.has(q.url)) await c.delete(q); } catch(e) {} },
+};
 async function loadGlb(file, v, tries = 3){   // v = the file's version tag from the manifest: a changed model is a new URL, an unchanged one comes from the browser cache
   for (let t = 1; ; t++) {
     try {
-      const r = await fetch(API + '/admin/lineup3d-glb?f=' + encodeURIComponent(file) + (v ? '&v=' + encodeURIComponent(v) : ''), {headers: {Authorization: 'Bearer ' + token}});
+      const url = API + '/admin/lineup3d-glb?f=' + encodeURIComponent(file) + (v ? '&v=' + encodeURIComponent(v) : '');
+      const hit = v && await glbCache.get(url);
+      if (hit) return await loader.parseAsync(hit, '');
+      const r = await fetch(url, {headers: {Authorization: 'Bearer ' + token}});
       if (!r.ok) throw Object.assign(new Error(file + ': HTTP ' + r.status), {final: r.status < 500});
-      return await loader.parseAsync(await r.arrayBuffer(), '');
+      const buf = await r.arrayBuffer();
+      if (v) glbCache.put(url, buf);
+      return await loader.parseAsync(buf, '');
     } catch(e) {   // a dropped download (big file, slow link) is retried; a 4xx is not
       if (e.final || t >= tries) throw e;
       await new Promise(ok => setTimeout(ok, 800 * t));
@@ -564,6 +577,8 @@ async function showApp(){
   if (Q.get('page')) page = Math.max(1, parseInt(Q.get('page'), 10) || 1);
   try { manifest = await api('/admin/lineup3d'); }
   catch(e) { $('#st').textContent = 'Could not load the lineup: ' + e.message; return; }
+  glbCache.prune(new Set([...manifest.ours, ...(manifest.review || []), ...manifest.theirs].filter(r => r.v)
+    .map(r => new URL(API + '/admin/lineup3d-glb?f=' + encodeURIComponent(r.file) + '&v=' + encodeURIComponent(r.v), location.href).href)));
   initScene(); wireUi(); $('#pend').checked = pending; $('#sort').value = sortKey;
   document.querySelectorAll('[data-mode]').forEach(x => x.setAttribute('aria-pressed', x.dataset.mode === mode));
   $('#vis').textContent = (+manifest.vis_scale).toFixed(3);
