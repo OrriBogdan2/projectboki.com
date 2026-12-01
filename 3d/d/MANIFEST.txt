@@ -1,7 +1,7 @@
 # Model Room source manifest (not secret). Stale check: build3d.py WORK --check
 ref origin/main
-commit 8a36ef95b471b474e83a754e488c689b64e2068e
-built 2026-12-01T10:21Z
+commit 1e2d778e60a39395982edd5b6d47ca72a777ca90
+built 2026-12-01T10:41Z
 h_vex bf837800a3419a7a358a164085143f20d370f24d art/wardens/vex/vex_meshy.glb ba433db56a0e 2026-11-29
 h_breaker bcfdb0558a5965b48f95447f67a9c6d6c80e3b3f art/wardens/breaker/breaker.glb 7acaed12d1cd 2026-11-18
 h_claire 6aa5bc94811a8162affef52ef3d00a052a7c336b art/wardens/claire/claire_meshy.glb 91d02047bec4 2026-11-26
@@ -40,7 +40,7 @@ b_eclipsowl d694bf6b5a8739d23989d2617c0753e1237ae1c3 art/kin/eclipsowl/eclipsowl
 b_zapple 1c2d8f8a8e59087e27c12bd10056fddff2134a0f art/kin/zapple/zapple.glb 0dd0e57fb159 2026-11-18
 b_howlop d8b4ad649ad943e358e9e3cb5747e1abfe011246 art/kin/howlop/howlop.glb 24dd90a75df3 2026-11-29
 b_basaltoad a53758242648582a63667922b80e4aa1e4413bde art/kin/basaltoad/basaltoad.glb 685f40d2c1fa 2026-11-18
-b_seamwyrm c9dc8845537971504f9186482dcbb2935415e2cb art/kin/seamwyrm/seamwyrm.glb 685f40d2c1fa 2026-11-18
+b_seamwyrm cd2aa665d56ca36796d6ec803aed132af6db0ca3 art/kin/seamwyrm/seamwyrm.glb 182d29dce2af 2026-11-29
 b_anchorhorn fb932c7d892dcf0d6ff90bdeb9644e7eb890edca art/kin/anchorhorn/anchorhorn.glb 685f40d2c1fa 2026-11-18
 b_floenatee 39ed638e74bd2c01fa3e2ed02ebd94effc913d92 art/kin/floenatee/floenatee.glb ba98a780fb15 2026-11-20
 b_glaciatee a730a93b1dd1be4152544730a7175e516d3ca4a6 art/kin/glaciatee/glaciatee.glb c15b87180319 2026-11-28
@@ -71,7 +71,7 @@ b_citadoad caa64c59c2fa58b76bb4ca123d0ce3c009ae3bb4 art/kin/citadoad/citadoad.gl
 b_lodestaff 6df8578571be0d8aa274efe3c3e81a938a32c7aa art/kin/lodestaff/lodestaff.glb 685f40d2c1fa 2026-11-18
 b_marchleaf 3a94147eaa3a5348b92974763198d23f846b7228 art/kin/marchleaf/marchleaf.glb 476011edaee5 2026-11-17
 b_shinobant 959ce957c1d9a5dedaf4a3cadf8f008b0e62795f art/kin/shinobant/shinobant.glb d643249d952f 2026-11-28
-b_scythant 6df762c7b50f850f0eee7df85762a8de34fdd99e art/kin/scythant/scythant.glb 685f40d2c1fa 2026-11-18
+b_scythant 5bedcd3ad938cfdf4957a5da6d32608774cbfe34 art/kin/scythant/scythant.glb 182d29dce2af 2026-11-29
 b_moonloris b576ff408790535dc9651f13af1d57e764edf2b3 art/kin/moonloris/moonloris.glb e83afbdc5788 2026-11-22
 b_lanternlong 3cb39037cc0513592cc092a8b4e78466dd1d0162 art/kin/lanternlong/lanternlong.glb 24dd90a75df3 2026-11-29
 b_mossgrade ae36a49f89008dc4937cc7397f6c655ace8639de art/kin/mossgrade/mossgrade.glb 476011edaee5 2026-11-17
@@ -88,8 +88,8 @@ b_thunderstrich c9e0b1960552d82ce9be5ee0bf211c23011e7549 art/kin/thunderstrich/t
 b_opalisk 07f5e3c746a4ae4167db6244bb13d5801a34f956 art/kin/opalisk/opalisk.glb 084e6df4c0c1 2026-11-18
 b_tidalisk 17b1924a55b869c908c6d147b5e8703266052162 art/kin/tidalisk/tidalisk.glb 685f40d2c1fa 2026-11-18
 b_rimeshrew 5ae5977df50499cc96837b6ea52df786656d80b1 art/kin/rimeshrew/rimeshrew.glb b75de698819c 2026-11-18
-b_rimefang e8650b529fa086f27437af3bcc16e6d389a29562 art/kin/rimefang/rimefang.glb 685f40d2c1fa 2026-11-18
-b_scaldamus 7568c0bbe6a0efef428b2b56429146125bb2beca art/kin/scaldamus/scaldamus.glb 084e6df4c0c1 2026-11-18
+b_rimefang df3a7a66f9eedf5a123b80563053ae5b9e0949c3 art/kin/rimefang/rimefang.glb 182d29dce2af 2026-11-29
+b_scaldamus aba6eb86b7389dc16a882c5a87a697752a3a6fc1 art/kin/scaldamus/scaldamus.glb 182d29dce2af 2026-11-29
 b_selenwhale 56040302160bca5ba7f09e8d24ae95a59e4297c7 art/kin/selenwhale/selenwhale.glb 685f40d2c1fa 2026-11-18
 b_sentrikat ce3eb98cc81252575bdb8abcbcad20cf050b8166 art/kin/sentrikat/sentrikat.glb d643249d952f 2026-11-28
 b_barostorm 63704140cb7080bd771d235f554edd1b8e4fc240 art/kin/barostorm/barostorm.glb 685f40d2c1fa 2026-11-18
