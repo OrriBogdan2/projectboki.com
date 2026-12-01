@@ -1,7 +1,7 @@
 # Model Room source manifest (not secret). Stale check: build3d.py WORK --check
 ref origin/main
-commit cd5cf79f6e4c305d693b528c2e277e4d86ab2c83
-built 2026-12-01T12:51Z
+commit b24a6de4cce73a546ab0579b04a98ad297e0c434
+built 2026-12-01T15:11Z
 h_vex bf837800a3419a7a358a164085143f20d370f24d art/wardens/vex/vex_meshy.glb ba433db56a0e 2026-11-29
 h_breaker b96d7ec42dcfbd2b53d45cb43678c8db097fce47 art/wardens/breaker/breaker_meshy.glb ee4f8b2038bc 2026-12-01
 c_breaker_0 c10d94468b28caae73afbb53abbc92f8946ce8af art/wardens/breaker/breaker_clips.glb clips=6
@@ -91,7 +91,7 @@ b_tidalisk 17b1924a55b869c908c6d147b5e8703266052162 art/kin/tidalisk/tidalisk.gl
 b_rimeshrew 5ae5977df50499cc96837b6ea52df786656d80b1 art/kin/rimeshrew/rimeshrew.glb b75de698819c 2026-11-18
 b_rimefang df3a7a66f9eedf5a123b80563053ae5b9e0949c3 art/kin/rimefang/rimefang.glb 182d29dce2af 2026-11-29
 b_scaldamus aba6eb86b7389dc16a882c5a87a697752a3a6fc1 art/kin/scaldamus/scaldamus.glb 182d29dce2af 2026-11-29
-b_selenwhale 56040302160bca5ba7f09e8d24ae95a59e4297c7 art/kin/selenwhale/selenwhale.glb 685f40d2c1fa 2026-11-18
+b_selenwhale f459522dde5ce3720933787d7bd9b7ef8b5f41f9 art/kin/selenwhale/selenwhale.glb c8089b85dfb1 2026-11-28
 b_sentrikat ce3eb98cc81252575bdb8abcbcad20cf050b8166 art/kin/sentrikat/sentrikat.glb d643249d952f 2026-11-28
 b_barostorm 63704140cb7080bd771d235f554edd1b8e4fc240 art/kin/barostorm/barostorm.glb 685f40d2c1fa 2026-11-18
 b_cisternmander fd1ac6eaabee820130a7751df4bbe46713019632 art/kin/cisternmander/cisternmander.glb 685f40d2c1fa 2026-11-18
