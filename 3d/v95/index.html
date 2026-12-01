@@ -233,12 +233,13 @@ const HEIGHTS={albert:[2.18,"7'2\""],malgrave:[1.91,"6'3\""],kael:[1.93,"6'4\""]
 const HALIAS={breaker:"albert",mossy:"albert",hem:"lace",lisette:"lace",ravel:"lace",ostra:"motley",ryzz:"sparkle",pip:"meeko",dredge:"grimble",claire:"neve",nivi:"neve",tarek:"tenzo"};
 function listedHeight(h){const ws=(String(h.name||"")+" "+String(h.id||"")+" "+String(h.model||"")).toLowerCase().split(/[^a-z]+/);
   for(const w of ws){const k=HEIGHTS[w]?w:HALIAS[w]; if(k&&HEIGHTS[k])return HEIGHTS[k]} return null}
-const LM={true:{grp:new THREE.Group(),P:null,info:null},acc:{grp:new THREE.Group(),P:null,info:null}};
+const LM={true:{grp:new THREE.Group(),P:null,info:null,rs:[],floor:null,rules:[]},acc:{grp:new THREE.Group(),P:null,info:null,rs:[],floor:null,rules:[]}};
+let lineTouched=false; controls.addEventListener("start",()=>{if(lineMode)lineTouched=true}); // user moved the camera: stop re-fitting while hunters stream in
 Object.values(LM).forEach(m=>{m.grp.visible=false;scene.add(m.grp)});
 let lineKind="true"; const lineLbls=[];
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 function cssVar(v,d){try{return getComputedStyle(document.documentElement).getPropertyValue(v).trim()||d}catch(e){return d}}
-function lineLabel(html,p,rule,kind){const el=document.createElement("div");el.className="lbl m-"+kind+(rule?" rule":"");el.innerHTML=html;stageEl.appendChild(el);lineLbls.push({el,p,rule,kind})}
+function lineLabel(html,p,rule,kind){const el=document.createElement("div");el.className="lbl m-"+kind+(rule?" rule":"");el.innerHTML=html;stageEl.appendChild(el);const l={el,p,rule,kind};lineLbls.push(l);return l}
 function worldBox(root){root.updateMatrixWorld(true);const box=new THREE.Box3();
   root.traverse(o=>{if(!o.isMesh||!o.visible)return;if(o.isSkinnedMesh){o.skeleton.update();o.computeBoundingBox();box.union(o.boundingBox.clone().applyMatrix4(o.matrixWorld))}
     else{if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();box.union(o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld))}});
@@ -254,35 +255,49 @@ function statureFrac(root){root.updateMatrixWorld(true);const ys=[],xs=[],zs=[];
   const cx=med(xs),cz=med(zs),col=[];for(let k=0;k<ys.length;k++)if(Math.abs(xs[k]-cx)<0.032*H&&Math.abs(zs[k]-cz)<0.065*H)col.push(ys[k]);
   if(col.length<50)return 1;const c=Float64Array.from(col).sort(),top=c[Math.min(c.length-1,Math.floor(c.length*0.999))];
   return Math.min(1,Math.max(0.5,(top-lo)/H))}
-async function buildLineup(kind){
-  const acc=kind==="acc", lineGroup=LM[kind].grp;
-  const hs=rows.filter(h=>h.vars&&h.vars.length); let n=0;
-  const gs=await Promise.all(hs.map(async h=>{try{const g=await loadVar(h.vars[0]);
-    if(lineMode)load.textContent="Loading lineup "+(++n)+"/"+hs.length+"…";return g}catch(e){return null}}));
-  if(!gs.some(g=>g))throw new Error("no models");
-  const gap=0.35, rs=[]; let u=0;
-  gs.forEach((g,i)=>{if(!g)return;
-    let box=worldBox(g.scene), size=box.getSize(new THREE.Vector3()); const lh=acc?listedHeight(hs[i]):null;
-    const fr=acc?statureFrac(g.scene):1;
-    if(lh&&size.y>0){g.scene.scale.multiplyScalar(lh[0]/(size.y*fr)); box=worldBox(g.scene); size=box.getSize(new THREE.Vector3())}
-    const w=Math.max(size.x,0.5);
-    rs.push({h:hs[i],g,box,size,lh,st:size.y*fr,u:u+w/2,c:box.getCenter(new THREE.Vector3())}); u+=w+gap});
-  const total=u-gap, W=total+1.2, D=4; let hMax=0;
-  rs.forEach(r=>{ // first hunter on the viewer's left: the camera sits on +Z, where -X is to the left
-    const X=r.u-total/2; r.g.scene.position.x=X-r.c.x; r.g.scene.position.y-=r.box.min.y; lineGroup.add(r.g.scene); hMax=Math.max(hMax,r.size.y);
-    lineLabel("<b>"+esc(r.h.name)+"</b><span>"+(acc?(r.lh?esc(r.lh[1])+" · ":"height TBD · "):"")+(acc?r.st:r.size.y).toFixed(2)+" m</span>",new THREE.Vector3(X,0,0),false,kind)});
+// 12-01: lay out the hunters placed so far (centred, roster order); floor, grid and 1 m / 2 m guides sized to them
+function lineLayout(kind){const L=LM[kind], lineGroup=L.grp, gap=0.35; let u=0, hMax=0;
+  L.rs.forEach(r=>{r.u=u+r.w/2; u+=r.w+gap});
+  const total=u-gap, W=total+1.2, D=4;
+  L.rs.forEach(r=>{ // first hunter on the viewer's left: the camera sits on +Z, where -X is to the left
+    const X=r.u-total/2; r.g.scene.position.x=X-r.c.x; r.lbl.p.x=X; hMax=Math.max(hMax,r.size.y)});
+  if(L.floor){lineGroup.remove(L.floor); L.floor.traverse(o=>{if(o.geometry)o.geometry.dispose(); if(o.material)o.material.dispose()})}
+  const F=L.floor=new THREE.Group();
   const plane=new THREE.Mesh(new THREE.PlaneGeometry(W,D).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:cssVar("--panel","#1d1a29"),transparent:true,opacity:0.55,depthWrite:false,toneMapped:false}));
-  plane.position.y=-0.005; lineGroup.add(plane);
+  plane.position.y=-0.005; F.add(plane);
   const g1=[]; for(let k=Math.ceil(-W/2);k<=W/2;k++)g1.push(k,0,-D/2,k,0,D/2); for(let k=-D/2;k<=D/2;k++)g1.push(-W/2,0,k,W/2,0,k);
-  lineGroup.add(new THREE.LineSegments(new THREE.BufferGeometry().setAttribute("position",new THREE.Float32BufferAttribute(g1,3)),new THREE.LineBasicMaterial({color:cssVar("--muted","#9d96b8"),transparent:true,opacity:0.3,toneMapped:false})));
+  F.add(new THREE.LineSegments(new THREE.BufferGeometry().setAttribute("position",new THREE.Float32BufferAttribute(g1,3)),new THREE.LineBasicMaterial({color:cssVar("--muted","#9d96b8"),transparent:true,opacity:0.3,toneMapped:false})));
   const g2=[]; [1,2].forEach(y=>g2.push(-W/2,y,0,W/2,y,0));
-  lineGroup.add(new THREE.LineSegments(new THREE.BufferGeometry().setAttribute("position",new THREE.Float32BufferAttribute(g2,3)),new THREE.LineBasicMaterial({color:cssVar("--accent","#ffb347"),transparent:true,opacity:0.45,depthTest:false,toneMapped:false})));
-  [1,2].forEach(y=>lineLabel(y+" m",new THREE.Vector3(W/2,y,0),true,kind));
-  LM[kind].info={W,hMax}}
-function fitLineup(){
+  F.add(new THREE.LineSegments(new THREE.BufferGeometry().setAttribute("position",new THREE.Float32BufferAttribute(g2,3)),new THREE.LineBasicMaterial({color:cssVar("--accent","#ffb347"),transparent:true,opacity:0.45,depthTest:false,toneMapped:false})));
+  lineGroup.add(F);
+  if(!L.rules.length)[1,2].forEach(y=>L.rules.push(lineLabel(y+" m",new THREE.Vector3(0,y,0),true,kind)));
+  L.rules.forEach(l=>l.p.x=W/2);
+  L.info={W,hMax}}
+// 12-01: stream the lineup: 3 downloads at a time in roster order; each hunter is placed (in roster order) once it and all before it are in,
+// so the first one shows after one download instead of after all of them
+async function buildLineup(kind,onAdd){
+  const acc=kind==="acc", L=LM[kind];
+  const hs=rows.filter(h=>h.vars&&h.vars.length), got=new Array(hs.length); let next=0, place=0, done=0;
+  function flush(){let added=false;
+    while(place<hs.length&&got[place]!==undefined){const g=got[place], h=hs[place]; place++; if(!g)continue;
+      let box=worldBox(g.scene), size=box.getSize(new THREE.Vector3()); const lh=acc?listedHeight(h):null;
+      const fr=acc?statureFrac(g.scene):1;
+      if(lh&&size.y>0){g.scene.scale.multiplyScalar(lh[0]/(size.y*fr)); box=worldBox(g.scene); size=box.getSize(new THREE.Vector3())}
+      const r={h,g,box,size,lh,st:size.y*fr,w:Math.max(size.x,0.5),c:box.getCenter(new THREE.Vector3())};
+      g.scene.position.y-=box.min.y; L.grp.add(g.scene);
+      r.lbl=lineLabel("<b>"+esc(h.name)+"</b><span>"+(acc?(lh?esc(lh[1])+" · ":"height TBD · "):"")+(acc?r.st:size.y).toFixed(2)+" m</span>",new THREE.Vector3(0,0,0),false,kind);
+      L.rs.push(r); added=true}
+    if(added){lineLayout(kind); onAdd()}}
+  async function worker(){while(next<hs.length){const i=next++;
+    try{got[i]=await loadVar(hs[i].vars[0])}catch(e){got[i]=null}
+    done++; if(lineMode&&lineKind===kind&&done<hs.length)load.textContent="Lineup: "+done+"/"+hs.length+" loaded…"; flush()}}
+  await Promise.all([0,1,2].map(worker));
+  if(!L.rs.length)throw new Error("no models")}
+function fitLineup(limitsOnly){ // limitsOnly (12-01): the user moved the camera while the line-up streams in: keep their view, but grow the zoom-out cap and far plane to the wider line-up
   const {W,hMax}=LM[lineKind].info, hh=Math.max(hMax,2.2)+0.4;
   const vf=THREE.MathUtils.degToRad(camera.fov)/2, hf=Math.atan(Math.tan(vf)*camera.aspect);
   const d=Math.max((hh/2)/Math.tan(vf),(W/2)/Math.tan(hf))*1.05+1;
+  if(limitsOnly){camera.far=Math.max(camera.far,d*10); camera.updateProjectionMatrix(); controls.maxDistance=Math.max(controls.maxDistance,d*2); controls.update(); return}
   controls.target.set(0,hh/2-0.3,0);
   camera.position.copy(controls.target).addScaledVector(new THREE.Vector3(0,0.08,1).normalize(),d);
   camera.near=0.05; camera.far=d*10; camera.updateProjectionMatrix(); controls.minDistance=0.8; controls.maxDistance=d*2; controls.update()}
@@ -303,10 +318,15 @@ async function showLineup(user,kind){kind=kind||"true";
   if(user){try{history.replaceState(null,"",hs)}catch(e){location.hash=hs.slice(1)}
     stageEl.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"nearest"})}
   load.textContent="Loading lineup…";
-  try{if(!LM[kind].P)LM[kind].P=buildLineup(kind); await LM[kind].P}
+  const reveal=()=>lineReveal(kind);
+  if(LM[kind].rs.length)reveal(); // coming back while it still streams: show what is in
+  try{if(!LM[kind].P)LM[kind].P=buildLineup(kind,reveal); await LM[kind].P}
   catch(e){LM[kind].P=null; if(lineMode)load.textContent="The lineup did not load ("+(e.message||e)+")."; return}
   if(!lineMode||lineKind!==kind)return;
-  LM[kind].grp.visible=true; stageEl.classList.add("lineup"); stageEl.classList.toggle("acc",kind==="acc"); resize(); fitLineup(); load.textContent=""}
+  reveal(); load.textContent=""}
+function lineReveal(kind){if(!lineMode||lineKind!==kind)return; const G=LM[kind].grp;
+  if(!G.visible){G.visible=true; stageEl.classList.add("lineup"); stageEl.classList.toggle("acc",kind==="acc"); resize(); lineTouched=false}
+  fitLineup(lineTouched)}
 function lineToggle(kind){if(lineMode&&lineKind===kind){if(location.hash)history.replaceState(null,"",location.pathname+location.search);pick(cur)}else showLineup(true,kind)}
 lineBtn.onclick=()=>lineToggle("true"); lineBtnH.onclick=()=>lineToggle("acc");
 

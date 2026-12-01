@@ -245,43 +245,54 @@ async function setModel(src){
 // Line-up: every hero side by side at true scale (no per-model fit), idle clip playing, on one ground plane. Loaded on first open.
 const lineBtn=document.getElementById("lineup"), stageEl=document.querySelector(".stage"), lineGroup=new THREE.Group();
 lineGroup.visible=false; scene.add(lineGroup);
-let lineP=null, lineInfo=null;
+let lineP=null, lineInfo=null, lineRows=[], lineFloor=null, lineRules=[], lineTouched=false;
+controls.addEventListener("start",()=>{if(lineMode)lineTouched=true}); // the user moved the camera: stop re-fitting while heroes stream in
 function cssVar(v,d){try{return getComputedStyle(document.documentElement).getPropertyValue(v).trim()||d}catch(e){return d}}
 function lineLabel(html,p,rule){const el=document.createElement("div");el.className="lbl"+(rule?" rule":"");el.innerHTML=html;
-  stageEl.appendChild(el);lineLbls.push({el,p,rule})}
-async function buildLineup(){
-  const hs=all.filter(x=>x.kind==="h"); let n=0;
-  const gs=await Promise.all(hs.map(async x=>{
-    try{const buf=await getGlb(x.src); const g=await new Promise((res,rej)=>loader.parse(buf,"",g=>res(orient(gameLook(g,x.src),x.src)),rej));
-      if(lineMode)load.textContent="Loading line-up "+(++n)+"/"+hs.length+"…"; return g}
-    catch(e){return null}}));
-  if(!gs.some(g=>g))throw new Error("no models");
-  const gap=0.35, rows=[]; let u=0;
-  gs.forEach((g,i)=>{if(!g)return;
-    const m=new THREE.AnimationMixer(g.scene), idle=(g.animations||[]).find(c=>c.name.toLowerCase()==="idle");
-    if(idle){m.clipAction(idle).play();m.update(0);lineMixers.push(m)} // no idle: stays in the rest pose
-    const box=posedBox(g.scene), size=box.getSize(new THREE.Vector3()), w=Math.max(size.x,0.5);
-    rows.push({x:hs[i],g,box,size,u:u+w/2,c:box.getCenter(new THREE.Vector3())}); u+=w+gap});
-  const total=u-gap, W=total+1.2, D=4; let hMax=0;
-  rows.forEach(r=>{ // first hero on the viewer's left: the camera sits on -Z, where +X is to the left
-    const X=total/2-r.u; r.g.scene.position.x=X-r.c.x; lineGroup.add(r.g.scene); hMax=Math.max(hMax,r.box.max.y);
-    lineLabel("<b>"+esc(r.x.n)+"</b><span>"+r.size.y.toFixed(2)+" m</span>",new THREE.Vector3(X,0,0))});
+  stageEl.appendChild(el);const l={el,p,rule};lineLbls.push(l);return l}
+// 12-01: lay out the heroes placed so far (centred, roster order) and size the floor, grid and 1 m / 2 m guides to them
+function lineLayout(){
+  const gap=0.35; let u=0, hMax=0; lineRows.forEach(r=>{r.u=u+r.w/2; u+=r.w+gap});
+  const total=u-gap, W=total+1.2, D=4;
+  lineRows.forEach(r=>{const X=total/2-r.u; r.g.scene.position.x=X-r.c.x; r.lbl.p.x=X; hMax=Math.max(hMax,r.box.max.y)});
+  if(lineFloor){lineGroup.remove(lineFloor); lineFloor.traverse(o=>{if(o.geometry)o.geometry.dispose(); if(o.material)o.material.dispose()})}
+  lineFloor=new THREE.Group();
   const plane=new THREE.Mesh(new THREE.PlaneGeometry(W,D).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:cssVar("--panel","#1d1a29"),transparent:true,opacity:0.55,depthWrite:false,toneMapped:false}));
-  plane.position.y=-0.005; lineGroup.add(plane);
+  plane.position.y=-0.005; lineFloor.add(plane);
   const g1=[]; for(let k=Math.ceil(-W/2);k<=W/2;k++)g1.push(k,0,-D/2,k,0,D/2); for(let k=-D/2;k<=D/2;k++)g1.push(-W/2,0,k,W/2,0,k);
-  const grid=new THREE.LineSegments(new THREE.BufferGeometry().setAttribute("position",new THREE.Float32BufferAttribute(g1,3)),
-    new THREE.LineBasicMaterial({color:cssVar("--muted","#9d96b8"),transparent:true,opacity:0.3,toneMapped:false}));
-  lineGroup.add(grid);
+  lineFloor.add(new THREE.LineSegments(new THREE.BufferGeometry().setAttribute("position",new THREE.Float32BufferAttribute(g1,3)),
+    new THREE.LineBasicMaterial({color:cssVar("--muted","#9d96b8"),transparent:true,opacity:0.3,toneMapped:false})));
   const g2=[]; [1,2].forEach(y=>g2.push(-W/2,y,0,W/2,y,0)); // height guides in the plane the heroes stand in
-  const guide=new THREE.LineSegments(new THREE.BufferGeometry().setAttribute("position",new THREE.Float32BufferAttribute(g2,3)),
-    new THREE.LineBasicMaterial({color:cssVar("--accent","#ffb347"),transparent:true,opacity:0.45,depthTest:false,toneMapped:false}));
-  lineGroup.add(guide);
-  [1,2].forEach(y=>lineLabel(y+" m",new THREE.Vector3(W/2,y,0),true));
+  lineFloor.add(new THREE.LineSegments(new THREE.BufferGeometry().setAttribute("position",new THREE.Float32BufferAttribute(g2,3)),
+    new THREE.LineBasicMaterial({color:cssVar("--accent","#ffb347"),transparent:true,opacity:0.45,depthTest:false,toneMapped:false})));
+  lineGroup.add(lineFloor);
+  if(!lineRules.length)[1,2].forEach(y=>lineRules.push(lineLabel(y+" m",new THREE.Vector3(0,y,0),true)));
+  lineRules.forEach(l=>l.p.x=W/2);
   lineInfo={W,hMax}}
-function fitLineup(){
+// 12-01: stream the line-up: 3 downloads at a time in roster order; each hero is placed (in roster order) as soon as it and all before it are in,
+// so the first hero shows after one download instead of after all of them (23.9 s -> ~3 s at 50 Mbit/s)
+async function buildLineup(onAdd){
+  const hs=all.filter(x=>x.kind==="h"), got=new Array(hs.length); let next=0, place=0, done=0;
+  function flush(){let added=false;
+    while(place<hs.length&&got[place]!==undefined){const g=got[place], x=hs[place]; place++; if(!g)continue;
+      const m=new THREE.AnimationMixer(g.scene), idle=(g.animations||[]).find(c=>c.name.toLowerCase()==="idle");
+      if(idle){m.clipAction(idle).play();m.update(0);lineMixers.push(m)} // no idle: stays in the rest pose
+      const box=posedBox(g.scene), size=box.getSize(new THREE.Vector3());
+      const r={x,g,box,size,w:Math.max(size.x,0.5),c:box.getCenter(new THREE.Vector3())};
+      r.lbl=lineLabel("<b>"+esc(x.n)+"</b><span>"+size.y.toFixed(2)+" m</span>",new THREE.Vector3(0,0,0));
+      lineGroup.add(g.scene); lineRows.push(r); added=true}
+    if(added){lineLayout(); onAdd()}}
+  async function worker(){while(next<hs.length){const i=next++;
+    try{const buf=await getGlb(hs[i].src); got[i]=await new Promise((res,rej)=>loader.parse(buf,"",g=>res(orient(gameLook(g,hs[i].src),hs[i].src)),rej))}
+    catch(e){got[i]=null}
+    done++; if(lineMode&&done<hs.length)load.textContent="Line-up: "+done+"/"+hs.length+" loaded…"; flush()}}
+  await Promise.all([0,1,2].map(worker));
+  if(!lineRows.length)throw new Error("no models")}
+function fitLineup(limitsOnly){ // limitsOnly (12-01): the user moved the camera while the line-up streams in: keep their view, but grow the zoom-out cap and far plane to the wider line-up
   const {W,hMax}=lineInfo, hh=Math.max(hMax,2.2)+0.4; // a little headroom, and room under the feet for the labels
   const vf=THREE.MathUtils.degToRad(camera.fov)/2, hf=Math.atan(Math.tan(vf)*camera.aspect);
   const d=Math.max((hh/2)/Math.tan(vf),(W/2)/Math.tan(hf))*1.05+1;
+  if(limitsOnly){camera.far=Math.max(camera.far,d*10); camera.updateProjectionMatrix(); controls.maxDistance=Math.max(controls.maxDistance,d*2); controls.update(); return}
   controls.target.set(0,hh/2-0.3,0);
   camera.position.copy(controls.target).addScaledVector(new THREE.Vector3(0,0.08,-1).normalize(),d); // the game exports face -Z, so look from the front
   camera.near=0.05; camera.far=d*10; camera.updateProjectionMatrix();
@@ -306,11 +317,15 @@ async function showLineup(user){
   if(user){try{history.replaceState(null,"","#lineup")}catch(e){location.hash="lineup"}
     stageEl.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"nearest"})}
   load.textContent="Loading line-up…";
-  try{if(!lineP)lineP=buildLineup(); await lineP}
+  if(lineRows.length)lineReveal(); // coming back while it still streams: show what is in
+  try{if(!lineP)lineP=buildLineup(lineReveal); await lineP}
   catch(e){lineP=null; if(lineMode)load.textContent="The line-up did not load ("+(e.message||e)+"). Pick a model instead."; return}
   if(!lineMode)return;
-  lineGroup.visible=true; stageEl.classList.add("lineup"); resize(); fitLineup(); load.textContent=""}
-lineBtn.onclick=()=>lineMode?show(cur,true):showLineup(true);
+  lineReveal(); load.textContent=""}
+function lineReveal(){if(!lineMode)return;
+  if(!lineGroup.visible){lineGroup.visible=true; stageEl.classList.add("lineup"); resize(); lineTouched=false}
+  fitLineup(lineTouched)}
+lineBtn.onclick=()=>lineMode?window.__showCur&&window.__showCur(true):showLineup(true); // 12-01: show/cur live inside boot(); the old show(cur,true) threw ReferenceError
 const chips=[]; let REV={};
 function cls(n){return n>=75?"good":n>=50?"mid":"low"}
 function esc(t){return String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
@@ -358,7 +373,7 @@ function show(i,user){leaveLineup();cur=(i+all.length)%all.length;const x=all[cu
   chips.forEach((c,j)=>c.setAttribute("aria-pressed",j===cur));
   if(user){try{history.replaceState(null,"","#"+x.id)}catch(e){location.hash=x.id}
     document.querySelector(".stage").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"nearest"})}}
-window.__show=show;
+window.__show=show; window.__showCur=u=>show(cur,u);
 document.getElementById("prev").onclick=()=>show(cur-1,true);
 document.getElementById("next").onclick=()=>show(cur+1,true);
 addEventListener("keydown",e=>{if(e.target.closest&&e.target.closest("input,textarea,select"))return;if(e.key==="ArrowRight")show(cur+1,true);if(e.key==="ArrowLeft")show(cur-1,true)});
