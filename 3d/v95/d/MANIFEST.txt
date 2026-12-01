@@ -1,6 +1,6 @@
 # /3d/v95 source manifest (not secret). Checked by room3d-check.
 main 9a038f135da8865511f0807b5bd8289c5846a2dd
-built 2026-12-01T07:22Z
+built 2026-12-01T07:32Z
 v95_Albert newer_than_game game=bcfdb0558a5 src=bcfdb0558a5 updated=2026-11-19T15:39 pr=1572 pr_blob=05c75e013ba clips=60 prclips=60 slots=10/18
 v95_Cinder newer_than_game game=571b1b66c16 src=571b1b66c16 updated=2026-11-30T00:47 pr=1552 pr_blob=36eafae2ff6 clips=21 prclips=21 slots=12/18
 v95_Gil newer_than_game game=235d1c63bfc src=235d1c63bfc updated=2026-11-23T19:04 pr=905 pr_blob=f4af8281ce6 clips=13 prclips=14 slots=12/18
@@ -13,4 +13,4 @@ v95_Sparkle newer_than_game game=b5c215d3970 src=b5c215d3970 updated=2026-11-28T
 v95_Vex in_game game=bf837800a34 src=bf837800a34 updated=2026-12-01T03:47 pr=- pr_blob=- clips=9 prclips=0 slots=9/18
 v95_claire newer_than_game game=6aa5bc94811 src=6aa5bc94811 updated=2026-11-26T13:47 pr=1111 pr_blob=9f8f0d34566 clips=12 prclips=12 slots=12/18
 v95_lace newer_than_game game=0275e33882e src=0275e33882e updated=2026-11-24T01:17 pr=1573 pr_blob=c62eaa7cffc clips=22 prclips=22 slots=12/18
-v95_tarek update_pending game=3796c9246f9 src=05d43d9c114 updated=2026-11-25T23:47 pr=- pr_blob=- clips=12 prclips=0 slots=12/18
+v95_tarek in_game game=3796c9246f9 src=3796c9246f9 updated=2026-12-01T07:17 pr=- pr_blob=- clips=12 prclips=0 slots=12/18
