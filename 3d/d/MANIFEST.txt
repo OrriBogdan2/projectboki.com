@@ -1,7 +1,7 @@
 # Model Room source manifest (not secret). Stale check: build3d.py WORK --check
 ref origin/main
-commit c2d25014b3031c88153653fe2147f364d2767b2c
-built 2026-12-01T17:31Z
+commit 688ed525b64ccbb08c8cab5cc7092eb258266fbf
+built 2026-12-01T18:31Z
 h_vex bf837800a3419a7a358a164085143f20d370f24d art/wardens/vex/vex_meshy.glb ba433db56a0e 2026-11-29
 h_breaker b96d7ec42dcfbd2b53d45cb43678c8db097fce47 art/wardens/breaker/breaker_meshy.glb ee4f8b2038bc 2026-12-01
 c_breaker_0 c10d94468b28caae73afbb53abbc92f8946ce8af art/wardens/breaker/breaker_clips.glb clips=6
@@ -17,7 +17,7 @@ h_tarek 3796c9246f91d40ab94c7cc6bd1359e55167b196 art/wardens/tarek/tarek_meshy.g
 c_tarek_0 06401a255e75039be34964fb3835f857524d646e art/wardens/tarek/tarek_clips.glb clips=6
 h_ryzz b5c215d397041f5eb3d7d0d5522841cb251da269 art/wardens/ryzz/ryzz_meshy.glb f01b41151577 2026-11-28
 c_ryzz_0 425a1051936608c04f992040ca251ced3544d932 art/wardens/ryzz/ryzz_clips.glb clips=6
-h_dredge b56f7a8b3f13b6ec5cc5c0fabf428923978bb77c art/wardens/dredge/dredge_meshy.glb 024c5b4eaece 2026-11-27
+h_dredge 82a1df8fd374320858e6d909306cb22cad5aeb42 art/wardens/dredge/dredge_meshy.glb 8a50fa2dc377 2026-12-01
 h_pip bd6e94e6b507186850a2c3954e1581b7b9c71a61 art/wardens/pip/pip_meshy.glb 1545f543b6fc 2026-12-01
 c_pip_0 a8a75a526b8ad55ed004a1770d4245ef4b71b809 art/wardens/pip/pip_clips.glb clips=6
 h_sable be30bc4961e68edd5a894ee117fccb25cbe03068 art/wardens/sable/sable_meshy.glb 282dd89dc058 2026-11-28
