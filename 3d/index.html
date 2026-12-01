@@ -100,7 +100,7 @@ summary{cursor:pointer;font-weight:700;font-size:14px}
 <style>body{margin:0}[hidden]{display:none!important}</style></head><body>
 <div class="wrap lock" id="lock"><form id="lf"><h1>Boki Model Room</h1><label for="pw">Password</label>
 <input id="pw" type="password" autocomplete="current-password" required><label style="font-size:14px;color:var(--muted)"><input id="rem" type="checkbox"> Remember on this device</label>
-<button type="submit">Open</button><p class="err" id="err"></p></form></div>
+<button type="submit">Open</button><p class="err" id="err"></p><p id="lockasof" style="color:var(--muted);font-size:13px"></p></form></div>
 <div class="wrap" id="app" hidden>
   <header>
     <h1>Boki Model Room</h1>
@@ -141,7 +141,7 @@ summary{cursor:pointer;font-weight:700;font-size:14px}
     <div class="grid" id="bgrid"></div>
   </section>
 
-  <footer><span id="asof"></span> Display names follow the latest renames; file ids in brackets.</footer>
+  <footer><span id="asof2"></span> <span id="asof"></span> Display names follow the latest renames; file ids in brackets.</footer>
 </div>
 
 <script type="module">
@@ -333,11 +333,19 @@ async function deriveKey(pw){const k=await (await fetch("d/key.json",{cache:"no-
   if(chk!==k.check)throw new Error("wrong password");
   const w=b64(k.wrapped), m=w.map((x,i)=>x^d[i]);
   return crypto.subtle.importKey("raw",m,{name:"AES-GCM"},false,["decrypt"])}
-async function decFetch(path){const r=await fetch(path);if(!r.ok)throw new Error("missing file");const b=new Uint8Array(await r.arrayBuffer());
-  return crypto.subtle.decrypt({name:"AES-GCM",iv:b.slice(0,12)},KEY,b.slice(12))}
+// 12-01: model files are gzip-packed before they are encrypted (encrypted bytes do not compress); sniff the 1f 8b magic so old plain files still open
+async function gunz(buf){const u=new Uint8Array(buf); if(u[0]!==0x1f||u[1]!==0x8b)return buf;
+  return new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer()}
+async function decFetch(path,pre){const r=await (pre||fetch(path));if(!r.ok)throw new Error("missing file");const b=new Uint8Array(await r.arrayBuffer());
+  return gunz(await crypto.subtle.decrypt({name:"AES-GCM",iv:b.slice(0,12)},KEY,b.slice(12)))}
+// freshness line (public asof.json, written by model-room-sync): which game commit these models match
+const fmtD=t=>{const d=new Date(t);return isNaN(d)?"":d.toLocaleString("en-GB",{day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit",timeZone:"UTC"})+" UTC"};
+fetch("asof.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(a=>{if(!a||!a.main)return;
+  const t="Models as of main "+a.main+(a.maint?" (committed "+fmtD(a.maint)+")":"")+". This page checks for new game models every 10 minutes by itself.";
+  document.getElementById("lockasof").textContent=t; window.__asofText=t; const e=document.getElementById("asof2"); if(e)e.textContent=t}).catch(()=>{});
 function boot(man){
-  all=man.items.map(x=>({...x,src:x.f,n:x.n})); all.forEach(x=>{if(x.r)REV[(x.kind==="h"?"h_":"b_")+x.id]=x.r});
-  document.getElementById("asof").textContent=man.asof?"In game models, built from "+man.asof+".":"";
+  all=man.items.map(x=>({...x,src:x.f+(x.v?"?"+x.v:""),n:x.n})); all.forEach(x=>{if(x.r)REV[(x.kind==="h"?"h_":"b_")+x.id]=x.r});
+  document.getElementById("asof").textContent=man.asof?"Model files built from "+man.asof+".":""; if(window.__asofText)document.getElementById("asof2").textContent=window.__asofText;
   document.getElementById("lock").hidden=true; document.getElementById("app").hidden=false; resize();
 all.forEach((x,i)=>document.getElementById(x.kind==="h"?"hgrid":"bgrid").appendChild(chip(x,i)));
 let cur=0;
@@ -359,8 +367,9 @@ function fromHash(){const h=location.hash.slice(1);if(h==="lineup"){showLineup(f
 
   chips.forEach((c,i)=>{const r=REV[(all[i].kind==="h"?"h_":"b_")+all[i].id];if(r)c.querySelector("b").insertAdjacentHTML("beforeend",`<span class="sc ${cls(r.score)}">${r.score}</span>`)});
   addEventListener("hashchange",fromHash);fromHash()}
-async function unlock(pw,remember){KEY=await deriveKey(pw);
-  const man=JSON.parse(new TextDecoder().decode(await decFetch("d/manifest.bin")));
+async function unlock(pw,remember){const pre=fetch("d/manifest.bin"); pre.catch(()=>{}); // manifest downloads while the key is derived
+  KEY=await deriveKey(pw);
+  const man=JSON.parse(new TextDecoder().decode(await decFetch("d/manifest.bin",pre)));
   try{if(remember)localStorage.setItem("bmr",pw);}catch(e){}
   boot(man)}
 document.getElementById("lf").addEventListener("submit",async e=>{e.preventDefault();const err=document.getElementById("err");err.textContent="Checking…";

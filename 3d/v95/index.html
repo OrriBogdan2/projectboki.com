@@ -73,11 +73,11 @@ footer{color:var(--muted);font-size:13px}
 
 <div class="wrap lock" id="lock"><form id="lf"><h1>Boki Model Room</h1><label for="pw">Password</label>
 <input id="pw" type="password" autocomplete="current-password" required><label style="font-size:14px;color:var(--muted)"><input id="rem" type="checkbox"> Remember on this device</label>
-<button type="submit">Open</button><p class="err" id="err"></p><a href="../" style="color:var(--accent)">Back to the in-game model room</a></form></div>
+<button type="submit">Open</button><p class="err" id="err"></p><p id="lockasof" style="color:var(--muted);font-size:13px"></p><a href="../" style="color:var(--accent)">Back to the in-game model room</a></form></div>
 <div class="wrap" id="app" hidden>
   <header>
     <div class="top"><h1>v95 masters</h1><a href="../">&larr; In-game model room</a></div>
-    <p>The 3D model for each of the 13 hunters, in game and, where an open pull request has a newer one, that too, built to match their turnaround sheets. Drag to spin, scroll or pinch to zoom. The viewer shows a lighter copy of each model (smaller textures); the full-detail masters are kept on the server. Each hunter shows the model the game draws now, and, when an open pull request carries a newer one, that model too (labelled by pull request number). The animation list plays the clips the game plays. This page refreshes itself about once an hour as new masters are built. Below: the judge's score out of 100, what is still short of 95, and the sheet next to the model.</p>
+    <p>The 3D model for each of the 13 hunters, in game and, where an open pull request has a newer one, that too, built to match their turnaround sheets. Drag to spin, scroll or pinch to zoom. The viewer shows a lighter copy of each model (smaller textures); the full-detail masters are kept on the server. Each hunter shows the model the game draws now, and, when an open pull request carries a newer one, that model too (labelled by pull request number). The animation list plays the clips the game plays. Models refresh by themselves: the page is rebuilt from the game every 10 minutes when something changed. Below: the judge's score out of 100, what is still short of 95, and the sheet next to the model.</p>
   </header>
 
   <div class="stage">
@@ -110,7 +110,7 @@ footer{color:var(--muted);font-size:13px}
     <img id="cmp" alt="">
   </div>
 
-  <footer><span id="asof"></span> v95 pass. Scored by a Fable judge on: silhouette 25, costume 20, colour 15, hair and loose parts 15, face 10, props and sides 10, clean geometry 5.</footer>
+  <footer><span id="asof2"></span> <span id="asof"></span> v95 pass. Scored by a Fable judge on: silhouette 25, costume 20, colour 15, hair and loose parts 15, face 10, props and sides 10, clean geometry 5.</footer>
 </div>
 
 <script type="module">
@@ -152,9 +152,17 @@ async function deriveKey(pw){const k=await (await fetch("../d/key.json",{cache:"
   if(chk!==k.check)throw new Error("wrong password");
   const w=b64(k.wrapped), m=w.map((x,i)=>x^d[i]);
   return crypto.subtle.importKey("raw",m,{name:"AES-GCM"},false,["decrypt"])}
-async function decFetch(path,fresh){const r=await fetch(path,fresh?{cache:"no-store"}:undefined);if(!r.ok)throw new Error("missing file");const b=new Uint8Array(await r.arrayBuffer());
-  return crypto.subtle.decrypt({name:"AES-GCM",iv:b.slice(0,12)},KEY,b.slice(12))}
-async function getBin(path,v){const k=path+"?"+v; if(!cache.has(k)){if(cache.size>24)cache.delete(cache.keys().next().value);cache.set(k,decFetch(path).catch(e=>{cache.delete(k);throw e}))} return cache.get(k)}
+// 12-01: model files are gzip-packed before they are encrypted (encrypted bytes do not compress); sniff the 1f 8b magic so old plain files (and the webp images) still open
+async function gunz(buf){const u=new Uint8Array(buf); if(u[0]!==0x1f||u[1]!==0x8b)return buf;
+  return new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer()}
+async function decFetch(path,fresh,pre){const r=await (pre||fetch(path,fresh?{cache:"no-store"}:undefined));if(!r.ok)throw new Error("missing file");const b=new Uint8Array(await r.arrayBuffer());
+  return gunz(await crypto.subtle.decrypt({name:"AES-GCM",iv:b.slice(0,12)},KEY,b.slice(12)))}
+// freshness line (public ../asof.json, written by model-room-sync): which game commit these models match
+const fmtD=t=>{const d=new Date(t);return isNaN(d)?"":d.toLocaleString("en-GB",{day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit",timeZone:"UTC"})+" UTC"};
+fetch("../asof.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(a=>{if(!a||!a.main)return;
+  const t="Models as of main "+a.main+(a.maint?" (committed "+fmtD(a.maint)+")":"")+". This page checks for new models every 10 minutes by itself.";
+  $("lockasof").textContent=t; $("asof2").textContent=t}).catch(()=>{});
+async function getBin(path,v){const k=path+"?"+v; if(!cache.has(k)){if(cache.size>24)cache.delete(cache.keys().next().value);cache.set(k,decFetch(k).catch(e=>{cache.delete(k);throw e}))} return cache.get(k)}
 const cmpCache=new Map();
 async function getCmp(h){const k=h.cmp+"?"+h.v; if(!cmpCache.has(k))cmpCache.set(k,decFetch(k).then(b=>URL.createObjectURL(new Blob([b],{type:"image/webp"})))); return cmpCache.get(k)}
 // Animation (11-28): both pages share clipkit.js. The models are the game's lite glbs WITH their skeleton and clips (as /3d); the picker lists the game's
@@ -307,8 +315,9 @@ function start(d){rows=d.hunters; $("asof").textContent="Updated "+d.asof+"."+(d
     const n=document.createElement("b");n.textContent=h.name;const s=document.createElement("span");s.className="sc "+cls(h.score);s.textContent=h.score;
     b.append(n,s);b.onclick=()=>pick(i);$("chips").appendChild(b)});
   $("lock").hidden=true; $("app").hidden=false; resize(); if(location.hash==="#lineup")showLineup(false,"true");else if(location.hash==="#heights")showLineup(false,"acc");else pick(0)}
-async function unlock(pw,remember){KEY=await deriveKey(pw);
-  const d=JSON.parse(new TextDecoder().decode(await decFetch("d/manifest.bin",true)));
+async function unlock(pw,remember){const pre=fetch("d/manifest.bin",{cache:"no-store"}); pre.catch(()=>{}); // manifest downloads while the key is derived
+  KEY=await deriveKey(pw);
+  const d=JSON.parse(new TextDecoder().decode(await decFetch("d/manifest.bin",true,pre)));
   try{if(remember)localStorage.setItem("bmr",pw)}catch(e){}
   start(d)}
 $("lf").addEventListener("submit",async e=>{e.preventDefault();const err=$("err");err.textContent="Checking…";
