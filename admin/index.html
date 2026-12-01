@@ -1301,6 +1301,47 @@ function waitWhy(s){
     </tbody></table></div>
     <div class="note" style="margin-top:8px">Not in the list above: <b>${pk.open ?? '—'}</b> older branches are <b>parked</b> (held on purpose, nobody is working on them${pk.bring_back ? `; ${pk.bring_back} are being brought back` : ''}), and <b>${s.backlog ? s.backlog.n : '—'}</b> tasks are <b>queued</b> (not started yet, waiting for a free machine or account, so there is no code to merge). Changes already merged or replaced by a newer one are not counted anywhere.</div></div>`;
 }
+// Owner 11-30: pick how far back the two day charts go (3 / 7 / 14 / 30 / all). 14 = the default payload; the others come from
+// /admin/backlog/range only when picked (lazy). The pick is remembered in localStorage.
+const MT_RANGES = [['3','3 days'], ['7','7 days'], ['14','14 days'], ['30','30 days'], ['all','All']], MT_RANGE_KEY = 'boki_admin_mt_range';
+function mtRangeGet(){ try { const v = localStorage.getItem(MT_RANGE_KEY); if (MT_RANGES.some(r => r[0] === v)) return v; } catch(e){} return '14'; }
+function mtRangeSet(v){ try { localStorage.setItem(MT_RANGE_KEY, v); } catch(e){} }
+const mtPeakTxt = p => p ? `<b>${p.n}</b> on ${esc(p.wd)} ${esc(p.day.slice(5))} EST` : 'no data';
+function mtPeakOf(days){ let b = null; for (const d of days) if (d.max != null && (!b || d.max > b.n)) b = {n: d.max, wd: d.wd, day: d.day}; return b; }
+window._mtRangeCache = window._mtRangeCache || {};
+async function mtRangeData(t, v){
+  if (v === '14') return {days: t.days, peak_ever: t.peak_ever, avail: t.days.length};
+  const c = window._mtRangeCache[v];
+  if (c && Date.now() - c.at < 60000) return c.d;
+  const r = await api('/admin/backlog/range?days=' + v);
+  if (!r || !r.days) throw new Error((r && r.error) || 'no data');
+  const d = {days: r.days, peak_ever: r.peak_ever, avail: r.n_days_available, first: r.first_day};
+  window._mtRangeCache[v] = {at: Date.now(), d};
+  return d;
+}
+async function mtRange(el, t){
+  const v = mtRangeGet(), box = $('#mt-range', el), note = $('#mt-range-note', el), seq = window._mtSeq = (window._mtSeq || 0) + 1;
+  box.querySelectorAll('button').forEach(b => { const on = b.dataset.r === v; b.setAttribute('aria-pressed', on); b.style.borderColor = on ? 'var(--accent)' : ''; b.style.color = on ? 'var(--ink)' : ''; b.onclick = () => { if (b.dataset.r !== mtRangeGet()) { mtRangeSet(b.dataset.r); mtRange(el, t); } }; });
+  let r;
+  try { note.textContent = v === '14' ? '' : 'Loading…'; r = await mtRangeData(t, v); }
+  catch(e) { if (seq !== window._mtSeq) return; note.textContent = 'Could not load that range, showing 14 days.'; r = await mtRangeData(t, '14'); }
+  if (seq !== window._mtSeq) return;                    // a newer pick or refresh is drawing
+  const days = r.days, dn = d => fmtWd.format(new Date(d.day+'T12:00:00Z')), long = days.length > 14, lab = d => long ? d.day.slice(5) : dn(d).slice(0,2);
+  if (note.textContent === 'Loading…') note.textContent = '';
+  if (v !== '14' && v !== 'all' && days.length < +v) note.textContent = `Only ${days.length} days of data exist.`;
+  if (v === 'all') note.textContent = `${days.length} days, since ${days[0] ? dn(days[0]) + ' ' + days[0].day.slice(5) : '—'}.`;
+  const none = d => d.unmerged == null;
+  groupBars($('#mt-u', el), days.map(d => ({label: lab(d), title: `${dn(d)} ${d.day}`, parts: {u: d.unmerged || 0, x: d.max || 0}, faint: d.est, note: none(d) ? 'no count that day' : d.est ? 'rebuilt from history (estimate), no highest-of-day' : d.max != null ? `highest ${d.max} at ${tEST(d.max_t)}` : ''})),
+    [{k:'u', label:'end of day', color:'var(--accent)', faint:true}, {k:'x', label:'highest that day', color:'var(--c-yellow)', faint:true}], {h:170});
+  const b = d => Math.max(0, (d.left_gap||0) - ((d.left_unmerged||{}).total||0));
+  const io = days.filter(d => d.ready != null || d.merged != null), ioEl = $('#mt-io', el);     // older days have no finished / merged count
+  if (io.length) groupBars(ioEl, io.map(d => ({label: lab(d), title: `${dn(d)} ${d.day}`, parts: {r: d.ready, m: d.merged, b: d.merged == null ? 0 : b(d)}, note: d.merged == null ? 'no merged count that day' : `${d.merged} PRs carried ${b(d)} branches`})),
+    [{k:'r', label:'new finished', color:'var(--c-yellow)'}, {k:'m', label:'PRs merged', color:'var(--good)'}, {k:'b', label:'branches landed (inside those PRs)', color:'var(--c-cory)'}], {h:170});
+  else ioEl.innerHTML = '<div class="note">No finished or merged counts for these days.</div>';
+  $('#mt-io-note', el).textContent = io.length && io.length < days.length ? `These counts reach back ${io.length} days (to ${dn(io[0])} ${io[0].day.slice(5)}); older days have none.` : '';
+  const pr = mtPeakOf(days), pe = r.peak_ever || pr;
+  $('#mt-peaks', el).innerHTML = !pe && !pr ? '' : `<div>Most waiting ever: ${mtPeakTxt(pe)}.</div><div>Most waiting in this range: ${mtPeakTxt(pr)}.</div>`;
+}
 function mtRender(t, el){
   const u = t.unmerged, r = t.rate, p = t.pipeline, bl = t.backlog, lv = vOf({good:'good', warn:'warning', bad:'critical'}[t.verdict.level] || 'warning');
   const days = t.days, dname = d => fmtWd.format(new Date(d.day+'T12:00:00Z'));
@@ -1323,9 +1364,10 @@ function mtRender(t, el){
     <div class="note" style="margin-top:6px">Updated ${esc(ago(t.at))}.</div>
     ${fold('bl-line', 'Full tracker line', '', `<div class="note">${esc(plain(t.verdict.text))}</div>`, {plain:true})}</div>
   <div class="grid tiles t3" style="margin-top:var(--s3)">${tiles.join('')}</div>
-  <div class="grid cols2" style="margin-top:var(--s3)">
-    <div class="card"><h3>Waiting to merge, end of each day</h3><div class="chart" id="mt-u"></div><div class="note">Faded = no live count that day.</div></div>
-    <div class="card"><h3>New finished vs merged, per day</h3><div class="chart" id="mt-io"></div><div class="note">Blue = branches inside the green pull requests.</div></div>
+  <div class="pn-jump" id="mt-range" role="group" aria-label="How many days to show" style="margin-top:var(--s3);flex-wrap:wrap;overflow:visible">${MT_RANGES.map(r => `<button type="button" class="chip" data-r="${r[0]}" aria-pressed="false" style="min-height:34px;height:auto;padding:4px 14px">${r[1]}</button>`).join('')}<span class="small muted" id="mt-range-note" style="align-self:center;flex:1 1 180px"></span></div>
+  <div class="grid cols2" style="margin-top:var(--s2)">
+    <div class="card"><h3>Waiting to merge, end of each day and highest of the day</h3><div class="chart" id="mt-u"></div><div class="note"><div id="mt-peaks"></div>Faded = no live count that day (rebuilt from history, an estimate).</div></div>
+    <div class="card"><h3>New finished vs merged, per day</h3><div class="chart" id="mt-io"></div><div class="note">Blue = branches inside the green pull requests. <span id="mt-io-note"></span></div></div>
   </div>
   ${s ? waitWhy(s) : ''}
   ${sectionH('Details')}
@@ -1345,8 +1387,7 @@ function mtRender(t, el){
       <div class="lbl" style="margin-top:12px">Queued now, by lane</div>${hbars(Object.entries(bl.by_lane||{}).sort((a,b)=>b[1]-a[1]).map(([k,v])=>({label:k,v})), 'var(--c-magenta)')}
       <div class="lbl" style="margin-top:12px">Started in the last 7 days, by role</div>${hbars(Object.entries(bl.started_by_role_7d||{}).sort((a,b)=>b[1]-a[1]).map(([k,v])=>({label:k,v})), 'var(--good)')}</div></div>`)}
   ${w ? fold('bl-wait', 'How the wait is measured', `last 7 days: typical ${H(w.w7.median_h)}, 9 in 10 within ${H(w.w7.p90_h)}`, `<div class="note">Wait = first READY post → GitHub merge time, for PRs merged into main in the last 3 days (typical ${H(w.w3.median_h)}, 9 in 10 within ${H(w.w3.p90_h)}, ${w.w3.n} PRs). Last 7 days: typical ${H(w.w7.median_h)}, 9 in 10 within ${H(w.w7.p90_h)} (${w.w7.n} PRs). Still waiting now (${w.waiting_now.n} finished branches): typical age ${H(w.waiting_now.median_h)}, 9 in 10 under ${H(w.waiting_now.p90_h)}, ${w.waiting_now.over_3d} older than 3 days. ${w.no_ready_post_7d} merged PRs had no READY post and are not counted. Branch dates older than a day are approximate.</div>`) : ''}`;
-  groupBars($('#mt-u', el), days.map(d => ({label: dname(d).slice(0,2), title: `${dname(d)} ${d.day}`, parts: {u: d.unmerged}, faint: d.est, note: d.est ? 'rebuilt from history' : ''})), [{k:'u', label:'waiting to merge', color:'var(--accent)', faint:true}], {h:170});
-  groupBars($('#mt-io', el), days.map(d => ({label: dname(d).slice(0,2), title: `${dname(d)} ${d.day}`, parts: {r: d.ready, m: d.merged, b: Math.max(0, (d.left_gap||0) - ((d.left_unmerged||{}).total||0))}, note: `${d.merged} PRs carried ${Math.max(0, (d.left_gap||0) - ((d.left_unmerged||{}).total||0))} branches`})), [{k:'r', label:'new finished', color:'var(--c-yellow)'}, {k:'m', label:'PRs merged', color:'var(--good)'}, {k:'b', label:'branches landed (inside those PRs)', color:'var(--c-cory)'}], {h:170});
+  mtRange(el, t);
   if ($('#mt-bl', el).offsetParent) groupBars($('#mt-bl', el), days.map(d => ({label: dname(d).slice(0,2), title: `${dname(d)} ${d.day}${d.bl_queue!=null?' · queue '+d.bl_queue:''}`, parts: {a: d.bl_added, s: d.bl_started, f: d.bl_finished}})), [{k:'a', label:'added (about)', color:'var(--c-magenta)'}, {k:'s', label:'started', color:'var(--accent)'}, {k:'f', label:'finished', color:'var(--good)'}], {h:170});
 }
 VIEWS.hunters = (c, el) => {
