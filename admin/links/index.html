@@ -4,56 +4,201 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>Team links · Boki admin</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<title>Links · Boki admin</title>
 <style>
-:root{--bg:#14121c;--panel:#1d1a29;--line:#332e47;--fg:#ece8f6;--muted:#9d96b8;--accent:#ffb347;
-  --display:"Bricolage Grotesque",system-ui,sans-serif;--body:"Atkinson Hyperlegible",system-ui,sans-serif}
+/* same design tokens as /admin/ (copied from admin/index.html) */
+:root{
+  --bg:#f6f5f1;--surface:#fff;--surface2:#f1f0ec;--ink:#1b1b19;--ink2:#56544e;--muted:#8b8880;--line:#e7e5de;--line2:#cfccc2;
+  --accent:#2f6fd0;--accent-ink:#fff;--focus:#2f6fd0;
+  --good:#1f8f4e;--warn:#b97a00;--serious:#d0632b;--crit:#c9382f;
+  --c-cory:#2f6fd0;--c-gc:#e2703f;--c-orrib:#1fa67a;--c-coord:#6a5ad6;--c-yellow:#d99a00;--c-magenta:#de7aa2;--c-red:#d94a47;
+  --shadow:0 1px 2px rgba(20,20,10,.05),0 10px 28px rgba(20,20,10,.08);
+  --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;
+  --t-xs:11.5px;--t-sm:12.5px;--t-md:14px;--t-lg:16px;--t-xl:20px;--t-kpi:28px;
+  --r:12px;--r-sm:8px;--nav:216px;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+:root[data-theme=dark]{
+  --bg:#111110;--surface:#1a1a18;--surface2:#242422;--ink:#edece8;--ink2:#bbb9b0;--muted:#86847c;--line:#2c2c29;--line2:#3d3d39;
+  --accent:#5b9cf0;--accent-ink:#0d1420;--focus:#5b9cf0;
+  --good:#43b974;--warn:#e0a82e;--serious:#e8834f;--crit:#ef6a61;
+  --c-cory:#5b9cf0;--c-gc:#e2703f;--c-orrib:#2fb587;--c-coord:#9388ee;--c-yellow:#d9a019;--c-magenta:#dd6c97;--c-red:#ea6a68;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 28px rgba(0,0,0,.4);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){
+  --bg:#111110;--surface:#1a1a18;--surface2:#242422;--ink:#edece8;--ink2:#bbb9b0;--muted:#86847c;--line:#2c2c29;--line2:#3d3d39;
+  --accent:#5b9cf0;--accent-ink:#0d1420;--focus:#5b9cf0;
+  --good:#43b974;--warn:#e0a82e;--serious:#e8834f;--crit:#ef6a61;
+  --c-cory:#5b9cf0;--c-gc:#e2703f;--c-orrib:#2fb587;--c-coord:#9388ee;--c-yellow:#d9a019;--c-magenta:#dd6c97;--c-red:#ea6a68;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 28px rgba(0,0,0,.4);
+}}
+
+
 *{box-sizing:border-box}
-html,body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.5}
-main{max-width:860px;margin:0 auto;padding:40px 16px 64px}
-h1{font-family:var(--display);font-weight:800;font-size:clamp(28px,5vw,40px);margin:0 0 6px;letter-spacing:-.01em}
-h2{font-family:var(--display);font-weight:600;font-size:13px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);margin:36px 0 12px}
-.lead{color:var(--muted);margin:0 0 8px;max-width:60ch}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
-a.card{display:block;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;color:inherit;text-decoration:none;transition:border-color .15s,transform .15s}
-a.card:hover,a.card:focus-visible{border-color:var(--accent);transform:translateY(-1px);outline:none}
-a.card b{display:block;font-family:var(--display);font-weight:600;font-size:17px;margin-bottom:4px}
-a.card span{color:var(--muted);font-size:14px}
-.tag{display:inline-block;margin-top:8px;font-size:12px;color:var(--accent);border:1px solid #5a4632;border-radius:999px;padding:1px 8px}
-footer{margin-top:40px;color:var(--muted);font-size:13px}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:var(--t-md)/1.45 -apple-system,BlinkMacSystemFont,"Inter","Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+button{font:inherit;color:inherit;cursor:pointer;background:var(--surface);border:1px solid var(--line2);border-radius:var(--r-sm);padding:6px 12px;font-weight:500}
+button:hover{background:var(--surface2)}a:focus-visible,button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.hide{display:none!important}
+.muted{color:var(--muted)}
+#signin{min-height:100dvh;display:grid;place-items:center;padding:24px}
+.card-signin{width:min(380px,100%);background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:32px 28px;box-shadow:var(--shadow);text-align:center}
+.wordmark{font-size:22px;font-weight:700;letter-spacing:-.02em}
+.wordmark small{display:block;font-size:11px;font-weight:600;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;margin-top:3px}
+#gsi{display:flex;justify-content:center;min-height:44px;margin:26px 0 12px}
+.err{color:var(--crit);font-size:13px;min-height:18px;margin-top:8px}
+.topbar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.topbar>div{max-width:1100px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;gap:10px}
+.topbar h1{margin:0;font-size:20px;font-weight:700;letter-spacing:-.01em}
+.grow{flex:1}
+.back{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line2);border-radius:var(--r-sm);padding:6px 12px;background:var(--surface);color:var(--ink);font-weight:500}
+.back:hover{background:var(--surface2);text-decoration:none}
+main{max-width:1100px;margin:0 auto;padding:8px 16px 64px}
+.lead{margin:16px 0 0;color:var(--ink2);max-width:70ch}
+h2{margin:28px 0 4px;font-size:10.5px;font-weight:650;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+h2+.gnote{margin:0 0 10px;color:var(--muted);font-size:var(--t-sm)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:var(--s3);margin-top:10px}
+h2+.gnote+.grid{margin-top:0}
+a.card{display:flex;flex-direction:column;gap:3px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;color:var(--ink);box-shadow:0 1px 2px rgba(20,20,10,.04)}
+a.card:hover{border-color:var(--accent);text-decoration:none}
+a.card b{font-size:var(--t-lg);font-weight:650}
+a.card .d{color:var(--ink2);font-size:var(--t-sm);line-height:1.45}
+a.card .u{margin-top:auto;padding-top:6px;color:var(--muted);font-size:var(--t-xs);font-family:var(--mono);overflow-wrap:anywhere}
+a.card .tag{align-self:flex-start;margin-top:6px;font-size:var(--t-xs);color:var(--accent);background:color-mix(in srgb,var(--accent) 11%,transparent);border-radius:999px;padding:0 8px;line-height:18px;font-weight:600}
+footer{margin-top:40px;color:var(--muted);font-size:var(--t-sm)}
+@media (max-width:719px){.topbar>div{padding:10px 14px}.topbar h1{font-size:18px}.topbar .who,.topbar #signout{display:none}main{padding:4px 14px 48px}.grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
-<main>
-<h1>Team links</h1>
-<p class="lead">Everything the Project Boki team can open, in one place.</p>
-<p class="lead">Admin pages ask you to sign in with Google the first time.</p>
-
-<h2>Admin</h2>
-<div class="grid">
-  <a class="card" href="/admin/"><b>Control Room</b><span>Live status of the game, builds, merges and the work queue.</span><span class="tag">Google sign-in</span></a>
-  <a class="card" href="/admin/lineup3d/"><b>3D height lineup</b><span>Our hunters in 3D, side by side with the reference hunters.</span><span class="tag">Google sign-in</span></a>
-  <a class="card" href="/usage/"><b>Usage</b><span>How busy the build fleet and AI accounts are.</span></a>
-  <a class="card" href="/usage/status.html"><b>System status</b><span>Short health check of servers and jobs.</span></a>
+<div id="signin" class="hide">
+  <div class="card-signin">
+    <div class="wordmark">Project Boki<small>Links</small></div>
+    <div id="gsi"></div>
+    <div id="gsi-msg" class="muted" style="font-size:13px">Sign in with Google (admin or team account).</div>
+    <div class="err" id="signin-err"></div>
+  </div>
 </div>
-
-<h2>Art and models</h2>
-<div class="grid">
-  <a class="card" href="/3d/"><b>Model Room</b><span>Every 3D model, with animations.</span><span class="tag">Password from Orri</span></a>
-  <a class="card" href="/3d/v95/"><b>Model Room v95</b><span>The current hunter model set used in game.</span><span class="tag">Password from Orri</span></a>
-  <a class="card" href="/2d/"><b>2D art</b><span>Hunter splashes and 2D art.</span></a>
-  <a class="card" href="/bokidex/"><b>Bokidex</b><span>All Boki creatures, art and dex text.</span><span class="tag">Sign-in</span></a>
+<div id="app" class="hide">
+  <div class="topbar"><div>
+    <h1>Links</h1><span class="grow"></span>
+    <span class="who muted" id="who" style="font-size:var(--t-sm)"></span>
+    <a class="back" href="/admin/">&larr; Control Room</a>
+    <button id="signout" type="button">Sign out</button>
+  </div></div>
+  <main>
+    <p class="lead">Every private Project Boki page in one place: what it is and where to open it. Anything that shows spending or waitlist emails is only listed for admins.</p>
+    <div id="groups"></div>
+    <footer>Missing a link? Ask Orri and it gets added here. Page lists are kept in <span style="font-family:var(--mono)">admin/links/index.html</span>.</footer>
+  </main>
 </div>
-
-<h2>Game</h2>
-<div class="grid">
-  <a class="card" href="/"><b>projectboki.com</b><span>The public site.</span></a>
-  <a class="card" href="https://github.com/OrriBogdan2/project-boki"><b>Game code (GitHub)</b><span>The Godot 4.6 project. Needs repo access from Orri.</span><span class="tag">GitHub invite</span></a>
-</div>
-
-<footer>Missing a link? Ask Orri and it gets added here.</footer>
-</main>
+<script>
+'use strict';
+// ------------------------------------------------------------------ the links
+// adm:true = money or waitlist emails: shown to owner/admin only, never rendered for team.
+const GH = 'https://github.com/OrriBogdan2/project-boki';
+const GROUPS = [
+ ['Control Room tabs', 'Each tab of the admin panel, opened straight to it.', [
+  ['/admin/#home','Home','What needs you right now: agents working, jobs finished, open asks.'],
+  ['/admin/#focus','Focus','The current goals and how far along each one is.'],
+  ['/admin/#alerts','Alerts','Anything broken or stuck, with the latest coordinator notes.'],
+  ['/admin/#patches','Patches','What players have, and what is lined up for the next patch.'],
+  ['/admin/#progress','Progress','Work areas (game feel, combat, art...) and which have an agent on them.'],
+  ['/admin/#hunters','Hunters','Each hunter\'s parts, pictures and art rounds, with your rating (red under 6, green at the ship bar).'],
+  ['/admin/#agents','Agents','Every agent job: running, finished, failed.'],
+  ['/admin/#servers','Servers','Worker computers and render queue.'],
+  ['/admin/#capacity','Capacity','How much of the servers and the weekly agent budget is in use, live.'],
+  ['/admin/#system','System','How automated the dev system is getting: scores, trends and recent catches.'],
+  ['/admin/#backlog','Merging','The task queue (what runs next) and work waiting to be merged, and why.'],
+  ['/admin/#money','Money','What the fleet spends per hour and per day.',true],
+  ['/admin/#usage','Usage','How much of each AI account\'s week is used.',true],
+  ['/admin/#site','Site','Visitors to projectboki.com.'],
+  ['/admin/#signups','Signups','Who joined the waitlist (emails).',true],
+ ]],
+ ['3D and art', 'The room for looking at models and art.', [
+  ['/3d/','Model Room','Every 3D model, with animations.','Google or room password'],
+  ['/3d/v95/','Model Room v95','The current 60k-triangle hunter models used in game.','Google or room password'],
+  ['/3d/boki/','Boki 3D','The Boki creature models, in their own room.','Google or room password'],
+  ['/admin/lineup3d/','3D lineup','Our hunters in 3D, side by side at true height with the reference hunters.','Admin sign-in'],
+  ['/2d/','2D art','Hunter splashes and 2D art, current set.'],
+  ['/2d/old.html','2D art (old page)','The earlier 2D art page, kept for reference.'],
+  ['/bokidex/','Bokidex','All Boki creatures, art and dex text. Admins get rating tools here.'],
+ ]],
+ ['Status', 'Quick health pages.', [
+  ['/usage/status.html','System status','One-page status: release, merges, servers and spend, in plain words.',true],
+  ['/usage/','Usage (opens in Control Room)','Redirects to the Usage tab of the admin panel.',true],
+ ]],
+ ['Claude.ai artifacts', 'Shared pages that live on claude.ai, not on projectboki.com.', [
+  ['https://claude.ai/artifact/7jHwLHtD5hiWaohq79EgLB','Bokidex Rating Room','Where Boki art options were rated and picked; the ratings feed the Bokidex.'],
+  ['https://claude.ai/artifact/A3kKRSv1dNXdYBTzPC55cm','World lore','The world story: premise, factions, hunters, and the open lore questions.'],
+  ['https://claude.ai/artifact/PodikuWhvcPpLMY2TCCRfu','Boki prompt pack','The 42 image-prompt cards (3 batches) used to make Boki turnaround art.'],
+  ['https://claude.ai/artifact/3awPG23rAjj3yUnUmKBzVF','Boki art pack 42 (read-only)','The 42-card Boki art pack as a read-only copy, uploads closed.'],
+  ['https://claude.ai/artifact/1MAP6vXS3tr4BFifi52EFc','Boki art pack 42 (original)','The original 42-card pack with the upload box. It may not open for every account; use the read-only copy.'],
+ ]],
+ ['Game and code', 'Where the game itself lives.', [
+  ['/','projectboki.com','The public site.'],
+  [GH,'Game code (GitHub)','The Godot 4.6 project. Needs repo access from Orri.','GitHub invite'],
+  [GH+'/pulls','Open pull requests','Changes waiting to be reviewed or merged.','GitHub invite'],
+ ]],
+];
+// ------------------------------------------------------------------ sign-in (same flow as /admin/)
+const Q = new URLSearchParams(location.search);
+const LOCAL_API = /^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?\/api$/;
+const API = (Q.get('api') && LOCAL_API.test(Q.get('api'))) ? Q.get('api') : 'https://87-99-130-182.sslip.io/api';   // ?api= only for local testing
+const TOKEN_KEY = 'boki_admin_token';
+const ALLOWED = ['owner','admin','team'], ADMINS = ['owner','admin'];
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let token = null, me = null;
+try { token = localStorage.getItem(TOKEN_KEY); } catch(e) {}
+async function api(path, opt={}){
+  const h = {}; if (token) h.Authorization = 'Bearer ' + token; if (opt.body) h['Content-Type'] = 'application/json';
+  const r = await fetch(API + path, {method: opt.method || 'GET', headers: h, body: opt.body ? JSON.stringify(opt.body) : undefined});
+  let j = null; try { j = await r.json(); } catch(e) {}
+  if (!r.ok) throw Object.assign(new Error((j && j.error) || ('HTTP ' + r.status)), {status: r.status});
+  return j;
+}
+function forget(){ token = null; me = null; try { localStorage.removeItem(TOKEN_KEY); } catch(e) {} }
+async function boot(){
+  if (token) { try { me = (await api('/me')).user; } catch(e) { me = null; } }
+  if (!me) return showSignin();
+  if (!ALLOWED.includes(me.role)) { forget(); return showSignin('This account is not on the team.'); }
+  showApp();
+}
+async function showSignin(err){
+  $('#app').classList.add('hide'); $('#signin').classList.remove('hide'); $('#signin-err').textContent = err || '';
+  let cfg = null; try { cfg = await api('/config'); } catch(e) { $('#gsi-msg').textContent = 'API not reachable'; }
+  if (cfg && cfg.google_client_id) {
+    const s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.async = true;
+    s.onload = () => { google.accounts.id.initialize({client_id: cfg.google_client_id, callback: onGoogle, ux_mode:'popup'});
+      google.accounts.id.renderButton($('#gsi'), {theme: matchMedia('(prefers-color-scheme: dark)').matches ? 'filled_black':'outline', size:'large', width: 300, text:'signin_with', shape:'pill'}); };
+    s.onerror = () => { $('#gsi-msg').textContent = 'Google sign-in did not load.'; };
+    document.head.appendChild(s);
+  } else if (cfg) { $('#gsi-msg').textContent = 'Google sign-in is not configured on this server.'; }
+}
+async function onGoogle(resp){
+  try {
+    const r = await api('/signin/google', {method:'POST', body:{credential: resp.credential}});
+    token = r.token; try { localStorage.setItem(TOKEN_KEY, token); } catch(e) {}
+    me = r.user; if (!ALLOWED.includes(me.role)) { forget(); return showSignin('Signed in, but this Google account is not on the team.'); }
+    showApp();
+  } catch(e) { $('#signin-err').textContent = e.message; }
+}
+$('#signout').onclick = async () => { try { await api('/signout', {method:'POST'}); } catch(e) {} forget(); showSignin(); };
+function showApp(){
+  const admin = ADMINS.includes(me.role);
+  $('#signin').classList.add('hide'); $('#app').classList.remove('hide');
+  $('#who').textContent = me.display || me.role;
+  $('#groups').innerHTML = GROUPS.map(([g, note, items]) => {
+    const shown = items.filter(i => admin || i[3] !== true);
+    if (!shown.length) return '';
+    return `<h2>${esc(g)}</h2><div class="gnote">${esc(note)}</div><div class="grid">` + shown.map(([href, title, desc, a]) => {
+      const tag = typeof a === 'string' ? a : '';
+      const ext = /^https?:/.test(href);
+      return `<a class="card" href="${esc(href)}"${ext ? ' target="_blank" rel="noopener"' : ''}><b>${esc(title)}</b><span class="d">${esc(desc)}</span>${tag ? `<span class="tag">${esc(tag)}</span>` : ''}<span class="u">${esc(ext ? href.replace(/^https?:\/\//,'') : href)}</span></a>`;
+    }).join('') + '</div>';
+  }).join('');
+}
+boot();
+</script>
 </body>
 </html>
