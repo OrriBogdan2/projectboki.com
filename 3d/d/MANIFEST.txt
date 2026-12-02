@@ -1,7 +1,7 @@
 # Model Room source manifest (not secret). Stale check: build3d.py WORK --check
 ref origin/main
-commit 2cf038664a2cdc817102af4eaad5ac7826c26f4c
-built 2026-12-02T12:20Z
+commit 7f22be8c930e26d80959a8a2232f00196f4b186d
+built 2026-12-02T13:51Z
 h_vex bf837800a3419a7a358a164085143f20d370f24d art/wardens/vex/vex_meshy.glb ba433db56a0e 2026-11-29
 c_vex_0 f4d73f240c95e0c4e5cc4dda3f3dbed9b5583842 art/wardens/vex/vex_clips.glb clips=1
 h_breaker b96d7ec42dcfbd2b53d45cb43678c8db097fce47 art/wardens/breaker/breaker_meshy.glb ee4f8b2038bc 2026-12-01
@@ -84,9 +84,9 @@ b_moundvark 34d9c824627beb5eabea78e4837a043f0c2539e7 art/kin/moundvark/moundvark
 b_murmurling 600d383001fc344d2366f8704e5c5b4406c6e81b art/kin/murmurling/murmurling.glb 5a49c647e03f 2026-11-18
 b_murmuron f8962dd7a4625025914eab39cc6298fc7e4d923d art/kin/murmuron/murmuron.glb 685f40d2c1fa 2026-11-18
 b_nacrolin 5938f388fb10bb58f51fa2ac2054251c32db8646 art/kin/nacrolin/nacrolin.glb 5a49c647e03f 2026-11-18
-b_strobolin 8d22075610fa792af8ecf1d8fb360c803d81c29f art/kin/strobolin/strobolin.glb 685f40d2c1fa 2026-11-18
+b_strobolin fd09fcd7740b94580d55c5ec1ace85b800a589f3 art/kin/strobolin/strobolin.glb 60f21d3f0d0a 2026-11-28
 b_nettlynx d42465fe57b88a68676cd62a9c8a5d00a141a298 art/kin/nettlynx/nettlynx.glb 476011edaee5 2026-11-17
-b_thistlynx f1ba4ad91dbc1a189d925bd70ffa4ca7ffd149b5 art/kin/thistlynx/thistlynx.glb 685f40d2c1fa 2026-11-18
+b_thistlynx bde588215eefa9ec7ce70f9b1556c459671680c4 art/kin/thistlynx/thistlynx.glb 60f21d3f0d0a 2026-11-28
 b_nimbostrich f2acc977e01675758887c58dffb108653a6a60f6 art/kin/nimbostrich/nimbostrich.glb 5a49c647e03f 2026-11-18
 b_thunderstrich c9e0b1960552d82ce9be5ee0bf211c23011e7549 art/kin/thunderstrich/thunderstrich.glb 685f40d2c1fa 2026-11-18
 b_opalisk 07f5e3c746a4ae4167db6244bb13d5801a34f956 art/kin/opalisk/opalisk.glb 084e6df4c0c1 2026-11-18
@@ -98,7 +98,7 @@ b_selenwhale f459522dde5ce3720933787d7bd9b7ef8b5f41f9 art/kin/selenwhale/selenwh
 b_sentrikat ce3eb98cc81252575bdb8abcbcad20cf050b8166 art/kin/sentrikat/sentrikat.glb d643249d952f 2026-11-28
 b_barostorm 3b07a7f651920203b010b1414925d9181ced0cd8 art/kin/barostorm/barostorm.glb 2f96ddb57c34 2026-11-28
 b_cisternmander 1a13e404650565a7871efa3dfda6eec049ad7065 art/kin/cisternmander/cisternmander.glb 4d6790b768be 2026-11-28
-b_squalltross 67dee96aa5be0a606432a92ebb317110b9183ebb art/kin/squalltross/squalltross.glb 7b1dcfd4cccc 2026-11-22
+b_squalltross 21305685e90366868b867d67a851954c168e15d1 art/kin/squalltross/squalltross.glb 60f21d3f0d0a 2026-11-28
 b_threadwyrm d186b2f695e97f14bed998388f7d7bd6f29dbb52 art/kin/threadwyrm/threadwyrm.glb b5b09948f7d8 2026-11-25
 b_thrumbird 157a14ad3155a46260a0adbc4163e8bc90aedce5 art/kin/thrumbird/thrumbird.glb 6c3b6dd023f5 2026-11-24
 b_lyrewing 1f9d0700075c7f9439e7d88941ea0c9a496d659f art/kin/lyrewing/lyrewing.glb 685f40d2c1fa 2026-11-18
