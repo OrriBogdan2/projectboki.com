@@ -1,7 +1,7 @@
 # Model Room source manifest (not secret). Stale check: build3d.py WORK --check
 ref origin/main
-commit deaf3a7e7150e733164b72ffbe796247c95e10b9
-built 2026-12-02T21:33Z
+commit 47302f1c1c2649763a7d9e0e0ff919c760eb00c1
+built 2026-12-02T23:11Z
 h_vex bf837800a3419a7a358a164085143f20d370f24d art/wardens/vex/vex_meshy.glb ba433db56a0e 2026-11-29
 c_vex_0 f4d73f240c95e0c4e5cc4dda3f3dbed9b5583842 art/wardens/vex/vex_clips.glb clips=1
 h_breaker b96d7ec42dcfbd2b53d45cb43678c8db097fce47 art/wardens/breaker/breaker_meshy.glb ee4f8b2038bc 2026-12-01
@@ -40,7 +40,7 @@ b_sporcupine 5068cdc6238df1d7e60f34b4cff1b1993388f383 art/kin/sporcupine/sporcup
 b_pebbit 02aed3970a657f687a17b135edb115682766e212 art/kin/pebbit/pebbit.glb 1254d69f0d9a 2026-11-18
 b_gravitank f8cde070308034984d2c33a72033f92f4a20f3ec art/kin/gravitank/gravitank.glb 24dd90a75df3 2026-11-29
 b_wisplet ed225aadcf48be948ae1fc30a4d043a6b5fb9d50 art/kin/wisplet/wisplet.glb 476011edaee5 2026-11-17
-b_eclipsowl d694bf6b5a8739d23989d2617c0753e1237ae1c3 art/kin/eclipsowl/eclipsowl.glb 685f40d2c1fa 2026-11-18
+b_eclipsowl 0360afe9c0d2e2189a976c1f7ef250a6b5dd7fe5 art/kin/eclipsowl/eclipsowl.glb 41bec248f3b0 2026-11-28
 b_zapple 1c2d8f8a8e59087e27c12bd10056fddff2134a0f art/kin/zapple/zapple.glb 0dd0e57fb159 2026-11-18
 b_howlop d8b4ad649ad943e358e9e3cb5747e1abfe011246 art/kin/howlop/howlop.glb 24dd90a75df3 2026-11-29
 b_basaltoad e088e833e09d5d808b5238a1846b6576241d0a8f art/kin/basaltoad/basaltoad.glb 2f96ddb57c34 2026-11-28
@@ -51,13 +51,13 @@ b_glaciatee a730a93b1dd1be4152544730a7175e516d3ca4a6 art/kin/glaciatee/glaciatee
 b_gibbelle 038c358c8010df8651492d60add9c04a0978acb0 art/kin/gibbelle/gibbelle.glb c15b87180319 2026-11-28
 b_gongrowl 410899db11a7e68eb2324db408cdc6aa74c9eead art/kin/gongrowl/gongrowl.glb 685f40d2c1fa 2026-11-18
 b_glaciyak 99faac77eed07b28b572eb6e364276904ca3a04d art/kin/glaciyak/glaciyak.glb c15b87180319 2026-11-28
-b_dreadnoyak fa113e8ecd01412cc157c211d561beed1e9b0370 art/kin/dreadnoyak/dreadnoyak.glb 685f40d2c1fa 2026-11-18
+b_dreadnoyak cf60454f2227081857e4a420d1b5f54390654ca9 art/kin/dreadnoyak/dreadnoyak.glb 41bec248f3b0 2026-11-28
 b_glintmole 7c65556a7ecafebd69107e2024e34c3af995b88b art/kin/glintmole/glintmole.glb 5dca7b60da05 2026-11-18
 b_geodemole fe6ac9ae5e336b26f019568fadbfe6cf8cffa73d art/kin/geodemole/geodemole.glb 685f40d2c1fa 2026-11-18
 b_gloamspire 05b56b558fcd451d4343a3b2d539dafdeb7a8d56 art/kin/gloamspire/gloamspire.glb 83a8346dc751 2026-11-28
 b_glomwort 37b45bb88445bfd27f8f71d6e1c6b5f3c66e2759 art/kin/glomwort/glomwort.glb 83a8346dc751 2026-11-28
 b_glomworth ba0696c89f40dcb3f48b830acfe913c23eafcbb9 art/kin/glomworth/glomworth.glb 83a8346dc751 2026-11-28
-b_effigoon 9acfa2e30acde64ae08ea62334efd5a699e3f6f8 art/kin/effigoon/effigoon.glb 685f40d2c1fa 2026-11-18
+b_effigoon 28da5f21c9e890a1cb1fa7afc30b7cdce5949fbf art/kin/effigoon/effigoon.glb 41bec248f3b0 2026-11-28
 b_heatherhorn b1646121ec8f5c2eafedeba696d302bc1a3a6083 art/kin/heatherhorn/heatherhorn.glb a40086da6f37 2026-11-22
 b_crofthollow 58c9cd840496afd2f813d4f03462a66ad671741d art/kin/crofthollow/crofthollow.glb 4d6790b768be 2026-11-28
 b_hoarheron 43faff1eae719461efe5c46d438322d13f0ffa94 art/kin/hoarheron/hoarheron.glb 269c641fb7c7 2026-11-13
@@ -115,7 +115,7 @@ b_goliathite eaa002898369cc772192861b1a52aa189914b55e art/kin/goliathite/goliath
 b_gloamshell d174c48f5b3196b5b8362b736044677059d481ae art/kin/gloamshell/gloamshell.glb 476011edaee5 2026-11-17
 b_lodestick d9d674c51d2dc60bb5890bb243b7ba5a0ffe24e9 art/kin/lodestick/lodestick.glb 476011edaee5 2026-11-17
 b_selenfin 2bb994c16e7e987aa1f837ed8c1e839de5fc636a art/kin/selenfin/selenfin.glb 353d5bae4f12 2026-11-18
-b_duskapi 46c1736e5f60811bdd787fea8aa914de1909d25a art/kin/duskapi/duskapi.glb 084e6df4c0c1 2026-11-18
+b_duskapi e8e3762c3dd1a720c575ffa23fc4486c5eb27a21 art/kin/duskapi/duskapi.glb 41bec248f3b0 2026-11-28
 b_orchisloth 52b3fe1fc784939321ef02c674d0d09fcf7325cd art/kin/orchisloth/orchisloth.glb 084e6df4c0c1 2026-11-18
 b_umbrathere 4a80781651c3651e57d452721c4055811d75788e art/kin/umbrathere/umbrathere.glb 876901d401fd 2026-11-19
 b_caecilith c5c39ca8478e56a3fc1047bfe23721f9398a91fb art/kin/caecilith/caecilith.glb 52ad55e3aa2e 2026-11-24
