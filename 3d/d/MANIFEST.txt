@@ -1,7 +1,7 @@
 # Model Room source manifest (not secret). Stale check: build3d.py WORK --check
 ref origin/main
-commit 1b27d5bd6eadeac20db49f26b1c8b07bd514dd02
-built 2026-12-02T00:02Z
+commit be5021473eb8dbed4e8150124b41f3d27f8c171f
+built 2026-12-02T00:52Z
 h_vex bf837800a3419a7a358a164085143f20d370f24d art/wardens/vex/vex_meshy.glb ba433db56a0e 2026-11-29
 h_breaker b96d7ec42dcfbd2b53d45cb43678c8db097fce47 art/wardens/breaker/breaker_meshy.glb ee4f8b2038bc 2026-12-01
 c_breaker_0 c10d94468b28caae73afbb53abbc92f8946ce8af art/wardens/breaker/breaker_clips.glb clips=6
@@ -95,13 +95,13 @@ b_selenwhale f459522dde5ce3720933787d7bd9b7ef8b5f41f9 art/kin/selenwhale/selenwh
 b_sentrikat ce3eb98cc81252575bdb8abcbcad20cf050b8166 art/kin/sentrikat/sentrikat.glb d643249d952f 2026-11-28
 b_barostorm 3b07a7f651920203b010b1414925d9181ced0cd8 art/kin/barostorm/barostorm.glb 2f96ddb57c34 2026-11-28
 b_cisternmander 1a13e404650565a7871efa3dfda6eec049ad7065 art/kin/cisternmander/cisternmander.glb 4d6790b768be 2026-11-28
-b_squalltross d64f76cb45909ec64551b6e24188c4301ee34e3d art/kin/squalltross/squalltross.glb 5a49c647e03f 2026-11-18
-b_threadwyrm f489210014767ec3e57a077b305f1ab3cec109a5 art/kin/threadwyrm/threadwyrm.glb 216ade04d893 2026-11-24
+b_squalltross 67dee96aa5be0a606432a92ebb317110b9183ebb art/kin/squalltross/squalltross.glb 7b1dcfd4cccc 2026-11-22
+b_threadwyrm d186b2f695e97f14bed998388f7d7bd6f29dbb52 art/kin/threadwyrm/threadwyrm.glb b5b09948f7d8 2026-11-25
 b_thrumbird 157a14ad3155a46260a0adbc4163e8bc90aedce5 art/kin/thrumbird/thrumbird.glb 6c3b6dd023f5 2026-11-24
 b_lyrewing 1f9d0700075c7f9439e7d88941ea0c9a496d659f art/kin/lyrewing/lyrewing.glb 685f40d2c1fa 2026-11-18
-b_tuatrune 8fec9112f0204dbd94f6a12952ac50fe7411f76c art/kin/tuatrune/tuatrune.glb 084e6df4c0c1 2026-11-18
+b_tuatrune 15e1acc9fe5848bc6f5973873c1f5231dc68cd17 art/kin/tuatrune/tuatrune.glb 7b1dcfd4cccc 2026-11-22
 b_vaultara 5ef7f2a61eb023035803e63c032b415b274be108 art/kin/vaultara/vaultara.glb 685f40d2c1fa 2026-11-18
-b_velvorm c5234b709bae0847a5e91ec1270305a63eb086ed art/kin/velvorm/velvorm.glb 476011edaee5 2026-11-17
+b_velvorm e36e9ee76cb8e2bff7ba2b2106549fd285a9f154 art/kin/velvorm/velvorm.glb 7b1dcfd4cccc 2026-11-22
 b_pipeworth 4072483df042137b8ce4e524c1fddd1fc7ea9131 art/kin/pipeworth/pipeworth.glb 685f40d2c1fa 2026-11-18
 b_cairnback 3ef5132ed52da000bdca7a0c6a33871843c6e071 art/kin/cairnback/cairnback.glb 5b2141d2fef1 2026-11-18
 b_hivara 728ea3eba0961d4b19cc979c7845bfbc505b29ba art/kin/hivara/hivara.glb 476011edaee5 2026-11-17
