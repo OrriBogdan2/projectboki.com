@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="light dark">
+<title>Project Boki · Team kit</title>
+<style>
+:root{
+  --bg:#f6f5f1;--surface:#fff;--surface2:#f1f0ec;--ink:#1b1b19;--ink2:#56544e;--muted:#8b8880;--line:#e7e5de;--line2:#cfccc2;
+  --accent:#2f6fd0;--accent-ink:#fff;--good:#1f8f4e;--warn:#b97a00;--serious:#d0632b;--crit:#c9382f;--member:#6a5ad6;
+  --shadow:0 1px 2px rgba(20,20,10,.05),0 10px 28px rgba(20,20,10,.08);
+  --r:12px;--r-sm:8px;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){
+  --bg:#111110;--surface:#1a1a18;--surface2:#242422;--ink:#edece8;--ink2:#bbb9b0;--muted:#86847c;--line:#2c2c29;--line2:#3d3d39;
+  --accent:#5b9cf0;--accent-ink:#0d1420;--good:#43b974;--warn:#e0a82e;--serious:#e8834f;--crit:#ef6a61;--member:#9388ee;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 28px rgba(0,0,0,.4);}}
+:root[data-theme=dark]{
+  --bg:#111110;--surface:#1a1a18;--surface2:#242422;--ink:#edece8;--ink2:#bbb9b0;--muted:#86847c;--line:#2c2c29;--line2:#3d3d39;
+  --accent:#5b9cf0;--accent-ink:#0d1420;--good:#43b974;--warn:#e0a82e;--serious:#e8834f;--crit:#ef6a61;--member:#9388ee;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 28px rgba(0,0,0,.4);}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 -apple-system,BlinkMacSystemFont,"Inter","Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%;overflow-x:hidden}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:var(--surface);border:1px solid var(--line2);border-radius:var(--r-sm);padding:6px 12px;font-weight:500}
+button:hover{background:var(--surface2)}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}button.primary:hover{filter:brightness(1.08)}
+button:disabled{opacity:.55;cursor:default}
+input[type=text],textarea,select{background:var(--surface);border:1px solid var(--line2);border-radius:var(--r-sm);padding:7px 10px;width:100%}
+textarea{min-height:110px;resize:vertical;font-family:var(--mono);font-size:12.5px}
+.hide{display:none!important}.muted{color:var(--muted)}.small{font-size:12.5px}.mono{font-family:var(--mono);font-size:12.5px}
+.row{display:flex;gap:8px;align-items:center}.wrap{flex-wrap:wrap}.grow{flex:1;min-width:0}
+.err{color:var(--crit);font-size:12.5px}.ok{color:var(--good);font-size:12.5px}
+h1,h2,h3{margin:0;font-weight:650;letter-spacing:-.01em}h1{font-size:20px}h2{font-size:16px}
+h3{font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+#signin{min-height:100dvh;display:grid;place-items:center;padding:24px}
+.card-signin{width:min(380px,100%);background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:32px 28px;box-shadow:var(--shadow);text-align:center}
+.card-signin .wm{font-weight:700;font-size:18px;margin-bottom:18px}.card-signin .wm small{display:block;font-weight:500;color:var(--muted);font-size:12.5px;letter-spacing:.08em;text-transform:uppercase}
+#gsi{display:flex;justify-content:center;min-height:44px}
+main{max-width:1040px;margin:0 auto;padding:16px 16px 48px}
+.top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.top .stamp{color:var(--muted);font-size:12.5px}
+.tiles{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:8px}
+@media (min-width:760px){.tiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;min-width:0}
+.kpi{font-size:28px;font-weight:650;margin-top:4px}.kpi small{font-size:12.5px;font-weight:500;color:var(--muted);margin-left:4px}
+.tile.hot{box-shadow:inset 3px 0 0 var(--serious)}
+.sec{display:flex;align-items:baseline;gap:8px;margin:24px 0 8px}.sec h2{flex:none}.sec span{color:var(--muted);font-size:12.5px}
+.badge{display:inline-block;padding:0 8px;border-radius:999px;font-size:11.5px;font-weight:650;line-height:18px;white-space:nowrap;color:var(--muted);background:var(--surface2)}
+.badge.running{color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.badge.done,.badge.answered,.badge.approved{color:var(--good);background:color-mix(in srgb,var(--good) 12%,transparent)}
+.badge.partial{color:var(--warn);background:color-mix(in srgb,var(--warn) 14%,transparent)}
+.badge.waiting,.badge.open{color:var(--serious);background:color-mix(in srgb,var(--serious) 13%,transparent)}
+.badge.failed,.badge.blocked,.badge.rejected{color:var(--crit);background:color-mix(in srgb,var(--crit) 12%,transparent)}
+.side{display:inline-block;padding:0 7px;border-radius:999px;font-size:11.5px;font-weight:650;line-height:18px;color:var(--ink2);background:var(--surface2)}.side.m{color:var(--member);background:color-mix(in srgb,var(--member) 13%,transparent)}
+.files{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.files code{font-size:11.5px;background:var(--surface2);border-radius:6px;padding:0 6px;overflow-wrap:anywhere}
+.item{padding:12px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}.item:first-child{border-top:0;padding-top:0}.item:last-child{padding-bottom:0}
+.item .t{font-weight:600}.item .q{color:var(--serious);margin-top:4px}
+.empty{color:var(--muted);font-size:12.5px}
+.grid2{display:grid;gap:12px}
+@media (min-width:900px){.grid2.c2{grid-template-columns:1fr 1fr}}
+.form{display:grid;gap:10px}.form label{font-size:12.5px;color:var(--ink2);display:grid;gap:4px}
+.note{background:var(--surface2);border-radius:var(--r-sm);padding:8px 12px;font-size:12.5px;color:var(--ink2);margin-bottom:12px}
+.filter{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}.chip{border-radius:999px;padding:3px 10px;font-size:12px}.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+pre{margin:6px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;font-family:var(--mono);font-size:12px;background:var(--surface2);border-radius:var(--r-sm);padding:8px 10px}
+</style>
+<style>
+main{max-width:720px;margin:0 auto;padding:24px 18px 64px}
+main p,main li{font-size:15px;line-height:1.55;color:var(--ink2)}
+main h2{margin:28px 0 8px}
+pre{background:var(--surface2);border:1px solid var(--line);border-radius:var(--r-sm);padding:12px;overflow-x:auto;font:12.5px/1.5 var(--mono);color:var(--ink)}
+code{font-family:var(--mono);font-size:12.5px;background:var(--surface2);padding:1px 5px;border-radius:4px}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;font-size:14px}td{border-top:1px solid var(--line);padding:7px 8px 7px 0;vertical-align:top}td:first-child{white-space:nowrap;font-family:var(--mono);font-size:12.5px;color:var(--ink)}
+</style>
+</head>
+<body>
+<main>
+<p><a href="/team/">&larr; Team panel</a></p>
+<h1>Use the team from your own Claude</h1>
+<p>You do not need the panel. The kit gives your Claude a <code>boki</code> skill. It can ask the coordinator, read your inbox, claim files and report what you are doing, all by itself.</p>
+<p>The panel stays as the view. Whatever your Claude does shows up there.</p>
+
+<h2>1. Save your token</h2>
+<p>The owner gives you a token in private. Save it in a file in your home folder. Never put it in the repo.</p>
+<pre><code>mkdir -p ~/.config/boki
+umask 077
+printf %s 'bt_your_token' &gt; ~/.config/boki/team-token</code></pre>
+<p>Or set the <code>BOKI_TEAM_TOKEN</code> environment variable.</p>
+
+<h2>2. Get the kit</h2>
+<pre><code>API=$(curl -fsS https://projectboki.com/team/api.txt)
+curl -fsS -H "Authorization: Bearer $(cat ~/.config/boki/team-token)" \
+  -o boki-kit.zip "$API/kit"
+unzip boki-kit.zip</code></pre>
+
+<h2>3. Install it</h2>
+<pre><code>python3 boki-kit/team.py setup</code></pre>
+<p>This adds the skill to <code>~/.claude/skills/boki</code> and a short protocol to <code>~/.claude/CLAUDE.md</code>. You can run it again at any time. It updates in place.</p>
+<p>Then check it works:</p>
+<pre><code>python3 ~/.claude/skills/boki/team.py who</code></pre>
+<p>Optional: merge <code>settings.example.json</code> from the kit into <code>~/.claude/settings.json</code>. Each session then starts with your inbox, and each <code>git commit</code> reports itself.</p>
+
+<h2>What your Claude can do</h2>
+<table>
+<tr><td>ask</td><td>Ask a question. A scout drafts an answer in a few minutes. If it needs Orri&rsquo;s call, it is passed on and stays open.</td></tr>
+<tr><td>inbox</td><td>Read orders and answers. Your Claude does this at the start of a session.</td></tr>
+<tr><td>status</td><td>Say what you are working on. Also keeps your claims alive.</td></tr>
+<tr><td>report</td><td>Same as status. Use it when you start, after each commit, and when you finish.</td></tr>
+<tr><td>claim</td><td>Claim a file before you edit it. If someone else has it, your Claude picks other work.</td></tr>
+<tr><td>release</td><td>Let go of your claims when you are done.</td></tr>
+<tr><td>job</td><td>Ask for a fleet job (art, long runs). Work in your lane is queued at once, up to 6 a day. Anything else waits for the coordinator.</td></tr>
+</table>
+
+<h2>How asks are handled</h2>
+<p>Questions are answered by a scout within a few minutes, from the repo. A hot-file ask is granted when nobody else is editing that file and no open PR touches it. If someone is, it is queued and you are told why.</p>
+<p>Anything that needs the owner&rsquo;s taste or decision is passed to Orri. You will see &ldquo;passed to Orri&rdquo; in your inbox.</p>
+
+<h2>If something fails</h2>
+<p>Exit code 3 means a claim was denied. Do not edit that file. Exit code 4 means the server is offline. Reports are saved and sent later, but a claim never is, so wait before touching shared files. Exit code 2 means your token is missing or wrong.</p>
+<p>The raw API address is in <a href="/team/api.txt">api.txt</a>. The kit&rsquo;s README lists every call.</p>
+</main>
+</body>
+</html>
