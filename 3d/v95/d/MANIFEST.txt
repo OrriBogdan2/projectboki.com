@@ -1,12 +1,12 @@
 # /3d/v95 source manifest (not secret). Checked by room3d-check.
-main 127562c0567e8ea76598d64b5e6c37511f964372
-built 2026-12-02T17:21Z
+main cbb8d6a41596a601c24cfe1e494f71bfe8daccbe
+built 2026-12-02T19:11Z
 v95_Albert newer_than_game game=b96d7ec42dc src=b96d7ec42dc updated=2026-12-01T11:17 pr=1628 pr_blob=766c26142c9 clips=14 prclips=14 slots=7/19
-v95_Cinder newer_than_game game=571b1b66c16 src=571b1b66c16 updated=2026-11-30T00:47 pr=1642 pr_blob=f29f4347344 clips=22 prclips=22 slots=13/19
+v95_Cinder newer_than_game game=f29f4347344 src=571b1b66c16 updated=2026-11-30T00:47 pr=1650 pr_blob=9b263ff92a8 clips=22 prclips=22 slots=13/19
 v95_Gil newer_than_game game=32f7cdf00ec src=32f7cdf00ec updated=2026-12-01T11:17 pr=1580 pr_blob=87ab3a8a797 clips=15 prclips=15 slots=13/19
 v95_Grimble newer_than_game game=82a1df8fd37 src=82a1df8fd37 updated=2026-12-01T18:43 pr=1598 pr_blob=56f56a44625 clips=8 prclips=8 slots=7/19
 v95_Kael newer_than_game game=0483273f9db src=0483273f9db updated=2026-12-02T10:17 pr=1633 pr_blob=f806f613354 clips=25 prclips=25 slots=13/19
-v95_Meeko newer_than_game game=e81a1c95a25 src=e81a1c95a25 updated=2026-12-02T02:47 pr=1643 pr_blob=f95e799eec9 clips=13 prclips=13 slots=13/19
+v95_Meeko update_pending game=f95e799eec9 src=e81a1c95a25 updated=2026-12-02T02:47 pr=- pr_blob=- clips=13 prclips=0 slots=13/19
 v95_Motley newer_than_game game=465fcdcc34c src=465fcdcc34c updated=2026-12-01T10:47 pr=1590 pr_blob=7594f628a8c clips=13 prclips=13 slots=13/19
 v95_Sable in_game game=be30bc4961e src=be30bc4961e updated=2026-12-01T11:47 pr=- pr_blob=- clips=13 prclips=0 slots=13/19
 v95_Sparkle newer_than_game game=daf8dd048cf src=daf8dd048cf updated=2026-12-02T04:17 pr=1619 pr_blob=67cbf7d1dec clips=13 prclips=13 slots=13/19
