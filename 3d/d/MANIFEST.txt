@@ -1,7 +1,7 @@
 # Model Room source manifest (not secret). Stale check: build3d.py WORK --check
 ref origin/main
-commit 4302c16521e3b0fde4e45805fd08899470b1ad89
-built 2026-12-02T14:41Z
+commit 169a32885b95535be7f62fb7e2bf11c34c5e26c1
+built 2026-12-02T16:01Z
 h_vex bf837800a3419a7a358a164085143f20d370f24d art/wardens/vex/vex_meshy.glb ba433db56a0e 2026-11-29
 c_vex_0 f4d73f240c95e0c4e5cc4dda3f3dbed9b5583842 art/wardens/vex/vex_clips.glb clips=1
 h_breaker b96d7ec42dcfbd2b53d45cb43678c8db097fce47 art/wardens/breaker/breaker_meshy.glb ee4f8b2038bc 2026-12-01
@@ -83,13 +83,13 @@ b_mossbastion 4b4b736f5cd4e47613b7850ef3346a9abb43cb60 art/kin/mossbastion/mossb
 b_moundvark 34d9c824627beb5eabea78e4837a043f0c2539e7 art/kin/moundvark/moundvark.glb 084e6df4c0c1 2026-11-18
 b_murmurling 600d383001fc344d2366f8704e5c5b4406c6e81b art/kin/murmurling/murmurling.glb 5a49c647e03f 2026-11-18
 b_murmuron f8962dd7a4625025914eab39cc6298fc7e4d923d art/kin/murmuron/murmuron.glb 685f40d2c1fa 2026-11-18
-b_nacrolin 5938f388fb10bb58f51fa2ac2054251c32db8646 art/kin/nacrolin/nacrolin.glb 5a49c647e03f 2026-11-18
+b_nacrolin 2406fd6c7a7c1b43fa63d6c90e2546e11426b317 art/kin/nacrolin/nacrolin.glb ae8f2feda5f4 2026-11-28
 b_strobolin fd09fcd7740b94580d55c5ec1ace85b800a589f3 art/kin/strobolin/strobolin.glb 60f21d3f0d0a 2026-11-28
 b_nettlynx d42465fe57b88a68676cd62a9c8a5d00a141a298 art/kin/nettlynx/nettlynx.glb 476011edaee5 2026-11-17
 b_thistlynx bde588215eefa9ec7ce70f9b1556c459671680c4 art/kin/thistlynx/thistlynx.glb 60f21d3f0d0a 2026-11-28
 b_nimbostrich f2acc977e01675758887c58dffb108653a6a60f6 art/kin/nimbostrich/nimbostrich.glb 5a49c647e03f 2026-11-18
 b_thunderstrich c9e0b1960552d82ce9be5ee0bf211c23011e7549 art/kin/thunderstrich/thunderstrich.glb 685f40d2c1fa 2026-11-18
-b_opalisk 07f5e3c746a4ae4167db6244bb13d5801a34f956 art/kin/opalisk/opalisk.glb 084e6df4c0c1 2026-11-18
+b_opalisk b3c1eb3191d66edbb94d839e0f444cb0e0919dd9 art/kin/opalisk/opalisk.glb ae8f2feda5f4 2026-11-28
 b_tidalisk 17b1924a55b869c908c6d147b5e8703266052162 art/kin/tidalisk/tidalisk.glb 685f40d2c1fa 2026-11-18
 b_rimeshrew 5ae5977df50499cc96837b6ea52df786656d80b1 art/kin/rimeshrew/rimeshrew.glb b75de698819c 2026-11-18
 b_rimefang df3a7a66f9eedf5a123b80563053ae5b9e0949c3 art/kin/rimefang/rimefang.glb 182d29dce2af 2026-11-29
@@ -105,7 +105,7 @@ b_lyrewing 1f9d0700075c7f9439e7d88941ea0c9a496d659f art/kin/lyrewing/lyrewing.gl
 b_tuatrune 15e1acc9fe5848bc6f5973873c1f5231dc68cd17 art/kin/tuatrune/tuatrune.glb 7b1dcfd4cccc 2026-11-22
 b_vaultara 5ef7f2a61eb023035803e63c032b415b274be108 art/kin/vaultara/vaultara.glb 685f40d2c1fa 2026-11-18
 b_velvorm e36e9ee76cb8e2bff7ba2b2106549fd285a9f154 art/kin/velvorm/velvorm.glb 7b1dcfd4cccc 2026-11-22
-b_pipeworth 4072483df042137b8ce4e524c1fddd1fc7ea9131 art/kin/pipeworth/pipeworth.glb 685f40d2c1fa 2026-11-18
+b_pipeworth 20ce4d2e3b5145de3e03917a21006314999c51fe art/kin/pipeworth/pipeworth.glb 0c364889f57f 2026-11-28
 b_cairnback 3ef5132ed52da000bdca7a0c6a33871843c6e071 art/kin/cairnback/cairnback.glb 5b2141d2fef1 2026-11-18
 b_hivara 728ea3eba0961d4b19cc979c7845bfbc505b29ba art/kin/hivara/hivara.glb 476011edaee5 2026-11-17
 b_zephyrak 1faea887c9a9d5f7cf90879d832f9c7421fb9f38 art/kin/zephyrak/zephyrak.glb a081d04b5842 2026-11-28
