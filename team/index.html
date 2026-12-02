@@ -91,7 +91,7 @@ pre{margin:6px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;font-family:var(-
 
   <div class="sec"><h2>Inbox</h2><span id="inbox-n"></span></div>
   <div class="grid2 c2">
-    <div class="card"><h3>Orders for you</h3><div style="margin-top:8px" id="orders"></div></div>
+    <div class="card"><h3>Requests for you</h3><div style="margin-top:8px" id="orders"></div></div>
     <div class="card"><h3>Your asks</h3><div style="margin-top:8px" id="asks"></div></div>
   </div>
 
@@ -126,6 +126,10 @@ const LOCAL_API = /^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?\/api$/;
 const API = (Q.get('api') && LOCAL_API.test(Q.get('api'))) ? Q.get('api') : 'https://87-99-130-182.sslip.io/api';
 const TOKEN_KEY = 'boki_admin_token';   // same sign-in as /admin/, one Google login for both
 let token = null, me = null, info = null, data = {}, filter = 'all', timer = null;
+const FILTER_KEY = 'boki_team_filter';
+try { filter = localStorage.getItem(FILTER_KEY) || 'all'; } catch (e) {}
+const cap = s => s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
+const ownerOf = a => a.side === 'member' ? cap(a.member || 'member') : 'Orri';
 try { token = localStorage.getItem(TOKEN_KEY); } catch (e) {}
 const $ = (s, el = document) => el.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -211,25 +215,29 @@ function render(){
   const run = l => l.filter(a => a.status === 'running').length;
   const unread = D.orders.filter(o => !o.ack).length, open = D.asks.filter(a => a.status === 'open').length;
   const tile = (l, v, u, hot) => `<div class="card tile${hot ? ' hot' : ''}"><h3>${esc(l)}</h3><div class="kpi">${v}${u ? `<small>${esc(u)}</small>` : ''}</div></div>`;
-  $('#tiles').innerHTML = tile('Your agents', run(mine), 'working') + tile('Fleet agents', run(fleet), 'working') + tile('Claims', D.claims.length, 'files') + tile('Unread orders', unread, '', unread > 0);
+  $('#tiles').innerHTML = tile('Your agents', run(mine), 'working') + tile('Orri\'s agents', run(fleet), 'working') + tile('Claims', D.claims.length, 'files') + tile('Unread requests', unread, '', unread > 0);
   $('#inbox-n').textContent = `${unread} unread · ${open} of your asks open`;
-  $('#orders').innerHTML = D.orders.length ? D.orders.slice().reverse().map(o => `<div class="item"><div class="row wrap"><span class="badge ${o.ack ? '' : 'waiting'}">${o.ack ? 'read' : 'new'}</span><b>${esc(o.kind)}</b><span class="mono muted">${esc(o.id)}</span><span class="grow"></span><span class="small muted">${esc(tET(o.t))}</span></div>
-      <div style="margin-top:4px">${esc(o.text)}</div>${files(o.files, 8)}${o.ack ? '' : `<div style="margin-top:8px"><button data-ack="${esc(o.id)}">Mark as read</button></div>`}</div>`).join('') : '<div class="empty">No orders yet.</div>';
+  $('#orders').innerHTML = D.orders.length ? D.orders.slice().reverse().map(o => `<div class="item"><div class="row wrap"><span class="badge ${o.ack ? '' : 'waiting'}">${o.ack ? 'read' : 'new'}</span><b>${esc(o.kind === 'order' ? 'request' : o.kind)}</b><span class="mono muted">${esc(o.id)}</span><span class="grow"></span><span class="small muted">${esc(tET(o.t))}</span></div>
+      <div style="margin-top:4px">${esc(o.text)}</div>${files(o.files, 8)}${o.ack ? '' : `<div style="margin-top:8px"><button data-ack="${esc(o.id)}">Mark as read</button></div>`}</div>`).join('') : '<div class="empty">No requests yet.</div>';
   $('#asks').innerHTML = D.asks.length ? D.asks.slice().reverse().map(a => `<div class="item"><div class="row wrap">${badge(a.status)}<b>${esc(a.kind)}</b><span class="mono muted">${esc(a.id)}</span><span class="grow"></span><span class="small muted">${esc(ago(a.t))}</span></div>
       <div style="margin-top:4px">${esc(a.text)}</div>${files(a.files, 8)}${a.answer ? `<div class="ok" style="margin-top:6px">Answer: ${esc(a.answer)}</div>` : ''}${a.result && a.result.pr ? `<div class="small" style="margin-top:4px">Result: ${prLink(a.result.pr)}</div>` : ''}</div>`).join('') : '<div class="empty">Nothing asked yet.</div>';
-  const fl = [['all', 'All'], ['mine', 'Yours'], ['fleet', 'Fleet'], ['running', 'Working now']];
-  $('#agents-f').innerHTML = fl.map(([k, l]) => `<button class="chip${filter === k ? ' on' : ''}" data-f="${k}">${l}</button>`).join('');
-  const list = D.agents.filter(a => filter === 'all' || (filter === 'mine' && a.member === info.member) || (filter === 'fleet' && a.side === 'fleet') || (filter === 'running' && a.status === 'running'));
+  // owner chips: All · Orri · each member present in the data (new members appear on their own) · Working now; the pick is kept per viewer
+  const people = ['Orri', ...new Set([cap(info.member), ...D.agents.filter(a => a.side === 'member').map(ownerOf)])].filter((n, i, l) => n && l.indexOf(n) === i);
+  const fl = [['all', 'All'], ...people.map(n => ['o:' + n, n]), ['running', 'Working now']];
+  if (!fl.some(([k]) => k === filter)) filter = 'all';
+  const cnt = k => D.agents.filter(a => k === 'all' || (k === 'running' ? a.status === 'running' : ownerOf(a) === k.slice(2))).length;
+  $('#agents-f').innerHTML = fl.map(([k, l]) => `<button class="chip${filter === k ? ' on' : ''}" data-f="${esc(k)}">${esc(l)}${k === 'running' ? '' : ` <span class="muted">${cnt(k)}</span>`}</button>`).join('');
+  const list = D.agents.filter(a => filter === 'all' || (filter === 'running' ? a.status === 'running' : ownerOf(a) === filter.slice(2)));
   $('#agents-n').textContent = `${list.length} shown`;
-  $('#agents').innerHTML = list.length ? list.map(a => `<div class="item"><div class="row wrap">${a.side === 'member' ? `<span class="side m">${esc(a.member)}</span>` : '<span class="side">Fleet</span>'}${badge(a.status)}${a.stale ? '<span class="small muted">no update for 30 min</span>' : ''}<span class="grow"></span><span class="small muted">${esc(ago(a.updated))}</span></div>
-      <div class="t" style="margin-top:4px">${esc(a.title)}</div>${a.branch ? `<div class="small"><span class="mono">${esc(a.branch)}</span> ${prLink(a.pr)}</div>` : ''}${a.question ? `<div class="q small">Asking: ${esc(a.question)}</div>` : ''}${a.summary ? `<div class="small muted">${esc(a.summary)}</div>` : ''}${files(a.files)}</div>`).join('') : '<div class="empty">No agents to show.</div>';
+  $('#agents').innerHTML = list.length ? list.map(a => { const o = ownerOf(a); return `<div class="item"><div class="row wrap"><span class="side${o === 'Orri' ? '' : ' m'}">${esc(o)}${a.member && a.member === info.member ? ' (you)' : ''}</span>${badge(a.status)}${a.stale ? '<span class="small muted">no update for 30 min</span>' : ''}<span class="grow"></span><span class="small muted">${esc(ago(a.updated))}</span></div>
+      <div class="t" style="margin-top:4px">${esc(a.title)}</div>${a.branch ? `<div class="small"><span class="mono">${esc(a.branch)}</span> ${prLink(a.pr)}</div>` : ''}${a.question ? `<div class="q small">Asking: ${esc(a.question)}</div>` : ''}${a.summary ? `<div class="small muted">${esc(a.summary)}</div>` : ''}${files(a.files)}</div>`; }).join('') : '<div class="empty">No agents to show.</div>';
   const hotMap = new Map((D.hot || []).map(h => [h.file, h]));
   $('#claims').innerHTML = (D.claims.length ? D.claims.map(c => `<div class="item"><div class="mono" style="overflow-wrap:anywhere">${esc(c.file)}${hotMap.get(c.file) ? ` <span class="badge waiting">${hotMap.get(c.file).open_prs} open PRs</span>` : ''}</div>
       <div class="small muted">${c.side === 'fleet' ? 'Fleet job ' + esc(String(c.holder).replace(/^job:/, '')) + ' · until it finishes' : esc(c.holder) + ' · until ' + esc(tET(c.expires))}${c.note ? ' · ' + esc(c.note) : ''}</div></div>`).join('') : '<div class="empty">No files claimed right now.</div>')
     + ((D.hot || []).filter(h => h.ask_first).length ? `<div class="note" style="margin:12px 0 0"><b>Ask first</b> (20+ open PRs): ${(D.hot).filter(h => h.ask_first).slice(0, 12).map(h => `<code>${esc(h.file)}</code>`).join(' ')}</div>` : '');
 }
 document.addEventListener('click', async e => {
-  const f = e.target.closest('[data-f]'); if (f) { filter = f.dataset.f; return render(); }
+  const f = e.target.closest('[data-f]'); if (f) { filter = f.dataset.f; try { localStorage.setItem(FILTER_KEY, filter); } catch (err) {} return render(); }
   const b = e.target.closest('[data-ack]');
   if (b) { b.disabled = true; try { await api('/team/ack', {method: 'POST', body: {id: b.dataset.ack}}); await load(false); } catch (err) { b.disabled = false; b.textContent = err.message; } }
 });

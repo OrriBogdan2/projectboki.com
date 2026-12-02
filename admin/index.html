@@ -979,6 +979,21 @@ function openRelease(r, p){
   });
 }
 
+// ---------- owner tags + chips (Agents and Team tabs): fleet agents are Orri's, member agents carry the member's name
+const ownerCap = s => s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
+const ownerOf = a => a.side === 'member' ? ownerCap(a.member || 'member') : 'Orri';
+const ownerTag = n => `<span class="tside${n === 'Orri' ? '' : ' m'}">${esc(n)}</span>`;
+// chips: All · Orri · each member present in the data; the pick is kept per viewer in the saved section state (fs.own)
+function ownerChips(box, fs, names, counts, redraw){
+  const sel = names.includes(fs.own) ? fs.own : '';
+  const one = (v, l) => `<button class="chip${sel === v ? ' on' : ''}" data-own="${esc(v)}">${esc(l)}<span class="n">${counts[v] ?? 0}</span></button>`;
+  box.className = 'chips'; box.style.margin = '0 0 10px'; box.setAttribute('role', 'group'); box.setAttribute('aria-label', 'Filter by owner');
+  box.innerHTML = one('', 'All') + names.map(n => one(n, n)).join('');
+  box.onclick = ev => { const b = ev.target.closest('[data-own]'); if (!b) return; fs.own = b.dataset.own; saveState(); redraw(); };
+  return sel;
+}
+const ownerNames = (extra, rows) => ['Orri', ...new Set([...(extra || []).map(ownerCap), ...rows.filter(r => r.side === 'member').map(ownerOf)])].filter((n, i, l) => l.indexOf(n) === i);
+
 // ---------- agents
 VIEWS.agents = (a, el) => {
   const jobs = a.jobs; const running = jobs.filter(j => j.running);
@@ -996,21 +1011,39 @@ VIEWS.agents = (a, el) => {
     ${stat({label:'Typical job time', value: med, sub:'typical finished job'})}
   </div>
   ${sectionH('All agents', 'newest first · tap a row for the task and report')}
+  <div id="own"></div>
   <div id="tbl"></div>`;
   const fs = fstate('agents'); fs.tbl = fs.tbl || {sort:'start',dir:-1};
-  table($('#tbl', el), {state: fs.tbl, rows: jobs, noun:'jobs', onRow: j => openAgent(j.id), searchKeys: j => `${j.title} ${j.label} ${j.id} ${j.summary} ${j.role} ${j.account} ${j.host} ${j.model}`,
+  jobs.forEach(j => { if (!j.owner) j.owner = 'Orri'; });
+  const paint = (rowsAll, memberNames) => {
+    const names = ownerNames(memberNames, rowsAll.map(r => r._team || {side:'fleet'}));
+    const counts = {'': rowsAll.length}; rowsAll.forEach(r => { counts[r.owner] = (counts[r.owner] || 0) + 1; });
+    const sel = ownerChips($('#own', el), fs, names, counts, () => paint(rowsAll, memberNames));
+    $('#tbl', el).innerHTML = '';
+    agentsTable(sel ? rowsAll.filter(r => r.owner === sel) : rowsAll);
+  };
+  const agentsTable = rows => table($('#tbl', el), {state: fs.tbl, rows, noun:'jobs', onRow: j => j._team ? teamDrawer(j._team) : openAgent(j.id), searchKeys: j => `${j.owner} ${j.title} ${j.label} ${j.id} ${j.summary} ${j.role} ${j.account} ${j.host} ${j.model}`,
     filters: [{k:'status',label:'Status',get:j=>j.status,order:['running','done','partial','failed','blocked','skipped','redo','other'],fmt:s=>SWORD[s]||s},{k:'account',label:'Account',get:j=>j.account,order:['Cory','GC','OrriB','ProjectBoki','Outlook 1','Outlook 2']},
       {k:'role',label:'Role',get:j=>j.role},{k:'area',label:'Area',get:j=>j.areas.length?j.areas:['none'],fmt:a=>AREA_LABEL[a]||a},{k:'host',label:'Host',get:j=>j.host},{k:'chore',label:'Kind',get:j=>j.chore?'rebase chore':'task'}],
     cols: [
       {k:'status',label:'Status',get:j=>j.status,render:j=>badge(j.status)},
+      {k:'owner',label:'Whose',get:j=>j.owner,render:j=>ownerTag(j.owner)},
       {k:'title',label:'Task',get:j=>j.title,lead:true,render:j=>`<div class="ell" title="${esc(j.label)}">${j.escalated?'<span class="muted" title="escalated">↑ </span>':''}${esc(j.title)}</div><div class="small muted ell">${esc(j.summary||'')}</div>`},
-      {k:'account',label:'Account',get:j=>j.account,render:j=>acct(j.account)},
+      {k:'account',label:'Account',get:j=>j.account,render:j=>j.account ? acct(j.account) : '<span class="muted">—</span>'},
       {k:'role',label:'Role',get:j=>j.role,hm:true,render:j=>`${esc(j.role)}<div class="small muted">${esc((j.model||'').replace('claude-','').replace(/-\d{8}$/,''))}${j.effort?' · '+esc(j.effort):''}</div>`},
       {k:'host',label:'Host',get:j=>j.host,hm:true},
       {k:'start',label:'Started (ET)',get:j=>j.start,num:true,render:j=>esc(tShort(j.start))},
       {k:'duration_s',label:'Duration',get:j=>j.duration_s,num:true,render:j=>dur(j.running ? t-j.start : j.duration_s)},
       {k:'area',label:'Area',get:j=>j.areas.join(','),hm:true,render:j=>j.areas.map(x=>AREA_LABEL[x]||x).join(', ')},
     ]});
+  paint(jobs, []);
+  // team members' agents join the list (owner/admin sessions only; a failed read leaves the fleet list as it is)
+  if (!isTeam()) api('/admin/team').then(t => {
+    if (!el.isConnected || cur !== 'agents') return;
+    const ms = (t.agents || []).filter(x => x.side === 'member').map(x => ({id:'team:' + x.id, owner: ownerOf(x), title: x.title, label: x.title, summary: x.summary || x.question || '', role:'', account:'', host:'', model:'', effort:'',
+      areas:[], status: x.status, running: x.status === 'running', start: x.started || 0, finished: x.finished, duration_s: Math.max(0, (x.finished || x.updated || x.started || 0) - (x.started || 0)), _team: x}));
+    if (ms.length || (t.members || []).length) paint(jobs.concat(ms), (t.members || []).map(m => m.member));
+  }).catch(() => {});
 };
 async function openAgent(id){
   openDrawer(`<span class="mono">${esc(id)}</span>`, 'loading…', b => b.innerHTML = '<div class="empty">Loading…</div>');
@@ -1027,7 +1060,7 @@ async function openAgent(id){
 // ---------- team (owner + admin only; /api/admin/team). Glass and Jeries use /team/ and never load this tab.
 const tfiles = (a, n=3) => { a = a || []; return a.length ? `<div class="tfiles">${a.slice(0,n).map(f => `<code>${esc(f)}</code>`).join('')}${a.length > n ? `<span class="small muted">+${a.length-n}</span>` : ''}</div>` : '<span class="muted">—</span>'; };
 const tprLink = pr => pr ? `<a href="https://github.com/OrriBogdan2/project-boki/pull/${Number(pr)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">#${Number(pr)}</a>` : '';
-const tside = a => a.side === 'member' ? `<span class="tside m">${esc(a.member || 'member')}</span>` : '<span class="tside">Fleet</span>';
+const tside = a => ownerTag(ownerOf(a));
 const teamTyping = () => [...document.querySelectorAll('#view textarea, #view #o-files, #view .ask input:not([data-role])')].some(i => i.value.trim());
 VIEWS.team = (t, el) => {
   const c = t.counts || {}, asks = (t.asks || []).slice().reverse(), open = asks.filter(a => a.status === 'open');
@@ -1037,17 +1070,18 @@ VIEWS.team = (t, el) => {
     ${stat({label:'Fleet agents', value: c.running_fleet ?? 0, unit:'running', sub:'owner jobs on the fleet'})}
     ${stat({label:'Team agents', value: c.running_member ?? 0, unit:'running', sub: members.map(m => esc(m.member)).join(' · ') || 'no members'})}
     ${stat({label:'Files claimed', value: c.claims ?? 0, sub:'fleet + team, who holds what'})}
-    ${stat({label:'Asks open', value: c.open_asks ?? 0, v: c.open_asks ? 'watch' : 'good', word: c.open_asks ? 'Needs you' : 'Clear', line: `${c.unacked_orders ?? 0} orders not read yet`})}
+    ${stat({label:'Asks open', value: c.open_asks ?? 0, v: c.open_asks ? 'watch' : 'good', word: c.open_asks ? 'Needs you' : 'Clear', line: `${c.unacked_orders ?? 0} requests not read yet`})}
   </div>
   ${sectionH('Asks', `${open.length} open · newest first`)}
   <div class="card" id="asks"></div>
-  ${sectionH('Send an order', 'goes to the member\'s inbox; their agents see it at session start')}
+  ${sectionH('Send a request', 'goes to the member\'s inbox; their agents see it at session start')}
   <div class="card" id="order"></div>
-  ${sectionH('Agents', 'both sides · tap a row for files and the question')}
+  ${sectionH('Agents', 'yours and the team\'s · tap a row for files and the question')}
+  <div id="own"></div>
   <div id="tbl"></div>
   ${sectionH('Claims', 'who holds which file; hot files have open PRs')}
   <div id="claims"></div>
-  ${fold('team-orders', 'Orders sent', `${(t.orders || []).length}`, '<div id="orders"></div>', {plain: true})}`;
+  ${fold('team-orders', 'Requests sent', `${(t.orders || []).length}`, '<div id="orders"></div>', {plain: true})}`;
   const A = $('#asks', el);
   A.innerHTML = open.length ? open.map(a => askCard(a)).join('') : '<div class="muted small">No open asks.</div>';
   A.querySelectorAll('[data-ask]').forEach(box => {
@@ -1060,17 +1094,24 @@ VIEWS.team = (t, el) => {
     if (rj) rj.onclick = () => act('reject', {text: txt()});
   });
   const O = $('#order', el);
-  O.innerHTML = `<div class="grid" style="gap:10px"><div class="row wrap"><select id="o-member" style="width:auto">${members.map(m => `<option>${esc(m.member)}</option>`).join('')}</select><select id="o-kind" style="width:auto"><option>order</option><option>answer</option><option>result</option></select><input type="text" id="o-files" placeholder="Files (optional, comma separated)" class="grow" style="width:auto;flex:1 1 220px"></div><textarea id="o-text" maxlength="4000" placeholder="What the agents should do or know"></textarea><div class="row"><button class="primary" id="o-go">Send order</button><span class="err" id="o-err"></span></div></div>`;
+  O.innerHTML = `<div class="grid" style="gap:10px"><div class="row wrap"><select id="o-member" style="width:auto">${members.map(m => `<option>${esc(m.member)}</option>`).join('')}</select><select id="o-kind" style="width:auto"><option value="order">request</option><option>answer</option><option>result</option></select><input type="text" id="o-files" placeholder="Files (optional, comma separated)" class="grow" style="width:auto;flex:1 1 220px"></div><textarea id="o-text" maxlength="4000" placeholder="What the agents should do or know"></textarea><div class="row"><button class="primary" id="o-go">Send request</button><span class="err" id="o-err"></span></div></div>`;
   $('#o-go', O).onclick = async () => {
-    const text = $('#o-text', O).value.trim(); if (!text) { $('#o-err', O).textContent = 'Write the order first.'; return; }
+    const text = $('#o-text', O).value.trim(); if (!text) { $('#o-err', O).textContent = 'Write the request first.'; return; }
     const files = $('#o-files', O).value.split(',').map(x => x.trim()).filter(Boolean);
     try { await api('/admin/team/order', {method:'POST', body:{member: $('#o-member', O).value, kind: $('#o-kind', O).value, text, files}}); load('team', false, true); } catch(e) { $('#o-err', O).textContent = e.message; }
   };
   const fs = fstate('team'); fs.tbl = fs.tbl || {sort:'updated',dir:-1}; fs.cl = fs.cl || {sort:'file',dir:1};
-  table($('#tbl', el), {state: fs.tbl, rows: t.agents || [], noun:'agents', onRow: a => teamDrawer(a), searchKeys: a => `${a.title} ${a.name} ${a.member} ${a.branch} ${(a.files||[]).join(' ')}`,
-    filters: [{k:'side',label:'Side',get:a=>a.side==='member'?(a.member||'member'):'Fleet'},{k:'status',label:'Status',get:a=>a.status,order:['running','waiting','done','partial','blocked','failed','skipped'],fmt:s=>SWORD[s]||s}],
+  const teamPaint = () => {
+    const all = t.agents || [], names = ownerNames(members.map(m => m.member), all);
+    const counts = {'': all.length}; all.forEach(a => { const n = ownerOf(a); counts[n] = (counts[n] || 0) + 1; });
+    const sel = ownerChips($('#own', el), fs, names, counts, teamPaint);
+    $('#tbl', el).innerHTML = '';
+    teamTable(sel ? all.filter(a => ownerOf(a) === sel) : all);
+  };
+  const teamTable = rows => table($('#tbl', el), {state: fs.tbl, rows, noun:'agents', onRow: a => teamDrawer(a), searchKeys: a => `${ownerOf(a)} ${a.title} ${a.name} ${a.member} ${a.branch} ${(a.files||[]).join(' ')}`,
+    filters: [{k:'who',label:'Whose',get:a=>ownerOf(a)},{k:'status',label:'Status',get:a=>a.status,order:['running','waiting','done','partial','blocked','failed','skipped'],fmt:s=>SWORD[s]||s}],
     cols: [
-      {k:'side',label:'Who',get:a=>a.side==='member'?(a.member||'member'):'Fleet',render:tside},
+      {k:'who',label:'Whose',get:a=>ownerOf(a),render:tside},
       {k:'title',label:'Task',get:a=>a.title,lead:true,render:a=>`<div class="ell" title="${esc(a.title)}">${esc(a.title)}</div>${a.question ? `<div class="small vc v-watch ell">asks: ${esc(a.question)}</div>` : (a.summary ? `<div class="small muted ell">${esc(a.summary)}</div>` : '')}`},
       {k:'status',label:'Status',get:a=>a.status,render:a=>badge(a.status) + (a.stale ? ' <span class="small muted" title="no update for 30 min">stale</span>' : '')},
       {k:'branch',label:'Branch / PR',get:a=>a.branch||'',hm:true,render:a=>a.branch ? `<span class="mono ell" title="${esc(a.branch)}">${esc(a.branch)}</span> ${tprLink(a.pr)}` : '<span class="muted">—</span>'},
@@ -1079,6 +1120,7 @@ VIEWS.team = (t, el) => {
       {k:'started',label:'Started (ET)',get:a=>a.started||0,num:true,hm:true,render:a=>esc(tShort(a.started))},
       {k:'updated',label:'Updated',get:a=>a.updated||0,num:true,render:a=>esc(ago(a.updated))},
     ]});
+  teamPaint();
   table($('#claims', el), {state: fs.cl, rows: t.claims || [], noun:'claims', empty:'No files claimed right now', searchKeys: r => `${r.file} ${r.holder}`,
     cols: [
       {k:'file',label:'File',get:r=>r.file,lead:true,render:r=>`<span class="mono" style="overflow-wrap:anywhere">${esc(r.file)}</span>${r.note ? `<div class="small muted">${esc(r.note)}</div>` : ''}`},
@@ -1092,7 +1134,7 @@ VIEWS.team = (t, el) => {
   const hot = (t.hot || []).filter(h => h.ask_first).slice(0, 12);
   if (hot.length) $('#claims', el).insertAdjacentHTML('beforeend', `<div class="note" style="margin-top:8px"><b>Ask-first files</b> (20+ open PRs): ${hot.map(h => `<code>${esc(h.file)}</code> ${h.open_prs}`).join(' · ')}</div>`);
   const ords = (t.orders || []).slice().reverse();
-  $('#orders', el).innerHTML = ords.length ? `<ul class="arows log">${ords.map(o => `<li><span class="t">${esc(tShort(o.t))}</span><span><b>${esc(o.to)}</b> · ${esc(o.kind)} ${esc(o.id)} ${o.ack ? '<span class="muted">· read</span>' : '<span class="vc v-watch">· not read</span>'}<br>${esc(o.text)}</span></li>`).join('')}</ul>` : '<div class="muted small">No orders sent.</div>';
+  $('#orders', el).innerHTML = ords.length ? `<ul class="arows log">${ords.map(o => `<li><span class="t">${esc(tShort(o.t))}</span><span><b>${esc(o.to)}</b> · ${esc(o.kind === 'order' ? 'request' : o.kind)} ${esc(o.id)} ${o.ack ? '<span class="muted">· read</span>' : '<span class="vc v-watch">· not read</span>'}<br>${esc(o.text)}</span></li>`).join('')}</ul>` : '<div class="muted small">No requests sent.</div>';
 };
 function askCard(a){
   const kind = {question:'Question', job:'Job request', 'hot-file-ask':'Hot-file request'}[a.kind] || a.kind;
