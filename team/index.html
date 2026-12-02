@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="light dark">
+<title>Project Boki · Team</title>
+<style>
+:root{
+  --bg:#f6f5f1;--surface:#fff;--surface2:#f1f0ec;--ink:#1b1b19;--ink2:#56544e;--muted:#8b8880;--line:#e7e5de;--line2:#cfccc2;
+  --accent:#2f6fd0;--accent-ink:#fff;--good:#1f8f4e;--warn:#b97a00;--serious:#d0632b;--crit:#c9382f;--member:#6a5ad6;
+  --shadow:0 1px 2px rgba(20,20,10,.05),0 10px 28px rgba(20,20,10,.08);
+  --r:12px;--r-sm:8px;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){
+  --bg:#111110;--surface:#1a1a18;--surface2:#242422;--ink:#edece8;--ink2:#bbb9b0;--muted:#86847c;--line:#2c2c29;--line2:#3d3d39;
+  --accent:#5b9cf0;--accent-ink:#0d1420;--good:#43b974;--warn:#e0a82e;--serious:#e8834f;--crit:#ef6a61;--member:#9388ee;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 28px rgba(0,0,0,.4);}}
+:root[data-theme=dark]{
+  --bg:#111110;--surface:#1a1a18;--surface2:#242422;--ink:#edece8;--ink2:#bbb9b0;--muted:#86847c;--line:#2c2c29;--line2:#3d3d39;
+  --accent:#5b9cf0;--accent-ink:#0d1420;--good:#43b974;--warn:#e0a82e;--serious:#e8834f;--crit:#ef6a61;--member:#9388ee;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 28px rgba(0,0,0,.4);}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 -apple-system,BlinkMacSystemFont,"Inter","Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%;overflow-x:hidden}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:var(--surface);border:1px solid var(--line2);border-radius:var(--r-sm);padding:6px 12px;font-weight:500}
+button:hover{background:var(--surface2)}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}button.primary:hover{filter:brightness(1.08)}
+button:disabled{opacity:.55;cursor:default}
+input[type=text],textarea,select{background:var(--surface);border:1px solid var(--line2);border-radius:var(--r-sm);padding:7px 10px;width:100%}
+textarea{min-height:110px;resize:vertical;font-family:var(--mono);font-size:12.5px}
+.hide{display:none!important}.muted{color:var(--muted)}.small{font-size:12.5px}.mono{font-family:var(--mono);font-size:12.5px}
+.row{display:flex;gap:8px;align-items:center}.wrap{flex-wrap:wrap}.grow{flex:1;min-width:0}
+.err{color:var(--crit);font-size:12.5px}.ok{color:var(--good);font-size:12.5px}
+h1,h2,h3{margin:0;font-weight:650;letter-spacing:-.01em}h1{font-size:20px}h2{font-size:16px}
+h3{font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+#signin{min-height:100dvh;display:grid;place-items:center;padding:24px}
+.card-signin{width:min(380px,100%);background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:32px 28px;box-shadow:var(--shadow);text-align:center}
+.card-signin .wm{font-weight:700;font-size:18px;margin-bottom:18px}.card-signin .wm small{display:block;font-weight:500;color:var(--muted);font-size:12.5px;letter-spacing:.08em;text-transform:uppercase}
+#gsi{display:flex;justify-content:center;min-height:44px}
+main{max-width:1040px;margin:0 auto;padding:16px 16px 48px}
+.top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.top .stamp{color:var(--muted);font-size:12.5px}
+.tiles{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:8px}
+@media (min-width:760px){.tiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;min-width:0}
+.kpi{font-size:28px;font-weight:650;margin-top:4px}.kpi small{font-size:12.5px;font-weight:500;color:var(--muted);margin-left:4px}
+.tile.hot{box-shadow:inset 3px 0 0 var(--serious)}
+.sec{display:flex;align-items:baseline;gap:8px;margin:24px 0 8px}.sec h2{flex:none}.sec span{color:var(--muted);font-size:12.5px}
+.badge{display:inline-block;padding:0 8px;border-radius:999px;font-size:11.5px;font-weight:650;line-height:18px;white-space:nowrap;color:var(--muted);background:var(--surface2)}
+.badge.running{color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.badge.done,.badge.answered,.badge.approved{color:var(--good);background:color-mix(in srgb,var(--good) 12%,transparent)}
+.badge.partial{color:var(--warn);background:color-mix(in srgb,var(--warn) 14%,transparent)}
+.badge.waiting,.badge.open{color:var(--serious);background:color-mix(in srgb,var(--serious) 13%,transparent)}
+.badge.failed,.badge.blocked,.badge.rejected{color:var(--crit);background:color-mix(in srgb,var(--crit) 12%,transparent)}
+.side{display:inline-block;padding:0 7px;border-radius:999px;font-size:11.5px;font-weight:650;line-height:18px;color:var(--ink2);background:var(--surface2)}.side.m{color:var(--member);background:color-mix(in srgb,var(--member) 13%,transparent)}
+.files{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.files code{font-size:11.5px;background:var(--surface2);border-radius:6px;padding:0 6px;overflow-wrap:anywhere}
+.item{padding:12px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}.item:first-child{border-top:0;padding-top:0}.item:last-child{padding-bottom:0}
+.item .t{font-weight:600}.item .q{color:var(--serious);margin-top:4px}
+.empty{color:var(--muted);font-size:12.5px}
+.grid2{display:grid;gap:12px}
+@media (min-width:900px){.grid2.c2{grid-template-columns:1fr 1fr}}
+.form{display:grid;gap:10px}.form label{font-size:12.5px;color:var(--ink2);display:grid;gap:4px}
+.note{background:var(--surface2);border-radius:var(--r-sm);padding:8px 12px;font-size:12.5px;color:var(--ink2);margin-bottom:12px}
+.filter{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}.chip{border-radius:999px;padding:3px 10px;font-size:12px}.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+pre{margin:6px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;font-family:var(--mono);font-size:12px;background:var(--surface2);border-radius:var(--r-sm);padding:8px 10px}
+</style>
+</head>
+<body>
+<div id="signin" class="hide">
+  <div class="card-signin">
+    <div class="wm">Project Boki<small>Team</small></div>
+    <div id="gsi"></div>
+    <div id="gsi-msg" class="muted small"></div>
+    <div class="err" id="signin-err"></div>
+  </div>
+</div>
+<div id="app" class="hide">
+<main>
+  <div class="top">
+    <h1>Team</h1><span class="small muted" id="lane"></span><span class="grow"></span>
+    <span class="stamp" id="stamp"></span>
+    <button id="refresh" aria-label="Refresh">Refresh</button>
+    <span class="small muted" id="who"></span>
+    <button id="signout">Sign out</button>
+  </div>
+  <div class="note hide" id="scope"></div>
+  <div class="tiles" id="tiles"></div>
+
+  <div class="sec"><h2>Inbox</h2><span id="inbox-n"></span></div>
+  <div class="grid2 c2">
+    <div class="card"><h3>Orders for you</h3><div style="margin-top:8px" id="orders"></div></div>
+    <div class="card"><h3>Your asks</h3><div style="margin-top:8px" id="asks"></div></div>
+  </div>
+
+  <div class="sec"><h2>Ask the coordinator</h2><span>a question, a hot-file request, or a job for the fleet</span></div>
+  <div class="card"><form class="form" id="askform" autocomplete="off">
+    <div class="row wrap">
+      <label class="grow" style="min-width:160px">Agent name<input type="text" id="a-agent" maxlength="40" value="web" required></label>
+      <label style="min-width:160px">Kind<select id="a-kind"></select></label>
+    </div>
+    <label>What you need<textarea id="a-text" maxlength="4000" required></textarea></label>
+    <label>Files (optional, comma separated)<input type="text" id="a-files" placeholder="maps/hollow_crown/hc.tscn"></label>
+    <div class="form hide" id="a-job">
+      <label>Job title<input type="text" id="a-jlabel" maxlength="120"></label>
+      <label>Job task, written for a worker with no context<textarea id="a-jtask" maxlength="4000"></textarea></label>
+    </div>
+    <div class="row"><button class="primary" id="a-go" type="submit">Send</button><span id="a-msg" class="small"></span></div>
+  </form></div>
+
+  <div class="sec"><h2>Agents</h2><span id="agents-n"></span></div>
+  <div class="filter" id="agents-f"></div>
+  <div class="card" id="agents"></div>
+
+  <div class="sec"><h2>Claims</h2><span>who holds which file</span></div>
+  <div class="card" id="claims"></div>
+</main>
+</div>
+
+<script>
+'use strict';
+const Q = new URLSearchParams(location.search);
+const LOCAL_API = /^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?\/api$/;
+const API = (Q.get('api') && LOCAL_API.test(Q.get('api'))) ? Q.get('api') : 'https://87-99-130-182.sslip.io/api';
+const TOKEN_KEY = 'boki_admin_token';   // same sign-in as /admin/, one Google login for both
+let token = null, me = null, info = null, data = {}, filter = 'all', timer = null;
+try { token = localStorage.getItem(TOKEN_KEY); } catch (e) {}
+const $ = (s, el = document) => el.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ET = 'America/New_York';
+const fmtDT = new Intl.DateTimeFormat('en-US', {timeZone: ET, month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'});
+const fmtT = new Intl.DateTimeFormat('en-US', {timeZone: ET, hour: 'numeric', minute: '2-digit'});
+const now = () => Date.now() / 1000;
+const tET = e => e ? fmtDT.format(new Date(e * 1000)) + ' ET' : '—';
+function dur(s){ s = Math.max(0, Math.round(s)); if (s < 60) return s + 's'; if (s < 3600) return Math.round(s / 60) + 'm'; if (s < 86400) return (s / 3600).toFixed(s < 36000 ? 1 : 0) + 'h'; return (s / 86400).toFixed(1) + 'd'; }
+const ago = e => e ? dur(now() - e) + ' ago' : '—';
+const SW = {running: 'Working now', waiting: 'Waiting', done: 'Done', partial: 'Partly done', failed: 'Failed', blocked: 'Blocked', skipped: 'Not needed'};
+const badge = s => `<span class="badge ${esc(s)}">${esc(SW[s] || s)}</span>`;
+const files = (a, n = 4) => (a && a.length) ? `<div class="files">${a.slice(0, n).map(f => `<code>${esc(f)}</code>`).join('')}${a.length > n ? `<span class="small muted">+${a.length - n} more</span>` : ''}</div>` : '';
+const prLink = pr => pr ? `<a href="https://github.com/OrriBogdan2/project-boki/pull/${Number(pr)}" target="_blank" rel="noopener">PR #${Number(pr)}</a>` : '';
+const typing = () => [...document.querySelectorAll('#askform textarea, #askform input')].some(i => i.id !== 'a-agent' && i.value.trim());
+
+async function api(path, opts = {}){
+  const h = {'Accept': 'application/json'};
+  if (token) h.Authorization = 'Bearer ' + token;
+  if (opts.body) h['Content-Type'] = 'application/json';
+  const r = await fetch(API + path, {method: opts.method || 'GET', headers: h, body: opts.body ? JSON.stringify(opts.body) : undefined});
+  let j = null; try { j = await r.json(); } catch (e) {}
+  if (r.status === 401 && token) { signout(false); throw new Error('signed out'); }
+  if (!r.ok) throw Object.assign(new Error((j && j.error) || ('HTTP ' + r.status)), {status: r.status});
+  return j;
+}
+
+// ---------------------------------------------------------------- sign-in
+async function boot(){
+  if (token) { try { me = (await api('/me')).user; } catch (e) { me = null; } }
+  if (!me) return showSignin();
+  await showApp();
+}
+async function showSignin(msg){
+  $('#app').classList.add('hide'); $('#signin').classList.remove('hide'); $('#signin-err').textContent = msg || '';
+  let cfg = null; try { cfg = await api('/config'); } catch (e) { $('#gsi-msg').textContent = 'The server is not reachable right now.'; }
+  if (cfg && cfg.google_client_id) {
+    const s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.async = true;
+    s.onload = () => { google.accounts.id.initialize({client_id: cfg.google_client_id, callback: onGoogle, ux_mode: 'popup'});
+      google.accounts.id.renderButton($('#gsi'), {theme: matchMedia('(prefers-color-scheme: dark)').matches ? 'filled_black' : 'outline', size: 'large', width: 300, text: 'signin_with', shape: 'pill'}); };
+    s.onerror = () => { $('#gsi-msg').textContent = 'Google sign-in did not load.'; };
+    document.head.appendChild(s);
+  } else if (cfg) { $('#gsi-msg').textContent = 'Google sign-in is not configured on this server.'; }
+}
+async function onGoogle(resp){
+  try { const r = await api('/signin/google', {method: 'POST', body: {credential: resp.credential}}); token = r.token; try { localStorage.setItem(TOKEN_KEY, token); } catch (e) {} me = r.user; await showApp(); }
+  catch (e) { $('#signin-err').textContent = e.message; }
+}
+async function signout(call = true){ if (call) { try { await api('/signout', {method: 'POST'}); } catch (e) {} } token = null; me = null; try { localStorage.removeItem(TOKEN_KEY); } catch (e) {} clearInterval(timer); showSignin(); }
+$('#signout').onclick = () => signout(true);
+$('#refresh').onclick = () => load(false);
+
+async function showApp(){
+  try { info = await api('/team/me'); }
+  catch (e) {
+    const owner = me && (me.role === 'owner' || me.role === 'admin');
+    return showSignin(owner ? 'You are signed in as the owner. The owner view is the Team tab in /admin/.' : (e.status === 403 ? 'This Google account is not on the team list yet. Ask the owner to add it.' : e.message));
+  }
+  $('#signin').classList.add('hide'); $('#app').classList.remove('hide');
+  $('#who').textContent = info.member;
+  $('#lane').textContent = info.lane ? '· ' + info.lane : '';
+  const sc = $('#scope');
+  if (info.scope) { sc.classList.remove('hide'); sc.innerHTML = `Your area: ${info.scope.map(s => `<code>${esc(s)}</code>`).join(', ')}. You see work that touches it, and claims outside it are refused. Ask first if you need another file.`; } else sc.classList.add('hide');
+  const kinds = {question: 'Question', 'hot-file-ask': 'Hot-file request', job: 'Job for the fleet'};
+  $('#a-kind').innerHTML = (info.ask_kinds || []).map(k => `<option value="${esc(k)}">${esc(kinds[k] || k)}</option>`).join('');
+  syncKind();
+  await load(false);
+  clearInterval(timer); timer = setInterval(() => load(true), 60000);
+}
+
+// ---------------------------------------------------------------- data + render
+async function load(quiet){
+  if (quiet && document.hidden) return;
+  try {
+    const [ag, cl, ib] = await Promise.all([api('/team/agents'), api('/team/claims'), api('/team/inbox?since=0')]);
+    data = {agents: ag.agents || [], claims: cl.claims || [], hot: cl.hot || [], orders: ib.orders || [], asks: ib.asks || []};
+  } catch (e) { $('#stamp').textContent = 'update failed · ' + e.message; return; }
+  $('#stamp').textContent = 'updated ' + fmtT.format(new Date()) + ' ET';
+  render();
+}
+function render(){
+  const D = data, mine = D.agents.filter(a => a.member === info.member), fleet = D.agents.filter(a => a.side === 'fleet');
+  const run = l => l.filter(a => a.status === 'running').length;
+  const unread = D.orders.filter(o => !o.ack).length, open = D.asks.filter(a => a.status === 'open').length;
+  const tile = (l, v, u, hot) => `<div class="card tile${hot ? ' hot' : ''}"><h3>${esc(l)}</h3><div class="kpi">${v}${u ? `<small>${esc(u)}</small>` : ''}</div></div>`;
+  $('#tiles').innerHTML = tile('Your agents', run(mine), 'working') + tile('Fleet agents', run(fleet), 'working') + tile('Claims', D.claims.length, 'files') + tile('Unread orders', unread, '', unread > 0);
+  $('#inbox-n').textContent = `${unread} unread · ${open} of your asks open`;
+  $('#orders').innerHTML = D.orders.length ? D.orders.slice().reverse().map(o => `<div class="item"><div class="row wrap"><span class="badge ${o.ack ? '' : 'waiting'}">${o.ack ? 'read' : 'new'}</span><b>${esc(o.kind)}</b><span class="mono muted">${esc(o.id)}</span><span class="grow"></span><span class="small muted">${esc(tET(o.t))}</span></div>
+      <div style="margin-top:4px">${esc(o.text)}</div>${files(o.files, 8)}${o.ack ? '' : `<div style="margin-top:8px"><button data-ack="${esc(o.id)}">Mark as read</button></div>`}</div>`).join('') : '<div class="empty">No orders yet.</div>';
+  $('#asks').innerHTML = D.asks.length ? D.asks.slice().reverse().map(a => `<div class="item"><div class="row wrap">${badge(a.status)}<b>${esc(a.kind)}</b><span class="mono muted">${esc(a.id)}</span><span class="grow"></span><span class="small muted">${esc(ago(a.t))}</span></div>
+      <div style="margin-top:4px">${esc(a.text)}</div>${files(a.files, 8)}${a.answer ? `<div class="ok" style="margin-top:6px">Answer: ${esc(a.answer)}</div>` : ''}${a.result && a.result.pr ? `<div class="small" style="margin-top:4px">Result: ${prLink(a.result.pr)}</div>` : ''}</div>`).join('') : '<div class="empty">Nothing asked yet.</div>';
+  const fl = [['all', 'All'], ['mine', 'Yours'], ['fleet', 'Fleet'], ['running', 'Working now']];
+  $('#agents-f').innerHTML = fl.map(([k, l]) => `<button class="chip${filter === k ? ' on' : ''}" data-f="${k}">${l}</button>`).join('');
+  const list = D.agents.filter(a => filter === 'all' || (filter === 'mine' && a.member === info.member) || (filter === 'fleet' && a.side === 'fleet') || (filter === 'running' && a.status === 'running'));
+  $('#agents-n').textContent = `${list.length} shown`;
+  $('#agents').innerHTML = list.length ? list.map(a => `<div class="item"><div class="row wrap">${a.side === 'member' ? `<span class="side m">${esc(a.member)}</span>` : '<span class="side">Fleet</span>'}${badge(a.status)}${a.stale ? '<span class="small muted">no update for 30 min</span>' : ''}<span class="grow"></span><span class="small muted">${esc(ago(a.updated))}</span></div>
+      <div class="t" style="margin-top:4px">${esc(a.title)}</div>${a.branch ? `<div class="small"><span class="mono">${esc(a.branch)}</span> ${prLink(a.pr)}</div>` : ''}${a.question ? `<div class="q small">Asking: ${esc(a.question)}</div>` : ''}${a.summary ? `<div class="small muted">${esc(a.summary)}</div>` : ''}${files(a.files)}</div>`).join('') : '<div class="empty">No agents to show.</div>';
+  const hotMap = new Map((D.hot || []).map(h => [h.file, h]));
+  $('#claims').innerHTML = (D.claims.length ? D.claims.map(c => `<div class="item"><div class="mono" style="overflow-wrap:anywhere">${esc(c.file)}${hotMap.get(c.file) ? ` <span class="badge waiting">${hotMap.get(c.file).open_prs} open PRs</span>` : ''}</div>
+      <div class="small muted">${c.side === 'fleet' ? 'Fleet job ' + esc(String(c.holder).replace(/^job:/, '')) + ' · until it finishes' : esc(c.holder) + ' · until ' + esc(tET(c.expires))}${c.note ? ' · ' + esc(c.note) : ''}</div></div>`).join('') : '<div class="empty">No files claimed right now.</div>')
+    + ((D.hot || []).filter(h => h.ask_first).length ? `<div class="note" style="margin:12px 0 0"><b>Ask first</b> (20+ open PRs): ${(D.hot).filter(h => h.ask_first).slice(0, 12).map(h => `<code>${esc(h.file)}</code>`).join(' ')}</div>` : '');
+}
+document.addEventListener('click', async e => {
+  const f = e.target.closest('[data-f]'); if (f) { filter = f.dataset.f; return render(); }
+  const b = e.target.closest('[data-ack]');
+  if (b) { b.disabled = true; try { await api('/team/ack', {method: 'POST', body: {id: b.dataset.ack}}); await load(false); } catch (err) { b.disabled = false; b.textContent = err.message; } }
+});
+
+// ---------------------------------------------------------------- ask form
+function syncKind(){ $('#a-job').classList.toggle('hide', $('#a-kind').value !== 'job'); }
+$('#a-kind').onchange = syncKind;
+$('#askform').onsubmit = async ev => {
+  ev.preventDefault();
+  const kind = $('#a-kind').value, msg = $('#a-msg'); msg.className = 'small'; msg.textContent = '';
+  const body = {agent: $('#a-agent').value.trim(), kind, text: $('#a-text').value.trim(), files: $('#a-files').value.split(',').map(x => x.trim()).filter(Boolean)};
+  if (kind === 'job') body.job = {label: $('#a-jlabel').value.trim(), task: $('#a-jtask').value.trim()};
+  $('#a-go').disabled = true;
+  try { const r = await api('/team/ask', {method: 'POST', body}); msg.className = 'ok'; msg.textContent = 'Sent as ' + r.id;
+    for (const id of ['a-text', 'a-files', 'a-jlabel', 'a-jtask']) $('#' + id).value = ''; await load(false); }
+  catch (e) { msg.className = 'err'; msg.textContent = e.message; }
+  $('#a-go').disabled = false;
+};
+boot();
+</script>
+</body>
+</html>

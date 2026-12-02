@@ -128,6 +128,10 @@ nav.bottom{display:none}
 .badge.s-failed,.badge.s-blocked,.badge.s-critical,.badge.s-offline{color:var(--crit);background:color-mix(in srgb,var(--crit) 12%,transparent)}
 .badge.s-serious{color:var(--serious);background:color-mix(in srgb,var(--serious) 12%,transparent)}
 .badge.s-skipped,.badge.s-other,.badge.s-redo{color:var(--muted)}
+.badge.s-waiting,.badge.s-open{color:var(--serious);background:color-mix(in srgb,var(--serious) 13%,transparent)}.badge.s-answered,.badge.s-approved{color:var(--good);background:color-mix(in srgb,var(--good) 12%,transparent)}.badge.s-rejected{color:var(--muted)}
+.tside{display:inline-block;padding:0 7px;border-radius:999px;font-size:var(--t-xs);font-weight:650;line-height:18px;color:var(--ink2);background:var(--surface2)}.tside.m{color:var(--c-coord);background:color-mix(in srgb,var(--c-coord) 13%,transparent)}
+.tfiles{display:flex;flex-wrap:wrap;gap:4px}.tfiles code{font-size:var(--t-xs);background:var(--surface2);border-radius:6px;padding:0 6px;overflow-wrap:anywhere}
+.ask{padding:var(--s3) 0;border-top:1px solid var(--line)}.ask:first-child{border-top:0}.ask .acts{display:flex;flex-wrap:wrap;gap:var(--s2);align-items:center;margin-top:var(--s2)}.ask .acts input{flex:1 1 180px;width:auto}
 .badge.plain::before{display:none}
 .acct{display:inline-flex;align-items:center;gap:6px;font-weight:500}.acct i{width:9px;height:9px;border-radius:3px;display:inline-block;flex:none}
 .notconn{display:inline-flex;align-items:center;gap:6px;color:var(--serious);font-size:12px}
@@ -351,6 +355,7 @@ const SECTIONS = [
   ['focus','Focus','M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 12h.01','today'],
   ['patches','Patches','M12 2l8 4.5v11L12 22l-8-4.5v-11zM12 22V12M4 6.5l8 5.5 8-5.5','game'],
   ['agents','Agents','M4 20a8 8 0 0 1 16 0M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z','fleet'],
+  ['team','Team','M16 19a4 4 0 0 0-8 0M12 12a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM21 19a3 3 0 0 0-3-3M3 19a3 3 0 0 1 3-3','fleet'],
   ['progress','Progress','M4 20V10M10 20V4M16 20v-7M22 20H2','game'],
   ['hunters','Hunters','M12 3l2.5 5.5 6 .8-4.4 4.1 1.1 5.9L12 16.5 6.8 19.3l1.1-5.9L3.5 9.3l6-.8z','game'],
   ['servers','Servers','M3 4h18v6H3zM3 14h18v6H3zM7 7h.01M7 17h.01','fleet'],
@@ -367,7 +372,7 @@ const SECTIONS = [
 const GROUPS = [['today','Today'],['game','Game'],['fleet','Fleet'],['money','Money'],['audience','Audience']];
 const PRIMARY_MOBILE = ['home','focus','patches','agents'];
 const phone = () => innerWidth < 720;
-const ENDPOINT = {home:'overview',focus:'focus',patches:'patches',agents:'agents',progress:'progress',servers:'servers',capacity:'capacity',system:'system',hunters:'hunters',money:'money',usage:'usage/data',backlog:'backlog',alerts:'alerts',site:'traffic',signups:'signups'};
+const ENDPOINT = {home:'overview',focus:'focus',patches:'patches',agents:'agents',team:'team',progress:'progress',servers:'servers',capacity:'capacity',system:'system',hunters:'hunters',money:'money',usage:'usage/data',backlog:'backlog',alerts:'alerts',site:'traffic',signups:'signups'};
 const ACC = {Cory:'var(--c-cory)',GC:'var(--c-gc)',OrriB:'var(--c-orrib)',ProjectBoki:'var(--c-coord)',corybogdan:'var(--c-cory)','Outlook 1':'var(--c-yellow)','Outlook 2':'var(--c-magenta)',acct:'var(--muted)'};
 const STATUS = {done:'var(--good)',running:'var(--accent)',partial:'var(--c-yellow)',failed:'var(--crit)',blocked:'var(--crit)',skipped:'var(--muted)',other:'var(--muted)',redo:'var(--muted)'};
 const AREA_LABEL = {feel:'Game feel',farm:'Farm',combat:'Combat',anim:'Animation',vfx:'VFX',sfx:'SFX',ui:'UI',tutorial:'Tutorial'};
@@ -413,6 +418,7 @@ function bytes(b){ if(b==null) return '—'; const u=['B','KB','MB','GB','TB']; 
 // Plain words for status codes (owner 11-27: label anything unclear, e.g. parked vs queued). Every badge, filter and legend reads these.
 const SWORD = {done:'Done', running:'Working now', partial:'Partly done', failed:'Failed', blocked:'Blocked', skipped:'Not needed', redo:'Redone', other:'Unclear', queued:'Queued', parked:'Parked'};
 const SHELP = {done:'finished, nothing left over', running:'an agent or machine is on it right now', partial:'finished part of it; what is left is written up as a follow-up', failed:'stopped with an error; it is retried or gets a fix job', blocked:'needs a fix somewhere else first, cannot continue until then', skipped:'the job found the work already done or no longer needed', redo:'an earlier result was thrown out and the task was run again', other:'ended without a clear result', queued:'ready to start, waiting for a free machine or account', parked:'held on purpose; nobody works on it until it is brought back'};
+SWORD.waiting = 'Waiting'; SHELP.waiting = 'stopped on a question, waiting for an answer';
 const sw = s => (SWORD[s] || s || '').toLowerCase();
 function badge(s, text){ const w = SWORD[s]; return `<span class="badge s-${esc(s)}"${w ? ` title="${esc(w + ': ' + SHELP[s])}"` : ''}>${esc(text || w || s)}</span>`; }
 const legend = keys => fold('legend-' + keys.join(''), 'What the words mean', '', `<div class="note">${keys.map(k => `<b>${SWORD[k]}</b>: ${SHELP[k]}`).join('<br>')}</div>`, {plain: true});
@@ -428,6 +434,7 @@ const LEAD = {
   system: c => '',
   money: m => `Spending <b>$${Math.round(m.burn.day)}</b> a day (<b>$${(Math.round(m.burn.hr * 10) / 10)}</b> an hour).`,
   usage: u => { const A = u.accounts || [], hi = A.filter(a => (a.week_pct ?? a.weekly_pct ?? 0) >= 90).length; return hi ? `<b>${hi}</b> account${hi > 1 ? 's are' : ' is'} at 90% or more of the week.` : ''; },
+  team: t => { const c = t.counts || {}; return `<b>${c.running_fleet ?? 0}</b> fleet and <b>${c.running_member ?? 0}</b> team agents working, <b>${c.claims ?? 0}</b> files claimed, <b>${c.open_asks ?? 0}</b> asks waiting for you.`; },
   backlog: b => legend(['queued','parked','blocked']),
   alerts: a => '',
   signups: s => '',
@@ -524,7 +531,7 @@ function icon(d){ return `<svg viewBox="0 0 24 24"><path d="${d}"/></svg>`; }
 const isTeam = () => !!me && me.role === 'team';
 function teamMode(){
   if (!isTeam()) return;
-  for (const k of ['money','signups']) { const i = SECTIONS.findIndex(x => x[0] === k); if (i >= 0) SECTIONS.splice(i, 1); delete ENDPOINT[k]; }
+  for (const k of ['money','signups','team']) { const i = SECTIONS.findIndex(x => x[0] === k); if (i >= 0) SECTIONS.splice(i, 1); delete ENDPOINT[k]; }
   GROUPS.find(g => g[0] === 'money')[1] = 'Accounts';
 }
 function showApp(){
@@ -571,7 +578,7 @@ async function load(sec, quiet, force){
   const stamp = $('#stamp'); if (!quiet) stamp.textContent = 'updating…';
   try {
     data[sec] = await api('/admin/' + ENDPOINT[sec]); loadedAt[sec] = now();
-    if (sec === cur) render();
+    if (sec === cur && !(quiet && sec === 'team' && teamTyping())) render();   // the 60 s refresh must not wipe an answer or order being typed
     if (sec === 'home') sideCounts(data.home);
   } catch(e) {
     if (!data[sec] && sec === cur) $('#view').innerHTML = `<div class="empty">Could not load: ${esc(e.message)}</div>`;
@@ -1014,6 +1021,94 @@ async function openAgent(id){
       <dt>Model</dt><dd>${esc(j.model||'—')}${j.effort?' · '+esc(j.effort):''}</dd>${j.escalated_from?`<dt>Escalated from</dt><dd>${esc(j.escalated_from)}</dd>`:''}${j.cost_usd!=null?`<dt>Cost</dt><dd>${money(j.cost_usd)}</dd>`:''}<dt>Label</dt><dd class="small">${esc(j.label)}</dd></dl>` +
       (j.running ? `<h3>Live log tail</h3><pre>${esc(j.log_tail||'(empty)')}</pre>` : `<h3>Report</h3>${j.answer ? mdLite(j.answer) : '<div class="muted small">no answer.md</div>'}`) +
       `<h3 style="margin-top:14px">Task</h3><pre>${esc(j.task||'(empty)')}</pre>`;
+  });
+}
+
+// ---------- team (owner + admin only; /api/admin/team). Glass and Jeries use /team/ and never load this tab.
+const tfiles = (a, n=3) => { a = a || []; return a.length ? `<div class="tfiles">${a.slice(0,n).map(f => `<code>${esc(f)}</code>`).join('')}${a.length > n ? `<span class="small muted">+${a.length-n}</span>` : ''}</div>` : '<span class="muted">—</span>'; };
+const tprLink = pr => pr ? `<a href="https://github.com/OrriBogdan2/project-boki/pull/${Number(pr)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">#${Number(pr)}</a>` : '';
+const tside = a => a.side === 'member' ? `<span class="tside m">${esc(a.member || 'member')}</span>` : '<span class="tside">Fleet</span>';
+const teamTyping = () => [...document.querySelectorAll('#view textarea, #view #o-files, #view .ask input:not([data-role])')].some(i => i.value.trim());
+VIEWS.team = (t, el) => {
+  const c = t.counts || {}, asks = (t.asks || []).slice().reverse(), open = asks.filter(a => a.status === 'open');
+  const members = t.members || [];
+  el.innerHTML = `
+  <div class="grid tiles t4">
+    ${stat({label:'Fleet agents', value: c.running_fleet ?? 0, unit:'running', sub:'owner jobs on the fleet'})}
+    ${stat({label:'Team agents', value: c.running_member ?? 0, unit:'running', sub: members.map(m => esc(m.member)).join(' · ') || 'no members'})}
+    ${stat({label:'Files claimed', value: c.claims ?? 0, sub:'fleet + team, who holds what'})}
+    ${stat({label:'Asks open', value: c.open_asks ?? 0, v: c.open_asks ? 'watch' : 'good', word: c.open_asks ? 'Needs you' : 'Clear', line: `${c.unacked_orders ?? 0} orders not read yet`})}
+  </div>
+  ${sectionH('Asks', `${open.length} open · newest first`)}
+  <div class="card" id="asks"></div>
+  ${sectionH('Send an order', 'goes to the member\'s inbox; their agents see it at session start')}
+  <div class="card" id="order"></div>
+  ${sectionH('Agents', 'both sides · tap a row for files and the question')}
+  <div id="tbl"></div>
+  ${sectionH('Claims', 'who holds which file; hot files have open PRs')}
+  <div id="claims"></div>
+  ${fold('team-orders', 'Orders sent', `${(t.orders || []).length}`, '<div id="orders"></div>', {plain: true})}`;
+  const A = $('#asks', el);
+  A.innerHTML = open.length ? open.map(a => askCard(a)).join('') : '<div class="muted small">No open asks.</div>';
+  A.querySelectorAll('[data-ask]').forEach(box => {
+    const id = box.dataset.ask, a = asks.find(x => x.id === id), err = $('.err', box);
+    const act = async (what, body) => { try { await api(`/admin/team/ask/${encodeURIComponent(id)}/${what}`, {method:'POST', body}); load('team', false, true); } catch(e) { err.textContent = e.message; } };
+    const txt = () => $('input', box) ? $('input', box).value : '';
+    const ap = $('[data-do=approve]', box), an = $('[data-do=answer]', box), rj = $('[data-do=reject]', box);
+    if (ap) ap.onclick = () => act('approve', a.kind === 'job' ? {role: ($('[data-role]', box).value || 'build'), label: a.job && a.job.label} : {});
+    if (an) an.onclick = () => { if (!txt().trim()) { err.textContent = 'Type the answer first.'; return; } act('answer', {text: txt()}); };
+    if (rj) rj.onclick = () => act('reject', {text: txt()});
+  });
+  const O = $('#order', el);
+  O.innerHTML = `<div class="grid" style="gap:10px"><div class="row wrap"><select id="o-member" style="width:auto">${members.map(m => `<option>${esc(m.member)}</option>`).join('')}</select><select id="o-kind" style="width:auto"><option>order</option><option>answer</option><option>result</option></select><input type="text" id="o-files" placeholder="Files (optional, comma separated)" class="grow" style="width:auto;flex:1 1 220px"></div><textarea id="o-text" maxlength="4000" placeholder="What the agents should do or know"></textarea><div class="row"><button class="primary" id="o-go">Send order</button><span class="err" id="o-err"></span></div></div>`;
+  $('#o-go', O).onclick = async () => {
+    const text = $('#o-text', O).value.trim(); if (!text) { $('#o-err', O).textContent = 'Write the order first.'; return; }
+    const files = $('#o-files', O).value.split(',').map(x => x.trim()).filter(Boolean);
+    try { await api('/admin/team/order', {method:'POST', body:{member: $('#o-member', O).value, kind: $('#o-kind', O).value, text, files}}); load('team', false, true); } catch(e) { $('#o-err', O).textContent = e.message; }
+  };
+  const fs = fstate('team'); fs.tbl = fs.tbl || {sort:'updated',dir:-1}; fs.cl = fs.cl || {sort:'file',dir:1};
+  table($('#tbl', el), {state: fs.tbl, rows: t.agents || [], noun:'agents', onRow: a => teamDrawer(a), searchKeys: a => `${a.title} ${a.name} ${a.member} ${a.branch} ${(a.files||[]).join(' ')}`,
+    filters: [{k:'side',label:'Side',get:a=>a.side==='member'?(a.member||'member'):'Fleet'},{k:'status',label:'Status',get:a=>a.status,order:['running','waiting','done','partial','blocked','failed','skipped'],fmt:s=>SWORD[s]||s}],
+    cols: [
+      {k:'side',label:'Who',get:a=>a.side==='member'?(a.member||'member'):'Fleet',render:tside},
+      {k:'title',label:'Task',get:a=>a.title,lead:true,render:a=>`<div class="ell" title="${esc(a.title)}">${esc(a.title)}</div>${a.question ? `<div class="small vc v-watch ell">asks: ${esc(a.question)}</div>` : (a.summary ? `<div class="small muted ell">${esc(a.summary)}</div>` : '')}`},
+      {k:'status',label:'Status',get:a=>a.status,render:a=>badge(a.status) + (a.stale ? ' <span class="small muted" title="no update for 30 min">stale</span>' : '')},
+      {k:'branch',label:'Branch / PR',get:a=>a.branch||'',hm:true,render:a=>a.branch ? `<span class="mono ell" title="${esc(a.branch)}">${esc(a.branch)}</span> ${tprLink(a.pr)}` : '<span class="muted">—</span>'},
+      {k:'files',label:'Files',get:a=>(a.files||[]).length,num:true,hm:true,render:a => tfiles(a.files)},
+      {k:'claims',label:'Claims',get:a=>(a.claims||[]).length,num:true,hm:true,render:a => (a.claims||[]).length ? `<span title="${esc(a.claims.join('\n'))}">${a.claims.length}</span>` : '<span class="muted">—</span>'},
+      {k:'started',label:'Started (ET)',get:a=>a.started||0,num:true,hm:true,render:a=>esc(tShort(a.started))},
+      {k:'updated',label:'Updated',get:a=>a.updated||0,num:true,render:a=>esc(ago(a.updated))},
+    ]});
+  table($('#claims', el), {state: fs.cl, rows: t.claims || [], noun:'claims', empty:'No files claimed right now', searchKeys: r => `${r.file} ${r.holder}`,
+    cols: [
+      {k:'file',label:'File',get:r=>r.file,lead:true,render:r=>`<span class="mono" style="overflow-wrap:anywhere">${esc(r.file)}</span>${r.note ? `<div class="small muted">${esc(r.note)}</div>` : ''}`},
+      {k:'holder',label:'Held by',get:r=>r.holder,render:r=>`${r.side==='fleet'?'<span class="tside">Fleet</span>':'<span class="tside m">Team</span>'} <span class="small">${esc(r.holder)}</span>`},
+      {k:'since',label:'Since',get:r=>r.since||0,num:true,hm:true,render:r=>esc(tShort(r.since))},
+      {k:'expires',label:'Expires',get:r=>r.expires||0,num:true,render:r=>r.expires ? esc(tShort(r.expires)) : '<span class="muted">with the job</span>'},
+      {k:'rel',label:'',get:r=>'',render:r=>r.side==='member' ? `<button class="small" data-rel="${esc(r.file)}">Release</button>` : ''},
+    ]});
+  $('#claims', el).onclick = async ev => { const b = ev.target.closest('[data-rel]'); if (!b) return; if (!confirm(`Force-release ${b.dataset.rel}?`)) return;
+    try { await api('/admin/team/claim/release', {method:'POST', body:{file: b.dataset.rel}}); load('team', false, true); } catch(e) { alert(e.message); } };
+  const hot = (t.hot || []).filter(h => h.ask_first).slice(0, 12);
+  if (hot.length) $('#claims', el).insertAdjacentHTML('beforeend', `<div class="note" style="margin-top:8px"><b>Ask-first files</b> (20+ open PRs): ${hot.map(h => `<code>${esc(h.file)}</code> ${h.open_prs}`).join(' · ')}</div>`);
+  const ords = (t.orders || []).slice().reverse();
+  $('#orders', el).innerHTML = ords.length ? `<ul class="arows log">${ords.map(o => `<li><span class="t">${esc(tShort(o.t))}</span><span><b>${esc(o.to)}</b> · ${esc(o.kind)} ${esc(o.id)} ${o.ack ? '<span class="muted">· read</span>' : '<span class="vc v-watch">· not read</span>'}<br>${esc(o.text)}</span></li>`).join('')}</ul>` : '<div class="muted small">No orders sent.</div>';
+};
+function askCard(a){
+  const kind = {question:'Question', job:'Job request', 'hot-file-ask':'Hot-file request'}[a.kind] || a.kind;
+  const job = a.job ? `<div class="small" style="margin-top:4px"><b>${esc(a.job.label)}</b>${a.job.role ? ` <span class="muted">· wants role ${esc(a.job.role)}</span>` : ''}<pre style="margin:6px 0 0;max-height:160px;overflow:auto">${esc(a.job.task)}</pre></div>` : '';
+  const ctl = a.kind === 'job' ? `<input type="text" data-role value="${esc((a.job && a.job.role) || 'build')}" style="flex:0 0 110px" aria-label="Role"><button class="primary" data-do="approve">Approve</button>`
+    : a.kind === 'hot-file-ask' ? `<button class="primary" data-do="approve">Approve 24 h</button>` : '';
+  return `<div class="ask" data-ask="${esc(a.id)}"><div class="row wrap"><span class="tside m">${esc(a.from)}</span><b>${esc(kind)}</b> <span class="mono muted">${esc(a.id)}</span><span class="grow"></span><span class="small muted">${esc(ago(a.t))}</span></div>
+    <div style="margin-top:4px;overflow-wrap:anywhere">${esc(a.text)}</div>${(a.files || []).length ? `<div style="margin-top:4px">${tfiles(a.files, 6)}</div>` : ''}${job}
+    <div class="acts">${ctl}<input type="text" placeholder="${a.kind === 'question' ? 'Answer' : 'Reason (optional)'}" maxlength="4000">${a.kind === 'question' ? '<button class="primary" data-do="answer">Answer</button>' : ''}<button class="danger" data-do="reject">Reject</button><span class="err"></span></div></div>`;
+}
+function teamDrawer(a){
+  openDrawer(esc(a.title), `${tside(a)} ${badge(a.status)} · <span class="mono">${esc(a.id)}</span>`, b => {
+    b.innerHTML = `<dl class="kv"><dt>Started</dt><dd>${esc(tEST(a.started))}</dd><dt>Updated</dt><dd>${esc(ago(a.updated))}</dd>${a.branch ? `<dt>Branch</dt><dd class="mono">${esc(a.branch)} ${tprLink(a.pr)}</dd>` : ''}${a.role ? `<dt>Role</dt><dd>${esc(a.role)}</dd>` : ''}</dl>` +
+      (a.question ? `<h3>Question</h3><p>${esc(a.question)}</p>` : '') + (a.summary ? `<h3>Summary</h3><p>${esc(a.summary)}</p>` : '') +
+      `<h3 style="margin-top:14px">Files (${(a.files||[]).length})</h3>${tfiles(a.files, 200)}<h3 style="margin-top:14px">Claims (${(a.claims||[]).length})</h3>${tfiles(a.claims, 200)}` +
+      (a.side === 'fleet' && a.id.startsWith('job:') ? `<p style="margin-top:14px"><a href="#agents/${esc(a.id.slice(4))}">Open the full job record →</a></p>` : '');
   });
 }
 
