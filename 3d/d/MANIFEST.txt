@@ -1,20 +1,20 @@
 # Model Room source manifest (not secret). Stale check: build3d.py WORK --check
 ref origin/main
-commit 4c5d3829d5f55461307436f7307dec23624c0767
-built 2026-12-02T05:01Z
+commit 3f9fbb13282f4bee328dbf21e1d2602594e8b400
+built 2026-12-02T10:01Z
 h_vex bf837800a3419a7a358a164085143f20d370f24d art/wardens/vex/vex_meshy.glb ba433db56a0e 2026-11-29
 h_breaker b96d7ec42dcfbd2b53d45cb43678c8db097fce47 art/wardens/breaker/breaker_meshy.glb ee4f8b2038bc 2026-12-01
 c_breaker_0 c10d94468b28caae73afbb53abbc92f8946ce8af art/wardens/breaker/breaker_clips.glb clips=6
 h_claire 6aa5bc94811a8162affef52ef3d00a052a7c336b art/wardens/claire/claire_meshy.glb 91d02047bec4 2026-11-26
 c_claire_0 3f209e7e924ad0d4062c93b1f9cb5ac1b9809f0c art/wardens/claire/claire_clips.glb clips=12
 c_claire_1 e226943df4adb6a77274c3a9cb15b9df37ff604c art/wardens/claire/claire_state_clips.glb clips=6
-h_kael 3b853362a0239c4ac5866cdcf8a5f0821c0e27bb art/wardens/kael/kael_meshy.glb 90fe2b052b3b 2026-12-01
+h_kael 0483273f9db3e2b8049f30af6eb598a8952085a5 art/wardens/kael/kael_meshy.glb 529db11d6ed0 2026-12-01
 c_kael_0 316be9cb45687bf85c5f373e0a0308638e4ea565 art/wardens/kael/kael_clips.glb clips=12
 c_kael_1 37d38829ab1b2699c0fd2e922fcab50ff6332130 art/wardens/kael/kael_state_clips.glb clips=6
 h_cinder 571b1b66c1692dda15f341b8163559b2c64201ff art/wardens/cinder/cinder_meshy.glb 31946902db96 2026-11-28
 c_cinder_0 76cda77af9499172f989399e88aa1d927b7bdebd art/wardens/cinder/cinder_clips.glb clips=9
 c_cinder_1 7c372a7b5ae29cfe582040ee908146b20cfdee4a art/wardens/cinder/cinder_state_clips.glb clips=6
-h_tarek 7aece13f2f97829122406a072622d1aa7953dbbb art/wardens/tarek/tarek_meshy.glb 47a3776bcf01 2026-12-01
+h_tarek 680d69cee3155670ba79e9b5bed8df20aeece0c7 art/wardens/tarek/tarek_meshy.glb 698ebd66edaf 2026-12-01
 c_tarek_0 06401a255e75039be34964fb3835f857524d646e art/wardens/tarek/tarek_clips.glb clips=6
 h_ryzz daf8dd048cfd542ab16eb6f3687152c97d7efd83 art/wardens/ryzz/ryzz_meshy.glb 4f9b90221a4b 2026-12-01
 c_ryzz_0 425a1051936608c04f992040ca251ced3544d932 art/wardens/ryzz/ryzz_clips.glb clips=6
