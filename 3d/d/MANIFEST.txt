@@ -1,7 +1,7 @@
 # Model Room source manifest (not secret). Stale check: build3d.py WORK --check
 ref origin/main
-commit 7f22be8c930e26d80959a8a2232f00196f4b186d
-built 2026-12-02T13:51Z
+commit 4302c16521e3b0fde4e45805fd08899470b1ad89
+built 2026-12-02T14:41Z
 h_vex bf837800a3419a7a358a164085143f20d370f24d art/wardens/vex/vex_meshy.glb ba433db56a0e 2026-11-29
 c_vex_0 f4d73f240c95e0c4e5cc4dda3f3dbed9b5583842 art/wardens/vex/vex_clips.glb clips=1
 h_breaker b96d7ec42dcfbd2b53d45cb43678c8db097fce47 art/wardens/breaker/breaker_meshy.glb ee4f8b2038bc 2026-12-01
@@ -99,8 +99,8 @@ b_sentrikat ce3eb98cc81252575bdb8abcbcad20cf050b8166 art/kin/sentrikat/sentrikat
 b_barostorm 3b07a7f651920203b010b1414925d9181ced0cd8 art/kin/barostorm/barostorm.glb 2f96ddb57c34 2026-11-28
 b_cisternmander 1a13e404650565a7871efa3dfda6eec049ad7065 art/kin/cisternmander/cisternmander.glb 4d6790b768be 2026-11-28
 b_squalltross 21305685e90366868b867d67a851954c168e15d1 art/kin/squalltross/squalltross.glb 60f21d3f0d0a 2026-11-28
-b_threadwyrm d186b2f695e97f14bed998388f7d7bd6f29dbb52 art/kin/threadwyrm/threadwyrm.glb b5b09948f7d8 2026-11-25
-b_thrumbird 157a14ad3155a46260a0adbc4163e8bc90aedce5 art/kin/thrumbird/thrumbird.glb 6c3b6dd023f5 2026-11-24
+b_threadwyrm 38f9d5ea324c234eb5c8da30bb4a5c17e781b5de art/kin/threadwyrm/threadwyrm.glb bad291bc1d12 2026-12-02
+b_thrumbird 9d8a185b404e0bd978cbb53387ff76b7b7318963 art/kin/thrumbird/thrumbird.glb 2ff906e56f4d 2026-11-28
 b_lyrewing 1f9d0700075c7f9439e7d88941ea0c9a496d659f art/kin/lyrewing/lyrewing.glb 685f40d2c1fa 2026-11-18
 b_tuatrune 15e1acc9fe5848bc6f5973873c1f5231dc68cd17 art/kin/tuatrune/tuatrune.glb 7b1dcfd4cccc 2026-11-22
 b_vaultara 5ef7f2a61eb023035803e63c032b415b274be108 art/kin/vaultara/vaultara.glb 685f40d2c1fa 2026-11-18
@@ -108,7 +108,7 @@ b_velvorm e36e9ee76cb8e2bff7ba2b2106549fd285a9f154 art/kin/velvorm/velvorm.glb 7
 b_pipeworth 4072483df042137b8ce4e524c1fddd1fc7ea9131 art/kin/pipeworth/pipeworth.glb 685f40d2c1fa 2026-11-18
 b_cairnback 3ef5132ed52da000bdca7a0c6a33871843c6e071 art/kin/cairnback/cairnback.glb 5b2141d2fef1 2026-11-18
 b_hivara 728ea3eba0961d4b19cc979c7845bfbc505b29ba art/kin/hivara/hivara.glb 476011edaee5 2026-11-17
-b_zephyrak eb3cbd77aca0bf1adfbba326ad9aac2867718f8f art/kin/zephyrak/zephyrak.glb f60fc9ed518d 2026-11-24
+b_zephyrak 1faea887c9a9d5f7cf90879d832f9c7421fb9f38 art/kin/zephyrak/zephyrak.glb a081d04b5842 2026-11-28
 b_casquebill 623d7f6f3e108d540915075d9d4b0d4db0f80a2d art/kin/casquebill/casquebill.glb 4d6790b768be 2026-11-28
 b_spatewader 583783e5d9292a37704441ed99de2213efc61467 art/kin/spatewader/spatewader.glb d643249d952f 2026-11-28
 b_goliathite 51fdca8c356691a6b3da02b0163a231f7e70a0e1 art/kin/goliathite/goliathite.glb 269c641fb7c7 2026-11-13
@@ -119,7 +119,7 @@ b_duskapi 46c1736e5f60811bdd787fea8aa914de1909d25a art/kin/duskapi/duskapi.glb 0
 b_orchisloth 52b3fe1fc784939321ef02c674d0d09fcf7325cd art/kin/orchisloth/orchisloth.glb 084e6df4c0c1 2026-11-18
 b_umbrathere 4a80781651c3651e57d452721c4055811d75788e art/kin/umbrathere/umbrathere.glb 876901d401fd 2026-11-19
 b_caecilith c5c39ca8478e56a3fc1047bfe23721f9398a91fb art/kin/caecilith/caecilith.glb 52ad55e3aa2e 2026-11-24
-spec_warden_native.json 7e87c066d57876ae02f46ea5f1ba941c61b1b90e content/rules/warden_native.json
+spec_warden_native.json d2389d986c9334477cbf9a62c56e52912d2d7067 content/rules/warden_native.json
 spec_breaker.json 460fbfe0f9084f422fdfb1aa2db2dd564cd7c460 content/rules/warden_anim/breaker.json
 spec_pip.json e7b6d2f172840974330dac75f9fd90fcfc6b6ac2 content/rules/warden_anim/pip.json
 clips_vex 10 slots=10/19 moves=0
