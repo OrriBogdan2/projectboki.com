@@ -1,7 +1,7 @@
 # Model Room source manifest (not secret). Stale check: build3d.py WORK --check
 ref origin/main
-commit cbb8d6a41596a601c24cfe1e494f71bfe8daccbe
-built 2026-12-02T19:11Z
+commit 8da0539e65a218761c01aa6a0e925b7f616bef38
+built 2026-12-02T20:01Z
 h_vex bf837800a3419a7a358a164085143f20d370f24d art/wardens/vex/vex_meshy.glb ba433db56a0e 2026-11-29
 c_vex_0 f4d73f240c95e0c4e5cc4dda3f3dbed9b5583842 art/wardens/vex/vex_clips.glb clips=1
 h_breaker b96d7ec42dcfbd2b53d45cb43678c8db097fce47 art/wardens/breaker/breaker_meshy.glb ee4f8b2038bc 2026-12-01
@@ -31,11 +31,11 @@ h_ostra 465fcdcc34c4fa47afad5423894562a21cc8dd61 art/wardens/ostra/ostra_meshy.g
 c_ostra_0 a2418c7aff3add1ad3c565af77c09313f446ec60 art/wardens/ostra/ostra_clips.glb clips=7
 h_gil 32f7cdf00ec0f1789ab54ebabaf989a605a2c1bd art/wardens/gil/gil_meshy.glb 11cf891daf1d 2026-12-01
 c_gil_0 4af08d199cdc427ec9c8b21597bfc06df94d2773 art/wardens/gil/gil_clips.glb clips=7
-b_cindle 1282e989df5e5828caff67094b38942047fa64c4 art/kin/cindle/cindle.glb dc3d65375950 2026-11-28
+b_cindle f90771ca56077dc349d801779648e709d108a0aa art/kin/cindle/cindle.glb 3ad4d72ed5b2 2026-12-01
 b_vespox e1f86484f86a6944968b5a7beeff609de3938d33 art/kin/vespox/vespox.glb fd1c1408f829 2026-11-30
-b_puddlet 8d13fcc25eff052c2b1ec7b5b9a212e24feee2af art/kin/puddlet/puddlet.glb dc3d65375950 2026-11-28
+b_puddlet 30d3c22d16037c07b7aa56c8a51d37948ba7a576 art/kin/puddlet/puddlet.glb 3ad4d72ed5b2 2026-12-01
 b_glassolotl a070fffb9ea2b6091e93562167ae787cfaa8d093 art/kin/glassolotl/glassolotl.glb fd1c1408f829 2026-11-30
-b_burrlet d2010a032e1a18cd437d0e44a79a42a70b18fb57 art/kin/burrlet/burrlet.glb dc3d65375950 2026-11-28
+b_burrlet 3f81722f543f75ffdff6bff6dd4555ffdfe8c306 art/kin/burrlet/burrlet.glb 3ad4d72ed5b2 2026-12-01
 b_sporcupine 5068cdc6238df1d7e60f34b4cff1b1993388f383 art/kin/sporcupine/sporcupine.glb d643249d952f 2026-11-28
 b_pebbit 02aed3970a657f687a17b135edb115682766e212 art/kin/pebbit/pebbit.glb 1254d69f0d9a 2026-11-18
 b_gravitank f8cde070308034984d2c33a72033f92f4a20f3ec art/kin/gravitank/gravitank.glb 24dd90a75df3 2026-11-29
@@ -80,9 +80,9 @@ b_moonloris b576ff408790535dc9651f13af1d57e764edf2b3 art/kin/moonloris/moonloris
 b_lanternlong 3cb39037cc0513592cc092a8b4e78466dd1d0162 art/kin/lanternlong/lanternlong.glb 24dd90a75df3 2026-11-29
 b_mossgrade ae36a49f89008dc4937cc7397f6c655ace8639de art/kin/mossgrade/mossgrade.glb 476011edaee5 2026-11-17
 b_mossbastion 4b4b736f5cd4e47613b7850ef3346a9abb43cb60 art/kin/mossbastion/mossbastion.glb 685f40d2c1fa 2026-11-18
-b_moundvark 34d9c824627beb5eabea78e4837a043f0c2539e7 art/kin/moundvark/moundvark.glb 084e6df4c0c1 2026-11-18
-b_murmurling 600d383001fc344d2366f8704e5c5b4406c6e81b art/kin/murmurling/murmurling.glb 5a49c647e03f 2026-11-18
-b_murmuron f8962dd7a4625025914eab39cc6298fc7e4d923d art/kin/murmuron/murmuron.glb 685f40d2c1fa 2026-11-18
+b_moundvark 609e5a28faf36abe57cd2e7354da24f4775984a8 art/kin/moundvark/moundvark.glb 3c4476627059 2026-11-28
+b_murmurling 18d6f84b0eab68cb465c5030aa86619dd6ecefe9 art/kin/murmurling/murmurling.glb 3c4476627059 2026-11-28
+b_murmuron fb91b3c82ad4c97227aabd42b90e25f368b3451b art/kin/murmuron/murmuron.glb 3c4476627059 2026-11-28
 b_nacrolin 2406fd6c7a7c1b43fa63d6c90e2546e11426b317 art/kin/nacrolin/nacrolin.glb ae8f2feda5f4 2026-11-28
 b_strobolin fd09fcd7740b94580d55c5ec1ace85b800a589f3 art/kin/strobolin/strobolin.glb 60f21d3f0d0a 2026-11-28
 b_nettlynx d42465fe57b88a68676cd62a9c8a5d00a141a298 art/kin/nettlynx/nettlynx.glb 476011edaee5 2026-11-17
@@ -111,7 +111,7 @@ b_hivara 728ea3eba0961d4b19cc979c7845bfbc505b29ba art/kin/hivara/hivara.glb 4760
 b_zephyrak 1faea887c9a9d5f7cf90879d832f9c7421fb9f38 art/kin/zephyrak/zephyrak.glb a081d04b5842 2026-11-28
 b_casquebill 623d7f6f3e108d540915075d9d4b0d4db0f80a2d art/kin/casquebill/casquebill.glb 4d6790b768be 2026-11-28
 b_spatewader 583783e5d9292a37704441ed99de2213efc61467 art/kin/spatewader/spatewader.glb d643249d952f 2026-11-28
-b_goliathite 51fdca8c356691a6b3da02b0163a231f7e70a0e1 art/kin/goliathite/goliathite.glb 269c641fb7c7 2026-11-13
+b_goliathite eaa002898369cc772192861b1a52aa189914b55e art/kin/goliathite/goliathite.glb 3c4476627059 2026-11-28
 b_gloamshell d174c48f5b3196b5b8362b736044677059d481ae art/kin/gloamshell/gloamshell.glb 476011edaee5 2026-11-17
 b_lodestick d9d674c51d2dc60bb5890bb243b7ba5a0ffe24e9 art/kin/lodestick/lodestick.glb 476011edaee5 2026-11-17
 b_selenfin 2bb994c16e7e987aa1f837ed8c1e839de5fc636a art/kin/selenfin/selenfin.glb 353d5bae4f12 2026-11-18
