@@ -1829,8 +1829,25 @@ VIEWS.hunters = (c, el) => {
     } catch(e) { im.replaceWith(Object.assign(document.createElement('span'), {className: 'small muted', textContent: 'picture failed to load'})); }
   });
 };
+// Work flow (owner 12-03): queued -> parked -> running -> PR re-check -> ready -> merged, from ONE counter (flow-counts via /admin/backlog "flow"). Refreshes with the 60 s view reload.
+function wfRender(f){
+  const n = v => v == null ? '?' : v;
+  if (!f || f.ok === false || !f.queued) return sectionH('Work flow', 'not available') + `<div class="muted small">The work-flow numbers are not available: ${esc((f && f.err) || 'no data yet')}</div>`;
+  const q = f.queued, pk = f.parked, pr = f.prs, mg = f.merged, why = (pk.same_system_top || []).map(x => `${esc(x.why.replace('same system: ', ''))} ${x.n}`).join(' · ');
+  const held = q.held == null ? '' : q.freeze_active ? `<b>${n(q.can_start)}</b> can start now · <b>${n(q.held)}</b> held by the build freeze` : 'all can start (no build freeze)';
+  const tiles = [
+    stat({label:'Tasks queued', value:n(q.total), unit:'not started', line:held, sub: q.freeze_active ? `Build freeze: new-build tasks wait; fixes, merges, art, bugs, owner asks and urgent tasks still start. It lifts when waiting branches drop under ${n(q.lift_at_gap)} (now ${n(q.gap)}).` : ''}),
+    stat({label:'Parked: same system busy', value:n(pk.same_system), unit:'waiting', sub: why ? 'Waiting on other work in: ' + why : 'Set aside because other work on the same system exists.'}),
+    stat({label:'Parked: rebase chores', value:n(pk.rebase), unit:'set aside', sub:'Branch update chores set aside until the merge pile shrinks.'}),
+    stat({label:'Agents running now', value:n(f.running.n), unit:'jobs'}),
+    stat({label:'Waiting for the merge re-check', value:n(pr.recheck_wait), unit:'pull requests', sub:`Green once, then main moved on · ${n(pr.first_gate_wait)} waiting for a first check · ${n(pr.in_gate)} being checked right now`}),
+    stat({label:'Ready to merge', value:n(pr.ready_to_merge), unit:'pull requests', v: pr.ready_to_merge ? 'good' : '', word:'Next train', sub:'Checked green on the current head.'}),
+    stat({label:'Merged into main', value:n(mg.last60), unit:'in the last 60 min', sub:`${n(mg.since_midnight_est)} since midnight EST`})];
+  return sectionH('Work flow', `updated ${esc(ago(f.at))} · from the queue, the merge tracker and the job folders`) + `<div class="grid tiles t3">${tiles.join('')}</div>` +
+    ((f.notes || []).length ? `<div class="note" style="margin-top:6px">${f.notes.map(esc).join(' · ')}</div>` : '');
+}
 VIEWS.backlog = (b, el) => {
-  el.innerHTML = `<div id="mt"><div class="muted small">Loading the merge tracker…</div></div>
+  el.innerHTML = `<div id="wf">${wfRender(b.flow)}</div><div id="mt" style="margin-top:var(--s3)"><div class="muted small">Loading the merge tracker…</div></div>
     <div class="section-h"><h2>Task queue</h2><span class="small muted">${b.count} tasks · #0 runs next · edits are logged</span><span class="grow"></span><button class="primary" id="add">Add task</button></div><div id="tbl"></div>`;
   mtData(b).then(t => { const m = $('#mt', el); if (m) mtRender(t, m); }).catch(e => { const m = $('#mt', el); if (m) m.innerHTML = `<div class="muted small">Merge tracker not available: ${esc(e.message)}</div>`; });
   $('#add', el).onclick = () => openDrawer('Add a backlog item', 'appended at the bottom', d => {
