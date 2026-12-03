@@ -1,7 +1,7 @@
 # Model Room source manifest (not secret). Stale check: build3d.py WORK --check
 ref origin/main
-commit 63b028b00ede231f0d731b4c06620675f031c76a
-built 2026-12-03T10:21Z
+commit 880e7b5135e92fd01a41c9c3f46935c6baf74374
+built 2026-12-03T11:21Z
 h_vex bf837800a3419a7a358a164085143f20d370f24d art/wardens/vex/vex_meshy.glb ba433db56a0e 2026-11-29
 c_vex_0 f4d73f240c95e0c4e5cc4dda3f3dbed9b5583842 art/wardens/vex/vex_clips.glb clips=1
 h_breaker ca6fd24b160bfbbb5b43009f968744d94cae0e83 art/wardens/breaker/breaker_meshy.glb a4764db9c13f 2026-12-01
@@ -88,7 +88,7 @@ b_nacrolin 2406fd6c7a7c1b43fa63d6c90e2546e11426b317 art/kin/nacrolin/nacrolin.gl
 b_strobolin fd09fcd7740b94580d55c5ec1ace85b800a589f3 art/kin/strobolin/strobolin.glb 60f21d3f0d0a 2026-11-28
 b_nettlynx d42465fe57b88a68676cd62a9c8a5d00a141a298 art/kin/nettlynx/nettlynx.glb 476011edaee5 2026-11-17
 b_thistlynx bde588215eefa9ec7ce70f9b1556c459671680c4 art/kin/thistlynx/thistlynx.glb 60f21d3f0d0a 2026-11-28
-b_nimbostrich f2acc977e01675758887c58dffb108653a6a60f6 art/kin/nimbostrich/nimbostrich.glb 5a49c647e03f 2026-11-18
+b_nimbostrich 33d800ccc5d44089a82dfacc9c79142dc4e94708 art/kin/nimbostrich/nimbostrich.glb 4e13640ca28b 2026-12-03
 b_thunderstrich c9e0b1960552d82ce9be5ee0bf211c23011e7549 art/kin/thunderstrich/thunderstrich.glb 685f40d2c1fa 2026-11-18
 b_opalisk b3c1eb3191d66edbb94d839e0f444cb0e0919dd9 art/kin/opalisk/opalisk.glb ae8f2feda5f4 2026-11-28
 b_tidalisk 17b1924a55b869c908c6d147b5e8703266052162 art/kin/tidalisk/tidalisk.glb 685f40d2c1fa 2026-11-18
@@ -118,10 +118,10 @@ b_gloamshell d174c48f5b3196b5b8362b736044677059d481ae art/kin/gloamshell/gloamsh
 b_lodestick d9d674c51d2dc60bb5890bb243b7ba5a0ffe24e9 art/kin/lodestick/lodestick.glb 476011edaee5 2026-11-17
 b_selenfin 2bb994c16e7e987aa1f837ed8c1e839de5fc636a art/kin/selenfin/selenfin.glb 353d5bae4f12 2026-11-18
 b_duskapi e8e3762c3dd1a720c575ffa23fc4486c5eb27a21 art/kin/duskapi/duskapi.glb 41bec248f3b0 2026-11-28
-b_orchisloth 52b3fe1fc784939321ef02c674d0d09fcf7325cd art/kin/orchisloth/orchisloth.glb 084e6df4c0c1 2026-11-18
+b_orchisloth abcf92751ea82742b2cc5522fa2e027791e9844e art/kin/orchisloth/orchisloth.glb 4e13640ca28b 2026-12-03
 b_umbrathere 4a80781651c3651e57d452721c4055811d75788e art/kin/umbrathere/umbrathere.glb 876901d401fd 2026-11-19
 b_caecilith c5c39ca8478e56a3fc1047bfe23721f9398a91fb art/kin/caecilith/caecilith.glb 52ad55e3aa2e 2026-11-24
-spec_warden_native.json b9ca8579a5939b61890e51d7d9fb6d0d55d91e1c content/rules/warden_native.json
+spec_warden_native.json b71c1355be40af1e72a467d3f7a38610b324b19b content/rules/warden_native.json
 spec_breaker.json 460fbfe0f9084f422fdfb1aa2db2dd564cd7c460 content/rules/warden_anim/breaker.json
 spec_pip.json e7b6d2f172840974330dac75f9fd90fcfc6b6ac2 content/rules/warden_anim/pip.json
 clips_vex 10 slots=10/20 moves=0
