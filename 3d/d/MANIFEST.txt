@@ -1,7 +1,7 @@
 # Model Room source manifest (not secret). Stale check: build3d.py WORK --check
 ref origin/main
-commit d5d02dcb1a2b86e73675199b18ded56e1eb70040
-built 2026-12-03T15:11Z
+commit d2aeb44968bee4c5b126f0df4db1b3c8ea526b0d
+built 2026-12-03T18:01Z
 h_vex bf837800a3419a7a358a164085143f20d370f24d art/wardens/vex/vex_meshy.glb ba433db56a0e 2026-11-29
 c_vex_0 f4d73f240c95e0c4e5cc4dda3f3dbed9b5583842 art/wardens/vex/vex_clips.glb clips=1
 h_breaker ca6fd24b160bfbbb5b43009f968744d94cae0e83 art/wardens/breaker/breaker_meshy.glb a4764db9c13f 2026-12-01
@@ -22,6 +22,7 @@ h_ryzz daf8dd048cfd542ab16eb6f3687152c97d7efd83 art/wardens/ryzz/ryzz_meshy.glb 
 c_ryzz_0 07878bb09f87187a202bc91b2e17059e6c04f800 art/wardens/ryzz/ryzz_clips.glb clips=10
 h_dredge 82a1df8fd374320858e6d909306cb22cad5aeb42 art/wardens/dredge/dredge_meshy.glb 8a50fa2dc377 2026-12-01
 c_dredge_0 c8ef5201462993fac3636af8928e55fe11ff813b art/wardens/dredge/dredge_clips.glb clips=1
+c_dredge_1 768066e6ec980b0fdee397c0f3bad20f759c099f art/wardens/dredge/dredge_slam_clips.glb clips=3
 h_pip f95e799eec94ceccf7eab3d10245ac10e4fe5df4 art/wardens/pip/pip_meshy.glb 73b91177385d 2026-12-02
 c_pip_0 570e7c71661c860c9b929df3a03d6aa27b18e04d art/wardens/pip/pip_clips.glb clips=7
 h_sable be30bc4961e68edd5a894ee117fccb25cbe03068 art/wardens/sable/sable_meshy.glb 282dd89dc058 2026-11-28
@@ -121,7 +122,7 @@ b_duskapi e8e3762c3dd1a720c575ffa23fc4486c5eb27a21 art/kin/duskapi/duskapi.glb 4
 b_orchisloth abcf92751ea82742b2cc5522fa2e027791e9844e art/kin/orchisloth/orchisloth.glb 4e13640ca28b 2026-12-03
 b_umbrathere 4a80781651c3651e57d452721c4055811d75788e art/kin/umbrathere/umbrathere.glb 876901d401fd 2026-11-19
 b_caecilith c5c39ca8478e56a3fc1047bfe23721f9398a91fb art/kin/caecilith/caecilith.glb 52ad55e3aa2e 2026-11-24
-spec_warden_native.json b71c1355be40af1e72a467d3f7a38610b324b19b content/rules/warden_native.json
+spec_warden_native.json ac55d608df63f301c2a6a5dea39dd2c6f452dc20 content/rules/warden_native.json
 spec_breaker.json 460fbfe0f9084f422fdfb1aa2db2dd564cd7c460 content/rules/warden_anim/breaker.json
 spec_pip.json e7b6d2f172840974330dac75f9fd90fcfc6b6ac2 content/rules/warden_anim/pip.json
 clips_vex 10 slots=10/20 moves=0
@@ -131,7 +132,7 @@ clips_kael 36 slots=13/20 moves=22
 clips_cinder 32 slots=14/20 moves=10
 clips_tarek 13 slots=13/20 moves=0
 clips_ryzz 16 slots=13/20 moves=3
-clips_dredge 8 slots=7/20 moves=0
+clips_dredge 11 slots=7/20 moves=3
 clips_pip 13 slots=13/20 moves=0
 clips_sable 13 slots=13/20 moves=0
 clips_hem 23 slots=13/20 moves=12
