@@ -1,7 +1,7 @@
 # Model Room source manifest (not secret). Stale check: build3d.py WORK --check
 ref origin/main
-commit 02ee93d9e59dd5c2e0ef53ec1e4dd9bd5424e61a
-built 2026-12-03T14:01Z
+commit d5d02dcb1a2b86e73675199b18ded56e1eb70040
+built 2026-12-03T15:11Z
 h_vex bf837800a3419a7a358a164085143f20d370f24d art/wardens/vex/vex_meshy.glb ba433db56a0e 2026-11-29
 c_vex_0 f4d73f240c95e0c4e5cc4dda3f3dbed9b5583842 art/wardens/vex/vex_clips.glb clips=1
 h_breaker ca6fd24b160bfbbb5b43009f968744d94cae0e83 art/wardens/breaker/breaker_meshy.glb a4764db9c13f 2026-12-01
@@ -59,7 +59,7 @@ b_gloamspire 05b56b558fcd451d4343a3b2d539dafdeb7a8d56 art/kin/gloamspire/gloamsp
 b_glomwort 37b45bb88445bfd27f8f71d6e1c6b5f3c66e2759 art/kin/glomwort/glomwort.glb 83a8346dc751 2026-11-28
 b_glomworth ba0696c89f40dcb3f48b830acfe913c23eafcbb9 art/kin/glomworth/glomworth.glb 83a8346dc751 2026-11-28
 b_effigoon 28da5f21c9e890a1cb1fa7afc30b7cdce5949fbf art/kin/effigoon/effigoon.glb 41bec248f3b0 2026-11-28
-b_heatherhorn b1646121ec8f5c2eafedeba696d302bc1a3a6083 art/kin/heatherhorn/heatherhorn.glb a40086da6f37 2026-11-22
+b_heatherhorn 27ad9d5fa889f1aead69105e18bff44fc1303a31 art/kin/heatherhorn/heatherhorn.glb 99b5cf5b407e 2026-11-26
 b_crofthollow 58c9cd840496afd2f813d4f03462a66ad671741d art/kin/crofthollow/crofthollow.glb 4d6790b768be 2026-11-28
 b_hoarheron 43faff1eae719461efe5c46d438322d13f0ffa94 art/kin/hoarheron/hoarheron.glb 269c641fb7c7 2026-11-13
 b_lanceron 8f0a12225ef9978638fdf6fcc4c1714b114bf21d art/kin/lanceron/lanceron.glb 24dd90a75df3 2026-11-29
