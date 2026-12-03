@@ -1524,6 +1524,20 @@ async function mtRange(el, t){
   const pr = mtPeakOf(days), pe = r.peak_ever || pr;
   $('#mt-peaks', el).innerHTML = !pe && !pr ? '' : `<div>Most waiting ever: ${mtPeakTxt(pe)}.</div><div>Most waiting in this range: ${mtPeakTxt(pr)}.</div>`;
 }
+// Owner 12-03: plain "PR flow" table at the top of the Merge queue tab (merge_tracker pr_flow). null = not measured -> "not tracked yet".
+function mtFlowHTML(t){
+  const f = t.pr_flow;
+  if (!f) return `<div class="card" style="margin-bottom:var(--s3)"><h3>PR flow</h3><div class="note">Not tracked yet: the tracker has not produced the PR flow numbers.</div></div>`;
+  const cell = v => v == null ? '<span class="muted">not tracked yet</span>' : `<b>${v}</b>`;
+  const rows = f.rows.map(r => `<tr><td class="lead">${esc(r.label)}<div class="note" style="font-weight:400">${esc(r.plain)}</div></td>${r.vals.map((v, i) => `<td class="num right" data-l="${esc(f.cols[i].label)}">${cell(v)}</td>`).join('')}</tr>`).join('');
+  const o = f.open;
+  return `<div class="card" style="margin-bottom:var(--s3)"><h3>PR flow: made, tested, merged</h3>
+    <div class="note" style="margin:0 0 8px">Updated ${esc(ago(f.at))}. Times are US Eastern; the last three columns are full days.</div>
+    <div class="tw"><table class="plain"><thead><tr><th>Pull requests</th>${f.cols.map(c => `<th class="right">${esc(c.label)}</th>`).join('')}</tr></thead><tbody>${rows}
+    <tr><td class="lead">${esc(o.label)}<div class="note" style="font-weight:400">${esc(o.plain)}</div></td><td class="num right" colspan="${f.cols.length}" data-l="Now">${cell(o.n)} <span class="muted">right now</span></td></tr></tbody></table></div>
+    <div class="note" style="margin-top:8px">${esc(f.tested_note)} Made and merged come from GitHub.</div></div>
+  `;
+}
 function mtRender(t, el){
   const u = t.unmerged, r = t.rate, p = t.pipeline, bl = t.backlog, lv = vOf({good:'good', warn:'warning', bad:'critical'}[t.verdict.level] || 'warning');
   const days = t.days, dname = d => fmtWd.format(new Date(d.day+'T12:00:00Z'));
@@ -1540,7 +1554,7 @@ function mtRender(t, el){
   tiles.push(stat({label:'Merged into main, last 24 h', value: t.merged_24h, unit:'pull requests', v: t.verdict.red_flag ? 'bad' : t.merged_24h ? 'good' : 'watch', word: t.merged_24h ? 'Flowing' : 'Nothing merged', line:`last merge ${esc(ago(t.last_merge ? t.last_merge.t : t.last_merge_t))}`}));
   tiles.push(stat({label:'Tasks queued', value: bl.queued, unit:'not started', sub: bl.oldest ? 'oldest: '+esc(bl.oldest.label)+', waiting '+esc(dur(now()-bl.oldest.since)) : bl.oldest_since ? 'oldest waiting '+esc(dur(now()-bl.oldest_since)) : ''}));
   if (t.parked && t.parked.n != null) { const pk = t.parked; tiles.push(stat({label:'Parked (held on purpose)', value: pk.n, unit:'set aside', sub:`${pk.bring_back} being brought back · ${pk.landed} of those in main${pk.bring_back && pk.landed >= pk.bring_back ? ' (all)' : ''}${(pk.bundles||[]).length ? ' · bundle '+esc(pk.bundles.map(x=>x.state).join(', ')) : ''} · to restore one, tell coord the name${pk.since ? ' · parked '+esc(pk.since.slice(0,10)) : ''}`})); }
-  el.innerHTML = `<div class="hero v-${lv||'none'}"><div class="hh"><b>${u.n} finished branches waiting to merge</b>${vd(lv, trendW)}</div>
+  el.innerHTML = mtFlowHTML(t) + `<div class="hero v-${lv||'none'}"><div class="hh"><b>${u.n} finished branches waiting to merge</b>${vd(lv, trendW)}</div>
     <div class="sub" style="margin-top:0">Over the last ${r.window_days || 3} days the pile changed by <b class="vc v-${r.change_day > 0 ? 'bad' : 'good'}">${r.change_day>=0?'+':''}${Math.round(r.change_day)} a day</b>: ${Math.round(r.ready_day)} newly finished, ${Math.round(r.merged_day)} pull requests merged${r.closed_day!=null ? `, ${Math.round(Math.abs(r.closed_day))} left the list unmerged (parked, retired, replaced)` : ''}. Oldest waiting since ${esc(u.oldest_t ? fmtWd.format(new Date(u.oldest_t*1000+43200000))+' '+tDay(u.oldest_t+43200) : '—')}${lanesTxt ? '. Biggest lanes: '+esc(lanesTxt) : ''}.</div>
     ${t.verdict.red_flag ? `<div class="verdict">${vd('bad','No merges')}<span><b>Nothing merged into main in the last 24 hours.</b> Last merge ${esc(tWk(t.last_merge ? t.last_merge.t : t.last_merge_t))}.</span></div>` : ''}
     <div class="note" style="margin-top:6px">Updated ${esc(ago(t.at))}.</div>
