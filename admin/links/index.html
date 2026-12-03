@@ -8,29 +8,33 @@
 <style>
 /* same design tokens as /admin/ (copied from admin/index.html) */
 :root{
-  --bg:#f6f5f1;--surface:#fff;--surface2:#f1f0ec;--ink:#1b1b19;--ink2:#56544e;--muted:#8b8880;--line:#e7e5de;--line2:#cfccc2;
-  --accent:#2f6fd0;--accent-ink:#fff;--focus:#2f6fd0;
-  --good:#1f8f4e;--warn:#b97a00;--serious:#d0632b;--crit:#c9382f;
+  --bg:#f7f7f5;--surface:#fff;--surface2:#f2f2ef;--ink:#18181a;--ink2:#47464a;--muted:#67666a;--line:#e7e6e2;--line2:#d3d2cd;
+  --accent:#2c64c4;--accent-ink:#fff;--focus:#2c64c4;
+  --good:#1a7a43;--warn:#946200;--serious:#b84d1c;--crit:#c0332a;
   --c-cory:#2f6fd0;--c-gc:#e2703f;--c-orrib:#1fa67a;--c-coord:#6a5ad6;--c-yellow:#d99a00;--c-magenta:#de7aa2;--c-red:#d94a47;
-  --shadow:0 1px 2px rgba(20,20,10,.05),0 10px 28px rgba(20,20,10,.08);
+  --shadow:0 1px 2px rgba(20,20,16,.05),0 12px 32px rgba(20,20,16,.10);
+  --shadow-card:0 1px 2px rgba(20,20,16,.04),0 1px 1px rgba(20,20,16,.02);
   --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;
-  --t-xs:11.5px;--t-sm:12.5px;--t-md:14px;--t-lg:16px;--t-xl:20px;--t-kpi:28px;
-  --r:12px;--r-sm:8px;--nav:216px;
+  --t-xs:13px;--t-sm:13px;--t-md:14px;--t-lg:16px;--t-xl:20px;--t-kpi:28px;
+  --r:12px;--r-sm:8px;--nav:224px;
   --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
 }
+/* dark: the same values twice, once for the toggle and once for the system setting */
 :root[data-theme=dark]{
-  --bg:#111110;--surface:#1a1a18;--surface2:#242422;--ink:#edece8;--ink2:#bbb9b0;--muted:#86847c;--line:#2c2c29;--line2:#3d3d39;
-  --accent:#5b9cf0;--accent-ink:#0d1420;--focus:#5b9cf0;
-  --good:#43b974;--warn:#e0a82e;--serious:#e8834f;--crit:#ef6a61;
+  --bg:#0e0e0f;--surface:#18181a;--surface2:#222224;--ink:#ededeb;--ink2:#c2c1bc;--muted:#9c9b96;--line:#2a2a2c;--line2:#3b3b3d;
+  --accent:#6ea8f6;--accent-ink:#0b1220;--focus:#6ea8f6;
+  --good:#4fc283;--warn:#e5b04a;--serious:#ee8d5a;--crit:#f2766c;
   --c-cory:#5b9cf0;--c-gc:#e2703f;--c-orrib:#2fb587;--c-coord:#9388ee;--c-yellow:#d9a019;--c-magenta:#dd6c97;--c-red:#ea6a68;
-  --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 28px rgba(0,0,0,.4);
+  --shadow:0 1px 2px rgba(0,0,0,.5),0 12px 32px rgba(0,0,0,.45);
+  --shadow-card:0 0 0 1px rgba(255,255,255,.01);
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){
-  --bg:#111110;--surface:#1a1a18;--surface2:#242422;--ink:#edece8;--ink2:#bbb9b0;--muted:#86847c;--line:#2c2c29;--line2:#3d3d39;
-  --accent:#5b9cf0;--accent-ink:#0d1420;--focus:#5b9cf0;
-  --good:#43b974;--warn:#e0a82e;--serious:#e8834f;--crit:#ef6a61;
+  --bg:#0e0e0f;--surface:#18181a;--surface2:#222224;--ink:#ededeb;--ink2:#c2c1bc;--muted:#9c9b96;--line:#2a2a2c;--line2:#3b3b3d;
+  --accent:#6ea8f6;--accent-ink:#0b1220;--focus:#6ea8f6;
+  --good:#4fc283;--warn:#e5b04a;--serious:#ee8d5a;--crit:#f2766c;
   --c-cory:#5b9cf0;--c-gc:#e2703f;--c-orrib:#2fb587;--c-coord:#9388ee;--c-yellow:#d9a019;--c-magenta:#dd6c97;--c-red:#ea6a68;
-  --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 28px rgba(0,0,0,.4);
+  --shadow:0 1px 2px rgba(0,0,0,.5),0 12px 32px rgba(0,0,0,.45);
+  --shadow-card:0 0 0 1px rgba(255,255,255,.01);
 }}
 
 
@@ -44,7 +48,7 @@ button:hover{background:var(--surface2)}a:focus-visible,button:focus-visible{out
 #signin{min-height:100dvh;display:grid;place-items:center;padding:24px}
 .card-signin{width:min(380px,100%);background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:32px 28px;box-shadow:var(--shadow);text-align:center}
 .wordmark{font-size:22px;font-weight:700;letter-spacing:-.02em}
-.wordmark small{display:block;font-size:11px;font-weight:600;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;margin-top:3px}
+.wordmark small{display:block;font-size:13px;font-weight:500;color:var(--muted);margin-top:3px}
 #gsi{display:flex;justify-content:center;min-height:44px;margin:26px 0 12px}
 .err{color:var(--crit);font-size:13px;min-height:18px;margin-top:8px}
 .topbar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
@@ -55,13 +59,13 @@ button:hover{background:var(--surface2)}a:focus-visible,button:focus-visible{out
 .back:hover{background:var(--surface2);text-decoration:none}
 main{max-width:1100px;margin:0 auto;padding:8px 16px 64px}
 .lead{margin:16px 0 0;color:var(--ink2);max-width:70ch}
-h2{margin:28px 0 4px;font-size:10.5px;font-weight:650;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+h2{margin:32px 0 4px;font-size:var(--t-lg);font-weight:600;letter-spacing:-.005em;color:var(--ink)}
 h2+.gnote{margin:0 0 10px;color:var(--muted);font-size:var(--t-sm)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:var(--s3);margin-top:10px}
 h2+.gnote+.grid{margin-top:0}
-a.card{display:flex;flex-direction:column;gap:3px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;color:var(--ink);box-shadow:0 1px 2px rgba(20,20,10,.04)}
-a.card:hover{border-color:var(--accent);text-decoration:none}
-a.card b{font-size:var(--t-lg);font-weight:650}
+a.card{display:flex;flex-direction:column;gap:3px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;color:var(--ink);box-shadow:var(--shadow-card);transition:border-color .12s,box-shadow .12s}
+a.card:hover{border-color:var(--line2);box-shadow:var(--shadow);text-decoration:none}
+a.card b{font-size:var(--t-md);font-weight:600}
 a.card .d{color:var(--ink2);font-size:var(--t-sm);line-height:1.45}
 a.card .u{margin-top:auto;padding-top:6px;color:var(--muted);font-size:var(--t-xs);font-family:var(--mono);overflow-wrap:anywhere}
 a.card .tag{align-self:flex-start;margin-top:6px;font-size:var(--t-xs);color:var(--accent);background:color-mix(in srgb,var(--accent) 11%,transparent);border-radius:999px;padding:0 8px;line-height:18px;font-weight:600}
@@ -105,10 +109,11 @@ const GROUPS = [
   ['/admin/#progress','Progress','Work areas (game feel, combat, art...) and which have an agent on them.'],
   ['/admin/#hunters','Hunters','Each hunter\'s parts, pictures and art rounds, with your rating (red under 6, green at the ship bar).'],
   ['/admin/#agents','Agents','Every agent job: running, finished, failed.'],
+  ['/admin/#team','Team','Team members\' agents next to the fleet: who is working on what, and which files are claimed.'],
   ['/admin/#servers','Servers','Worker computers and render queue.'],
   ['/admin/#capacity','Capacity','How much of the servers and the weekly agent budget is in use, live.'],
   ['/admin/#system','System','How automated the dev system is getting: scores, trends and recent catches.'],
-  ['/admin/#backlog','Merging','The task queue (what runs next) and work waiting to be merged, and why.'],
+  ['/admin/#backlog','Merge queue','The task queue (what runs next) and work waiting to be merged, and why.'],
   ['/admin/#money','Money','What the fleet spends per hour and per day.',true],
   ['/admin/#usage','Usage','How much of each AI account\'s week is used.',true],
   ['/admin/#site','Site','Visitors to projectboki.com.'],
