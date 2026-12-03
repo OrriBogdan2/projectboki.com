@@ -1,7 +1,7 @@
 # Model Room source manifest (not secret). Stale check: build3d.py WORK --check
 ref origin/main
-commit 31c2ef936f0cf79976aa27f2fe24085f0f943fa1
-built 2026-12-03T03:41Z
+commit 9436f87e9f567f3673ee603a7ab4d9ca0a6b230b
+built 2026-12-03T04:41Z
 h_vex bf837800a3419a7a358a164085143f20d370f24d art/wardens/vex/vex_meshy.glb ba433db56a0e 2026-11-29
 c_vex_0 f4d73f240c95e0c4e5cc4dda3f3dbed9b5583842 art/wardens/vex/vex_clips.glb clips=1
 h_breaker ca6fd24b160bfbbb5b43009f968744d94cae0e83 art/wardens/breaker/breaker_meshy.glb a4764db9c13f 2026-12-01
@@ -53,7 +53,7 @@ b_gongrowl 410899db11a7e68eb2324db408cdc6aa74c9eead art/kin/gongrowl/gongrowl.gl
 b_glaciyak 99faac77eed07b28b572eb6e364276904ca3a04d art/kin/glaciyak/glaciyak.glb c15b87180319 2026-11-28
 b_dreadnoyak cf60454f2227081857e4a420d1b5f54390654ca9 art/kin/dreadnoyak/dreadnoyak.glb 41bec248f3b0 2026-11-28
 b_glintmole 7c65556a7ecafebd69107e2024e34c3af995b88b art/kin/glintmole/glintmole.glb 5dca7b60da05 2026-11-18
-b_geodemole fe6ac9ae5e336b26f019568fadbfe6cf8cffa73d art/kin/geodemole/geodemole.glb 685f40d2c1fa 2026-11-18
+b_geodemole 9edae704ec6036b81c0146c5bcedada4e3408f52 art/kin/geodemole/geodemole.glb c05b93d5ae77 2026-11-28
 b_gloamspire 05b56b558fcd451d4343a3b2d539dafdeb7a8d56 art/kin/gloamspire/gloamspire.glb 83a8346dc751 2026-11-28
 b_glomwort 37b45bb88445bfd27f8f71d6e1c6b5f3c66e2759 art/kin/glomwort/glomwort.glb 83a8346dc751 2026-11-28
 b_glomworth ba0696c89f40dcb3f48b830acfe913c23eafcbb9 art/kin/glomworth/glomworth.glb 83a8346dc751 2026-11-28
@@ -65,9 +65,9 @@ b_lanceron 8f0a12225ef9978638fdf6fcc4c1714b114bf21d art/kin/lanceron/lanceron.gl
 b_kestrike b79ddb56fe2837ee51e43adaded33aa687cae8b8 art/kin/kestrike/kestrike.glb 966076c36765 2026-11-18
 b_arcestrel eafbcaa749beda43f22dfae4632f31813b2b6aa0 art/kin/arcestrel/arcestrel.glb 2f96ddb57c34 2026-11-28
 b_kilnbadger 0360446b4f8da651b49bc5d5b9b64a7818ae90a2 art/kin/kilnbadger/kilnbadger.glb a40086da6f37 2026-11-22
-b_forgebrock a8a8d12ca5b87e566df0dfc0d0fd74cd0a99b135 art/kin/forgebrock/forgebrock.glb 685f40d2c1fa 2026-11-18
+b_forgebrock df1ded49cbc127f270ec277126208ec6e56c26d1 art/kin/forgebrock/forgebrock.glb c05b93d5ae77 2026-11-28
 b_kindlewren 12ef604ff9d3096ffeaa809771576b0c3339e0ff art/kin/kindlewren/kindlewren.glb 476011edaee5 2026-11-17
-b_embrook 64932fe90c3dbae376fc828b43c70778ac54bb65 art/kin/embrook/embrook.glb 685f40d2c1fa 2026-11-18
+b_embrook ddf1e80c85e5f41a3083ae06a4a1e937a6a995f4 art/kin/embrook/embrook.glb c05b93d5ae77 2026-11-28
 b_lilybara e23ea7b29bcc6a500a817c6154acadaea1ec184f art/kin/lilybara/lilybara.glb 876901d401fd 2026-11-19
 b_geysirbara b57245d76efe13b9e63e71d4242a3a4cb58392d6 art/kin/geysirbara/geysirbara.glb c15b87180319 2026-11-28
 b_limpetor 3d5b6d03cca2c146949dbb8eb253ea9d6d604f02 art/kin/limpetor/limpetor.glb e83afbdc5788 2026-11-22
