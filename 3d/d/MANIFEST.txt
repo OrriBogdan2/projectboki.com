@@ -1,7 +1,7 @@
 # Model Room source manifest (not secret). Stale check: build3d.py WORK --check
 ref origin/main
-commit b4cd7366215a4a206ca495348563601679c6af9a
-built 2026-12-04T22:11Z
+commit bbbaabe460401a8c12c02f1e49055b41b9416712
+built 2026-12-04T23:01Z
 h_vex bf837800a3419a7a358a164085143f20d370f24d art/wardens/vex/vex_meshy.glb ba433db56a0e 2026-11-29
 c_vex_0 89562168d03a9d3e13b4893ef4eab0f35db430d4 art/wardens/vex/vex_clips.glb clips=2
 c_vex_1 33246fb658a502c0296dc775a8ad8db151eadb02 art/wardens/vex/vex_cast_clips.glb clips=2
@@ -107,12 +107,12 @@ b_sentrikat b55f9d927a3f2d8855d8deb5ecfd7caa4aabc884 art/kin/sentrikat/sentrikat
 b_barostorm 7ee7a6a6fc0af50b59b4afa9905cfa04139645e7 art/kin/barostorm/barostorm.glb a68a9816aec5 2026-12-01
 b_cisternmander a986f3dfa05f8b39413b7621ad9db131094e93f9 art/kin/cisternmander/cisternmander.glb a68a9816aec5 2026-12-01
 b_squalltross e2166451d73f5a36f729738cec1a364d85a28610 art/kin/squalltross/squalltross.glb bda76ab8302e 2026-12-03
-b_threadwyrm 410daf8adb6edcc4799841edabbfef7791f8e20c art/kin/threadwyrm/threadwyrm.glb bda76ab8302e 2026-12-03
+b_threadwyrm 9c64e02c39448eb7ed3ebf6273d26a1aa4dfded3 art/kin/threadwyrm/threadwyrm.glb 879170142c3c 2026-12-04
 b_thrumbird d11a16cefdd516029d44f04d62d2a2e1840152a8 art/kin/thrumbird/thrumbird.glb a68a9816aec5 2026-12-01
 b_lyrewing e1fdddc4030be2561211ddcbbbc3af640097bc0e art/kin/lyrewing/lyrewing.glb bceeac31cfce 2026-12-04
 b_tuatrune 221a3c24dc3fdd66cdc11174bfcd9562c32b6eab art/kin/tuatrune/tuatrune.glb bda76ab8302e 2026-12-03
 b_vaultara 86b4df28531f134de85f14137404c03548edaaf4 art/kin/vaultara/vaultara.glb abdf4b97a1c6 2026-12-03
-b_velvorm 079f3e4e4f069c0cd34273fb0b0f83d3fc8c21aa art/kin/velvorm/velvorm.glb bda76ab8302e 2026-12-03
+b_velvorm b71eb92776fd17792830cd160a9380c47975680d art/kin/velvorm/velvorm.glb 879170142c3c 2026-12-04
 b_pipeworth 0c6cb6485ee6d8e7442da8a303abeaf4962f4f1e art/kin/pipeworth/pipeworth.glb bda76ab8302e 2026-12-03
 b_cairnback ab5477b705d84f1636291977018821f61f81a4c0 art/kin/cairnback/cairnback.glb a68a9816aec5 2026-12-01
 b_hivara 844155bb7deab1307d4dcc98a15d0bbc8b4399ac art/kin/hivara/hivara.glb a68a9816aec5 2026-12-01
