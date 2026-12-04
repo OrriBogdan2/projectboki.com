@@ -771,7 +771,21 @@ function groupBars(el, items, keys, o={}){
   el.querySelectorAll('rect').forEach(r => { r.onmousemove = ev => { const it = items[+r.dataset.i]; showTip(ev, `<b>${esc(it.title||it.label)}</b><br>${keys.map(k=>`${esc(k.label)} ${it.parts[k.k]||0}`).join(' · ')}${it.note?'<br>'+esc(it.note):''}`); }; r.onmouseleave = hideTip; });
 }
 // plain-English versions of the fleet's shorthand
-const plain = s => String(s||'').replace(/; (\d+) merged, \d+ skipped/g,'; $1 merged').replace(/, \d+ skipped\b/g,'').replace(/\bregate\.lag:?/g,'Merge re-check stuck:').replace(/NEW-RED (\d+)/g,'$1 newly failing').replace(/(\d+) NEW-RED/g,'$1 newly failing').replace(/WORSE (\d+)/g,'$1 got worse').replace(/FIXED (\d+)/g,'$1 fixed').replace(/RED\/CONFLICT/g,'failing or conflicting').replace(/\bfirst-parent\b/g,'main line').replace(/\bcorybogdan\b/g,'Cory');
+// internal ids and branch names mean nothing to the owner: say "the branch" and drop commit ids
+const deid = s => String(s||'').replace(/,? (?:new )?head [0-9a-f]{7,40}\b/g,'').replace(/\b(?:ext|fix|mob)\/[\w.\-\/]+/g,'the branch').replace(/\b[0-9a-f]{10,40}\b/g,'');
+// machine alert codes -> number, what it means, what happens next
+function alertWords(s){
+  let m;
+  if ((m = /^BALLISTIC (\S+): (\d+)% at ([+\-]?[\d.]+)%\/h, hits 90% ~(\d+)h before reset/.exec(s))) return `Account ${m[1]} is used ${m[2]}% and climbing ${m[3].replace('+','')} points an hour: it reaches 90% about ${m[4]} h before its weekly reset. Next: the coordinator slows its jobs or moves them to another account.`;
+  if ((m = /^DRY-AHEAD (\S+): used (\d+)% at ([\d.]+) pts\/h.*? is dry ~(\w+ [\d-]+ [\d:]+ EST) \(in (\d+)h\), reset (\w+ [\d-]+ [\d:]+ EST) \(in (\d+)h\): dry ~(\d+)h before reset/.exec(s))) return `Account ${m[1]} is used ${m[2]}% and will run out of its week about ${m[4]} (in ${m[5]} h), ${m[8]} h before it resets (${m[6]}). Next: the coordinator adds accounts or cuts jobs; it can also just wait.`;
+  if ((m = /^EFF-TUNE STOP suggestion for pod (\S+): idle (\d+) min at \$([\d.]+)\/h/.exec(s))) return `Rented machine ${m[1]} has sat idle ${m[2]} min at $${m[3]} an hour while work waits elsewhere. Next: stop it to save $${m[3]} an hour, or leave it if you want it kept ready.`;
+  if ((m = /^suite stopped, env broken: ENV-BROKEN: HOST-OVERLOADED: load1 (\d+) on (\d+) usable CPUs.*? for (\d+) min/.exec(s))) return `A test run stopped because its machine was overloaded (load ${m[1]} on ${m[2]} CPUs for ${m[3]} min). Not a code problem. Next: the run is retried on another machine.`;
+  if ((m = /^(\S+) maxed at ([\d.]+)% \(idle until its reset\)/.exec(s))) return `Account ${m[1]} used ${m[2]}% of its week and is paused. Next: nothing to do; it starts again at its weekly reset.`;
+  if ((m = /^worker (\S+) disk (\d+)% full \((\/\S*)\)/.exec(s))) return `Machine ${m[1]} has its disk ${m[2]}% full. Next: the disk cleaner runs; if that is not enough the coordinator adds disk.`;
+  return s;
+}
+const plain = s => deid(alertWords(String(s||''))).replace(/; (\d+) merged, \d+ skipped/g,'; $1 merged').replace(/, \d+ skipped\b/g,'').replace(/\bregate\.lag:?/g,'Merge re-check stuck:').replace(/NEW-RED (\d+)/g,'$1 newly failing').replace(/(\d+) NEW-RED/g,'$1 newly failing').replace(/WORSE (\d+)/g,'$1 got worse').replace(/FIXED (\d+)/g,'$1 fixed').replace(/RED\/CONFLICT/g,'failing or conflicting').replace(/\bfirst-parent\b/g,'main line').replace(/\bcorybogdan\b/g,'Cory');
+function jobSum(t){ t = String(t||''); if (/worker tool set synced/.test(t)) return 'Routine: the worker got the latest tools. No action.'; return plain(t.replace(/^\d\d:\d\d:\d\d\s+/, '')); }
 function sectionH(title, right=''){ return `<div class="section-h"><h2>${title}</h2><span class="small muted">${right}</span></div>`; }
 
 // the merge run (the job that tests finished branches and merges the ones that pass) in plain words
@@ -786,8 +800,8 @@ function gateWords(g, src){
 // 12-04 audit row 19: a worker account is meant to burn its week (ahead of pace = good); only 'week used up' or 'behind pace' needs a look. The coordinator account is a reserve with its own cap.
 const ucap = u => u.cap || 97;
 const usageV = u => u.coord ? (u.pct > ucap(u) ? 'watch' : 'good') : u.pct >= ucap(u) - 1 ? 'watch' : (u.pace_cap_pct != null && u.pace_cap_pct - u.pct > 10) ? 'watch' : 'good';
-const usageWord = u => u.coord ? (u.pct > ucap(u) ? `Over its reserve (cap ${ucap(u)}%)` : `Inside its reserve (cap ${ucap(u)}%)`) : u.pct >= ucap(u) - 1 ? 'Week used up, waits for reset' : (u.pace_cap_pct != null && u.pace_cap_pct - u.pct > 10) ? 'Behind: unused budget will expire' : `Using its week (target ${ucap(u)}%)`;
-const paceWords = u => u.pace_cap_pct != null ? `On an even pace to its ${ucap(u)}% target by reset it would be at ${pct(u.pace_cap_pct)} now` : '';
+const usageWord = u => u.coord ? (u.pct > ucap(u) ? `Past the ${ucap(u)}% it may use, so workers stay off it` : `Inside the ${ucap(u)}% it may use`) : u.pct >= ucap(u) - 1 ? 'Week used up: no new jobs until it resets' : (u.pace_cap_pct != null && u.pace_cap_pct - u.pct > 10) ? 'Behind: unused budget is lost at reset' : `Using its week, aiming for ${ucap(u)}%`;
+const paceWords = u => u.pace_cap_pct != null ? `A steady climb to ${ucap(u)}% by the reset would be at ${pct(u.pace_cap_pct)} now` : '';
 function usageRows(us){ return (us||[]).map(u => { const v = usageV(u); return `<div class="urow"><span class="ell">${acct(u.label)}</span><div class="ubar"><i style="width:${Math.max(0,Math.min(100,u.pct||0))}%;background:${ACC[u.label]||'var(--accent)'}"></i>${(u.pace_cap_pct!=null?u.pace_cap_pct:u.pace_pct)!=null?`<b style="left:${Math.max(0,Math.min(100,u.pace_cap_pct!=null?u.pace_cap_pct:u.pace_pct))}%"></b>`:''}</div><span class="num vc v-${v}">${pct(u.pct)}</span><span class="muted num" title="${esc(paceWords(u))}">target ${ucap(u)}%</span></div>`; }).join(''); }
 const srvV = s => !s.online ? 'bad' : s.disk >= 92 ? 'bad' : s.disk >= 85 ? 'watch' : 'good';
 function srvCell(s){ const v = srvV(s);
@@ -797,7 +811,7 @@ VIEWS.home = (o, el) => {
   const gw = gateWords(o.gate, o.sources && o.sources.gate);
   const lvl = h.level || 'warning', hv = vOf(lvl) || 'watch';
   const ny = ((o.needs_you && o.needs_you.items) || []).filter(i => !/^(cleared|done|coming|fyi|note)\b[^:]{0,40}:/i.test(i));   // coordinator notes are not asks (shown on the Alerts tab)
-  const hero = `<div class="hero ${ny.length?'v-watch':'v-good'}"><div class="hh"><b>${ny.length ? `${ny.length} thing${ny.length>1?'s':''} need${ny.length>1?'':'s'} you` : 'Nothing needs you'}</b>${o.needs_you && o.needs_you.updated ? `<span class="small muted" title="Written by the coordinator">updated ${esc(ago(o.needs_you.updated))}</span>` : ''}<a class="small" href="#alerts" style="margin-left:auto">All alerts</a></div>${
+  const hero = `<div class="hero ${ny.length?'v-watch':'v-good'}"><div class="hh"><b>${ny.length ? `${ny.length} thing${ny.length>1?'s':''} need${ny.length>1?'':'s'} you` : 'Nothing needs you'}</b>${o.needs_you && o.needs_you.updated ? `<span class="small muted" title="When this list of things that need you was last refreshed">updated ${esc(ago(o.needs_you.updated))}</span>` : ''}<a class="small" href="#alerts" style="margin-left:auto">All alerts</a></div>${
     ny.length ? capped('home-ny', ny.map(i => `<li>${prioLi(i)}</li>`), 4, x => `<ol class="todo">${x}</ol>`) : '<div class="note">The coordinator has no open questions for you.</div>'}</div>`;
   const tr = mgp ? (mgp.change_day < -1 ? 'good' : mgp.change_day > 1 ? 'bad' : 'watch') : '';
   const rp = sp.runway && sp.runway.runpod, series = mgp ? (mgp.series||[]).map(x => x.n) : [];
@@ -815,7 +829,7 @@ VIEWS.home = (o, el) => {
       word: a24 ? (a24.stalled ? `${a24.stalled} stalled` : a24.fail_pct != null ? `${a24.fail_pct}% failed` : 'Idle') : '',
       line: a24 ? `${a24.done} done, ${a24.partial} partly done${a24.blocked?', '+a24.blocked+' blocked':''} in 24 h` : `${o.done_24h ?? 0} done in 24 h`,
       sub: `${by || 'none running'}${o.backlog != null ? ` · ${o.backlog} tasks waiting` : ''}`}),
-    isTeam() ? '' : stat({href:'#money', label:'Spend today', value: money(sp.today,0), unit: sp.estimate ? 'estimate' : '', v: rp ? (vOf(rp.level) || 'good') : '',
+    isTeam() ? '' : stat({href:'#money', label:'Spend since midnight EST', value: money(sp.today,0), unit: sp.estimate ? 'estimate' : '', v: rp ? (vOf(rp.level) || 'good') : '',
       word: rp && rp.level ? 'Top up' : 'Funded', line: `RunPod balance ${money(sp.runpod_balance,0)}${rp && rp.out_text ? ` · ${rp.level ? 'runs out ' : ''}${esc(rp.out_text)}` : ''}`,
       sub: `${money(sp.month,0)} this month · ${money(sp.hr)}/h`}),
     stat({href:'#patches', label:'Last patch', value: lp ? esc(lp.tag) : '—', line: lp ? `${esc(ago(lp.published))} · ${esc(tEST(lp.published))}` : notconn(o.sources && o.sources.releases),
@@ -827,8 +841,8 @@ VIEWS.home = (o, el) => {
   el.innerHTML = srcLine(o.sources) + hero + `
   <div class="grid tiles t3" style="margin-top:var(--s3)">${tiles.filter(Boolean).join('')}</div>
   <div class="grid cols2" style="margin-top:var(--s3)">
-    <div class="card v-${uv}"><h3>Claude usage this week</h3><div class="verdict">${vd(uv, uv==='good'?'Using its week':'Needs a look')}<span>${hot.length ? `${hot.length} of ${us.length} accounts: ${hot.map(u => `${esc(u.label)} (${esc(usageWord(u).toLowerCase())})`).join(', ')}` : 'every worker account is using its week; the coordinator is inside its reserve'}</span></div>
-      <div style="margin-top:var(--s2)">${usageRows(us)}</div><div class="note" style="margin-top:var(--s2)">The tick on each bar is where an even pace to that account's own target would be by now; the number on the right is the target. <a href="#usage">Charts and resets</a></div></div>
+    <div class="card v-${uv}"><h3>Claude usage this week</h3><div class="verdict">${vd(uv, uv==='good'?'Using its week':'Needs a look')}<span>${hot.length ? `${hot.length} of ${us.length} accounts: ${Object.entries(hot.reduce((g, u) => { const w = usageWord(u).toLowerCase(); (g[w] = g[w] || []).push(u.label.replace(/^corybogdan$/, 'Cory')); return g; }, {})).map(([w, ls]) => `${esc(ls.join(', '))} (${esc(w)})`).join('; ')}` : 'every worker account is using its week; nothing to do'}</span></div>
+      <div style="margin-top:var(--s2)">${usageRows(us)}</div><div class="note" style="margin-top:var(--s2)">The tick on each bar is where a steady climb to that account's goal would be by now; the number on the right is the goal (how much of the week we aim to use). <a href="#usage">Charts and resets</a></div></div>
     <div class="card v-${sv}"><h3>Servers</h3><div class="kpi">${on}<small>of ${srvs.length} online</small></div><div class="verdict">${vd(sv, sv==='good'?'Healthy':sv==='bad'?'Needs attention':'Watch')}<span>${att.length ? `${att.length} to watch: ${att.map(s => `${esc(s.name)} ${s.online ? 'disk '+pct(s.disk) : 'offline'}`).join(', ')}` : 'all online, disks under 85%'} · checked ${esc(ago(o.collected_at))}</span></div>
       ${att.length ? `<div class="srv" style="margin-top:var(--s3)">${att.map(srvCell).join('')}</div>` : ''}
       ${fold('home-srv', `All ${srvs.length} servers`, 'load, disk, jobs', `<div class="srv">${srvs.map(srvCell).join('')}</div>`, {plain:true})}</div>
@@ -868,7 +882,7 @@ VIEWS.focus = (f, el) => {
       `${moved ? `<div class="lbl" style="margin-top:var(--s2)">Numbers that moved</div><ul class="bul ok">${moved}</ul>` : ''}
        ${prs ? `<div class="lbl" style="margin-top:var(--s2)">Merged into the game (${d.prs_n}${d.prs_n > (d.prs||[]).length ? ', newest ' + d.prs.length + ' shown' : ''})</div><ul class="bul ok">${prs}</ul>` : ''}
        ${jobs ? `<div class="lbl" style="margin-top:var(--s2)">Finished jobs (${d.jobs_n}${d.jobs_n > (d.jobs||[]).length ? ', newest ' + d.jobs.length + ' shown' : ''})</div><ul class="bul ok">${jobs}</ul>` : ''}`;
-    const nowLine = `${d.running_n||0} running now${(d.running||[]).length ? ': ' + d.running.map(esc).join(', ') : ''} · ${d.waiting_n||0} waiting for a free machine or account · one job can count for more than one goal${d.failed_n ? ` · <span class="vc v-bad">${d.failed_n} failed or need a fix</span>` : ''}`;
+    const nowLine = `${d.running_n||0} running now${(d.running||[]).length ? ': ' + d.running.map(esc).join(', ') : ''} · ${d.waiting_n||0} waiting for a free machine or account (they start as machines free up) · a job that serves two goals is listed under both${d.failed_n ? ` · <span class="vc v-bad">${d.failed_n} failed or need a fix</span>` : ''}`;
     return `<div class="card v-${g.colour||'none'}"><h3>${esc(g.name)}</h3><div class="sub" style="margin-top:0">${esc(g.why||'')}</div>
       <div class="verdict">${vd(g.colour, g.colour==='good'?'On track':g.colour==='bad'?'Off track':(g.item_rows||[]).some(r => r.overdue_days) ? 'Past due' : 'Moving')}<span>${esc(g.verdict||'')}${g.until ? ` · ends ${esc(tEST(Date.parse(g.until)/1000))}` : ''}</span></div>
       <div class="tw" style="margin-top:var(--s3)"><table class="plain"><thead><tr><th>Number</th><th class="right">At start</th><th class="right">Now</th><th class="right">Target</th><th></th></tr></thead><tbody>${(g.metrics||[]).map(metricRow).join('')}</tbody></table></div>
@@ -932,7 +946,21 @@ VIEWS.patches = (p, el) => {
         <div class="note" style="margin-top:6px">Last patch ${esc(np.last_tag||'—')} · ${esc(tEST(np.last_published))} (${esc(ago(np.last_published))})${np.updated ? ` · plan updated ${esc(ago(np.updated))}` : ''}</div></div>
       <div><div class="lbl">What's in it</div>${bul(np.contents, '', 'Not planned yet')}${np.contents_source && np.contents_source.startsWith('auto') ? `<div class="note" style="margin-top:6px">${esc(np.contents_source)}</div>` : ''}</div>
       <div><div class="lbl">Blocking it</div>${bul(np.blockers, 'bad', '<span class="vc v-good">Nothing</span>')}</div></div></div>` : '';
-  el.innerHTML = srcLine(p.sources) + npCard + `
+  const nf = n => Number(n || 0).toLocaleString('en-US');
+  const sm = np && np.summary;
+  const rrow = (x, i) => `<div><span class="t">${i + 1}. ${esc(x.why)}</span><span>${esc(x.line)} <a href="https://github.com/OrriBogdan2/project-boki/pull/${Number(x.n)}" target="_blank" rel="noopener">#${Number(x.n)}</a> <span class="muted small">· ${esc(x.cat)}</span></span></div>`;
+  const smCard = sm ? `<div class="hero ${(np.blockers||[]).length ? 'v-bad' : np.target ? 'v-good' : ''}"><div class="grid cols3">
+      <div><div class="lbl">Next patch</div><div class="kpi">${esc(np.version||'—')}</div><div class="sub"><b>${np.target ? esc(tEST(np.target)) : 'No date set'}</b>${np.target ? ` · ${esc(ago(np.target))}` : ''}</div>
+        <div class="sub" style="margin-top:8px"><b>${nf(sm.merged_n)} changes merged</b> since the live build ${esc(sm.base_tag)} (shipped ${esc(tEST(sm.shipped).replace(/ ET$/, ''))}), <b>${nf(sm.waiting_n)} more waiting</b> to merge.</div>
+        <div class="note">${nf(sm.player_n)} of the merged changes are player-facing; ${nf(sm.merged_n - sm.player_n)} are tools, tests and docs. ${sm.first_in_line_n ? `${nf(sm.first_in_line_n)} waiting ones are first in line. ` : ''}${sm.drafts_n ? `${nf(sm.drafts_n)} draft PRs are held for your check.` : ''}</div>
+        <div class="note">Size: ${nf(sm.files)} files, +${nf(sm.added)} / −${nf(sm.removed)} lines; game files only ${nf(sm.game_files)} files, ${nf(sm.game_lines)} lines.</div>
+        <div class="note" style="margin-top:6px">How it is counted: pull requests merged into main after tag ${esc(sm.base_tag)}; waiting = open non-draft PRs. Refreshed ${np.updated ? esc(ago(np.updated)) : ''}.</div></div>
+      <div><div class="lbl">Changes by category</div><div class="urow" style="grid-template-columns:1fr 70px 70px"><span class="muted small">Category</span><span class="num muted small">In main</span><span class="num muted small">Waiting</span></div>${sm.cats.filter(c => c.merged || c.waiting).map(c => `<div class="urow" style="grid-template-columns:1fr 70px 70px"><span>${esc(c.cat)}</span><span class="num">${c.merged}</span><span class="num">${c.waiting}</span></div>`).join('')}</div>
+      <div><div class="lbl">Blocking it</div>${bul(np.blockers, 'bad', '<span class="vc v-good">Nothing</span>')}</div></div></div>
+    ${sectionH('What is in it, most to least player impact', `${nf(sm.merged_n)} merged · ranked by bug fix, performance, clarity, feel, then the rest; tools and tests last`)}
+    <div class="card">${capped('np-rank', sm.ranked.map(rrow), 15, x => `<div class="list feed wide">${x}</div>`)}</div>
+    ${fold('np-wait', 'Still waiting to merge', `${nf(sm.waiting_n)} · first in line first, then by impact`, `<div class="list feed wide">${(sm.waiting_ranked||[]).slice(0, 40).map((x, i) => rrow(x, i).replace('</span><span>', `</span><span>${x.first ? '<b>First in line.</b> ' : ''}`)).join('')}</div>${sm.waiting_n > 40 ? `<div class="note">Showing 40 of ${nf(sm.waiting_n)}.</div>` : ''}`)}` : '';
+  el.innerHTML = srcLine(p.sources) + (sm ? smCard : npCard) + `
   <div class="grid tiles t4" style="margin-top:var(--s3)">
     ${stat({label:'Merge run now', value: esc(gw.head), unit: gw.unit, v: gw.v, word: gw.word, line: gw.line, sub: gw.fin})}
     ${stat({label:'Last test report', value: g && g.last_run ? esc(ago(g.last_run)) : '—', line: g ? esc(plain(g.headline||'no headline')) : ''})}
@@ -1054,7 +1082,7 @@ VIEWS.agents = (a, el) => {
     cols: [
       {k:'status',label:'Status',get:j=>j.status,render:j=>badge(j.status)},
       {k:'owner',label:'Whose',get:j=>j.owner,render:j=>ownerTag(j.owner)},
-      {k:'title',label:'Task',get:j=>j.title,lead:true,render:j=>`<div class="ell" title="${esc(j.label)}">${j.escalated?'<span class="muted" title="escalated">↑ </span>':''}${esc(j.title)}</div><div class="small muted ell">${esc(j.summary||'')}</div>`},
+      {k:'title',label:'Task',get:j=>j.title,lead:true,render:j=>`<div class="ell" title="${esc(j.title)}">${j.escalated?'<span class="muted" title="escalated">↑ </span>':''}${esc(j.title)}</div><div class="small muted ell">${esc(jobSum(j.summary))}</div>`},
       {k:'account',label:'Account',get:j=>j.account,render:j=>j.account ? acct(j.account) : '<span class="muted">—</span>'},
       {k:'role',label:'Role',get:j=>j.role,hm:true,render:j=>`${esc(j.role)}<div class="small muted">${esc((j.model||'').replace('claude-','').replace(/-\d{8}$/,''))}${j.effort?' · '+esc(j.effort):''}</div>`},
       {k:'host',label:'Host',get:j=>j.host,hm:true},
@@ -1231,8 +1259,8 @@ VIEWS.servers = (s, el) => {
   el.innerHTML = srcLine(s.sources) + `
   <div class="grid tiles">
     ${stat({label:'Machines online', value: rows.length - off.length, unit:`of ${rows.length}`, v: off.length ? 'bad' : 'good', word: off.length ? `${off.length} offline` : 'All reachable', line: off.map(w=>esc(w.name)).join(', '), sub:`checked ${esc(ago(s.collected_at))}`})}
-    ${stat({label:'Fullest disk', value: top && diskMax(top) != null ? diskMax(top) : '—', unit: top ? `% on ${top.name}` : '', v: dv, word: {good:'Room left',watch:'Getting full',bad:'Nearly full'}[dv], line: full.length ? `${full.length} machine${full.length>1?'s':''} over 80%` : 'all under 80%', sub: full.slice(0,4).map(w => `${esc(w.name)} ${diskMax(w)}%`).join(' · ')})}
-    ${stat({label:'GPU job queue', value: s.jobq.queue.length, unit:'waiting', line:`${s.jobq.running.length} running · ${s.jobq.done_today ?? '—'} done today`, sub:`${s.jobq.workers.filter(w=>w.online).length} GPU workers online`})}
+    ${stat({label:'Fullest disk', value: top && diskMax(top) != null ? diskMax(top) : '—', unit: top ? `% on ${top.name}` : '', v: dv, word: {good:'Room left',watch:'Getting full',bad:'Nearly full'}[dv], line: full.length ? `${full.length} machine${full.length>1?'s':''} over 80% full; the disk cleaner runs on them` : 'all under 80% full, nothing to do', sub: full.slice(0,4).map(w => `${esc(w.name)} ${diskMax(w)}%`).join(' · ')})}
+    ${stat({label:'GPU job queue', value: s.jobq.queue.length, unit:'waiting', line:`${s.jobq.running.length} running · ${s.jobq.done_today ?? '—'} done since midnight EST`, sub:`${s.jobq.workers.filter(w=>w.online).length} GPU workers online`})}
     ${stat({label:'RunPod', value: s.runpod.pods.length ? podsUp : '—', unit:'pods running', sub: s.runpod.spend_hr!=null ? `${money(s.runpod.spend_hr)}/h · balance ${money(s.runpod.balance)}` : notconn(s.sources.runpod)})}
     ${stat({label:'Hetzner Cloud', value: s.hcloud.servers.length || '—', unit:'servers', sub: s.hcloud.total_hr!=null ? `${money(s.hcloud.total_hr,3)}/h before tax` : notconn(s.sources.hcloud)})}
   </div>
@@ -1316,7 +1344,7 @@ VIEWS.system = (c, el) => {
   };
   const dayLbl = d => new Date(d + 'T12:00:00').toLocaleDateString('en-US', {weekday: 'short', month: 'numeric', day: 'numeric'});
   const h = c.headline, hv = VC[h.verdict] || 'var(--muted)';
-  const tile = m => stat({label: m.label, value: m.value == null ? '<span class="muted kpi-empty">Not tracked yet</span>' : esc(m.value), unit: m.value == null ? '' : m.unit, v: m.verdict, word: VW[m.verdict], line: esc(m.why),
+  const tile = m => stat({label: m.label, value: m.value == null ? '<span class="muted kpi-empty">Not tracked yet</span>' : esc(m.value), unit: m.value == null ? '' : m.unit, v: m.verdict, word: VW[m.verdict], line: esc(plain(m.why)),
     sub: `<span class="deltas"><span>vs yesterday ${dl(m.dod, m.better, m.unit)}</span><span>vs 7 days ago ${dl(m.wow, m.better, m.unit)}</span></span>`});
   const days = c.days || [];
   const trend = (k, col, t) => `<div class="card"><h3>${t}</h3>${sparkline(days.map(r => r[k] || 0), col, 240, 40)}<div class="small muted" style="display:flex;justify-content:space-between;margin-top:4px"><span>${days.length ? esc(dayLbl(days[0].day)) : ''}</span><span>${days.length ? esc(dayLbl(days[days.length - 1].day)) : ''}</span></div></div>`;
@@ -1365,7 +1393,7 @@ VIEWS.money = (m, el) => {
   </div>
   <div class="grid cols2" style="margin-top:var(--s3)">
     <div class="card"><h3>Burn by source ($/h)</h3>${hbars(parts.map(([l,k,c])=>({label:l,v:b.parts_hr[k]||0,fmt:money(b.parts_hr[k]||0),color:c})))}</div>
-    <div class="card"><h3>RunPod balance over time</h3>${m.runpod.balance_series.length>1 ? '<div class="chart" id="bal"></div>' : '<div class="empty">Collecting readings. The chart appears after a few.</div>'}</div>
+    <div class="card"><h3>RunPod balance over time</h3>${m.runpod.balance_series.length>1 ? '<div class="chart" id="bal"></div>' : '<div class="empty">Only a few balance readings so far. The chart fills in by itself as more are saved.</div>'}</div>
   </div>
   ${m.api_spend ? `${sectionH('Image spend', 'estimate')}
   <div class="card"><div class="grid cols2">${m.api_spend.providers.map(a => `<div><h3>${esc(a.label)}</h3><div class="kpi">${money(a.usd_24h,0)}<small>last 24 hours</small></div><div class="small muted">${money(a.usd_7d,0)} in the last 7 days</div></div>`).join('')}</div>
@@ -1411,11 +1439,11 @@ VIEWS.usage = (u, el) => {
     const jobs = ['done','partial','failed','skipped','blocked'].filter(k => d[k]).map(k => `<span class="uj-${k}" title="${esc(SHELP[k]||'')}">${d[k]} ${sw(k)}</span>`).join(' · ') || 'none';
     const v = usageV(a), gap = a.pace_cap_gap != null ? Math.abs(Math.round(a.pace_cap_gap)) : null;
     return `<div class="card ucard v-${v}"><div class="row">${acct(a.label)}${a.coord?`<span class="badge plain" style="color:var(--c-coord)">coordinator</span>`:""}</div>
-    ${a.lane ? `<div class="small muted ulane">${esc(a.lane)}</div>` : ''}
+    <div class="small muted ulane">${a.running ? a.running + ' job' + (a.running===1?'':'s') + ' running now' : 'No jobs running now'}${a.coord ? ' · also runs coordinator work' : ''}</div>
     <div class="kpi vc" style="margin-top:8px">${pct(a.pct)}<small>of this account's weekly limit${a.resets_at ? ', resets ' + esc(tEST(a.resets_at)) : ''}</small></div>
     <div class="ubar" style="margin:10px 0 2px"><i style="width:${Math.max(0,Math.min(100,a.pct||0))}%;background:${ACC[a.label]||'var(--accent)'}"></i>${a.pace_cap_pct!=null?`<b style="left:${Math.max(0,Math.min(100,a.pace_cap_pct))}%"></b>`:''}</div>
-    <div class="small muted">${a.coord ? 'Coordinator reserve' : 'Target'}: ${ucap(a)}% by reset.${paceWords(a) ? ' ' + esc(paceWords(a)) + '.' : ''}</div>
-    <div class="verdict">${vd(v, usageWord(a))}<span>${gap != null ? `${gap} point${gap===1?'':'s'} ${a.pace_cap_gap < 0 ? 'behind' : 'ahead of'} that even pace` : ''}</span></div>
+    <div class="small muted">${a.coord ? 'Kept free for coordinator work: only ' + ucap(a) + '% may be used' : 'Goal: use ' + ucap(a) + '% of the week'} by the reset.${paceWords(a) ? ' ' + esc(paceWords(a)) + '.' : ''}</div>
+    <div class="verdict">${vd(v, usageWord(a))}<span>${gap != null ? `${gap} point${gap===1?'':'s'} ${a.pace_cap_gap < 0 ? 'behind the steady climb: spare budget expires at reset, more jobs should go here' : 'ahead of the steady climb: good, the week is being used'}` : ''}</span></div>
     <div class="ureset"><div class="ucount num" data-reset="${a.resets_at || ''}">${resetIn(a.resets_at)}</div>${a.resets_at ? `<div class="small muted">${esc(tEST(a.resets_at))}</div>` : ''}</div>
     ${fableBlock(a)}
     ${fold('us-'+a.label, 'Detail', `${a.running} running`, `<dl class="ukv">${a.fable_pct != null && !a.fable ? `<dt>Fable</dt><dd>${pct(a.fable_pct)}</dd>` : ''}
@@ -1845,7 +1873,7 @@ VIEWS.hunters = (c, el) => {
       <div class="hscores">${badge(sc.ingame, 'In game now (game view)', true, (sc.ingame && h.glb_at && sc.ingame.at < Date.parse(h.glb_at) / 1000) ? `<div class="small vc v-bad">scored on an OLDER model: the game model changed ${esc(rTime(Date.parse(h.glb_at) / 1000))}; a re-score is running</div>` : '')}${badge(sc.attempt, 'Newest attempt (game view)', false, before)}${(sc.closeup || sc.closeup_live) ? `<div class="hbadge"><div class="hnum" style="color:${sCol(sc.closeup && sc.closeup.score)}">${sc.closeup ? f1(sc.closeup.score) : '—'}<small>/10</small></div><div class="small muted">Close-up check (polish list, not a blocker)${sc.closeup_live ? ' · live model ' + f1(sc.closeup_live.score) : ''}${sc.closeup ? ' ' + esc(rTime(sc.closeup.at)) : ''}</div></div>` : ''}</div>
       ${ratingBox(h)}
       <div class="hwhere">
-        <div class="small muted">Round ${h.rounds_total} so far, ${h.rounds_today} today. ${prTxt(h.pr)}.${lj ? ` Latest try: ${esc(lj.state === 'running' ? 'running now' : lj.state)}, ${esc(tEST(lj.start))}.` : ''}${h.awaiting_review ? ' A newer try is waiting for its review.' : ''}</div>
+        <div class="small muted">Round ${h.rounds_total} so far, ${h.rounds_today} since midnight EST. ${prTxt(h.pr)}.${lj ? ` Latest try: ${esc(lj.state === 'running' ? 'running now' : lj.state)}, ${esc(tEST(lj.start))}.` : ''}${h.awaiting_review ? ' A newer try is waiting for its review.' : ''}</div>
         ${v ? `<div class="small" style="margin-top:6px"><b style="color:${vCol(v.verdict)}">Last review ${vWord(v.verdict)}</b> <span class="muted">${esc(tEST(v.at))}</span></div>${notes(v.notes)}` : ''}
         ${h.note ? `<div class="small" style="margin-top:6px">${esc(h.note)}</div>` : ''}
       </div>
@@ -1866,11 +1894,11 @@ VIEWS.hunters = (c, el) => {
     ${avgT('Best new models (average)', S.avg_best_new, `newest candidate per hunter, not in the game yet · ${S.best_new_at_bar ?? 0} at ${f1(S.ship_bar)}`)}
     ${stat({label:'Hunters done', value: S.done, unit:`of ${S.total}`, extra: meter(S.done, 'var(--good)', S.total), sub:`${S.at_bar} at or above ${f1(S.ship_bar)} · ${esc(S.eta)}`})}
     ${stat({label:'In the itch build', value: S.in_game, unit:`of ${S.total}`, extra: meter(S.in_game, 'var(--good)', S.total), sub:'fixed models in the public build'})}
-    ${stat({label:'Art checks today', value: S.passes_today, unit:'passed', v: S.passes_today ? 'good' : S.fails_today ? 'bad' : '', word: S.passes_today ? 'Passing' : 'No pass yet', line:`${S.fails_today} failed`, sub:`${S.rounds_today} fix attempts today, ${S.running} running now · ${S.avg_rounds_per_pass != null ? 'average ' + S.avg_rounds_per_pass + ' rounds to get a pass' : 'no pass yet to average'}`})}
+    ${stat({label:'Art checks since midnight EST', value: S.passes_today, unit:'passed', v: S.passes_today ? 'good' : S.fails_today ? 'bad' : '', word: S.passes_today ? 'Passing' : 'No pass yet', line:`${S.fails_today} failed`, sub:`${S.rounds_today} fix attempts since midnight EST, ${S.running} running now · ${S.avg_rounds_per_pass != null ? 'average ' + S.avg_rounds_per_pass + ' rounds to get a pass' : 'no pass yet: each attempt is scored and retried until one passes'}`})}
   </div>
   <div class="section-h"><h2>Hunters</h2><span class="small muted">tap one for parts, pictures, rounds and your rating · red under 6, amber to ${f1(S.ship_bar - 0.1)}, green ${f1(S.ship_bar)}+</span><span class="grow"></span><button type="button" id="hall">${anyOpen ? 'Close all' : 'Open all'}</button></div>
   <div class="hlist">${c.hunters.map(card).join('')}</div>
-  ${c.not_found && c.not_found.length ? `<div class="note" style="margin-top:12px">Not found: ${esc(c.not_found.join('; '))}</div>` : ''}
+  ${c.not_found && c.not_found.length ? `<div class="note" style="margin-top:12px">No attempt picture yet for ${esc(c.not_found.map(x => String(x).split(':')[0]).join(', '))}: the reviewer saved none with the latest round. They appear after the next round.</div>` : ''}
   ${fold('h-how', 'About the pictures and scores', '', `<div class="note">Pictures: master and in-game are the front view of the render sheets in the 3D page folder. The latest attempt is a frame the reviewer saved with that round, so it is a game-camera check frame rather than a clean render.${c.how ? ' ' + esc(c.how[0].toUpperCase() + c.how.slice(1)) + '.' : ''}</div>`, {plain: true})}`;
   el.querySelectorAll('.hsum').forEach(n => { const t = () => { open['c:' + n.dataset.hk] = !open['c:' + n.dataset.hk]; render(); }; n.onclick = e => { if (e.target.closest('a')) return; t(); }; n.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); t(); } }; });
   $('#hall', el).onclick = () => { c.hunters.forEach(h => open['c:' + h.key] = !anyOpen); render(); };
