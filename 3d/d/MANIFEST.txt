@@ -1,7 +1,7 @@
 # Model Room source manifest (not secret). Stale check: build3d.py WORK --check
 ref origin/main
-commit 585488cd714419c630014959288fd7fb4d9bb753
-built 2026-12-04T10:11Z
+commit 77fc0a1f34a1b95f875c6443ece094c5b310767f
+built 2026-12-04T12:21Z
 h_vex bf837800a3419a7a358a164085143f20d370f24d art/wardens/vex/vex_meshy.glb ba433db56a0e 2026-11-29
 c_vex_0 f4d73f240c95e0c4e5cc4dda3f3dbed9b5583842 art/wardens/vex/vex_clips.glb clips=1
 c_vex_1 33246fb658a502c0296dc775a8ad8db151eadb02 art/wardens/vex/vex_cast_clips.glb clips=2
@@ -14,7 +14,7 @@ c_claire_0 3f209e7e924ad0d4062c93b1f9cb5ac1b9809f0c art/wardens/claire/claire_cl
 c_claire_1 611bea46c820a12565c227567869c9e92cfe07ee art/wardens/claire/claire_state_clips.glb clips=7
 h_kael 0483273f9db3e2b8049f30af6eb598a8952085a5 art/wardens/kael/kael_meshy.glb 529db11d6ed0 2026-12-01
 c_kael_0 fc810b9f73400675e5d58f0c8aa1f357f300e60e art/wardens/kael/kael_clips.glb clips=23
-c_kael_1 6e178d79663cf0a758e72bfa98d560d8f2e0bf60 art/wardens/kael/kael_state_clips.glb clips=7
+c_kael_1 21bcf30fa0452d27071f2f5184dc9a72f45c5d33 art/wardens/kael/kael_state_clips.glb clips=14
 c_kael_2 10070ec4560bffefae0c1fe3064651dd7e0b66c4 art/wardens/kael/kael_moves_clips.glb clips=1
 h_cinder f29f4347344e225aec955b59a15c6e31348796f4 art/wardens/cinder/cinder_meshy.glb a18b881cce44 2026-12-02
 c_cinder_0 76cda77af9499172f989399e88aa1d927b7bdebd art/wardens/cinder/cinder_clips.glb clips=9
@@ -39,103 +39,103 @@ h_ostra 465fcdcc34c4fa47afad5423894562a21cc8dd61 art/wardens/ostra/ostra_meshy.g
 c_ostra_0 bd8b297a1ab165779cef5604668682fc55ab8a35 art/wardens/ostra/ostra_clips.glb clips=12
 h_gil 32f7cdf00ec0f1789ab54ebabaf989a605a2c1bd art/wardens/gil/gil_meshy.glb 11cf891daf1d 2026-12-01
 c_gil_0 4af08d199cdc427ec9c8b21597bfc06df94d2773 art/wardens/gil/gil_clips.glb clips=7
-b_cindle f90771ca56077dc349d801779648e709d108a0aa art/kin/cindle/cindle.glb 3ad4d72ed5b2 2026-12-01
-b_vespox e1f86484f86a6944968b5a7beeff609de3938d33 art/kin/vespox/vespox.glb fd1c1408f829 2026-11-30
-b_puddlet 30d3c22d16037c07b7aa56c8a51d37948ba7a576 art/kin/puddlet/puddlet.glb 3ad4d72ed5b2 2026-12-01
-b_glassolotl 623d67d30468501dae8ca7abe94f0606cd5759b2 art/kin/glassolotl/glassolotl.glb 83a8346dc751 2026-11-28
-b_burrlet 3f81722f543f75ffdff6bff6dd4555ffdfe8c306 art/kin/burrlet/burrlet.glb 3ad4d72ed5b2 2026-12-01
-b_sporcupine 5068cdc6238df1d7e60f34b4cff1b1993388f383 art/kin/sporcupine/sporcupine.glb d643249d952f 2026-11-28
-b_pebbit 02aed3970a657f687a17b135edb115682766e212 art/kin/pebbit/pebbit.glb 1254d69f0d9a 2026-11-18
-b_gravitank f8cde070308034984d2c33a72033f92f4a20f3ec art/kin/gravitank/gravitank.glb 24dd90a75df3 2026-11-29
-b_wisplet ed225aadcf48be948ae1fc30a4d043a6b5fb9d50 art/kin/wisplet/wisplet.glb 476011edaee5 2026-11-17
-b_eclipsowl 0360afe9c0d2e2189a976c1f7ef250a6b5dd7fe5 art/kin/eclipsowl/eclipsowl.glb 41bec248f3b0 2026-11-28
-b_zapple 1c2d8f8a8e59087e27c12bd10056fddff2134a0f art/kin/zapple/zapple.glb 0dd0e57fb159 2026-11-18
-b_howlop d8b4ad649ad943e358e9e3cb5747e1abfe011246 art/kin/howlop/howlop.glb 24dd90a75df3 2026-11-29
-b_basaltoad 994ea9901fb44fa58084c6e8143036730eb2f37a art/kin/basaltoad/basaltoad.glb 79612add9bd2 2026-12-03
-b_seamwyrm cd2aa665d56ca36796d6ec803aed132af6db0ca3 art/kin/seamwyrm/seamwyrm.glb 182d29dce2af 2026-11-29
-b_anchorhorn 9ff2b2b0744dfb6129a572314ddb76535dd92403 art/kin/anchorhorn/anchorhorn.glb 2f96ddb57c34 2026-11-28
-b_floenatee 39ed638e74bd2c01fa3e2ed02ebd94effc913d92 art/kin/floenatee/floenatee.glb ba98a780fb15 2026-11-20
-b_glaciatee a730a93b1dd1be4152544730a7175e516d3ca4a6 art/kin/glaciatee/glaciatee.glb c15b87180319 2026-11-28
-b_gibbelle 038c358c8010df8651492d60add9c04a0978acb0 art/kin/gibbelle/gibbelle.glb c15b87180319 2026-11-28
-b_gongrowl 23cbb2170a38d34855de731966f8f058e05a6dae art/kin/gongrowl/gongrowl.glb 79612add9bd2 2026-12-03
-b_glaciyak 99faac77eed07b28b572eb6e364276904ca3a04d art/kin/glaciyak/glaciyak.glb c15b87180319 2026-11-28
-b_dreadnoyak cf60454f2227081857e4a420d1b5f54390654ca9 art/kin/dreadnoyak/dreadnoyak.glb 41bec248f3b0 2026-11-28
-b_glintmole 7c65556a7ecafebd69107e2024e34c3af995b88b art/kin/glintmole/glintmole.glb 5dca7b60da05 2026-11-18
-b_geodemole 9edae704ec6036b81c0146c5bcedada4e3408f52 art/kin/geodemole/geodemole.glb c05b93d5ae77 2026-11-28
-b_gloamspire 05b56b558fcd451d4343a3b2d539dafdeb7a8d56 art/kin/gloamspire/gloamspire.glb 83a8346dc751 2026-11-28
-b_glomwort 37b45bb88445bfd27f8f71d6e1c6b5f3c66e2759 art/kin/glomwort/glomwort.glb 83a8346dc751 2026-11-28
-b_glomworth ba0696c89f40dcb3f48b830acfe913c23eafcbb9 art/kin/glomworth/glomworth.glb 83a8346dc751 2026-11-28
-b_effigoon 28da5f21c9e890a1cb1fa7afc30b7cdce5949fbf art/kin/effigoon/effigoon.glb 41bec248f3b0 2026-11-28
-b_heatherhorn 27ad9d5fa889f1aead69105e18bff44fc1303a31 art/kin/heatherhorn/heatherhorn.glb 99b5cf5b407e 2026-11-26
-b_crofthollow 58c9cd840496afd2f813d4f03462a66ad671741d art/kin/crofthollow/crofthollow.glb 4d6790b768be 2026-11-28
-b_hoarheron 43faff1eae719461efe5c46d438322d13f0ffa94 art/kin/hoarheron/hoarheron.glb 269c641fb7c7 2026-11-13
-b_lanceron 8f0a12225ef9978638fdf6fcc4c1714b114bf21d art/kin/lanceron/lanceron.glb 24dd90a75df3 2026-11-29
-b_kestrike b79ddb56fe2837ee51e43adaded33aa687cae8b8 art/kin/kestrike/kestrike.glb 966076c36765 2026-11-18
-b_arcestrel eafbcaa749beda43f22dfae4632f31813b2b6aa0 art/kin/arcestrel/arcestrel.glb 2f96ddb57c34 2026-11-28
-b_kilnbadger 0360446b4f8da651b49bc5d5b9b64a7818ae90a2 art/kin/kilnbadger/kilnbadger.glb a40086da6f37 2026-11-22
-b_forgebrock df1ded49cbc127f270ec277126208ec6e56c26d1 art/kin/forgebrock/forgebrock.glb c05b93d5ae77 2026-11-28
-b_kindlewren 12ef604ff9d3096ffeaa809771576b0c3339e0ff art/kin/kindlewren/kindlewren.glb 476011edaee5 2026-11-17
-b_embrook ddf1e80c85e5f41a3083ae06a4a1e937a6a995f4 art/kin/embrook/embrook.glb c05b93d5ae77 2026-11-28
-b_lilybara e23ea7b29bcc6a500a817c6154acadaea1ec184f art/kin/lilybara/lilybara.glb 876901d401fd 2026-11-19
-b_geysirbara b57245d76efe13b9e63e71d4242a3a4cb58392d6 art/kin/geysirbara/geysirbara.glb c15b87180319 2026-11-28
-b_limpetor 3d5b6d03cca2c146949dbb8eb253ea9d6d604f02 art/kin/limpetor/limpetor.glb e83afbdc5788 2026-11-22
-b_citadoad a6e75b6a310c51ecf85b5657f21cf051cf52f442 art/kin/citadoad/citadoad.glb 4d6790b768be 2026-11-28
-b_lodestaff ac482add68db48de52235fd0d4b6a7a2fe9baa88 art/kin/lodestaff/lodestaff.glb cd9404b5a22a 2026-12-03
-b_marchleaf 3a94147eaa3a5348b92974763198d23f846b7228 art/kin/marchleaf/marchleaf.glb 476011edaee5 2026-11-17
-b_shinobant 959ce957c1d9a5dedaf4a3cadf8f008b0e62795f art/kin/shinobant/shinobant.glb d643249d952f 2026-11-28
-b_scythant 5bedcd3ad938cfdf4957a5da6d32608774cbfe34 art/kin/scythant/scythant.glb 182d29dce2af 2026-11-29
-b_moonloris b576ff408790535dc9651f13af1d57e764edf2b3 art/kin/moonloris/moonloris.glb e83afbdc5788 2026-11-22
-b_lanternlong 3cb39037cc0513592cc092a8b4e78466dd1d0162 art/kin/lanternlong/lanternlong.glb 24dd90a75df3 2026-11-29
-b_mossgrade ae36a49f89008dc4937cc7397f6c655ace8639de art/kin/mossgrade/mossgrade.glb 476011edaee5 2026-11-17
-b_mossbastion 57f7fc075858d97c6295c4de63744c6f7f408a39 art/kin/mossbastion/mossbastion.glb cd9404b5a22a 2026-12-03
-b_moundvark 609e5a28faf36abe57cd2e7354da24f4775984a8 art/kin/moundvark/moundvark.glb 3c4476627059 2026-11-28
-b_murmurling 18d6f84b0eab68cb465c5030aa86619dd6ecefe9 art/kin/murmurling/murmurling.glb 3c4476627059 2026-11-28
-b_murmuron fb91b3c82ad4c97227aabd42b90e25f368b3451b art/kin/murmuron/murmuron.glb 3c4476627059 2026-11-28
-b_nacrolin 2406fd6c7a7c1b43fa63d6c90e2546e11426b317 art/kin/nacrolin/nacrolin.glb ae8f2feda5f4 2026-11-28
-b_strobolin fd09fcd7740b94580d55c5ec1ace85b800a589f3 art/kin/strobolin/strobolin.glb 60f21d3f0d0a 2026-11-28
-b_nettlynx d42465fe57b88a68676cd62a9c8a5d00a141a298 art/kin/nettlynx/nettlynx.glb 476011edaee5 2026-11-17
-b_thistlynx bde588215eefa9ec7ce70f9b1556c459671680c4 art/kin/thistlynx/thistlynx.glb 60f21d3f0d0a 2026-11-28
-b_nimbostrich 33d800ccc5d44089a82dfacc9c79142dc4e94708 art/kin/nimbostrich/nimbostrich.glb 4e13640ca28b 2026-12-03
-b_thunderstrich 34606e749180a7a057dcadfe4d9a78da9b42e96b art/kin/thunderstrich/thunderstrich.glb fda8c35771f3 2026-11-28
-b_opalisk b3c1eb3191d66edbb94d839e0f444cb0e0919dd9 art/kin/opalisk/opalisk.glb ae8f2feda5f4 2026-11-28
-b_tidalisk fa18b07f1c5fe4e1068ee4700f793e255eb72514 art/kin/tidalisk/tidalisk.glb fda8c35771f3 2026-11-28
-b_rimeshrew 5ae5977df50499cc96837b6ea52df786656d80b1 art/kin/rimeshrew/rimeshrew.glb b75de698819c 2026-11-18
-b_rimefang df3a7a66f9eedf5a123b80563053ae5b9e0949c3 art/kin/rimefang/rimefang.glb 182d29dce2af 2026-11-29
-b_scaldamus aba6eb86b7389dc16a882c5a87a697752a3a6fc1 art/kin/scaldamus/scaldamus.glb 182d29dce2af 2026-11-29
-b_selenwhale f459522dde5ce3720933787d7bd9b7ef8b5f41f9 art/kin/selenwhale/selenwhale.glb c8089b85dfb1 2026-11-28
-b_sentrikat ce3eb98cc81252575bdb8abcbcad20cf050b8166 art/kin/sentrikat/sentrikat.glb d643249d952f 2026-11-28
-b_barostorm 3b07a7f651920203b010b1414925d9181ced0cd8 art/kin/barostorm/barostorm.glb 2f96ddb57c34 2026-11-28
-b_cisternmander 1a13e404650565a7871efa3dfda6eec049ad7065 art/kin/cisternmander/cisternmander.glb 4d6790b768be 2026-11-28
-b_squalltross 21305685e90366868b867d67a851954c168e15d1 art/kin/squalltross/squalltross.glb 60f21d3f0d0a 2026-11-28
-b_threadwyrm 38f9d5ea324c234eb5c8da30bb4a5c17e781b5de art/kin/threadwyrm/threadwyrm.glb bad291bc1d12 2026-12-02
-b_thrumbird 9d8a185b404e0bd978cbb53387ff76b7b7318963 art/kin/thrumbird/thrumbird.glb 2ff906e56f4d 2026-11-28
-b_lyrewing 8110240cf1d065e084d1b4db046609287917c9db art/kin/lyrewing/lyrewing.glb cd9404b5a22a 2026-12-03
-b_tuatrune 15e1acc9fe5848bc6f5973873c1f5231dc68cd17 art/kin/tuatrune/tuatrune.glb 7b1dcfd4cccc 2026-11-22
-b_vaultara 2697a34e264d8570a047a0562ad988e46551136e art/kin/vaultara/vaultara.glb fda8c35771f3 2026-11-28
-b_velvorm e36e9ee76cb8e2bff7ba2b2106549fd285a9f154 art/kin/velvorm/velvorm.glb 7b1dcfd4cccc 2026-11-22
-b_pipeworth 20ce4d2e3b5145de3e03917a21006314999c51fe art/kin/pipeworth/pipeworth.glb 0c364889f57f 2026-11-28
-b_cairnback 3ef5132ed52da000bdca7a0c6a33871843c6e071 art/kin/cairnback/cairnback.glb 5b2141d2fef1 2026-11-18
-b_hivara 728ea3eba0961d4b19cc979c7845bfbc505b29ba art/kin/hivara/hivara.glb 476011edaee5 2026-11-17
-b_zephyrak 1faea887c9a9d5f7cf90879d832f9c7421fb9f38 art/kin/zephyrak/zephyrak.glb a081d04b5842 2026-11-28
-b_casquebill 623d7f6f3e108d540915075d9d4b0d4db0f80a2d art/kin/casquebill/casquebill.glb 4d6790b768be 2026-11-28
-b_spatewader 583783e5d9292a37704441ed99de2213efc61467 art/kin/spatewader/spatewader.glb d643249d952f 2026-11-28
-b_cindowary 006e9a7e1c5506de86bf0b60fd435a8a3f76f877 art/kin/cindowary/cindowary.glb 0c0f27e891e5 2026-11-24
-b_goliathite eaa002898369cc772192861b1a52aa189914b55e art/kin/goliathite/goliathite.glb 3c4476627059 2026-11-28
+b_cindle 18fdc2657eec63f9a01f6ba16d97f12e83459e1a art/kin/cindle/cindle.glb bda76ab8302e 2026-12-03
+b_vespox bc38cb3727ab74fc4790e02c2537a00cb3dbb3e2 art/kin/vespox/vespox.glb bda76ab8302e 2026-12-03
+b_puddlet 991780c2b7659f21d10143e93381e2351e380f4d art/kin/puddlet/puddlet.glb bda76ab8302e 2026-12-03
+b_glassolotl 8158124179ee29214a3739e2ca290d8e4a27845b art/kin/glassolotl/glassolotl.glb bda76ab8302e 2026-12-03
+b_burrlet 3434544e0c99d3f2f72eb21e505d1cff80462f31 art/kin/burrlet/burrlet.glb bda76ab8302e 2026-12-03
+b_sporcupine 1ade579fa952fb71ac15c19e346af0fd5b24f923 art/kin/sporcupine/sporcupine.glb a68a9816aec5 2026-12-01
+b_pebbit 9b5dbacd6d3c7455b219d529ef3608484c5877e4 art/kin/pebbit/pebbit.glb a68a9816aec5 2026-12-01
+b_gravitank 838e7bd319f280dde7d6dbce388960c5232cb973 art/kin/gravitank/gravitank.glb a68a9816aec5 2026-12-01
+b_wisplet 85051903410c6b2cb8e504683e7c4ab3390fb52c art/kin/wisplet/wisplet.glb a68a9816aec5 2026-12-01
+b_eclipsowl 995fd943bbcd7b9fbf2b363b8309fe0a8dabf876 art/kin/eclipsowl/eclipsowl.glb bda76ab8302e 2026-12-03
+b_zapple deee3c5fcff38c9249dd26ab36bdd89bf9834586 art/kin/zapple/zapple.glb a68a9816aec5 2026-12-01
+b_howlop 36f200d96d373f8efa5ca4e9ab270f0af58924e0 art/kin/howlop/howlop.glb a68a9816aec5 2026-12-01
+b_basaltoad 6daa780a088a0cef1b11a79646c0273827918ac0 art/kin/basaltoad/basaltoad.glb bceeac31cfce 2026-12-04
+b_seamwyrm 183c536cf647ac75d489304f5efe736b4cc51a1c art/kin/seamwyrm/seamwyrm.glb a68a9816aec5 2026-12-01
+b_anchorhorn 09a4972dfe620db83bbdf0f537f98b1c2f5cab9c art/kin/anchorhorn/anchorhorn.glb a68a9816aec5 2026-12-01
+b_floenatee 22cde9f97e1556f8096a8da21e007933b105cc26 art/kin/floenatee/floenatee.glb a68a9816aec5 2026-12-01
+b_glaciatee d4cb8aab1d4fe3a82ff554d4e6c8e1245f6a7b65 art/kin/glaciatee/glaciatee.glb a68a9816aec5 2026-12-01
+b_gibbelle ba2efdd6f2c197c8bbe4f2e4eea3888444cf17b4 art/kin/gibbelle/gibbelle.glb a68a9816aec5 2026-12-01
+b_gongrowl 94531f9d6e1f126e160f05194bb6b34db98c707c art/kin/gongrowl/gongrowl.glb bceeac31cfce 2026-12-04
+b_glaciyak c7b8a94c96c0c8b8f521b86e0658a883f8032fc0 art/kin/glaciyak/glaciyak.glb a68a9816aec5 2026-12-01
+b_dreadnoyak 52d814f8099e5324b0f37891bbf8aa4c230d5157 art/kin/dreadnoyak/dreadnoyak.glb bda76ab8302e 2026-12-03
+b_glintmole 1207fdcfe0fb9e5e57e589f9b918717cfe482f27 art/kin/glintmole/glintmole.glb a68a9816aec5 2026-12-01
+b_geodemole 3a5496f1b1c99b4267f577f01a7f1a9c08ff2923 art/kin/geodemole/geodemole.glb 834f37ba1d3c 2026-12-03
+b_gloamspire b1e764df836641589d963d78a687b0c375ec5dee art/kin/gloamspire/gloamspire.glb bda76ab8302e 2026-12-03
+b_glomwort 54e7afd0ef1f0b54305bf2c025559e4ba56f811a art/kin/glomwort/glomwort.glb bda76ab8302e 2026-12-03
+b_glomworth 31940f132fc87645c4ad0fc7e6e7ebc4b3889686 art/kin/glomworth/glomworth.glb bda76ab8302e 2026-12-03
+b_effigoon 1e5cc54a84ec4cef59002e60059a7262534b8446 art/kin/effigoon/effigoon.glb bda76ab8302e 2026-12-03
+b_heatherhorn 350dba1ba7b42541e42333b093cdc9fca39d1258 art/kin/heatherhorn/heatherhorn.glb abdf4b97a1c6 2026-12-03
+b_crofthollow a20c25bb1fd6213d270e9be08dd56f47fe80fb10 art/kin/crofthollow/crofthollow.glb a68a9816aec5 2026-12-01
+b_hoarheron 93c84558d4f7543edc8e794671a1eed241ffdf8b art/kin/hoarheron/hoarheron.glb a68a9816aec5 2026-12-01
+b_lanceron 496747819e9aa7ce628fbd6d66d8a108983dc012 art/kin/lanceron/lanceron.glb a68a9816aec5 2026-12-01
+b_kestrike 24070beff72eec804ec8413378ed0c3acabfa25d art/kin/kestrike/kestrike.glb a68a9816aec5 2026-12-01
+b_arcestrel 5e66c282224e180579f030c8a4b345b7e1870f2e art/kin/arcestrel/arcestrel.glb a68a9816aec5 2026-12-01
+b_kilnbadger a6dedb156df5149ec9dfdcadc50f341394b180e0 art/kin/kilnbadger/kilnbadger.glb a68a9816aec5 2026-12-01
+b_forgebrock 8f92b06a160bdb7c6a81ad53a089c2d6f1967682 art/kin/forgebrock/forgebrock.glb 834f37ba1d3c 2026-12-03
+b_kindlewren 979d5c55f97070c3372d8d740030a1311b2322b8 art/kin/kindlewren/kindlewren.glb a68a9816aec5 2026-12-01
+b_embrook 81f4b08aa4dedeeddb5ff323ce7e4a0e9e454493 art/kin/embrook/embrook.glb 834f37ba1d3c 2026-12-03
+b_lilybara a3bb4399f4e9550b4fbea6e06dded7da1cfacca4 art/kin/lilybara/lilybara.glb a68a9816aec5 2026-12-01
+b_geysirbara 199e1d7683351d832c05a1ea7421aa0f6561f3bc art/kin/geysirbara/geysirbara.glb a68a9816aec5 2026-12-01
+b_limpetor 047e8ce0c3d8aa6e1bf1b39fb39ead881c3e759e art/kin/limpetor/limpetor.glb a68a9816aec5 2026-12-01
+b_citadoad bb4c64656a95ae32f2c1a8d0588e75476bc4b5c5 art/kin/citadoad/citadoad.glb a68a9816aec5 2026-12-01
+b_lodestaff 81b23f1dbe36b1e2b0ee9c753ae1ede946cd8ec4 art/kin/lodestaff/lodestaff.glb bceeac31cfce 2026-12-04
+b_marchleaf add60da3d2e4c065fcc0745a2f47eb85bf8f63fd art/kin/marchleaf/marchleaf.glb a68a9816aec5 2026-12-01
+b_shinobant 314506db1e8066e785ab8b6e979829d3351c0204 art/kin/shinobant/shinobant.glb a68a9816aec5 2026-12-01
+b_scythant e7b3f05c25eed20c7dcbfb8d3b57b4d161a16849 art/kin/scythant/scythant.glb a68a9816aec5 2026-12-01
+b_moonloris 385638a9221238fddaa7afb820c80b137f95ee10 art/kin/moonloris/moonloris.glb a68a9816aec5 2026-12-01
+b_lanternlong eba575dddcfceff6d4d61974598ed12b697f7546 art/kin/lanternlong/lanternlong.glb a68a9816aec5 2026-12-01
+b_mossgrade 93fe44b1c26e236a689ae8d9cac05932eff7f901 art/kin/mossgrade/mossgrade.glb a68a9816aec5 2026-12-01
+b_mossbastion 3dd37dff91c107ce55a0a00230ea97a2e63af1ab art/kin/mossbastion/mossbastion.glb bceeac31cfce 2026-12-04
+b_moundvark 1ce896449912bab21cc02952f58035ac5e7e6efd art/kin/moundvark/moundvark.glb bda76ab8302e 2026-12-03
+b_murmurling 339847037b54ed2493ae3c00240eed157b40101f art/kin/murmurling/murmurling.glb bda76ab8302e 2026-12-03
+b_murmuron ce7e28e092deb788d051345961cc0c172558a4f6 art/kin/murmuron/murmuron.glb bda76ab8302e 2026-12-03
+b_nacrolin ce9018b400f1b0d9d194ba96b840f604ddc36365 art/kin/nacrolin/nacrolin.glb bda76ab8302e 2026-12-03
+b_strobolin 0ae5060c3dc09c47226ed1779e5557e910e2bd67 art/kin/strobolin/strobolin.glb bda76ab8302e 2026-12-03
+b_nettlynx 3f2237f032df874079edaaa5851387314523a6d7 art/kin/nettlynx/nettlynx.glb a68a9816aec5 2026-12-01
+b_thistlynx f33b0cb31dcd222cee76c19b375c66b16426c095 art/kin/thistlynx/thistlynx.glb bda76ab8302e 2026-12-03
+b_nimbostrich 09a0dcbae842d411e7a4b9cae93f65b6cfa7ba63 art/kin/nimbostrich/nimbostrich.glb abdf4b97a1c6 2026-12-03
+b_thunderstrich 755b6490a577f6d6154bd06c5cb4f41de098a7c4 art/kin/thunderstrich/thunderstrich.glb abdf4b97a1c6 2026-12-03
+b_opalisk 6b10b23327f10ccd25684212705d865b10a5e6f7 art/kin/opalisk/opalisk.glb bda76ab8302e 2026-12-03
+b_tidalisk 8af7bf5fbcddae3723c7e62ffbf47de25f9ed370 art/kin/tidalisk/tidalisk.glb abdf4b97a1c6 2026-12-03
+b_rimeshrew 93c47f2f4f039de73b8c61d3a3f36980fcc726e9 art/kin/rimeshrew/rimeshrew.glb a68a9816aec5 2026-12-01
+b_rimefang d339375f55740da14255052a65a0da16d94c9240 art/kin/rimefang/rimefang.glb a68a9816aec5 2026-12-01
+b_scaldamus 90a4ee1cd87a6c92efe5166b9d0ee9d4dbc67bb3 art/kin/scaldamus/scaldamus.glb a68a9816aec5 2026-12-01
+b_selenwhale 99465db4aa9cd9be3d1507044972b0b4705b0b7d art/kin/selenwhale/selenwhale.glb a68a9816aec5 2026-12-01
+b_sentrikat b55f9d927a3f2d8855d8deb5ecfd7caa4aabc884 art/kin/sentrikat/sentrikat.glb a68a9816aec5 2026-12-01
+b_barostorm 7ee7a6a6fc0af50b59b4afa9905cfa04139645e7 art/kin/barostorm/barostorm.glb a68a9816aec5 2026-12-01
+b_cisternmander a986f3dfa05f8b39413b7621ad9db131094e93f9 art/kin/cisternmander/cisternmander.glb a68a9816aec5 2026-12-01
+b_squalltross e2166451d73f5a36f729738cec1a364d85a28610 art/kin/squalltross/squalltross.glb bda76ab8302e 2026-12-03
+b_threadwyrm 410daf8adb6edcc4799841edabbfef7791f8e20c art/kin/threadwyrm/threadwyrm.glb bda76ab8302e 2026-12-03
+b_thrumbird d11a16cefdd516029d44f04d62d2a2e1840152a8 art/kin/thrumbird/thrumbird.glb a68a9816aec5 2026-12-01
+b_lyrewing e1fdddc4030be2561211ddcbbbc3af640097bc0e art/kin/lyrewing/lyrewing.glb bceeac31cfce 2026-12-04
+b_tuatrune 221a3c24dc3fdd66cdc11174bfcd9562c32b6eab art/kin/tuatrune/tuatrune.glb bda76ab8302e 2026-12-03
+b_vaultara 86b4df28531f134de85f14137404c03548edaaf4 art/kin/vaultara/vaultara.glb abdf4b97a1c6 2026-12-03
+b_velvorm 079f3e4e4f069c0cd34273fb0b0f83d3fc8c21aa art/kin/velvorm/velvorm.glb bda76ab8302e 2026-12-03
+b_pipeworth 0c6cb6485ee6d8e7442da8a303abeaf4962f4f1e art/kin/pipeworth/pipeworth.glb bda76ab8302e 2026-12-03
+b_cairnback ab5477b705d84f1636291977018821f61f81a4c0 art/kin/cairnback/cairnback.glb a68a9816aec5 2026-12-01
+b_hivara 844155bb7deab1307d4dcc98a15d0bbc8b4399ac art/kin/hivara/hivara.glb a68a9816aec5 2026-12-01
+b_zephyrak 79433c2ccc3c8b61d1901c27cb051dd87a80017f art/kin/zephyrak/zephyrak.glb a68a9816aec5 2026-12-01
+b_casquebill a9a6c222a3518ee0b06de9f1d2c685109f7aa019 art/kin/casquebill/casquebill.glb a68a9816aec5 2026-12-01
+b_spatewader 1bc05d4bc8d1c7f765a9b398a2671c8c1f6175d0 art/kin/spatewader/spatewader.glb a68a9816aec5 2026-12-01
+b_cindowary 2a65e09a6192bcd57526cb363aa28235dcd2e3ba art/kin/cindowary/cindowary.glb 834f37ba1d3c 2026-12-03
+b_goliathite ca1187084317356de7f7a9eb83727b2c2941353e art/kin/goliathite/goliathite.glb bda76ab8302e 2026-12-03
 b_ermink aabf44924472cd4557f6c15086a2b73e2733cf75 art/kin/ermink/ermink.glb c80ee6299d15 2026-12-03
-b_gloamshell d174c48f5b3196b5b8362b736044677059d481ae art/kin/gloamshell/gloamshell.glb 476011edaee5 2026-11-17
-b_lodestick d9d674c51d2dc60bb5890bb243b7ba5a0ffe24e9 art/kin/lodestick/lodestick.glb 476011edaee5 2026-11-17
-b_selenfin 2bb994c16e7e987aa1f837ed8c1e839de5fc636a art/kin/selenfin/selenfin.glb 353d5bae4f12 2026-11-18
-b_duskapi e8e3762c3dd1a720c575ffa23fc4486c5eb27a21 art/kin/duskapi/duskapi.glb 41bec248f3b0 2026-11-28
-b_orchisloth abcf92751ea82742b2cc5522fa2e027791e9844e art/kin/orchisloth/orchisloth.glb 4e13640ca28b 2026-12-03
-b_umbrathere 4a80781651c3651e57d452721c4055811d75788e art/kin/umbrathere/umbrathere.glb 876901d401fd 2026-11-19
-b_caecilith c5c39ca8478e56a3fc1047bfe23721f9398a91fb art/kin/caecilith/caecilith.glb 52ad55e3aa2e 2026-11-24
-spec_warden_native.json ccef18262fe8057cbc94dee9c116190a2a6a3cad content/rules/warden_native.json
+b_gloamshell e1cdc904e8356e2bd9e54dcc6f8e878f6eeb0f55 art/kin/gloamshell/gloamshell.glb a68a9816aec5 2026-12-01
+b_lodestick 91a0d75dff5955e0b828b45d516c6f132274e7e7 art/kin/lodestick/lodestick.glb a68a9816aec5 2026-12-01
+b_selenfin 73720549d59d209f1c3bb9edc51630b8d2615dbb art/kin/selenfin/selenfin.glb a68a9816aec5 2026-12-01
+b_duskapi e031a6ac34d046a9d9292e440654f5b1fe74d2b9 art/kin/duskapi/duskapi.glb bda76ab8302e 2026-12-03
+b_orchisloth 4ce76d871183cb79eac59ddd3ebdf09cd1e53d49 art/kin/orchisloth/orchisloth.glb abdf4b97a1c6 2026-12-03
+b_umbrathere 0df740d3984e6d0e071829a6bbf67f2949d4ad1c art/kin/umbrathere/umbrathere.glb a68a9816aec5 2026-12-01
+b_caecilith 98a118a18897c23e45c7d62e803033bf9ce3c266 art/kin/caecilith/caecilith.glb a68a9816aec5 2026-12-01
+spec_warden_native.json 8ee5c39cb3d41c51f4a3055c8a06537e5cb36bf6 content/rules/warden_native.json
 spec_breaker.json 460fbfe0f9084f422fdfb1aa2db2dd564cd7c460 content/rules/warden_anim/breaker.json
 spec_pip.json e7b6d2f172840974330dac75f9fd90fcfc6b6ac2 content/rules/warden_anim/pip.json
 clips_vex 27 slots=14/22 moves=7
 clips_breaker 18 slots=7/22 moves=12
 clips_claire 25 slots=13/22 moves=12
-clips_kael 37 slots=13/22 moves=23
+clips_kael 44 slots=14/22 moves=23
 clips_cinder 36 slots=14/22 moves=12
 clips_tarek 18 slots=16/22 moves=0
 clips_ryzz 16 slots=13/22 moves=3
