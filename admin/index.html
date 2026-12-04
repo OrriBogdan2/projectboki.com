@@ -165,6 +165,7 @@ pre{background:var(--surface2);border:1px solid var(--line);border-radius:var(--
 /* needs-you panel (Home, Alerts): the first thing the owner reads */
 .hero{border:1px solid color-mix(in srgb,var(--v,var(--line2)) 28%,var(--line));border-radius:var(--r);background:color-mix(in srgb,var(--v,var(--surface)) 5%,var(--surface));padding:var(--s4) var(--s5) var(--s3);box-shadow:var(--shadow-card)}
 .hero .hh{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:var(--s2)}.hero .hh b{font-size:var(--t-lg);letter-spacing:-.01em}
+.fl{display:flex;flex-direction:column;gap:0;max-width:880px}.fl-st{padding:var(--s4) var(--s4) var(--s3)}.fl-h{display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap}.fl-h>div:nth-child(2){flex:1 1 220px;min-width:0}.fl-h h3{margin:0 0 2px}.fl-no{flex:none;width:26px;height:26px;border-radius:50%;background:var(--surface2,var(--line));display:flex;align-items:center;justify-content:center;font-size:var(--t-sm);font-weight:600}.fl-h .kpi{margin:0;flex:none;margin-left:auto}.fl-row{display:grid;grid-template-columns:3.6em minmax(0,1fr);gap:0 12px;padding:8px 0;border-top:1px solid var(--line)}.fl-row .n{text-align:right;font-variant-numeric:tabular-nums;font-size:var(--t-lg)}.fl-row .l{font-weight:600}.fl-row.zero .n,.fl-row.zero .l{color:var(--muted)}.fl-sum{border-top:2px solid var(--line2);padding:8px 0 0;font-size:var(--t-sm)}.fl-sum.bad{color:var(--crit)}.fl-arr{text-align:center;color:var(--muted);line-height:1.6;font-size:var(--t-lg)}.fl-sep{border-top:2px dashed var(--line2);margin-top:6px;padding-top:6px}.fl-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:var(--s2)}.fl-3 b{display:block;font-size:var(--t-xl,24px);font-variant-numeric:tabular-nums}.fl-3 span{font-size:var(--t-sm);color:var(--muted)}
 .todo{counter-reset:todo;margin:0;padding:0;list-style:none}
 .todo li{counter-increment:todo;position:relative;padding:9px 0 9px 32px;border-top:1px solid var(--line);line-height:1.45}.todo li:first-child{border-top:0}
 .todo li::before{content:counter(todo);position:absolute;left:0;top:8px;width:22px;height:22px;border-radius:50%;background:color-mix(in srgb,var(--v,var(--muted)) 15%,transparent);color:var(--v,var(--muted));font-size:13px;font-weight:650;display:grid;place-items:center}
@@ -453,7 +454,7 @@ const LEAD = {
   money: m => `Spending <b>$${Math.round(m.burn.day)}</b> a day (<b>$${(Math.round(m.burn.hr * 10) / 10)}</b> an hour).`,
   usage: u => { const A = u.accounts || [], hi = A.filter(a => (a.week_pct ?? a.weekly_pct ?? 0) >= 90).length; return hi ? `<b>${hi}</b> account${hi > 1 ? 's are' : ' is'} at 90% or more of the week.` : ''; },
   team: t => { const c = t.counts || {}; return `<b>${c.running_fleet ?? 0}</b> fleet and <b>${c.running_member ?? 0}</b> team agents working, <b>${c.claims ?? 0}</b> files claimed, <b>${c.open_asks ?? 0}</b> asks waiting for you.`; },
-  backlog: b => `<b>${b.count ?? 0}</b> tasks are waiting in the queue. The top one runs next.` + legend(['queued','parked','blocked']),
+  backlog: b => `The work flow below runs top to bottom, from tasks to merged. In the task list, the top one runs next.` + legend(['queued','blocked']),
   alerts: a => '',
   signups: s => { const x = signupStats(s.rows || s.last || [], !!fstate('signups').internal); return `<b>${x.last7}</b> new signup${x.last7 === 1 ? '' : 's'} in the last 7 days, against ${x.prev7} the week before.`; },
   site: t => t.status === 'ok' && t.totals ? `<b>${t.totals.visitors_7d ?? 0}</b> people visited the site in the last 7 days.` : '',
@@ -1042,7 +1043,7 @@ VIEWS.agents = (a, el) => {
   };
   const agentsTable = rows => table($('#tbl', el), {state: fs.tbl, rows, noun:'jobs', onRow: j => j._team ? teamDrawer(j._team) : openAgent(j.id), searchKeys: j => `${j.owner} ${j.title} ${j.label} ${j.id} ${j.summary} ${j.role} ${j.account} ${j.host} ${j.model}`,
     filters: [{k:'status',label:'Status',get:j=>j.status,order:['running','done','partial','failed','blocked','skipped','redo','other'],fmt:s=>SWORD[s]||s},{k:'account',label:'Account',get:j=>j.account,order:['Cory','GC','OrriB','ProjectBoki','Outlook 1','Outlook 2']},
-      {k:'role',label:'Role',get:j=>j.role},{k:'area',label:'Area',get:j=>j.areas.length?j.areas:['none'],fmt:a=>AREA_LABEL[a]||a},{k:'host',label:'Host',get:j=>j.host},{k:'chore',label:'Kind',get:j=>j.chore?'Branch catch-up':'Task'}],
+      {k:'role',label:'Role',get:j=>j.role},{k:'area',label:'Area',get:j=>j.areas.length?j.areas:['none'],fmt:a=>AREA_LABEL[a]||a},{k:'host',label:'Host',get:j=>j.host},{k:'chore',label:'Kind',get:j=>j.chore?'Branch refresh job':'Task'}],
     cols: [
       {k:'status',label:'Status',get:j=>j.status,render:j=>badge(j.status)},
       {k:'owner',label:'Whose',get:j=>j.owner,render:j=>ownerTag(j.owner)},
@@ -1454,20 +1455,65 @@ const WAITWHY = {
   red: ['Needs a fix', 'its tests fail, or it clashes with a newer change', 'Each one gets a fix job, then goes back to testing.', 'bad'],
   draft: ['Held on purpose', 'mostly model and art changes waiting for a look before they go in', 'Released one by one after the visual check; say the name to release one sooner.', ''],
 };
-function waitWhy(s){
-  const by = {}; s.buckets.forEach(b => by[b.key] = b.n);
-  const order = ['merge_ready','in_gate','first_gate','behind','red','draft'];
-  const row = (w, n, unit) => `<tr><td class="lead"><b class="vc v-${w[3]||'none'}">${esc(w[0])}</b><div class="small muted">${esc(w[1])}</div></td><td class="num right" data-l="${unit}"><b>${n}</b></td><td class="small full">${esc(w[2])}</td></tr>`;
-  const known = order.filter(k => by[k] != null), extra = s.buckets.filter(b => !WAITWHY[b.key]);
-  const np = s.no_pr && s.no_pr.n ? s.no_pr.n : 0, pk = s.parked || {};
-  return `<div class="card" style="margin-top:var(--s3)"><h3>Why each change is still waiting</h3>
-    <div class="note" style="margin-bottom:8px"><b>${s.open_prs + np}</b> changes are open: ${s.open_prs} filed for merging${np ? ` and ${np} finished but not filed yet` : ''}. Each one is in exactly one row${s.check && !s.check.ok ? ' <b class="vc v-bad">(the rows do not add up right now; being checked)</b>' : ''}.</div>
-    <div class="tw"><table class="plain"><thead><tr><th>Why it waits</th><th class="right">Changes</th><th>What we are doing about it</th></tr></thead><tbody>
-    ${known.map(k => row(WAITWHY[k], by[k], 'Changes')).join('')}
-    ${extra.map(b => row([b.label[0] + b.label.slice(1).toLowerCase(), b.rule || '', '', ''], b.n, 'Changes')).join('')}
-    ${np ? row(['Finished, not filed yet', 'the work is done but no merge request exists', 'Filed automatically, then tested like the rest.', 'watch'], np, 'Changes') : ''}
-    </tbody></table></div>
-    <div class="note" style="margin-top:8px">Not in the list above: <b>${pk.open ?? '—'}</b> older branches are <b>parked</b> (held on purpose, nobody is working on them${pk.bring_back ? `; ${pk.bring_back} are being brought back` : ''}), and <b>${s.backlog ? s.backlog.n : '—'}</b> tasks are <b>queued</b> (not started yet, waiting for a free machine or account, so there is no code to merge). Changes already merged or replaced by a newer one are not counted anywhere.</div></div>`;
+// Owner 12-04: ONE top-to-bottom work flow (Backlog tab). Every stage says what it is; the split of the finished-work number is built from the
+// SAME tracker snapshot as that number (states.gap.by_bucket, branch counts, not PR counts) and the page shows the sum.
+const FLOW_FIN = [
+  ['no_pr', 'No pull request yet', 'Work is finished, but nobody has filed it for merging yet. It is filed automatically, then checked like the rest.'],
+  ['first_gate', 'Waiting for its first check', 'Filed, not checked yet. Next in line for a test run.'],
+  ['in_gate', 'In check now', 'A test run is on it right now. It merges by itself if the run passes.'],
+  ['behind', 'Waiting for a re-check', 'Passed once, then main moved on (or new commits came). Re-checked automatically, oldest first.'],
+  ['merge_ready', 'Ready to merge', 'Passed on the current main. Goes in on the next merge run, nothing needed.'],
+  ['red', 'Needs a fix', 'Its checks fail or it clashes with a newer change. Each gets a fix job, then goes back to checking.'],
+  ['draft', 'Waiting for your visual look', 'Mostly model and art changes, held on purpose until you have looked at them.']];
+const flRow = (n, label, plain, extra) => `<div class="fl-row${n === 0 ? ' zero' : ''}"><b class="n">${n == null ? '?' : n}</b><div><div class="l">${esc(label)}</div><div class="note">${plain}${extra || ''}</div></div></div>`;
+const flSum = (parts, total, what) => {
+  if (parts.some(x => x == null) || total == null) return `<div class="fl-sum note">Total not available right now (a part is missing).</div>`;
+  const sm = parts.reduce((x, y) => x + y, 0), ok = sm === total;
+  return `<div class="fl-sum${ok ? '' : ' bad'}"><b>${parts.join(' + ')} = ${sm}</b> ${ok ? `<span class="muted">${esc(what)}: adds up</span>` : `<span>does not match the ${total} ${esc(what)}; being checked</span>`}</div>`;
+};
+const flStage = (no, title, plain, big, unit, body, cls) => `<div class="card fl-st ${cls || ''}"><div class="fl-h"><span class="fl-no">${no}</span><div><h3>${esc(title)}</h3><div class="note">${plain}</div></div><div class="kpi">${big}${unit ? `<small>${esc(unit)}</small>` : ''}</div></div>${body || ''}</div>`;
+const FL_ARR = '<div class="fl-arr" aria-hidden="true">↓</div>';
+// t = the merge tracker (null while loading, undefined-like false = failed). Returns the stage 3 (finished work not in main) card.
+function flFinished(t){
+  if (t === null) return flStage(3, 'Finished work not in main yet', 'Branches marked finished that have not landed on main.', '…', '', '<div class="empty">Loading…</div>');
+  if (!t) return flStage(3, 'Finished work not in main yet', 'Branches marked finished that have not landed on main.', '?', '', '<div class="empty">The merge tracker is not available right now.</div>');
+  const u = t.unmerged, s = t.states && !t.states.error ? t.states : null, g = s && s.gap && s.gap.by_bucket ? s.gap : null;
+  const lv = vOf({good:'good', warn:'warning', bad:'critical'}[t.verdict.level] || 'warning'), trendW = t.verdict.trend ? t.verdict.trend[0].toUpperCase() + t.verdict.trend.slice(1) : VWORD[lv];
+  let body;
+  if (!g) body = '<div class="empty">The split by stage is not available until the next tracker build (every 10 minutes).</div>';
+  else {
+    const by = g.by_bucket, known = FLOW_FIN.map(x => x[0]), other = Object.entries(by).filter(([k]) => !known.includes(k)).reduce((a, [, v]) => a + v, 0);
+    const rows = FLOW_FIN.map(([k, l, p]) => ({l, p, n: by[k] || 0})).concat(other ? [{l: 'Other', p: 'Waiting, but not matched to a stage above.', n: other}] : []);
+    body = rows.map(r => flRow(r.n, r.l, esc(r.p))).join('') + flSum(rows.map(r => r.n), u.n, 'finished branches');
+    const pk = s.parked || {}, n = pk.open != null ? pk.open : pk.n;
+    if (n != null) body += `<div class="fl-sep">${flRow(n, 'Set aside on purpose', 'Old branches held back deliberately; nobody is working on them. <b>Not counted in the ' + u.n + ' above.</b>', `${pk.bring_back ? ` ${pk.bring_back} are being brought back${pk.landed ? ` (${pk.landed} of those already in main)` : ''}.` : ''} To restore one, tell coord its name.`)}</div>`;
+  }
+  const bad = t.verdict.red_flag ? `<div class="verdict" style="margin-top:8px">${vd('bad', 'No merges')}<span><b>Nothing merged into main in the last 24 hours.</b> Last merge ${esc(tWk(t.last_merge ? t.last_merge.t : t.last_merge_t))}.</span></div>` : '';
+  return flStage(3, 'Finished work not in main yet', `Branches marked finished that have not landed on main. ${vd(lv, trendW)} This is the number to bring down. Updated ${esc(ago(t.at))}.`, u.n, 'branches', body + bad, 'hero v-' + (lv || 'none'));
+}
+function flMerged(f, t){
+  const mg = f && f.merged, n = v => v == null ? '?' : v;
+  const cell = (v, l) => `<div><b>${n(v)}</b><span>${esc(l)}</span></div>`;
+  return flStage(4, 'Merged into main', 'Pull requests that went into main. The three windows overlap; they are not parts of one total.', '', '', `<div class="fl-3">${cell(mg && mg.last60, 'last 60 min')}${cell(mg && mg.since_midnight_est, 'since midnight EST')}${cell(t ? t.merged_24h : null, 'last 24 h')}</div>`);
+}
+function wfRender(f, t){
+  const n = v => v == null ? '?' : v;
+  if (!f || f.ok === false || !f.queued) return sectionH('Work flow', '') + `<div class="empty">The work-flow numbers are not available yet: ${esc((f && f.err) || 'no data yet')}</div><div class="fl">${flFinished(t)}${FL_ARR}${flMerged(null, t)}</div>`;
+  const q = f.queued, pk = f.parked, why = (pk.same_system_top || []).map(x => `${esc(x.why.replace('same system: ', ''))} ${x.n}`).join(' · ');
+  const split = q.held != null;
+  const parts = split ? [q.freeze_active ? q.can_start : q.total, q.freeze_active ? q.held : 0, pk.same_system, pk.rebase] : [q.total, pk.same_system, pk.rebase];
+  const total = parts.some(x => x == null) ? null : parts.reduce((x, y) => x + y, 0);
+  const rows = (split ? flRow(parts[0], 'Can start now', 'Queued. The pacer takes them as soon as a machine and account are free.') +
+      flRow(parts[1], 'Held by the build freeze', q.freeze_active ? `New-build tasks wait while the freeze is on. Fixes, merges, art, bugs, owner asks and urgent tasks still start. It lifts when the finished-work number in step 3 drops under ${n(q.lift_at_gap)}.` : 'No build freeze is on, so nothing is held.')
+    : flRow(q.total, 'Queued', 'Waiting in the backlog, not started.')) +
+    flRow(pk.same_system, 'Waiting on a busy system', 'Another job is already working on the same part of the game, so these wait for it.', why ? ` Most: ${why}.` : '') +
+    flRow(pk.rebase, 'Branch refresh jobs on hold', 'Jobs that update old branches to the newest main. On hold while the build freeze is on, so they do not redo work twice.') +
+    flSum(parts, total, 'tasks not started');
+  return sectionH('Work flow', `top to bottom · updated ${esc(ago(f.at))}`) + `<div class="fl">` +
+    flStage(1, 'Tasks not started', 'Everything waiting for a worker. Split by why it is waiting.', n(total), 'tasks', rows) + FL_ARR +
+    flStage(2, 'Agents running now', 'Worker sessions with a job open right now.', n(f.running.n), 'jobs', '') + FL_ARR +
+    flFinished(t) + FL_ARR + flMerged(f, t) + `</div>` +
+    ((f.notes || []).length ? `<div class="note" style="margin-top:6px">${f.notes.map(esc).join(' · ')}</div>` : '');
 }
 // Owner 11-30: pick how far back the two day charts go (3 / 7 / 14 / 30 / all). 14 = the default payload; the others come from
 // /admin/backlog/range only when picked (lazy). The pick is remembered in localStorage.
@@ -1527,16 +1573,12 @@ async function mtRange(el, t){
 // Owner 12-03: plain "PR flow" table at the top of the Merge queue tab (merge_tracker pr_flow). null = not measured -> "not tracked yet".
 function mtFlowHTML(t){
   const f = t.pr_flow;
-  if (!f) return `<div class="card" style="margin-bottom:var(--s3)"><h3>PR flow</h3><div class="note">Not tracked yet: the tracker has not produced the PR flow numbers.</div></div>`;
+  if (!f) return fold('bl-prflow', 'Pull requests made, tested and merged, per period', '', '<div class="note">Not tracked yet: the tracker has not produced the PR flow numbers.</div>');
   const cell = v => v == null ? '<span class="muted">not tracked yet</span>' : `<b>${v}</b>`;
   const rows = f.rows.map(r => `<tr><td class="lead">${esc(r.label)}<div class="note" style="font-weight:400">${esc(r.plain)}</div></td>${r.vals.map((v, i) => `<td class="num right" data-l="${esc(f.cols[i].label)}">${cell(v)}</td>`).join('')}</tr>`).join('');
-  const o = f.open;
-  return `<div class="card" style="margin-bottom:var(--s3)"><h3>PR flow: made, tested, merged</h3>
-    <div class="note" style="margin:0 0 8px">Updated ${esc(ago(f.at))}. Times are US Eastern; the last three columns are full days.</div>
-    <div class="tw"><table class="plain"><thead><tr><th>Pull requests</th>${f.cols.map(c => `<th class="right">${esc(c.label)}</th>`).join('')}</tr></thead><tbody>${rows}
-    <tr><td class="lead">${esc(o.label)}<div class="note" style="font-weight:400">${esc(o.plain)}</div></td><td class="num right" colspan="${f.cols.length}" data-l="Now">${cell(o.n)} <span class="muted">right now</span></td></tr></tbody></table></div>
-    <div class="note" style="margin-top:8px">${esc(f.tested_note)} Made and merged come from GitHub.</div></div>
-  `;
+  return fold('bl-prflow', 'Pull requests made, tested and merged, per period', `updated ${esc(ago(f.at))}`, `<div class="note" style="margin:0 0 8px">Times are US Eastern; the last three columns are full days.</div>
+    <div class="tw"><table class="plain"><thead><tr><th>Pull requests</th>${f.cols.map(c => `<th class="right">${esc(c.label)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>
+    <div class="note" style="margin-top:8px">${esc(f.tested_note)} Made and merged come from GitHub.</div>`);
 }
 function mtRender(t, el){
   const u = t.unmerged, r = t.rate, p = t.pipeline, bl = t.backlog, lv = vOf({good:'good', warn:'warning', bad:'critical'}[t.verdict.level] || 'warning');
@@ -1547,27 +1589,20 @@ function mtRender(t, el){
   const sg = c => c == null ? '—' : (c > 0 ? '+' + c : String(c)), lh = t.last_hour, w = t.wait && t.wait.w3 ? t.wait : null, s = t.states && !t.states.error ? t.states : null;
   const trendW = t.verdict.trend ? t.verdict.trend[0].toUpperCase() + t.verdict.trend.slice(1) : VWORD[lv];
   const tiles = [];
-  if (lh) tiles.push(stat({label:'Last hour', value: sg(lh.change), unit:'waiting', v: lh.change > 0 ? 'bad' : lh.change < 0 ? 'good' : '', word: lh.change > 0 ? 'Grew' : 'Shrank', line: `${lh.hour_ago ?? '—'} an hour ago → ${lh.waiting} now`, sub:`${lh.new} new finished · ${lh.left} landed or closed · ${lh.merged} PRs merged${lh.other ? ` · ${sg(lh.other)} other` : ''}`}));
+  if (lh) tiles.push(stat({label:'Last hour', value: sg(lh.change), unit:'waiting', v: lh.change > 0 ? 'bad' : lh.change < 0 ? 'good' : '', word: lh.change > 0 ? 'Grew' : 'Shrank', line: `was ${lh.hour_ago ?? '—'} an hour ago`, sub:`${lh.new} new finished · ${lh.left} landed or closed · ${lh.merged} PRs merged${lh.other ? ` · ${sg(lh.other)} other` : ''}`}));
   if (w) { const a = w.w3, o = w.oldest, p90ok = a.p90_h != null && a.p90_h < w.target_p90_h, oldok = !o || o.age_h < w.target_max_h;
     tiles.push(stat({label:'Wait from finished to merged', value: H(a.p90_h), unit:'for 9 in 10', v: p90ok ? 'good' : 'bad', word: p90ok ? 'On target' : 'Too slow', line:`target under ${w.target_p90_h} h`, sub:`typical (median) ${H(a.median_h)} · ${a.n} PRs merged in the last 3 days`}));
-    tiles.push(stat({label:'Oldest still waiting', value: o ? H(o.age_h) : 'none', v: oldok ? 'good' : 'bad', word: oldok ? 'On target' : 'Too old', line:`target: nothing older than ${Math.round(w.target_max_h / 24)} days`, sub: `${w.waiting_now.over_3d} of ${w.waiting_now.n} are older than 3 days${o ? `<div class="mono ell" title="${esc(o.branch)}">${esc(o.branch)}</div>` : ''}`})); }
-  tiles.push(stat({label:'Merged into main, last 24 h', value: t.merged_24h, unit:'pull requests', v: t.verdict.red_flag ? 'bad' : t.merged_24h ? 'good' : 'watch', word: t.merged_24h ? 'Flowing' : 'Nothing merged', line:`last merge ${esc(ago(t.last_merge ? t.last_merge.t : t.last_merge_t))}`}));
-  tiles.push(stat({label:'Tasks queued', value: bl.queued, unit:'not started', sub: bl.oldest ? 'oldest: '+esc(bl.oldest.label)+', waiting '+esc(dur(now()-bl.oldest.since)) : bl.oldest_since ? 'oldest waiting '+esc(dur(now()-bl.oldest_since)) : ''}));
-  if (t.parked && t.parked.n != null) { const pk = t.parked; tiles.push(stat({label:'Parked (held on purpose)', value: pk.n, unit:'set aside', sub:`${pk.bring_back} being brought back · ${pk.landed} of those in main${pk.bring_back && pk.landed >= pk.bring_back ? ' (all)' : ''}${(pk.bundles||[]).length ? ' · bundle '+esc(pk.bundles.map(x=>x.state).join(', ')) : ''} · to restore one, tell coord the name${pk.since ? ' · parked '+esc(pk.since.slice(0,10)) : ''}`})); }
-  el.innerHTML = mtFlowHTML(t) + `<div class="hero v-${lv||'none'}"><div class="hh"><b>${u.n} finished branches waiting to merge</b>${vd(lv, trendW)}</div>
-    <div class="sub" style="margin-top:0">Over the last ${r.window_days || 3} days the pile changed by <b class="vc v-${r.change_day > 0 ? 'bad' : 'good'}">${r.change_day>=0?'+':''}${Math.round(r.change_day)} a day</b>: ${Math.round(r.ready_day)} newly finished, ${Math.round(r.merged_day)} pull requests merged${r.closed_day!=null ? `, ${Math.round(Math.abs(r.closed_day))} left the list unmerged (parked, retired, replaced)` : ''}. Oldest waiting since ${esc(u.oldest_t ? fmtWd.format(new Date(u.oldest_t*1000+43200000))+' '+tDay(u.oldest_t+43200) : '—')}${lanesTxt ? '. Biggest lanes: '+esc(lanesTxt) : ''}.</div>
-    ${t.verdict.red_flag ? `<div class="verdict">${vd('bad','No merges')}<span><b>Nothing merged into main in the last 24 hours.</b> Last merge ${esc(tWk(t.last_merge ? t.last_merge.t : t.last_merge_t))}.</span></div>` : ''}
-    <div class="note" style="margin-top:6px">Updated ${esc(ago(t.at))}.</div>
-    ${fold('bl-line', 'Full tracker line', '', `<div class="note">${esc(plain(t.verdict.text))}</div>`, {plain:true})}</div>
+    tiles.push(stat({label:'Oldest still waiting', value: o ? H(o.age_h) : 'none', v: oldok ? 'good' : 'bad', word: oldok ? 'On target' : 'Too old', line:`target: nothing older than ${Math.round(w.target_max_h / 24)} days`, sub: `${w.waiting_now.over_3d} finished branches are older than 3 days${o ? `<div class="mono ell" title="${esc(o.branch)}">${esc(o.branch)}</div>` : ''}`})); }
+  el.innerHTML = `${sectionH('Trend and wait', 'is the pile shrinking, how long things wait')}<div class="card"><div class="sub" style="margin-top:0">Over the last ${r.window_days || 3} days the finished-work number changed by <b class="vc v-${r.change_day > 0 ? 'bad' : 'good'}">${r.change_day>=0?'+':''}${Math.round(r.change_day)} a day</b>: ${Math.round(r.ready_day)} newly finished, ${Math.round(r.merged_day)} pull requests merged${r.closed_day!=null ? `, ${Math.round(Math.abs(r.closed_day))} left the list unmerged (set aside, retired, replaced)` : ''}${lanesTxt ? '. Biggest lanes: '+esc(lanesTxt) : ''}.</div></div>
   <div class="grid tiles t3" style="margin-top:var(--s3)">${tiles.filter(Boolean).join('')}</div>
   <div class="pn-jump" id="mt-range" role="group" aria-label="How many days to show" style="margin-top:var(--s3);flex-wrap:wrap;overflow:visible">${MT_RANGES.map(r => `<button type="button" class="chip" data-r="${r[0]}" aria-pressed="false" style="min-height:34px;height:auto;padding:4px 14px">${r[1]}</button>`).join('')}<span class="small muted" id="mt-range-note" style="align-self:center;flex:1 1 180px"></span></div>
   <div class="grid cols2" style="margin-top:var(--s2)">
     <div class="card"><h3>Waiting to merge, end of each day and highest of the day</h3><div class="chart" id="mt-u"></div><div class="note"><div id="mt-peaks"></div>Faded = no live count that day (rebuilt from history, an estimate).</div></div>
     <div class="card"><h3>New finished vs merged, per day</h3><div class="chart" id="mt-io"></div><div class="note">Blue = branches inside the green pull requests. <span id="mt-io-note"></span></div></div>
   </div>
-  ${s ? waitWhy(s) : ''}
   ${sectionH('Details')}
   ${mtHourHTML(t)}
+  ${mtFlowHTML(t)}
   ${fold('bl-lanes', 'Waiting by lane, and the oldest branches', `${(u.lanes||[]).length} lanes`, `<div class="grid cols2">
     <div><div class="lbl">By lane (guessed from the branch name)</div>${hbars((u.lanes||[]).map(l=>({label:l.lane, v:l.n, fmt:`${l.n}`})))}</div>
     <div><div class="lbl">Oldest finished branches not merged</div>${u.oldest ? `<div class="list">${u.oldest.map(o=>`<div class="row small"><span class="t" style="width:92px;flex:none">${esc(o.t ? fmtWd.format(new Date(o.t*1000+43200000))+' '+tDay(o.t+43200) : 'no date')}</span><span class="mono ell grow">${esc(o.branch)}</span><span class="muted">${esc(o.lane)}</span></div>`).join('')}</div>` : `<div class="note">Branch names show here once the Control Room API is restarted.</div>`}</div></div>`)}
@@ -1577,7 +1612,7 @@ function mtRender(t, el){
       <div><div class="lbl">Last release</div>${rel ? `<b>${esc(rel.tag)}</b> · ${esc(tWk(rel.t))}` : '—'}</div>
       <div><div class="lbl">Next release (daily, about 6 PM ET)</div>${esc(tWk(p.next_train))} (${esc(ago(p.next_train))}) · <b>${inTrain}</b> branches merged since the last release${p.in_train && p.in_train.branches.length ? `<div class="small muted mono" style="margin-top:4px;overflow-wrap:anywhere">${esc(p.in_train.branches.join(', '))}</div>` : ''}</div>
     </div>`)}
-  ${fold('bl-tasks', 'Task backlog: per day, by role and lane', `${bl.queued} queued`, `<div class="grid cols2">
+  ${fold('bl-tasks', 'Task backlog: per day, by role and lane', `by role and lane`, `<div class="grid cols2">
     <div><div class="lbl">Per day</div><div class="chart" id="mt-bl" data-lazy></div><div class="note">Started = taken from the queue. Finished = ended, any result.</div></div>
     <div><div class="lbl">Queued now, by role</div>${hbars(Object.entries(bl.by_role||{}).sort((a,b)=>b[1]-a[1]).map(([k,v])=>({label:k,v})))}
       <div class="lbl" style="margin-top:12px">Queued now, by lane</div>${hbars(Object.entries(bl.by_lane||{}).sort((a,b)=>b[1]-a[1]).map(([k,v])=>({label:k,v})), 'var(--c-magenta)')}
@@ -1861,33 +1896,17 @@ VIEWS.hunters = (c, el) => {
     } catch(e) { im.replaceWith(Object.assign(document.createElement('span'), {className: 'small muted', textContent: 'picture failed to load'})); }
   });
 };
-// Work flow (owner 12-03): queued -> parked -> running -> PR re-check -> ready -> merged, from ONE counter (flow-counts via /admin/backlog "flow"). Refreshes with the 60 s view reload.
-function wfRender(f){
-  const n = v => v == null ? '?' : v;
-  if (!f || f.ok === false || !f.queued) return sectionH('Work flow', '') + `<div class="empty">The work-flow numbers are not available yet: ${esc((f && f.err) || 'no data yet')}</div>`;
-  const q = f.queued, pk = f.parked, pr = f.prs, mg = f.merged, why = (pk.same_system_top || []).map(x => `${esc(x.why.replace('same system: ', ''))} ${x.n}`).join(' · ');
-  const held = q.held == null ? '' : q.freeze_active ? `<b>${n(q.can_start)}</b> can start now · <b>${n(q.held)}</b> held by the build freeze` : 'all can start (no build freeze)';
-  const tiles = [
-    stat({label:'Tasks queued', value:n(q.total), unit:'not started', line:held, sub: q.freeze_active ? `Build freeze: new-build tasks wait; fixes, merges, art, bugs, owner asks and urgent tasks still start. It lifts when waiting branches drop under ${n(q.lift_at_gap)} (now ${n(q.gap)}).` : ''}),
-    stat({label:'Parked: same system busy', value:n(pk.same_system), unit:'waiting', sub: why ? 'Waiting on other work in: ' + why : 'Set aside because other work on the same system exists.'}),
-    stat({label:'Parked: branch catch-ups', value:n(pk.rebase), unit:'set aside', sub:'Jobs that bring old branches up to date. Set aside until fewer branches wait to merge.'}),
-    stat({label:'Agents running now', value:n(f.running.n), unit:'jobs'}),
-    stat({label:'Waiting for the merge re-check', value:n(pr.recheck_wait), unit:'pull requests', sub:`Green once, then main moved on · ${n(pr.first_gate_wait)} waiting for a first check · ${n(pr.in_gate)} being checked right now`}),
-    stat({label:'Ready to merge', value:n(pr.ready_to_merge), unit:'pull requests', v: pr.ready_to_merge ? 'good' : '', word:'Next train', sub:'Checked green on the current head.'}),
-    stat({label:'Merged into main', value:n(mg.last60), unit:'in the last 60 min', sub:`${n(mg.since_midnight_est)} since midnight EST`})];
-  return sectionH('Work flow', `updated ${esc(ago(f.at))} · from the queue, the merge tracker and the job folders`) + `<div class="grid tiles t3">${tiles.join('')}</div>` +
-    ((f.notes || []).length ? `<div class="note" style="margin-top:6px">${f.notes.map(esc).join(' · ')}</div>` : '');
-}
+// Work flow: see wfRender (above, next to the finished-work helpers). Refreshes with the 60 s view reload.
 VIEWS.backlog = (b, el) => {
-  el.innerHTML = `<div id="wf">${wfRender(b.flow)}</div><div id="mt" style="margin-top:var(--s3)"><div class="empty">Loading…</div></div>
-    <div class="section-h"><h2>Task queue</h2><span class="small muted">${b.count} tasks · #0 runs next · edits are logged</span><span class="grow"></span><button class="primary" id="add">Add task</button></div><div id="tbl"></div>`;
-  mtData(b).then(t => { const m = $('#mt', el); if (m) mtRender(t, m); }).catch(e => { const m = $('#mt', el); if (m) m.innerHTML = `<div class="empty">The merge tracker is not available yet. ${esc(e.message)}</div>`; });
+  el.innerHTML = `<div id="wf">${wfRender(b.flow, null)}</div><div id="mt" style="margin-top:var(--s3)"></div>
+    <div class="section-h"><h2>Task queue</h2><span class="small muted">#0 runs next · edits are logged</span><span class="grow"></span><button class="primary" id="add">Add task</button></div><div id="tbl"></div>`;
+  mtData(b).then(t => { const w = $('#wf', el), m = $('#mt', el); if (w) w.innerHTML = wfRender(b.flow, t); if (m) mtRender(t, m); }).catch(e => { const w = $('#wf', el), m = $('#mt', el); if (w) w.innerHTML = wfRender(b.flow, false); if (m) m.innerHTML = `<div class="empty">The merge tracker is not available yet. ${esc(e.message)}</div>`; });
   $('#add', el).onclick = () => openDrawer('Add a backlog item', 'appended at the bottom', d => {
     d.innerHTML = `<div class="grid" style="gap:10px"><input type="text" id="bl-label" placeholder="Label, e.g. [combat] Kael dash cancel window" maxlength="200"><input type="text" id="bl-role" placeholder="Role (build, deep, feel, verify, scout…)" value="build"><textarea id="bl-task" placeholder="Task text for the worker"></textarea><div class="row"><button class="primary" id="bl-go">Add</button><span class="err" id="bl-err"></span></div></div>`;
     $('#bl-go', d).onclick = async () => { try { await api('/admin/backlog/add', {method:'POST', body:{label:$('#bl-label',d).value, role:$('#bl-role',d).value, task:$('#bl-task',d).value}}); closeDrawer(); load('backlog'); } catch(e) { $('#bl-err', d).textContent = e.message; } };
   });
   const fs = fstate('backlog'); fs.tbl = fs.tbl || {sort:'index',dir:1};
-  table($('#tbl', el), {state: fs.tbl, rows: b.items, noun:'tasks', filters: [{k:'role',label:'Role',get:i=>i.role},{k:'area',label:'Area',get:i=>i.areas&&i.areas.length?i.areas:['none'],fmt:a=>AREA_LABEL[a]||a},{k:'kind',label:'Kind',get:i=>/^rebase /.test(i.label.replace(/^(escalate\([^)]*\)\s*)+/,''))?'Branch catch-up':'Task'}],
+  table($('#tbl', el), {state: fs.tbl, rows: b.items, noun:'tasks', filters: [{k:'role',label:'Role',get:i=>i.role},{k:'area',label:'Area',get:i=>i.areas&&i.areas.length?i.areas:['none'],fmt:a=>AREA_LABEL[a]||a},{k:'kind',label:'Kind',get:i=>/^rebase /.test(i.label.replace(/^(escalate\([^)]*\)\s*)+/,''))?'Branch refresh job':'Task'}],
     cols: [{k:'index',label:'#',get:i=>i.index,num:true,w:'52px'},{k:'label',label:'Label',get:i=>i.label,lead:true,render:i=>`<div class="ell" title="${esc(i.label)}">${esc(i.label)}</div><div class="small muted ell">${esc(i.preview||'')}</div>`},{k:'role',label:'Role',get:i=>i.role},{k:'model',label:'Model',hm:true,get:i=>i.model||'',render:i=>`<span class="small">${esc((i.model||'').replace('claude-',''))}${i.effort?' · '+esc(i.effort):''}</span>`},{k:'area',label:'Area',get:i=>(i.areas||[]).join(','),render:i=>(i.areas||[]).map(a=>AREA_LABEL[a]||a).join(', ')},{k:'task_len',label:'Task',hm:true,get:i=>i.task_len,num:true,render:i=>i.task_len+' ch'}],
     onRow: it => openDrawer(esc(it.label), `#${it.index} · ${esc(it.role)} · ${esc(it.model||'')} ${esc(it.effort||'')}`, d => {
       d.innerHTML = `<div class="row wrap" style="margin-bottom:12px"><button data-to="top">Move to top</button><button data-to="bottom">Move to bottom</button><input type="text" id="mv-to" placeholder="to #" style="width:80px"><button id="mv-go">Move</button><span class="grow"></span><button class="danger" id="rm">Remove</button></div><div class="err" id="bl-err"></div><h3>Task preview</h3><pre>${esc(it.preview||'')}</pre><div class="small muted" style="margin-top:6px">${it.task_len} characters</div>`;
