@@ -1,7 +1,7 @@
 # Model Room source manifest (not secret). Stale check: build3d.py WORK --check
 ref origin/main
-commit d80efaef08188c436da9ecf72a94ee6581370586
-built 2026-12-04T08:11Z
+commit 7f8f8e9c413857376fd0d9320981a29242c9b9fa
+built 2026-12-04T09:11Z
 h_vex bf837800a3419a7a358a164085143f20d370f24d art/wardens/vex/vex_meshy.glb ba433db56a0e 2026-11-29
 c_vex_0 f4d73f240c95e0c4e5cc4dda3f3dbed9b5583842 art/wardens/vex/vex_clips.glb clips=1
 c_vex_1 33246fb658a502c0296dc775a8ad8db151eadb02 art/wardens/vex/vex_cast_clips.glb clips=2
@@ -121,6 +121,7 @@ b_casquebill 623d7f6f3e108d540915075d9d4b0d4db0f80a2d art/kin/casquebill/casqueb
 b_spatewader 583783e5d9292a37704441ed99de2213efc61467 art/kin/spatewader/spatewader.glb d643249d952f 2026-11-28
 b_cindowary 006e9a7e1c5506de86bf0b60fd435a8a3f76f877 art/kin/cindowary/cindowary.glb 0c0f27e891e5 2026-11-24
 b_goliathite eaa002898369cc772192861b1a52aa189914b55e art/kin/goliathite/goliathite.glb 3c4476627059 2026-11-28
+b_ermink aabf44924472cd4557f6c15086a2b73e2733cf75 art/kin/ermink/ermink.glb c80ee6299d15 2026-12-03
 b_gloamshell d174c48f5b3196b5b8362b736044677059d481ae art/kin/gloamshell/gloamshell.glb 476011edaee5 2026-11-17
 b_lodestick d9d674c51d2dc60bb5890bb243b7ba5a0ffe24e9 art/kin/lodestick/lodestick.glb 476011edaee5 2026-11-17
 b_selenfin 2bb994c16e7e987aa1f837ed8c1e839de5fc636a art/kin/selenfin/selenfin.glb 353d5bae4f12 2026-11-18
