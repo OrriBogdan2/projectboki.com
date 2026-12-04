@@ -1,7 +1,7 @@
 # Model Room source manifest (not secret). Stale check: build3d.py WORK --check
 ref origin/main
-commit 7f8f8e9c413857376fd0d9320981a29242c9b9fa
-built 2026-12-04T09:11Z
+commit 585488cd714419c630014959288fd7fb4d9bb753
+built 2026-12-04T10:11Z
 h_vex bf837800a3419a7a358a164085143f20d370f24d art/wardens/vex/vex_meshy.glb ba433db56a0e 2026-11-29
 c_vex_0 f4d73f240c95e0c4e5cc4dda3f3dbed9b5583842 art/wardens/vex/vex_clips.glb clips=1
 c_vex_1 33246fb658a502c0296dc775a8ad8db151eadb02 art/wardens/vex/vex_cast_clips.glb clips=2
@@ -22,7 +22,7 @@ c_cinder_1 99895b53c6881fcfc7f3ad53665c4052fba5b4da art/wardens/cinder/cinder_st
 c_cinder_2 f99f23fbfb38350fe5a74ccac4c2ba5bd7d598e5 art/wardens/cinder/cinder_move_clips.glb clips=10
 c_cinder_3 8ee9a605e92eadd2ff5d0ea2336e39322a40824a art/wardens/cinder/cinder_moves_clips.glb clips=4
 h_tarek 680d69cee3155670ba79e9b5bed8df20aeece0c7 art/wardens/tarek/tarek_meshy.glb 698ebd66edaf 2026-12-01
-c_tarek_0 39767c032115193cd38d4003be0176018f905816 art/wardens/tarek/tarek_clips.glb clips=7
+c_tarek_0 e3c13f70de3730576d95e071e8011480b3c00d51 art/wardens/tarek/tarek_clips.glb clips=12
 h_ryzz daf8dd048cfd542ab16eb6f3687152c97d7efd83 art/wardens/ryzz/ryzz_meshy.glb 4f9b90221a4b 2026-12-01
 c_ryzz_0 07878bb09f87187a202bc91b2e17059e6c04f800 art/wardens/ryzz/ryzz_clips.glb clips=10
 h_dredge 82a1df8fd374320858e6d909306cb22cad5aeb42 art/wardens/dredge/dredge_meshy.glb 8a50fa2dc377 2026-12-01
@@ -31,12 +31,12 @@ c_dredge_1 768066e6ec980b0fdee397c0f3bad20f759c099f art/wardens/dredge/dredge_sl
 h_pip f95e799eec94ceccf7eab3d10245ac10e4fe5df4 art/wardens/pip/pip_meshy.glb 73b91177385d 2026-12-02
 c_pip_0 570e7c71661c860c9b929df3a03d6aa27b18e04d art/wardens/pip/pip_clips.glb clips=7
 h_sable be30bc4961e68edd5a894ee117fccb25cbe03068 art/wardens/sable/sable_meshy.glb 282dd89dc058 2026-11-28
-c_sable_0 7d1f5020eaa942dea9fa886c622d3309c3a80f7b art/wardens/sable/sable_clips.glb clips=7
+c_sable_0 8512ca9bd5edf2a8e6d50e7fa08c525b2cddd982 art/wardens/sable/sable_clips.glb clips=12
 h_hem b5f7178113ddcf396d2f9267de32fba7fdefd696 art/wardens/hem/hem_meshy.glb 2da2f2be38f6 2026-12-01
 c_hem_0 647e5471718da777bb648eb10a0d814aebd1254e art/wardens/hem/hem_clips.glb clips=17
 c_hem_1 a464fc735d3a5ab467eff2050ae288988d1c4d13 art/wardens/hem/hem_moves_clips.glb clips=3
 h_ostra 465fcdcc34c4fa47afad5423894562a21cc8dd61 art/wardens/ostra/ostra_meshy.glb c2b505408131 2026-12-01
-c_ostra_0 a2418c7aff3add1ad3c565af77c09313f446ec60 art/wardens/ostra/ostra_clips.glb clips=7
+c_ostra_0 bd8b297a1ab165779cef5604668682fc55ab8a35 art/wardens/ostra/ostra_clips.glb clips=12
 h_gil 32f7cdf00ec0f1789ab54ebabaf989a605a2c1bd art/wardens/gil/gil_meshy.glb 11cf891daf1d 2026-12-01
 c_gil_0 4af08d199cdc427ec9c8b21597bfc06df94d2773 art/wardens/gil/gil_clips.glb clips=7
 b_cindle f90771ca56077dc349d801779648e709d108a0aa art/kin/cindle/cindle.glb 3ad4d72ed5b2 2026-12-01
@@ -129,7 +129,7 @@ b_duskapi e8e3762c3dd1a720c575ffa23fc4486c5eb27a21 art/kin/duskapi/duskapi.glb 4
 b_orchisloth abcf92751ea82742b2cc5522fa2e027791e9844e art/kin/orchisloth/orchisloth.glb 4e13640ca28b 2026-12-03
 b_umbrathere 4a80781651c3651e57d452721c4055811d75788e art/kin/umbrathere/umbrathere.glb 876901d401fd 2026-11-19
 b_caecilith c5c39ca8478e56a3fc1047bfe23721f9398a91fb art/kin/caecilith/caecilith.glb 52ad55e3aa2e 2026-11-24
-spec_warden_native.json 156796e9d840ba1a9563091b88e0d84a908aaa68 content/rules/warden_native.json
+spec_warden_native.json ccef18262fe8057cbc94dee9c116190a2a6a3cad content/rules/warden_native.json
 spec_breaker.json 460fbfe0f9084f422fdfb1aa2db2dd564cd7c460 content/rules/warden_anim/breaker.json
 spec_pip.json e7b6d2f172840974330dac75f9fd90fcfc6b6ac2 content/rules/warden_anim/pip.json
 clips_vex 27 slots=14/22 moves=7
@@ -137,11 +137,11 @@ clips_breaker 18 slots=7/22 moves=12
 clips_claire 25 slots=13/22 moves=12
 clips_kael 37 slots=13/22 moves=23
 clips_cinder 36 slots=14/22 moves=12
-clips_tarek 13 slots=13/22 moves=0
+clips_tarek 18 slots=16/22 moves=0
 clips_ryzz 16 slots=13/22 moves=3
 clips_dredge 11 slots=7/22 moves=3
 clips_pip 13 slots=13/22 moves=0
-clips_sable 13 slots=13/22 moves=0
+clips_sable 18 slots=17/22 moves=0
 clips_hem 26 slots=13/22 moves=15
-clips_ostra 13 slots=13/22 moves=0
+clips_ostra 18 slots=16/22 moves=0
 clips_gil 15 slots=13/22 moves=9
