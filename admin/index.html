@@ -705,6 +705,8 @@ function lineChart(el, series, o){
   const X = t => m.l + (t - x0) / (x1 - x0) * (W - m.l - m.r), Y = v => m.t + (1 - v / ymax) * (H - m.t - m.b);
   let g = `<g class="grid">${[0,25,50,75,100].filter(v=>v<=ymax).map(v => `<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${m.l-6}" y="${Y(v)+4}" text-anchor="end">${v}%</text>`).join('')}</g>`;
   if (o.hold) g += `<line x1="${m.l}" x2="${W-m.r}" y1="${Y(o.hold)}" y2="${Y(o.hold)}" stroke="var(--serious)" stroke-dasharray="3 4"/><text x="${W-m.r}" y="${Y(o.hold)-4}" text-anchor="end" fill="var(--serious)">hold ${o.hold}%</text>`;
+  if (o.caps) { const seen = {}; o.caps.forEach(c => { const k = c.cap; (seen[k] = seen[k] || []).push(c); });
+    Object.keys(seen).forEach((k, i) => { const cs = seen[k]; g += `<line x1="${m.l}" x2="${W-m.r}" y1="${Y(+k)}" y2="${Y(+k)}" stroke="var(--serious)" stroke-dasharray="3 4"/><text x="${W-m.r}" y="${Y(+k)-4-i*0}" text-anchor="end" fill="var(--serious)">target ${k}%: ${cs.map(c => esc(c.label)).join(', ')}</text>`; }); }
   const days = []; for (let t = Math.ceil(x0/86400)*86400; t < x1; t += 86400) days.push(t);
   const ticks = days.filter(t => { const d = new Date(t*1000); return true; });
   // day boundaries in ET: find local midnight marks
@@ -781,8 +783,12 @@ function gateWords(g, src){
     line:`since ${esc(tEST(g.since))}${g.full?' · full test suite':''}${g.so_far?` · ${g.so_far.merged} merged so far`:''}`};
   return {v:'', head:'Idle', word:'', line: lf ? `last run started ${esc(ago(lf.at))}` : '', fin};
 }
-const usageV = u => u.pct >= 95 ? 'bad' : (u.pace_pct != null && u.pct - u.pace_pct > 10) ? 'watch' : 'good';
-function usageRows(us){ return (us||[]).map(u => { const v = usageV(u); return `<div class="urow"><span class="ell">${acct(u.label)}</span><div class="ubar"><i style="width:${Math.max(0,Math.min(100,u.pct||0))}%;background:${ACC[u.label]||'var(--accent)'}"></i>${u.pace_pct!=null?`<b style="left:${Math.max(0,Math.min(100,u.pace_pct))}%"></b>`:''}</div><span class="num vc v-${v}">${pct(u.pct)}</span><span class="muted num">should be ${pct(u.pace_pct)}</span></div>`; }).join(''); }
+// 12-04 audit row 19: a worker account is meant to burn its week (ahead of pace = good); only 'week used up' or 'behind pace' needs a look. The coordinator account is a reserve with its own cap.
+const ucap = u => u.cap || 97;
+const usageV = u => u.coord ? (u.pct > ucap(u) ? 'watch' : 'good') : u.pct >= ucap(u) - 1 ? 'watch' : (u.pace_cap_pct != null && u.pace_cap_pct - u.pct > 10) ? 'watch' : 'good';
+const usageWord = u => u.coord ? (u.pct > ucap(u) ? `Over its reserve (cap ${ucap(u)}%)` : `Inside its reserve (cap ${ucap(u)}%)`) : u.pct >= ucap(u) - 1 ? 'Week used up, waits for reset' : (u.pace_cap_pct != null && u.pace_cap_pct - u.pct > 10) ? 'Behind: unused budget will expire' : `Using its week (target ${ucap(u)}%)`;
+const paceWords = u => u.pace_cap_pct != null ? `On an even pace to its ${ucap(u)}% target by reset it would be at ${pct(u.pace_cap_pct)} now` : '';
+function usageRows(us){ return (us||[]).map(u => { const v = usageV(u); return `<div class="urow"><span class="ell">${acct(u.label)}</span><div class="ubar"><i style="width:${Math.max(0,Math.min(100,u.pct||0))}%;background:${ACC[u.label]||'var(--accent)'}"></i>${(u.pace_cap_pct!=null?u.pace_cap_pct:u.pace_pct)!=null?`<b style="left:${Math.max(0,Math.min(100,u.pace_cap_pct!=null?u.pace_cap_pct:u.pace_pct))}%"></b>`:''}</div><span class="num vc v-${v}">${pct(u.pct)}</span><span class="muted num" title="${esc(paceWords(u))}">target ${ucap(u)}%</span></div>`; }).join(''); }
 const srvV = s => !s.online ? 'bad' : s.disk >= 92 ? 'bad' : s.disk >= 85 ? 'watch' : 'good';
 function srvCell(s){ const v = srvV(s);
   return `<a href="#servers"><b><span class="dot ${v==='good'?'good':v==='watch'?'warning':'critical'}"></span><span class="ell" title="${esc(s.name)}">${esc(s.name)}</span></b><small>${s.online ? (s.kind==='owner-gpu' ? (s.job ? 'busy: '+esc(s.job) : 'idle') : `load ${s.load!=null?s.load.toFixed(1):'—'}/${s.cpus??'—'} · <span class="${v!=='good'?'vc v-'+v:''}">disk ${pct(s.disk)}</span>${s.gpu!=null?' · gpu '+s.gpu+'%':''}${s.running?' · '+s.running+' job'+(s.running>1?'s':''):''}`) : '<span class="vc v-bad">offline</span>'}</small></a>`; }
@@ -821,8 +827,8 @@ VIEWS.home = (o, el) => {
   el.innerHTML = srcLine(o.sources) + hero + `
   <div class="grid tiles t3" style="margin-top:var(--s3)">${tiles.filter(Boolean).join('')}</div>
   <div class="grid cols2" style="margin-top:var(--s3)">
-    <div class="card v-${uv}"><h3>Claude usage this week</h3><div class="verdict">${vd(uv, uv==='good'?'On pace':uv==='bad'?'Nearly out':'Ahead of pace')}<span>${hot.length ? `${hot.length} of ${us.length} accounts are using their week faster than planned` : 'every account is at or under its planned pace'}</span></div>
-      <div style="margin-top:var(--s2)">${usageRows(us)}</div><div class="note" style="margin-top:var(--s2)">The tick on each bar is where usage should be by now. <a href="#usage">Charts and resets</a></div></div>
+    <div class="card v-${uv}"><h3>Claude usage this week</h3><div class="verdict">${vd(uv, uv==='good'?'Using its week':'Needs a look')}<span>${hot.length ? `${hot.length} of ${us.length} accounts: ${hot.map(u => `${esc(u.label)} (${esc(usageWord(u).toLowerCase())})`).join(', ')}` : 'every worker account is using its week; the coordinator is inside its reserve'}</span></div>
+      <div style="margin-top:var(--s2)">${usageRows(us)}</div><div class="note" style="margin-top:var(--s2)">The tick on each bar is where an even pace to that account's own target would be by now; the number on the right is the target. <a href="#usage">Charts and resets</a></div></div>
     <div class="card v-${sv}"><h3>Servers</h3><div class="kpi">${on}<small>of ${srvs.length} online</small></div><div class="verdict">${vd(sv, sv==='good'?'Healthy':sv==='bad'?'Needs attention':'Watch')}<span>${att.length ? `${att.length} to watch: ${att.map(s => `${esc(s.name)} ${s.online ? 'disk '+pct(s.disk) : 'offline'}`).join(', ')}` : 'all online, disks under 85%'} · checked ${esc(ago(o.collected_at))}</span></div>
       ${att.length ? `<div class="srv" style="margin-top:var(--s3)">${att.map(srvCell).join('')}</div>` : ''}
       ${fold('home-srv', `All ${srvs.length} servers`, 'load, disk, jobs', `<div class="srv">${srvs.map(srvCell).join('')}</div>`, {plain:true})}</div>
@@ -845,12 +851,13 @@ VIEWS.focus = (f, el) => {
       <span class="small ${late?'vc v-bad':'muted'}">updated ${age == null ? 'never' : age + ' min ago'}${late ? ' (late)' : ''}</span></div>
     <div class="sub" style="margin-top:0">${goals.length} goals: ${nGood} on track, ${goals.length-nGood-nBad} moving, ${nBad} off track.</div>
     ${f.owner_words ? `<div class="quote" style="margin-top:var(--s2)">Owner: “${esc(f.owner_words)}”</div>` : ''}
+    ${f.sources ? `<div class="note" style="margin-top:6px">Numbers read: ${[['capacity', f.sources.capacity], ['merge numbers', f.sources.merge_numbers], ['merged pull requests', f.sources.merged_prs]].filter(x => x[1]).map(x => `${x[0]} ${esc(ago(x[1]))}`).join(' · ')}</div>` : ''}
     ${(f.errors||[]).length ? `<div class="note vc v-bad" style="margin-top:6px">Could not read: ${esc(f.errors.join('; '))}</div>` : ''}</div>`;
-  const metricRow = m => `<tr><td class="lead" data-l="Number"><span class="cell">${esc(m.label)}<div class="note">${esc(m.trend||'')}</div></span></td>
+  const metricRow = m => `<tr><td class="lead" data-l="Number"><span class="cell">${esc(m.label)}${m.sub ? `<div class="note">${esc(m.sub)}</div>` : ''}<div class="note">${esc(m.trend||'')}</div></span></td>
     <td class="num right" data-l="At start">${fmtV(m.baseline,m.unit)}</td><td class="num right" data-l="Now"><b class="${m.colour&&m.colour!=='none'?'vc v-'+m.colour:''}">${fmtV(m.now,m.unit)}</b></td>
     <td class="num right" data-l="Target">${m.target == null ? '<span class="muted">lower is better</span>'.replace('lower', m.better==='up'?'higher':'lower') : fmtV(m.target,m.unit)}</td>
     <td data-l="">${vd(m.colour==='none'?'':m.colour, ST[m.state]||m.state)}</td></tr>`;
-  const IT = {done:'good', moving:'good', working:'watch', waiting:'watch', idle:'bad'};
+  const IT = {done:'good', moving:'good', working:'watch', waiting:'watch', idle:'bad', overdue:'watch'};
   const cards = goals.map((g,i) => {
     const d = g.done || {}, since = tEST(d.since);
     const moved = (d.moved||[]).map(x => `<li>${esc(x)}</li>`).join('');
@@ -861,12 +868,12 @@ VIEWS.focus = (f, el) => {
       `${moved ? `<div class="lbl" style="margin-top:var(--s2)">Numbers that moved</div><ul class="bul ok">${moved}</ul>` : ''}
        ${prs ? `<div class="lbl" style="margin-top:var(--s2)">Merged into the game (${d.prs_n}${d.prs_n > (d.prs||[]).length ? ', newest ' + d.prs.length + ' shown' : ''})</div><ul class="bul ok">${prs}</ul>` : ''}
        ${jobs ? `<div class="lbl" style="margin-top:var(--s2)">Finished jobs (${d.jobs_n}${d.jobs_n > (d.jobs||[]).length ? ', newest ' + d.jobs.length + ' shown' : ''})</div><ul class="bul ok">${jobs}</ul>` : ''}`;
-    const nowLine = `${d.running_n||0} running now${(d.running||[]).length ? ': ' + d.running.map(esc).join(', ') : ''} · ${d.waiting_n||0} waiting for a free machine or account${d.failed_n ? ` · <span class="vc v-bad">${d.failed_n} failed or need a fix</span>` : ''}`;
+    const nowLine = `${d.running_n||0} running now${(d.running||[]).length ? ': ' + d.running.map(esc).join(', ') : ''} · ${d.waiting_n||0} waiting for a free machine or account · one job can count for more than one goal${d.failed_n ? ` · <span class="vc v-bad">${d.failed_n} failed or need a fix</span>` : ''}`;
     return `<div class="card v-${g.colour||'none'}"><h3>${esc(g.name)}</h3><div class="sub" style="margin-top:0">${esc(g.why||'')}</div>
-      <div class="verdict">${vd(g.colour, g.colour==='good'?'On track':g.colour==='bad'?'Off track':'Moving')}<span>${esc(g.verdict||'')}${g.until ? ` · ends ${esc(tEST(Date.parse(g.until)/1000))}` : ''}</span></div>
+      <div class="verdict">${vd(g.colour, g.colour==='good'?'On track':g.colour==='bad'?'Off track':(g.item_rows||[]).some(r => r.overdue_days) ? 'Past due' : 'Moving')}<span>${esc(g.verdict||'')}${g.until ? ` · ends ${esc(tEST(Date.parse(g.until)/1000))}` : ''}</span></div>
       <div class="tw" style="margin-top:var(--s3)"><table class="plain"><thead><tr><th>Number</th><th class="right">At start</th><th class="right">Now</th><th class="right">Target</th><th></th></tr></thead><tbody>${(g.metrics||[]).map(metricRow).join('')}</tbody></table></div>
       ${items ? `<div style="margin-top:var(--s2)">${items}</div>` : ''}
-      <div class="lbl" style="margin-top:var(--s3)">Done since ${esc(since)}: ${d.prs_n||0} merged · ${d.jobs_n||0} jobs finished</div>${doneBody}
+      <div class="lbl" style="margin-top:var(--s3)">Done since ${esc(since)}: ${d.prs_n||0} merged · ${d.jobs_n||0} jobs finished${g.prs === '.' ? ' (every merged pull request counts for this goal)' : ''}</div>${doneBody}
       <div class="note" style="margin-top:6px">${nowLine}</div></div>`; }).join('');
   const arch = (f.archive||[]).map((a,i) => fold('focus-a'+i, esc(a.name), `retired ${esc(tEST(Date.parse(a.retired)/1000))}`,
     `<div class="sub">${esc(a.why||'')}</div><div class="note">Why it was retired: ${esc(a.reason||'')}</div>
@@ -1262,7 +1269,7 @@ VIEWS.capacity = (c, el) => {
   const tl = (t, v, sub) => stat({label:t, value: Math.round(v), unit:'%', v: v >= 70 ? 'good' : v >= 30 ? '' : 'watch', word: v >= 70 ? 'Well used' : v >= 30 ? 'Partly used' : 'Mostly idle', extra: meter(v, tone(v)), sub});
   const idleTxt = `Idle server capacity: ${Math.round(c.cpu.idle_cores)} of ${c.cpu.cores} cores free`;
   const A = c.agents, fund = A.funded != null, run = fund ? (A.running_accts != null ? A.running_accts : A.funded_running) : 0;
-  const agentTile = fund ? stat({label:'Agents running', value: run, unit:`of ${A.funded} the weekly budget allows`, v: run >= A.funded - 1 ? 'good' : run >= A.funded / 2 ? 'watch' : 'bad', word: run >= A.funded - 1 ? 'On target' : run >= A.funded / 2 ? 'Under' : 'Far under', extra: meter(run, run >= A.funded - 1 ? 'var(--good)' : run >= A.funded / 2 ? 'var(--warn)' : 'var(--crit)', Math.max(1, A.funded))}) : tl('Agents working', A.pct, `${A.running} running`);
+  const agentTile = fund ? stat({label:'Funded agent jobs running', value: A.funded_running != null ? A.funded_running : run, unit: A.funded === 0 ? 'of 0 (week used up)' : `of ${A.funded} that accounts with usage left could run`, sub: A.slots ? `machine slots in use: ${A.running} of ${A.slots}` : '', v: A.funded === 0 ? 'watch' : run >= A.funded - 1 ? 'good' : run >= A.funded / 2 ? 'watch' : 'bad', word: A.funded === 0 ? 'Week used up' : run >= A.funded - 1 ? 'On target' : run >= A.funded / 2 ? 'Under' : 'Far under', extra: meter(run, run >= A.funded - 1 ? 'var(--good)' : run >= A.funded / 2 ? 'var(--warn)' : 'var(--crit)', Math.max(1, A.funded))}) : tl('Agents working', A.pct, `${A.running} running`);
   const idleN = c.hosts.filter(h => h.online && h.idle).length, offN = c.hosts.filter(h => !h.online).length;
   el.innerHTML = `<div class="hero ${c.cpu.pct < 30 ? 'v-watch' : c.cpu.pct >= 70 ? 'v-good' : ''}"><div class="hh"><b>${esc(idleTxt)}</b></div>
     <div class="sub" style="margin-top:0">${c.cost && c.cost.idle_hr ? `Idle paid machines cost <b>${money(c.cost.idle_hr)} an hour</b>${c.idle_hosts && c.idle_hosts.length ? ': ' + esc(c.idle_hosts.join(', ')) : ''}. ` : ''}${c.cost && c.cost.total_hr ? `All machines: ${money(c.cost.total_hr)} an hour.` : ''}</div>
@@ -1402,12 +1409,13 @@ VIEWS.usage = (u, el) => {
   <div class="grid cols2" style="margin-top:var(--s3)"><div class="card"><h3>Jobs per day (${u.jobs_per_day.length} days, ET)</h3><div class="chart" id="pd"></div></div><div class="card"><h3>Jobs per hour of day (ET)</h3><div class="chart" id="ph"></div></div></div>`;
   $('#accs', el).innerHTML = u.accounts.map(a => { const b = a.ballistic, d = a.done_24h || {};
     const jobs = ['done','partial','failed','skipped','blocked'].filter(k => d[k]).map(k => `<span class="uj-${k}" title="${esc(SHELP[k]||'')}">${d[k]} ${sw(k)}</span>`).join(' · ') || 'none';
-    const v = usageV(a), gap = a.pace_gap != null ? Math.abs(Math.round(a.pace_gap)) : null;
+    const v = usageV(a), gap = a.pace_cap_gap != null ? Math.abs(Math.round(a.pace_cap_gap)) : null;
     return `<div class="card ucard v-${v}"><div class="row">${acct(a.label)}${a.coord?`<span class="badge plain" style="color:var(--c-coord)">coordinator</span>`:""}</div>
     ${a.lane ? `<div class="small muted ulane">${esc(a.lane)}</div>` : ''}
-    <div class="kpi vc" style="margin-top:8px">${pct(a.pct)}<small>should be ${pct(a.pace_pct)}</small></div>
-    <div class="ubar" style="margin:10px 0 2px"><i style="width:${Math.max(0,Math.min(100,a.pct||0))}%;background:${ACC[a.label]||'var(--accent)'}"></i>${a.pace_pct!=null?`<b style="left:${Math.max(0,Math.min(100,a.pace_pct))}%"></b>`:''}</div>
-    <div class="verdict">${vd(v, v==='bad'?'Nearly out':v==='watch'?'Ahead of pace':'On pace')}<span>${gap != null ? `${gap} point${gap===1?'':'s'} ${a.pace_gap < 0 ? 'behind' : 'ahead of'} pace` : ''}</span></div>
+    <div class="kpi vc" style="margin-top:8px">${pct(a.pct)}<small>of this account's weekly limit${a.resets_at ? ', resets ' + esc(tEST(a.resets_at)) : ''}</small></div>
+    <div class="ubar" style="margin:10px 0 2px"><i style="width:${Math.max(0,Math.min(100,a.pct||0))}%;background:${ACC[a.label]||'var(--accent)'}"></i>${a.pace_cap_pct!=null?`<b style="left:${Math.max(0,Math.min(100,a.pace_cap_pct))}%"></b>`:''}</div>
+    <div class="small muted">${a.coord ? 'Coordinator reserve' : 'Target'}: ${ucap(a)}% by reset.${paceWords(a) ? ' ' + esc(paceWords(a)) + '.' : ''}</div>
+    <div class="verdict">${vd(v, usageWord(a))}<span>${gap != null ? `${gap} point${gap===1?'':'s'} ${a.pace_cap_gap < 0 ? 'behind' : 'ahead of'} that even pace` : ''}</span></div>
     <div class="ureset"><div class="ucount num" data-reset="${a.resets_at || ''}">${resetIn(a.resets_at)}</div>${a.resets_at ? `<div class="small muted">${esc(tEST(a.resets_at))}</div>` : ''}</div>
     ${fableBlock(a)}
     ${fold('us-'+a.label, 'Detail', `${a.running} running`, `<dl class="ukv">${a.fable_pct != null && !a.fable ? `<dt>Fable</dt><dd>${pct(a.fable_pct)}</dd>` : ''}
@@ -1416,7 +1424,7 @@ VIEWS.usage = (u, el) => {
       <dt>Spent 24h</dt><dd>${a.spent_24h != null ? a.spent_24h + '%' : '—'}</dd>
       ${b ? `<dt>Burn</dt><dd>${b.rate_h >= 0 ? '+' : ''}${b.rate_h}%/h · 90% in ${b.to90_h}h${b.flag ? ' ' + badge('warning', b.flag) : ''}</dd>` : ''}</dl>`, {plain:true, open: !phone()})}</div>`; }).join('');
   if (!window._resetTick) window._resetTick = setInterval(() => document.querySelectorAll('[data-reset]').forEach(n => { n.textContent = resetIn(+n.dataset.reset); }), 30000);
-  lineChart($('#uc', el), u.series.map(s => ({label:s.label, color:ACC[s.label]||ACC.acct, pts:s.pts, resets:s.resets})), {x0:u.x0, x1:u.x1, yMax:100, hold:90, h:200});
+  lineChart($('#uc', el), u.series.map(s => ({label:s.label, color:ACC[s.label]||ACC.acct, pts:s.pts, resets:s.resets})), {x0:u.x0, x1:u.x1, yMax:100, caps:u.accounts.filter(a => a.cap).map(a => ({label:a.label, cap:a.cap, color:ACC[a.label]||ACC.acct})), h:200});
   const keys = [{k:'done',label:'done',color:'var(--good)'},{k:'partial',label:'partly done',color:'var(--c-yellow)'},{k:'skipped',label:'not needed',color:'var(--muted)'},{k:'failed',label:'failed',color:'var(--crit)'},{k:'blocked',label:'blocked',color:'var(--serious)'}];
   stackedBars($('#pd', el), u.jobs_per_day.map(d => ({label: d.day.slice(5), title: d.day, parts: d})), keys, {h:160});
   stackedBars($('#ph', el), u.jobs_per_hour.map((h,i) => ({label: i%3?'':String(i), title: `${i}:00 ET`, parts: h})), keys, {h:160});
@@ -1592,7 +1600,7 @@ function mtRender(t, el){
   if (lh) tiles.push(stat({label:'Last hour', value: sg(lh.change), unit:'waiting', v: lh.change > 0 ? 'bad' : lh.change < 0 ? 'good' : '', word: lh.change > 0 ? 'Grew' : 'Shrank', line: `was ${lh.hour_ago ?? '—'} an hour ago`, sub:`${lh.new} new finished · ${lh.left} landed or closed · ${lh.merged} PRs merged${lh.other ? ` · ${sg(lh.other)} other` : ''}`}));
   if (w) { const a = w.w3, o = w.oldest, p90ok = a.p90_h != null && a.p90_h < w.target_p90_h, oldok = !o || o.age_h < w.target_max_h;
     tiles.push(stat({label:'Wait from finished to merged', value: H(a.p90_h), unit:'for 9 in 10', v: p90ok ? 'good' : 'bad', word: p90ok ? 'On target' : 'Too slow', line:`target under ${w.target_p90_h} h`, sub:`typical (median) ${H(a.median_h)} · ${a.n} PRs merged in the last 3 days`}));
-    tiles.push(stat({label:'Oldest still waiting', value: o ? H(o.age_h) : 'none', v: oldok ? 'good' : 'bad', word: oldok ? 'On target' : 'Too old', line:`target: nothing older than ${Math.round(w.target_max_h / 24)} days`, sub: `${w.waiting_now.over_3d} finished branches are older than 3 days${o ? `<div class="mono ell" title="${esc(o.branch)}">${esc(o.branch)}</div>` : ''}`})); }
+    tiles.push(stat({label:'Oldest still waiting', value: o ? H(o.age_h) : 'none', v: oldok ? 'good' : 'bad', word: oldok ? 'On target' : 'Too old', line:`target: nothing older than ${Math.round(w.target_max_h / 24)} days`, sub: `${w.waiting_now.over_3d} finished branches are older than 3 days${w.parked && w.parked.n ? `<div class="small" title="${esc((w.parked.branches||[]).join(', '))}">${w.parked.n} parked: PR closed</div>` : ''}${o ? `<div class="mono ell" title="${esc(o.branch)}">${esc(o.branch)}</div>` : ''}`})); }
   el.innerHTML = `${sectionH('Trend and wait', 'is the pile shrinking, how long things wait')}<div class="card"><div class="sub" style="margin-top:0">Over the last ${r.window_days || 3} days the finished-work number changed by <b class="vc v-${r.change_day > 0 ? 'bad' : 'good'}">${r.change_day>=0?'+':''}${Math.round(r.change_day)} a day</b>: ${Math.round(r.ready_day)} newly finished, ${Math.round(r.merged_day)} pull requests merged${r.closed_day!=null ? `, ${Math.round(Math.abs(r.closed_day))} left the list unmerged (set aside, retired, replaced)` : ''}${lanesTxt ? '. Biggest lanes: '+esc(lanesTxt) : ''}.</div></div>
   <div class="grid tiles t3" style="margin-top:var(--s3)">${tiles.filter(Boolean).join('')}</div>
   <div class="pn-jump" id="mt-range" role="group" aria-label="How many days to show" style="margin-top:var(--s3);flex-wrap:wrap;overflow:visible">${MT_RANGES.map(r => `<button type="button" class="chip" data-r="${r[0]}" aria-pressed="false" style="min-height:34px;height:auto;padding:4px 14px">${r[1]}</button>`).join('')}<span class="small muted" id="mt-range-note" style="align-self:center;flex:1 1 180px"></span></div>
