@@ -531,7 +531,7 @@
   // bounces off the edges of the FAQ, wobbles upright and swims home.
   let drag = null, flungUntil = 0, spin = 0, spinV = 0, pvx = 0, pvy = 0;
   const grab = (x, y, id) => {
-    drag = { id, x0: x, y0: y, sx0: sx, sy0: sy, x, y, t: performance.now() }; pvx = pvy = 0;
+    drag = { id, x0: x, y0: y, sx0: sx, sy0: sy, x, y, t: performance.now(), hist: [[performance.now(), x, y]] }; pvx = pvy = 0;
     flee = null; finger = false; px = x; py = y; lastMove = performance.now();
     wide = 1; blinkK = -1; wrap.classList.add("held"); loop();
   };
@@ -539,11 +539,16 @@
     const now = performance.now(), dt = Math.max(1, now - drag.t) / 1000, a = 1 - Math.exp(-dt * 18);
     pvx += ((x - drag.x) / dt - pvx) * a; pvy += ((y - drag.y) / dt - pvy) * a; // the hand's speed, smoothed
     drag.x = x; drag.y = y; drag.t = now; px = x; py = y; lastMove = now;
+    drag.hist.push([now, x, y]); while (drag.hist.length > 2 && now - drag.hist[1][0] > 120) drag.hist.shift();
   };
   const drop = () => {
     if (!drag) return;
-    const fresh = performance.now() - drag.t < 80; // a hand that stopped before letting go doesn't throw
-    const cap = 2600, kx = fresh ? Math.max(-cap, Math.min(cap, pvx)) : 0, ky = fresh ? Math.max(-cap, Math.min(cap, pvy)) : 0;
+    // The throw is the hand's own speed over its last ~0.1 s of moves (not the per-frame smoothed pvx, which lost most of the
+    // flick on phones and slow frames). A hand that stopped before letting go doesn't throw: full speed if the last move was
+    // under 70 ms ago, fading to nothing at 170 ms (the old cut-off was a hard 80 ms, so a slightly late lift dropped him dead).
+    const now = performance.now(), hs = drag.hist, a = hs[hs.length - 1], b = hs.find((h) => a[0] - h[0] <= 110) || hs[0];
+    const span = Math.max(16, a[0] - b[0]) / 1000, keep = Math.max(0, Math.min(1, 1 - (now - drag.t - 70) / 100));
+    const cap = 2600, kx = Math.max(-cap, Math.min(cap, (a[1] - b[1]) / span * keep)), ky = Math.max(-cap, Math.min(cap, (a[2] - b[2]) / span * keep));
     vx = kx; vy = ky; spinV += kx * 0.25; flungUntil = performance.now() + 2200; calmUntil = flungUntil + 600;
     if (Math.hypot(kx, ky) > 600) hopK = 0;
     drag = null; wrap.classList.remove("held");
@@ -616,7 +621,7 @@
     }
     sx += vx * dt; sy += vy * dt;
     if (!drag) { // bounce off the edges of the FAQ (it clips anything outside) and the screen
-      const fr = faqSec.getBoundingClientRect(), cx0 = hr.left + hr.width / 2, cy0 = hr.top + hr.height / 2, mx = hr.width * 0.42, my = hr.height * 0.42;
+      const fr = faqSec.getBoundingClientRect(), cx0 = hr.left + hr.width / 2, cy0 = hr.top + hr.height / 2, mx = hr.width * 0.32, my = hr.height * 0.36; // his body (the grab handle) just meets the edge
       const L = Math.max(fr.left, 0) + mx - cx0, R = Math.min(fr.right, innerWidth) - mx - cx0, T = fr.top + my - cy0, B = fr.bottom - my - cy0; // top and bottom are the FAQ only, so he scrolls away with it instead of riding the screen edge over the questions
       if (L < R) { if (sx < L) { sx = L; vx = Math.abs(vx) * 0.55; spinV -= vy * 0.1; } else if (sx > R) { sx = R; vx = -Math.abs(vx) * 0.55; spinV += vy * 0.1; } }
       if (T < B) { if (sy < T) { sy = T; vy = Math.abs(vy) * 0.55; } else if (sy > B) { sy = B; vy = -Math.abs(vy) * 0.55; } }

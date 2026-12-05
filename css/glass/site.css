@@ -364,6 +364,9 @@ html.lb-open{overflow:hidden}
 .qa details p a{color:var(--acid)}
 .faq-join{display:flex;justify-content:center;margin:40px 0 0}
 .faq-art { position: relative; width: min(100%, 300px); margin: 6px 0 4px -14px; }
+/* phones: a smaller Bubblisk leaves room to throw him around and bounce him off the screen edges (at 300px on a 390 screen he had
+   +-69px, so every throw hit the wall at once; the pre-glass phone home had him at 120px) */
+@media (max-width:899px){.faq-art{width:min(100%,230px);margin:0}}
 .faq-art::before { content: ""; position: absolute; inset: 12% 8% 4%; border-radius: 50%; background: radial-gradient(circle, rgba(190,140,255,.35), transparent 70%); filter: blur(18px); }
 .faq-art img { position: relative; width: 100%; height: auto; }
 .bub-wrap { position: relative; animation: faq-bob 5s ease-in-out infinite; filter: drop-shadow(0 18px 28px rgba(0,0,0,.5)); }

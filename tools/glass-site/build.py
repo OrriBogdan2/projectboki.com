@@ -9,7 +9,7 @@ import hashlib, html, json, os, re
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))  # site root: pages are written here
 KITS = json.load(open(os.path.join(ROOT, "assets", "hunters.json")))
-V = "21"  # bump to bust the glass css/js caches
+V = "22"  # bump to bust the glass css/js caches
 
 
 def read(*p):
@@ -369,10 +369,9 @@ def home():
 </div>
 </section>
 
-{join("05")}
 <section id="faq" class="sec faq ground ground-b">
 <div class="wrap">
-{mark("06 · Questions", "FAQ")}
+{mark("05 · Questions", "FAQ")}
 <div class="faq-in">
 <div class="faq-side" data-r>
 {rooted(live("bubblisk"))}
@@ -383,6 +382,8 @@ def home():
 <p class="faq-join"><a class="btn" href="#join">Join the beta</a></p>
 </div>
 </section>
+
+{join("06")}
 </main>
 '''
     s += foot(True)
