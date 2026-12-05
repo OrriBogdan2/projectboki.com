@@ -325,6 +325,24 @@ ul.bul,ol.bul{margin:2px 0 0;padding-left:18px;font-size:var(--t-sm);line-height
 @media (max-width:719px){.arows.log li{flex-direction:column;gap:2px}.arows.log .t{width:auto;font-size:13px}}
 @media (min-width:1000px){.tiles.t4{grid-template-columns:repeat(4,minmax(0,1fr))}}
 #pn>.section-h:first-child{margin-top:var(--s5)}
+
+/* change lists (12-05) */
+.np-nums{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s2)}.np-nums div{display:flex;flex-direction:column;min-width:0}.np-nums b{font-size:28px;font-weight:650;letter-spacing:-.02em;line-height:1.1;color:var(--ink)}.np-nums span{font-size:var(--t-sm);color:var(--ink2);line-height:1.3}
+.seg{display:flex;gap:6px;flex-wrap:wrap}.seg .chip{cursor:pointer;font-family:inherit;min-height:34px}
+.cg-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 0 8px;flex-wrap:wrap}
+.cg-all{border:1px solid var(--line);background:var(--surface);color:var(--ink2);border-radius:999px;padding:5px 14px;font-size:13px;font-weight:500;cursor:pointer;font-family:inherit;min-height:32px}.cg-all:hover{background:var(--surface2)}
+details.cg{border:1px solid var(--line);border-left:4px solid var(--cc,var(--muted));border-radius:var(--r);background:var(--surface);margin-bottom:6px;min-width:0}
+details.cg>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:10px 12px;min-height:44px}details.cg>summary::-webkit-details-marker{display:none}
+details.cg>summary::before{content:'';width:7px;height:7px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(-45deg);transition:transform .12s;flex:none;margin:0 2px 0 0}details.cg[open]>summary::before{transform:rotate(45deg)}
+details.cg>summary:hover{background:var(--surface2)}
+.cg-dot{width:10px;height:10px;border-radius:50%;background:var(--cc,var(--muted));flex:none}.cg-name{font-weight:600;font-size:15px;flex:1 1 auto;min-width:0}
+.cg-n{font-size:13px;font-weight:650;border-radius:999px;padding:1px 10px;background:color-mix(in srgb,var(--cc,var(--muted)) 16%,transparent);color:var(--ink);min-width:28px;text-align:center}
+.cg-list{list-style:none;margin:0;padding:2px 12px 10px 38px}.cg-list li{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 12px;padding:6px 0;border-top:1px solid var(--line);font-size:14px;line-height:1.45;align-items:baseline}.cg-list li:first-child{border-top:0}
+.cg-pr{font-variant-numeric:tabular-nums;font-size:13px;color:var(--accent);text-decoration:none;min-width:46px}.cg-pr:hover{text-decoration:underline}.cg-t{overflow-wrap:anywhere;color:var(--ink)}
+.cg-tag{display:inline-block;font-size:11.5px;font-weight:600;padding:0 7px;border-radius:999px;background:var(--surface2);color:var(--ink2);margin-left:4px;vertical-align:1px;white-space:nowrap}.cg-tag.first{background:color-mix(in srgb,var(--good) 16%,transparent)}
+.pn-hl{font-size:12px;font-weight:650;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin:12px 0 6px}
+.cg-card{padding:var(--s3) var(--s4)}
+@media (max-width:640px){.np-nums b{font-size:24px}.cg-list{padding:2px 10px 8px 14px}details.cg>summary{padding:10px}.cg-card{padding:var(--s3)}}
 </style>
 </head>
 <body>
@@ -949,17 +967,22 @@ VIEWS.patches = (p, el) => {
   const nf = n => Number(n || 0).toLocaleString('en-US');
   const sm = np && np.summary;
   const rrow = (x, i) => `<div><span class="t">${i + 1}. ${esc(x.why)}</span><span>${esc(x.line)} <a href="https://github.com/OrriBogdan2/project-boki/pull/${Number(x.n)}" target="_blank" rel="noopener">#${Number(x.n)}</a> <span class="muted small">· ${esc(x.cat)}</span></span></div>`;
+  const scope = FOLD['seg:np'] === 'waiting' ? 'waiting' : 'merged';
+  const npItems = sm ? (scope === 'waiting' ? (sm.waiting_ranked || []) : sm.ranked) : [];
   const smCard = sm ? `<div class="hero ${(np.blockers||[]).length ? 'v-bad' : np.target ? 'v-good' : ''}"><div class="grid cols3">
-      <div><div class="lbl">Next patch</div><div class="kpi">${esc(np.version||'—')}</div><div class="sub"><b>${np.target ? esc(tEST(np.target)) : 'No date set'}</b>${np.target ? ` · ${esc(ago(np.target))}` : ''}</div>
-        <div class="sub" style="margin-top:8px"><b>${nf(sm.merged_n)} changes merged</b> since the live build ${esc(sm.base_tag)} (shipped ${esc(tEST(sm.shipped).replace(/ ET$/, ''))}), <b>${nf(sm.waiting_n)} more waiting</b> to merge.</div>
-        <div class="note">${nf(sm.player_n)} of the merged changes are player-facing; ${nf(sm.merged_n - sm.player_n)} are tools, tests and docs. ${sm.first_in_line_n ? `${nf(sm.first_in_line_n)} waiting ones are first in line. ` : ''}${sm.drafts_n ? `${nf(sm.drafts_n)} draft PRs are held for your check.` : ''}</div>
-        <div class="note">Size: ${nf(sm.files)} files, +${nf(sm.added)} / −${nf(sm.removed)} lines; game files only ${nf(sm.game_files)} files, ${nf(sm.game_lines)} lines.</div>
-        <div class="note" style="margin-top:6px">How it is counted: pull requests merged into main after tag ${esc(sm.base_tag)}; waiting = open non-draft PRs. Refreshed ${np.updated ? esc(ago(np.updated)) : ''}.</div></div>
-      <div><div class="lbl">Changes by category</div><div class="urow" style="grid-template-columns:1fr 70px 70px"><span class="muted small">Category</span><span class="num muted small">In main</span><span class="num muted small">Waiting</span></div>${sm.cats.filter(c => c.merged || c.waiting).map(c => `<div class="urow" style="grid-template-columns:1fr 70px 70px"><span>${esc(c.cat)}</span><span class="num">${c.merged}</span><span class="num">${c.waiting}</span></div>`).join('')}</div>
-      <div><div class="lbl">Blocking it</div>${bul(np.blockers, 'bad', '<span class="vc v-good">Nothing</span>')}</div></div></div>
-    ${sectionH('What is in it, most to least player impact', `${nf(sm.merged_n)} merged · ranked by bug fix, performance, clarity, feel, then the rest; tools and tests last`)}
-    <div class="card">${capped('np-rank', sm.ranked.map(rrow), 15, x => `<div class="list feed wide">${x}</div>`)}</div>
-    ${fold('np-wait', 'Still waiting to merge', `${nf(sm.waiting_n)} · first in line first, then by impact`, `<div class="list feed wide">${(sm.waiting_ranked||[]).slice(0, 40).map((x, i) => rrow(x, i).replace('</span><span>', `</span><span>${x.first ? '<b>First in line.</b> ' : ''}`)).join('')}</div>${sm.waiting_n > 40 ? `<div class="note">Showing 40 of ${nf(sm.waiting_n)}.</div>` : ''}`)}` : '';
+      <div><div class="lbl">Next patch</div><div class="kpi">${esc(np.version||'—')}</div><div class="sub"><b>${np.target ? esc(tEST(np.target)) : 'No date set yet'}</b>${np.target ? ` · ${esc(ago(np.target))}` : ''}</div>
+        <div class="note" style="margin-top:8px">Everything merged into the game after ${esc(sm.base_tag)}. That build went live ${esc(tEST(sm.shipped).replace(/ ET$/, ''))}.</div></div>
+      <div><div class="lbl">What is in it</div><div class="np-nums">
+        <div><b>${nf(sm.merged_n)}</b><span>merged so far</span></div><div><b>${nf(sm.player_n)}</b><span>players will notice</span></div><div><b>${nf(sm.waiting_n)}</b><span>still waiting</span></div></div>
+        <div class="note" style="margin-top:8px">The other ${nf(sm.merged_n - sm.player_n)} merged changes are tools, tests and docs.${sm.drafts_n ? ` ${nf(sm.drafts_n)} draft pull requests are held for your check.` : ''}</div></div>
+      <div><div class="lbl">Blocking it</div>${bul(np.blockers, 'bad', '<span class="vc v-good">Nothing</span>')}</div></div>
+      <div class="note" style="margin-top:var(--s3)">Size so far: ${nf(sm.files)} files, +${nf(sm.added)} / −${nf(sm.removed)} lines. Game files only: ${nf(sm.game_files)} files, ${nf(sm.game_lines)} lines. Refreshed ${np.updated ? esc(ago(np.updated)) : 'just now'}.</div></div>
+    ${sectionH('Every change in the next patch', 'open a category to see each change')}
+    <div class="card cg-card"><div class="seg" role="group" aria-label="Which changes to list">
+      <button type="button" class="chip${scope === 'merged' ? ' on' : ''}" data-seg="np" data-val="merged">In the build now<span class="n">${nf(sm.merged_n)}</span></button>
+      <button type="button" class="chip${scope === 'waiting' ? ' on' : ''}" data-seg="np" data-val="waiting">Waiting to merge<span class="n">${nf(sm.waiting_n)}</span></button></div>
+      <div class="note" style="margin:6px 0 10px">${scope === 'waiting' ? 'These passed review but are not in the build yet. First in line merge next.' : 'These are already merged. The ones players notice most come first inside each category.'}</div>
+      ${changeGroups('np-' + scope, npItems, {none: 'Nothing here yet'})}</div>` : '';
   el.innerHTML = srcLine(p.sources) + (sm ? smCard : npCard) + `
   <div class="grid tiles t4" style="margin-top:var(--s3)">
     ${stat({label:'Merge run now', value: esc(gw.head), unit: gw.unit, v: gw.v, word: gw.word, line: gw.line, sub: gw.fin})}
@@ -988,6 +1011,22 @@ VIEWS.patches = (p, el) => {
     onRow: r => openDrawer(`<span class="mono">${esc(r.branch)}</span>`, `passed, waiting to merge · ${esc(r.sha)}`, b => b.innerHTML = `<p>${esc(r.what)}</p>`)});
   table($('#main', el), {state: fs.main = fs.main || {sort:'t',dir:-1}, rows: p.main, cols: [{k:'sha',label:'Code version',get:r=>r.sha,hm:true,render:r=>`<span class="mono">${esc(r.sha)}</span>`},{k:'t',label:'When (ET)',get:r=>r.t,num:true,render:r=>esc(tEST(r.t))},{k:'msg',label:'Message',get:r=>r.msg,lead:true,render:r=>`<span class="ell">${esc(r.msg)}</span>`}]});
 };
+// ---------- change lists (owner 12-05): categories as collapsible groups, one line per pull request. Used by the next patch and every release card.
+const CAT_COL = {'Combat feel':'var(--c-red)','Farm + Boki':'var(--c-orrib)','Menus + HUD':'var(--c-cory)','Animation':'var(--c-coord)','VFX':'var(--c-magenta)','Tutorial':'var(--c-yellow)','Map':'var(--good)','Online':'var(--accent)','Audio':'var(--c-gc)','Performance':'var(--serious)','Other':'var(--muted)','Tools / tests / docs':'var(--muted)'};
+const PR_URL = 'https://github.com/OrriBogdan2/project-boki/pull/';
+function cgGroup(items){ const by = {}; items.forEach(x => (by[x.cat || 'Other'] = by[x.cat || 'Other'] || []).push(x));
+  const cats = Object.keys(by).sort((a, b) => ((a === 'Tools / tests / docs') - (b === 'Tools / tests / docs')) || (by[b].length - by[a].length) || a.localeCompare(b)); return {by, cats}; }
+const cgKeys = (id, items) => cgGroup(items).cats.map(c => `cg:${id}:${c}`);
+function changeGroups(id, items, o = {}){
+  if (!items.length) return `<div class="empty">${esc(o.none || 'No change list for this patch.')}</div>`;
+  const {by, cats} = cgGroup(items), keys = cats.map(c => `cg:${id}:${c}`), allOpen = keys.every(k => FOLD[k] || o.open);
+  const WHY = {'bug fix':'bug fix','bug fix (asked)':'bug fix','performance':'speed','performance (asked)':'speed','combat clarity':'clarity','game feel':'feel'};
+  const li = x => { const w = WHY[x.why] || ''; return `<li><a class="cg-pr" href="${PR_URL}${Number(x.n)}" target="_blank" rel="noopener" title="Open pull request #${Number(x.n)} on GitHub">#${Number(x.n)}</a><span class="cg-t">${esc(x.line)}${x.first ? ' <span class="cg-tag first">first in line</span>' : ''}${w ? ` <span class="cg-tag">${w}</span>` : ''}</span></li>`; };
+  return `<div class="cg-bar"><span class="small muted">${items.length} change${items.length === 1 ? '' : 's'} in ${cats.length} categor${cats.length === 1 ? 'y' : 'ies'}</span><button type="button" class="cg-all" data-cgall="${esc(id)}" data-keys="${esc(keys.join('|'))}" data-open="${allOpen ? 1 : 0}">${allOpen ? 'Collapse all' : 'Expand all'}</button></div>` +
+    cats.map((c, i) => `<details class="cg" style="--cc:${CAT_COL[c] || 'var(--muted)'}" data-fk="${esc(keys[i])}"${FOLD[keys[i]] || o.open ? ' open' : ''}><summary><span class="cg-dot"></span><span class="cg-name">${esc(c)}</span><span class="cg-n">${by[c].length}</span></summary><ul class="cg-list">${by[c].map(li).join('')}</ul></details>`).join('');
+}
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-cgall]'); if (!b) return; const ks = b.dataset.keys.split('|'), open = !ks.every(k => FOLD[k]); ks.forEach(k => FOLD[k] = open); rerender(); });
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-seg]'); if (!b) return; FOLD['seg:' + b.dataset.seg] = b.dataset.val; rerender(); });
 // ---------- patch notes (owner 11-24): one collapsible card per release, newest first, with search and jump chips.
 // State (search text, which cards are open) lives in fstate('patches').notes so the 60 s refresh does not reset it.
 function patchNotesMount(el, p, fs){
@@ -996,8 +1035,8 @@ function patchNotesMount(el, p, fs){
   const box = $('#pn', el);
   if (!notes.length){ box.innerHTML = sectionH('Patch notes') + '<div class="card muted small">No patch notes yet.</div>'; return; }
   const hl = (t, q) => { const s = esc(t); if (!q) return s; const i = s.toLowerCase().indexOf(esc(q).toLowerCase()); return i < 0 ? s : s.slice(0,i) + '<mark>' + s.slice(i, i+esc(q).length) + '</mark>' + s.slice(i+esc(q).length); };
-  box.innerHTML = sectionH('Patch notes', `newest first · ${esc(ago(p.patch_notes_at))}`) + `
-    <div class="pn-bar"><input type="search" id="pnq" placeholder="Search the notes (a hunter, a fix, a word)…" aria-label="Search patch notes" value="${esc(S.q)}"><button id="pnopen">Open all</button><button id="pnshut">Close all</button><span class="small muted" id="pncnt"></span></div>
+  box.innerHTML = sectionH('Past patches', `newest first · ${esc(ago(p.patch_notes_at))} · open a patch, then a category`) + `
+    <div class="pn-bar"><input type="search" id="pnq" placeholder="Search the notes (a hunter, a fix, a word)…" aria-label="Search patch notes" value="${esc(S.q)}"><button id="pnopen">Open everything</button><button id="pnshut">Close everything</button><span class="small muted" id="pncnt"></span></div>
     <div id="pnlist"></div><button class="more" id="pnmore" hidden></button>`;
   const list = box.querySelector('#pnlist');
   const draw = () => {
@@ -1005,12 +1044,14 @@ function patchNotesMount(el, p, fs){
     list.innerHTML = notes.map((n, i) => {
       const headHit = ql && (n.tag + ' ' + n.headline).toLowerCase().includes(ql);
       const secs = n.sections.map(s => ({t: s.title, b: s.bullets.filter(b => !ql || headHit || b.toLowerCase().includes(ql))})).filter(s => s.b.length);
-      if (ql && !secs.length && !headHit) return '';
+      const chg = (n.changes || []).filter(c => !ql || headHit || c.line.toLowerCase().includes(ql) || ('#' + c.n) === ql);
+      if (ql && !secs.length && !chg.length && !headHit) return '';
       if (!ql && !S.all && i >= CAP) return '';
-      cards++; const nb = secs.reduce((a, s) => a + s.b.length, 0); hits += ql ? nb : 0;
-      const open = ql ? true : (S.open[n.tag] != null ? S.open[n.tag] : i === 0);
-      return `<details class="pn-card" id="pn-${esc(n.tag)}" data-tag="${esc(n.tag)}"${open ? ' open' : ''}><summary><span class="pn-v">${esc(n.tag)}</span><span class="pn-d">${esc(n.published ? tDay(n.published) : (n.date || ''))}</span><span class="pn-n">${nb} note${nb === 1 ? '' : 's'}</span><span class="pn-h">${hl(n.headline, q)}</span></summary>
-        <div class="pn-body">${secs.map(s => `<div class="pn-sec ${CLS[s.t] || ''}"><h4>${esc(s.t)}</h4><ul>${s.b.map(b => `<li>${hl(b, q)}</li>`).join('')}</ul></div>`).join('')}</div></details>`;
+      cards++; const nb = secs.reduce((a, s) => a + s.b.length, 0); hits += ql ? Math.max(nb, chg.length) : 0;
+      const open = ql ? true : (S.open[n.tag] != null ? S.open[n.tag] : i === 0), tot = (n.changes || []).length || nb;
+      return `<details class="pn-card" id="pn-${esc(n.tag)}" data-tag="${esc(n.tag)}"${open ? ' open' : ''}><summary><span class="pn-v">${esc(n.tag)}</span><span class="pn-d">${esc(n.published ? tDay(n.published) : (n.date || ''))}</span><span class="pn-n">${tot} ${(n.changes || []).length ? 'change' : 'note'}${tot === 1 ? '' : 's'}</span><span class="pn-h">${hl(n.headline, q)}</span></summary>
+        <div class="pn-body">${secs.length ? `<div class="pn-hl">Highlights</div>` : ''}${secs.map(s => `<div class="pn-sec ${CLS[s.t] || ''}"><h4>${esc(s.t)}</h4><ul>${s.b.map(b => `<li>${hl(b, q)}</li>`).join('')}</ul></div>`).join('')}
+        <div class="pn-hl" style="margin-top:14px">Every change${(n.changes || []).length ? '' : ' (no list kept for this old patch)'}</div>${(n.changes || []).length ? changeGroups('rel:' + n.tag, chg.map(c => ({...c, line: c.line})), {open: !!ql}) : ''}</div></details>`;
     }).join('') || '<div class="empty">Nothing matches that.</div>';
     box.querySelector('#pncnt').textContent = ql ? `${hits} match${hits === 1 ? '' : 'es'} in ${cards} patch${cards === 1 ? '' : 'es'}` : `${notes.length} patches`;
     const mb = box.querySelector('#pnmore'); mb.hidden = !!ql || notes.length <= CAP; mb.textContent = S.all ? 'Show fewer patches' : `Show ${notes.length - CAP} older patches`;
@@ -1019,8 +1060,8 @@ function patchNotesMount(el, p, fs){
   draw();
   const q = box.querySelector('#pnq'); q.oninput = () => { S.q = q.value; draw(); };
   box.querySelector('#pnmore').onclick = () => { S.all = !S.all; draw(); };
-  box.querySelector('#pnopen').onclick = () => { S.q = ''; q.value = ''; S.all = true; notes.forEach(n => S.open[n.tag] = true); draw(); };
-  box.querySelector('#pnshut').onclick = () => { S.q = ''; q.value = ''; notes.forEach(n => S.open[n.tag] = false); draw(); };
+  box.querySelector('#pnopen').onclick = () => { S.q = ''; q.value = ''; S.all = true; notes.forEach(n => { S.open[n.tag] = true; cgKeys('rel:' + n.tag, n.changes || []).forEach(k => FOLD[k] = true); }); draw(); };
+  box.querySelector('#pnshut').onclick = () => { S.q = ''; q.value = ''; notes.forEach(n => { S.open[n.tag] = false; cgKeys('rel:' + n.tag, n.changes || []).forEach(k => FOLD[k] = false); }); draw(); };
 }
 const AREA_RX = {feel:/\[feel\]|game feel|supervive|camera|dash|input buffer|movement/i,farm:/\[farm\]|farm|chao|raising|bond|hob/i,combat:/\[combat\]|combat|kit|damage|ttk|parity/i,anim:/\[anim\]|anim|gait|idle|walk|locomotion|clip/i,vfx:/\[vfx\]|vfx|particle|effect/i,sfx:/\[sfx\]|sfx|sound|audio/i,ui:/\[ui\]|\bui\b|hud|menu|inventory/i,tutorial:/\[tutorial\]|tutorial|onboarding|new-player/i};
 function areaOf(s){ for (const [a,rx] of Object.entries(AREA_RX)) if (rx.test(s)) return a; return 'other'; }
