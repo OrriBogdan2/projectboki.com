@@ -74,14 +74,15 @@
  }
 ]
 </script>
-<link rel="preload" href="assets/fonts/LilitaOne.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" as="fetch" crossorigin="anonymous" href="assets/boki.json">
 <!-- the hero art (LCP on most screens): one preload per <picture> source, so each screen fetches only its own size (site-perf-1115) -->
 <link rel="preload" as="image" fetchpriority="high" media="(max-width: 900px), (max-aspect-ratio: 5/4)" imagesrcset="assets/img/key/hero-sky-p-800.webp?v=20 800w, assets/img/key/hero-sky-p-1396.webp?v=20 1396w" imagesizes="100vw">
 <link rel="preload" as="image" fetchpriority="high" media="(min-width: 900.02px) and (min-aspect-ratio: 5001/4000)" imagesrcset="assets/img/key/hero-sky-960.webp?v=21 960w, assets/img/key/hero-sky-1600.webp?v=21 1600w, assets/img/key/hero-sky-2560.webp?v=21 2560w" imagesizes="115vw">
-<link rel="preload" as="image" fetchpriority="high" crossorigin="anonymous" href="assets/img/wordmark-boki-1280.webp" imagesrcset="assets/img/wordmark-boki-640.webp 640w, assets/img/wordmark-boki-800.webp 800w, assets/img/wordmark-boki-1040.webp 1040w, assets/img/wordmark-boki-1280.webp 1280w, assets/img/wordmark-boki-1440.webp 1440w, assets/img/wordmark-boki-2000.webp 2000w" imagesizes="(max-width: 477px) 66vw, (max-width: 720px) 420px, (max-width: 900px) 46vw, (max-width: 1940px) 50vw, 960px">
 
-<link rel="stylesheet" href="assets/style.min.css?v=24c6d96de1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;700;900&family=Grenze+Gotisch:wght@800&family=Barlow+Condensed:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@1,500;1,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/glass/site.css?v=11">
 <script>
   // A refresh always starts at the top: no restored scroll, and a #section left in the address bar is dropped.
   // Links that arrive with a #section (from the press kit, say) still jump to it.
@@ -111,85 +112,83 @@
 <link rel="manifest" href="/site.webmanifest">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Project Boki","url":"https://projectboki.com/","description":"A creature-raising game where you catch new creatures in deadly extractions. It plays like a top-down hero shooter, with WASD controls and real physics.","image": ["https://projectboki.com/assets/img/og-1x1.jpg","https://projectboki.com/assets/img/og-4x3.jpg","https://projectboki.com/assets/img/og-16x9.jpg"],"genre":["Creature collector","Extraction","MOBA"],"gamePlatform":"PC","playMode":"MultiPlayer","author":{"@type":"Organization","name":"Project Boki","url":"https://projectboki.com/"}}</script>
 </head>
-<body>
+<body class="home">
 <a class="skip" href="#how">Skip to content</a>
-
-<header class="nav" id="nav">
-  <a class="brand" href="#top" aria-label="Project Boki home"><img src="assets/img/brand-96.webp?v=2" width="36" height="36" alt=""><span>Project Boki</span></a>
-  <nav class="links" aria-label="Main">
-    <a href="#hunters">Hunters</a>
-    <a href="#faq">FAQ</a>
-  </nav>
-  <div class="nav-cta">
-    <a class="icon-btn js-discord" href="#" target="_blank" rel="noopener" aria-label="Discord" hidden><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><use href="#i-discord"/></svg></a>
-    <a class="btn btn-solid btn-sm" href="#join" id="nav-join" aria-controls="nav-su" aria-expanded="false">Join the beta</a>
-    <form class="signup nav-su" id="nav-su" hidden>
-      <label class="sr" for="nav-email">Email for beta invites</label>
-      <p class="nav-su-t">Get a beta invite and a <b class="rare">rare egg</b>.</p>
-      <div class="su-row">
-        <input id="nav-email" name="email" type="email" required autocomplete="email" placeholder="you@email.com">
-        <button class="btn btn-solid btn-sm" type="submit">Join the beta</button>
-      </div>
-      <div class="su-done" role="status" hidden></div>
-    </form>
-  </div>
-</header>
-
-<main id="top">
-
-<div class="hero-wrap">
-<section class="hero" id="hero" aria-label="Project Boki">
-  <div class="hero-media" id="hero-media" aria-hidden="true">
-    <picture class="hero-pic"><source media="(max-width: 900px), (max-aspect-ratio: 5/4)" srcset="assets/img/key/hero-sky-p-800.webp?v=20 800w, assets/img/key/hero-sky-p-1396.webp?v=20 1396w" sizes="100vw">
-    <img class="hero-art" src="assets/img/key/hero-sky-1600.webp?v=21" srcset="assets/img/key/hero-sky-960.webp?v=21 960w, assets/img/key/hero-sky-1600.webp?v=21 1600w, assets/img/key/hero-sky-2560.webp?v=21 2560w" sizes="(max-width: 900px) 130vw, 115vw" width="2560" height="1440" alt="" fetchpriority="high" decoding="async"></picture>
-  </div>
-  <i class="hero-dim" id="hero-dim" aria-hidden="true"></i>
-  <div class="hero-in" id="hero-in">
-    <h1 class="lockup" aria-label="Project Boki"><span class="pj" aria-hidden="true"><span class="pj-ghost"><i>P</i><i>R</i><i>O</i><i>J</i><i>E</i><i>C</i><i>T</i></span><span class="pj-pc pj-l" style="clip-path:polygon(-5% -10%,-5% 110%,45% 110%,48% 80%,44% 62%,49% 40%,45% 22%,48% -10%)"><span class="pj-pl"><svg class="pj-edge" viewBox="0 0 100 100" preserveAspectRatio="none"><polygon class="soft" points="47.06,0 45,22 49,40 44,62 48,80 46,100 42.8,100 44.8,80 40.8,62 45.8,40 41.8,22 43.86,0"/><polygon class="core" points="47.06,0 45,22 49,40 44,62 48,80 46,100 45.1,100 47.1,80 43.1,62 48.1,40 44.1,22 46.16,0"/></svg></span><i>P</i><i>R</i><i>O</i><i>J</i><i>E</i><i>C</i><i>T</i></span><span class="pj-pc pj-r" style="clip-path:polygon(48% -10%,45% 22%,49% 40%,44% 62%,48% 80%,45% 110%,105% 110%,105% -10%)"><span class="pj-pl"><svg class="pj-edge" viewBox="0 0 100 100" preserveAspectRatio="none"><polygon class="soft" points="47.06,0 45,22 49,40 44,62 48,80 46,100 49.2,100 51.2,80 47.2,62 52.2,40 48.2,22 50.26,0"/><polygon class="core" points="47.06,0 45,22 49,40 44,62 48,80 46,100 46.9,100 48.9,80 44.9,62 49.9,40 45.9,22 47.96,0"/></svg></span><i>P</i><i>R</i><i>O</i><i>J</i><i>E</i><i>C</i><i>T</i></span><span class="pj-chip" style="left:45%;top:92%"></span><span class="pj-chip" style="left:52%;top:108%;--r:35deg"></span><span class="pj-chip" style="left:47%;top:128%;--r:-20deg"></span></span><img class="wordmark" crossorigin="anonymous" src="assets/img/wordmark-boki-1280.webp" srcset="assets/img/wordmark-boki-640.webp 640w, assets/img/wordmark-boki-800.webp 800w, assets/img/wordmark-boki-1040.webp 1040w, assets/img/wordmark-boki-1280.webp 1280w, assets/img/wordmark-boki-1440.webp 1440w, assets/img/wordmark-boki-2000.webp 2000w" sizes="(max-width: 477px) 66vw, (max-width: 720px) 420px, (max-width: 900px) 46vw, (max-width: 1940px) 50vw, 960px" width="2000" height="827" alt="" fetchpriority="high"></h1>
-    <div class="cta hero-cta">
-      <form class="signup hero-su" id="hero-su" hidden>
-        <label class="sr" for="hero-email">Email for beta invites</label>
-        <div class="su-row">
-          <input id="hero-email" name="email" type="email" required autocomplete="email" placeholder="you@email.com">
-          <button class="btn btn-solid btn-sm" type="submit">Join the beta</button>
-        </div>
-        <div class="su-done" role="status" hidden></div>
-      </form>
-      <a class="btn btn-solid su-fallback" href="#join">Join the beta</a>
-    </div>
-    <p class="su-perk su-prize"><span class="perk"><img class="rare-egg" src="assets/img/egg-gold-128.webp" srcset="assets/img/egg-gold-128.webp 1x, assets/img/egg-gold-256.webp 2x" width="64" height="64" alt="" decoding="async"><span class="perk-t"><span class="perk-a">Early sign-ups get a</span><b class="rare">rare Boki egg.</b></span></span></p>
-  </div>
-</section>
+<header class="nav" id="nav"><div class="wrap nav-in">
+<a class="brand" href="#top" aria-label="Project Boki home"><img src="/assets/img/brand-96.webp?v=2" width="44" height="44" alt=""><span class="brand-t"><small>Project</small> <b>Boki</b></span></a>
+<nav class="links nav-links" aria-label="Main">
+<a href="#hunters">Hunters</a>
+<a href="#faq">FAQ</a>
+</nav>
+<div class="nav-cta">
+<a class="icon-btn js-discord" href="#" target="_blank" rel="noopener" aria-label="Discord" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-discord"/></svg></a>
+<a class="btn btn-solid btn-sm" id="nav-join" href="#join" aria-controls="nav-su" aria-expanded="false">Join the beta</a>
+<form class="signup nav-su" id="nav-su" hidden>
+<label class="sr" for="nav-email">Email for beta invites</label>
+<p class="nav-su-t">Get a beta invite and a <b class="rare">rare egg</b>.</p>
+<div class="su-row"><span class="bd" aria-hidden="true"></span><input id="nav-email" name="email" type="email" required autocomplete="email" placeholder="you@email.com"><button class="btn btn-ink" type="submit">Join the beta</button></div>
+<div class="su-done" role="status" hidden></div>
+</form>
 </div>
+</div></header>
+<main id="top">
+<section class="hero ground" id="hero" aria-label="Project Boki">
+<div class="hero-media wedge" aria-hidden="true"><picture class="hero-pic"><source media="(max-width: 900px), (max-aspect-ratio: 5/4)" srcset="/assets/img/key/hero-sky-p-800.webp?v=20 800w, /assets/img/key/hero-sky-p-1396.webp?v=20 1396w" sizes="100vw">
+    <img class="hero-img" src="/assets/img/key/hero-sky-1600.webp?v=21" srcset="/assets/img/key/hero-sky-960.webp?v=21 960w, /assets/img/key/hero-sky-1600.webp?v=21 1600w, /assets/img/key/hero-sky-2560.webp?v=21 2560w" sizes="(max-width: 900px) 130vw, 115vw" width="2560" height="1440" alt="" fetchpriority="high" decoding="async"></picture></div>
+<div class="wrap hero-body"><div class="hero-col">
+<h1 class="lockup" aria-label="Project Boki"><small>Project</small><b>Boki</b></h1>
+<p class="hero-tag">a creature collector <i>×</i> extraction game for PC</p>
+<div class="hero-card">
+<form class="signup hero-su" id="hero-su" hidden>
+<label class="sr" for="hero-email">Email for beta invites</label>
+<div class="su-row"><span class="bd" aria-hidden="true"></span><input id="hero-email" name="email" type="email" required autocomplete="email" placeholder="you@email.com"><button class="btn btn-ink" type="submit"><i class="cap">Enter</i><span>Join the beta</span></button></div>
+<div class="su-done" role="status" hidden></div>
+</form>
+<a class="btn su-fallback" href="#join">Join the beta</a>
+<p class="su-perk su-prize"><span class="perk"><img class="rare-egg" src="/assets/img/egg-gold-128.webp" srcset="/assets/img/egg-gold-128.webp 1x, /assets/img/egg-gold-256.webp 2x" width="64" height="64" alt="" decoding="async"><span class="perk-t"><span class="perk-a">Early sign-ups get a</span><b class="rare">rare Boki egg.</b></span></span></p>
+</div>
+<p class="keys" aria-hidden="true"><span><i class="cap">W</i><i class="cap">A</i><i class="cap">S</i><i class="cap">D</i> Move</span><span><i class="cap">LMB</i> Shoot</span><span><i class="cap">Shift</i> Dash</span></p>
+</div></div>
+</section>
+<div class="band-tick" aria-hidden="true"><span class="bd"></span><p><span>Drop in.</span><u></u><span>Claim the heart.</span><u></u><span>Get out.</span></p></div>
 
-<section id="hunters" class="hunters">
-  <div class="wrap">
-    <header class="head" data-r="stagger">
-      <h2>Choose your Hunter.</h2>
-      <div class="sub">A <span class="nb">top-down</span> hero shooter with WASD controls.</div>
-    </header>
-    <div class="h-track" id="h-track"><div class="h-pin">
-    <div class="stage" data-r>
-      <button class="bk-arrow prev h-arrow" type="button" id="h-prev" aria-label="Previous Hunter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-      <button class="bk-arrow next h-arrow" type="button" id="h-next" aria-label="Next Hunter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-      <div class="bk-count h-count"><b id="h-n">01</b> / <span>13</span></div>
-      <div class="shot"><img data-zoom id="h-art" src="assets/img/hunters/h/vex-960.68fbaa02a8.webp" sizes="(max-width: 720px) 260vw, (max-width: 1000px) and (orientation: portrait) 150vw, (max-width: 1280px) 100vw, 1240px" alt="Vex, the Hired Gun" loading="lazy" decoding="async"><button class="h-expand" type="button" id="h-expand" aria-label="View full art"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-6.5 6.5M4 20l6.5-6.5"/></svg></button></div>
-      <div class="info" aria-live="polite">
-        <div class="role" id="h-role" data-role="Gunslinger">Gunslinger</div>
-        <h3 id="h-name">Vex</h3>
-        <div class="title" id="h-title">The Hired Gun</div>
-        <button class="h-more" type="button" id="h-more"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 17V5a2 2 0 0 0-2-2H4"/><path d="M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v1a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2a1 1 0 0 0 1 1h3"/><path d="M15 8h-5M15 12h-5"/></svg><span>Abilities</span></button>
-      </div>
-    </div>
-    <div class="pick-label" data-r><span class="swipe">Swipe for all 13 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
-    <div class="pick" data-r id="h-pick" role="group" aria-label="Choose your Hunter"></div>
-    </div></div>
-  </div>
+<section id="hunters" class="sec roster ground ground-b">
+<div class="wrap">
+<header class="mark " data-r><p class="pre">01 · Roster</p><h2 class="arc">Choose your Hunter.</h2><p class="ss">A top-down hero shooter with WASD controls.</p></header>
+<div class="stage" id="stage" style="--hc:#ff9a5c" data-r>
+<div class="stage-info" aria-live="polite">
+<p class="pre">Hunter <span id="st-no">01</span> / 13</p>
+<h3 class="slab" id="st-slab"><span class="bd" aria-hidden="true"></span><span id="st-name">Vex</span></h3>
+<p class="h-title" id="st-title"><em>Gunslinger</em>, the Hired Gun</p>
+<p class="h-style" id="st-style">Daze an enemy with Coin Blast, then shoot them while it lasts.</p>
+<a class="btn" id="st-link" href="hunters/vex/"><i class="cap">Enter</i><span>Abilities</span></a>
+<div class="arrows"><button class="arrow" type="button" id="h-prev" aria-label="Previous Hunter"><i class="cap">←</i></button><button class="arrow" type="button" id="h-next" aria-label="Next Hunter"><i class="cap">→</i></button></div>
+</div>
+<div class="stage-art wedge"><img id="st-img" data-zoom data-full="/assets/img/hunters/h/vex-2400.57cd0d6c16.webp" src="/assets/img/hunters/h/vex-1600.06c1f0a9ac.webp" srcset="/assets/img/hunters/h/vex-960.68fbaa02a8.webp 960w, /assets/img/hunters/h/vex-1600.06c1f0a9ac.webp 1600w, /assets/img/hunters/h/vex-2400.57cd0d6c16.webp 2400w" sizes="(min-width:900px) 64vw, 100vw" width="1600" height="893" alt="Vex, The Hired Gun" style="object-position:36% 30%" loading="lazy" decoding="async"><button class="expand" type="button" aria-label="View full art"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"/></svg><span>View full art</span></button></div>
+</div>
+<p class="swipe">Swipe for all 13</p>
+<ul class="rail" id="h-pick">
+<li><a class="tile on" href="hunters/vex/" style="--hc:#ff9a5c" aria-label="Vex, The Hired Gun"><span class="dia"><img src="/assets/img/hunters/h/vex-face-192.0c97950644.webp" width="192" height="192" alt="" loading="lazy" decoding="async"></span><span class="nm">Vex</span></a></li>
+<li><a class="tile" href="hunters/tarek/" style="--hc:#d9a35b" aria-label="Tenzo, The Stone Seer"><span class="dia"><img src="/assets/img/hunters/h/tarek-face-192.7dabb2e435.webp" width="192" height="192" alt="" loading="lazy" decoding="async"></span><span class="nm">Tenzo</span></a></li>
+<li><a class="tile" href="hunters/ryzz/" style="--hc:#5fe3c8" aria-label="Sparkle, The Storm Chaser"><span class="dia"><img src="/assets/img/hunters/h/ryzz-face-192.be0cdac4e0.webp" width="192" height="192" alt="" loading="lazy" decoding="async"></span><span class="nm">Sparkle</span></a></li>
+<li><a class="tile" href="hunters/kael/" style="--hc:#ff8a6a" aria-label="Kael, The Unbroken"><span class="dia"><img src="/assets/img/hunters/h/kael-face-192.2a85265b9e.webp" width="192" height="192" alt="" loading="lazy" decoding="async"></span><span class="nm">Kael</span></a></li>
+<li><a class="tile" href="hunters/lisette/" style="--hc:#e8483e" aria-label="Lace, The Red Stitch"><span class="dia"><img src="/assets/img/hunters/h/lisette-face-192.045095342d.webp" width="192" height="192" alt="" loading="lazy" decoding="async"></span><span class="nm">Lace</span></a></li>
+<li><a class="tile" href="hunters/breaker/" style="--hc:#8fd0ff" aria-label="Albert, The Barnacle Knight"><span class="dia"><img src="/assets/img/hunters/h/breaker-face-192.a9f116cc4a.webp" width="192" height="192" alt="" loading="lazy" decoding="async"></span><span class="nm">Albert</span></a></li>
+<li><a class="tile" href="hunters/pip/" style="--hc:#ffc46a" aria-label="Meeko, The Dawnfox"><span class="dia"><img src="/assets/img/hunters/h/pip-face-192.9c028a721d.webp" width="192" height="192" alt="" loading="lazy" decoding="async"></span><span class="nm">Meeko</span></a></li>
+<li><a class="tile" href="hunters/claire/" style="--hc:#5fd6c4" aria-label="Neve, The Snowglide"><span class="dia"><img src="/assets/img/hunters/h/claire-face-192.3a15f5a95e.webp" width="192" height="192" alt="" loading="lazy" decoding="async"></span><span class="nm">Neve</span></a></li>
+<li><a class="tile" href="hunters/grimble/" style="--hc:#e0b040" aria-label="Grimble, The Scrap King"><span class="dia"><img src="/assets/img/hunters/h/grimble-face-192.bfe6459888.webp" width="192" height="192" alt="" loading="lazy" decoding="async"></span><span class="nm">Grimble</span></a></li>
+<li><a class="tile" href="hunters/cinder/" style="--hc:#ff9a3a" aria-label="Cinder, The Ashen Kiss"><span class="dia"><img src="/assets/img/hunters/h/cinder-face-192.3035b64c5f.webp" width="192" height="192" alt="" loading="lazy" decoding="async"></span><span class="nm">Cinder</span></a></li>
+<li><a class="tile" href="hunters/motley/" style="--hc:#7fe0d0" aria-label="Motley, The Void Jester"><span class="dia"><img src="/assets/img/hunters/h/motley-face-192.a31601d3df.webp" width="192" height="192" alt="" loading="lazy" decoding="async"></span><span class="nm">Motley</span></a></li>
+<li><a class="tile" href="hunters/gill/" style="--hc:#3f8fe0" aria-label="Gill, The Novice Mage"><span class="dia"><img src="/assets/img/hunters/h/gill-face-192.062fef3d91.webp" width="192" height="192" alt="" loading="lazy" decoding="async"></span><span class="nm">Gill</span></a></li>
+<li><a class="tile" href="hunters/sable/" style="--hc:#c9a0ff" aria-label="Sable, The Silver Thief"><span class="dia"><img src="/assets/img/hunters/h/sable-face-192.6a0fa3ba15.webp" width="192" height="192" alt="" loading="lazy" decoding="async"></span><span class="nm">Sable</span></a></li>
+</ul>
+<p class="all-h" data-r><a class="btn btn-ghost" href="hunters/">All Hunters</a></p>
+</div>
 </section>
 
 <section class="trailer" id="trailer" aria-label="Gameplay">
-  <div class="tr-media" aria-hidden="true">
-    <img src="assets/img/game/drop-poster-1920.webp?v=2" srcset="assets/img/game/drop-poster-960.webp?v=2 960w, assets/img/game/drop-poster-1280.webp?v=2 1280w, assets/img/game/drop-poster-1920.webp?v=2 1920w" sizes="100vw" alt="" loading="lazy" decoding="async">
+<div class="tr-media" aria-hidden="true">
+    <img src="/assets/img/game/drop-poster-1920.webp?v=2" srcset="/assets/img/game/drop-poster-960.webp?v=2 960w, /assets/img/game/drop-poster-1280.webp?v=2 1280w, /assets/img/game/drop-poster-1920.webp?v=2 1920w" sizes="100vw" alt="" loading="lazy" decoding="async">
     <!-- The airship flyover clip (site.js loads it as you get near; the image is its first frame, so nothing jumps when it starts). No text sits on it: the
          line that used to ("A creature-raising extraction game.") is now under the next heading, so only one headline is
          on screen at a time. When the trailer is ready, a "Watch the trailer" button can go here. -->
@@ -197,62 +196,63 @@
   </div>
 </section>
 
-<section id="how" class="how" aria-label="How it works">
-  <div class="wrap"><header class="head" data-r="stagger"><h2>Every match is a heist.</h2><div class="sub wide">Drop in. Claim the heart. Get out.</div></header></div>
+<section id="how" class="sec heist" aria-label="How it works">
+<div class="sheet">
+<div class="wrap">
+<header class="mark ink" data-r><p class="pre">02 · The run</p><h2 class="arc">Every match is a heist.</h2></header>
+<ol class="steps" data-r>
+<li class="step"><i class="cap">1</i><span>Drop in.</span></li>
+<li class="step"><i class="cap">2</i><span>Claim the heart.</span></li>
+<li class="step"><i class="cap">3</i><span>Get out.</span></li>
+</ol>
+</div>
+</div>
 </section>
 
-<section id="boki" class="boki">
-  <div class="wrap">
-    <div class="bk-dark bk-first" id="bk-dark">
-      <div class="bk-sils" role="group" aria-label="Boki"></div>
-      <h3 class="bk-dark-n">Over 250 Boki to find.</h3>
-      <a class="bk-more" href="/bokidex/">Check out the Bokidex<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-    </div>
-    <!-- The two halves of the game under one heading: raise them, then fight beside them -->
-    <header class="head" data-r="stagger">
-      <h2 class="hb">Raise your Boki and fight as one.</h2>
-    </header>
-    <div class="pillars">
+<section id="boki" class="sec boki ground">
+<div class="wrap">
+<header class="mark " data-r><p class="pre">03 · Bokidex</p><h2 class="arc">Over 250 Boki to find.</h2></header>
+<div class="wall" id="wall" role="group" aria-label="Boki" data-r></div>
+<p class="wall-foot" data-r><a class="btn" href="/bokidex/">Check out the Bokidex</a></p>
+<header class="mark boki-2" data-r><p class="pre">04 · Bond</p><h2 class="arc">Raise your Boki and fight as one.</h2></header>
+<div class="pillars">
       <figure class="pillar" data-r>
-        <img src="assets/img/key/tent-1600.webp?v=9" srcset="assets/img/key/tent-640.webp?v=9 640w, assets/img/key/tent-960.webp?v=9 960w, assets/img/key/tent-1600.webp?v=9 1600w, assets/img/key/tent-2400.webp?v=9 2400w" sizes="(max-width: 900px) calc(100vw - 40px), 600px" width="2576" height="1438" alt="In a tent out of the rain, Tenzo bandages a young Boki's paw while two more keep him company" loading="lazy" decoding="async">
+        <img src="/assets/img/key/tent-1600.webp?v=9" srcset="/assets/img/key/tent-640.webp?v=9 640w, /assets/img/key/tent-960.webp?v=9 960w, /assets/img/key/tent-1600.webp?v=9 1600w, /assets/img/key/tent-2400.webp?v=9 2400w" sizes="(max-width: 900px) calc(100vw - 40px), 600px" width="2576" height="1438" alt="In a tent out of the rain, Tenzo bandages a young Boki's paw while two more keep him company" loading="lazy" decoding="async">
         <figcaption>Each Boki is 100% unique, with its own traits, mutations and personality.</figcaption>
       </figure>
       <figure class="pillar" data-r>
-        <img src="assets/img/key/fight-1600.webp?v=9" srcset="assets/img/key/fight-640.webp?v=9 640w, assets/img/key/fight-960.webp?v=9 960w, assets/img/key/fight-1600.webp?v=9 1600w, assets/img/key/fight-2400.webp?v=9 2400w" sizes="(max-width: 900px) calc(100vw - 40px), 600px" width="2576" height="1449" alt="Kael and his Boki, Voltalon, strike an enemy together in a burst of lightning" loading="lazy" decoding="async">
+        <img src="/assets/img/key/fight-1600.webp?v=9" srcset="/assets/img/key/fight-640.webp?v=9 640w, /assets/img/key/fight-960.webp?v=9 960w, /assets/img/key/fight-1600.webp?v=9 1600w, /assets/img/key/fight-2400.webp?v=9 2400w" sizes="(max-width: 900px) calc(100vw - 40px), 600px" width="2576" height="1449" alt="Kael and his Boki, Voltalon, strike an enemy together in a burst of lightning" loading="lazy" decoding="async">
         <figcaption>Your Boki fights beside you in every match.</figcaption>
       </figure>
     </div>
-  </div>
+</div>
 </section>
 
-<section class="join" id="join">
-  <div class="join-bg" aria-hidden="true"><img src="assets/img/key/aurora-1600.webp?v=9" srcset="assets/img/key/aurora-960.webp?v=9 960w, assets/img/key/aurora-1600.webp?v=9 1600w, assets/img/key/aurora-2400.webp?v=9 2400w" sizes="100vw" width="2576" height="1438" alt="" loading="lazy" decoding="async"></div>
-  <div class="wrap" data-r="stagger">
-    <h2>Join the closed beta.</h2>
-    <p class="su-perk su-prize"><span class="perk"><img class="rare-egg" src="assets/img/egg-gold-128.webp" srcset="assets/img/egg-gold-128.webp 1x, assets/img/egg-gold-256.webp 2x" width="64" height="64" alt="" decoding="async"><span class="perk-t"><span class="perk-a">Early sign-ups get a</span><b class="rare">rare Boki egg.</b></span></span></p>
-    <div class="cta join-cta">
-      <form class="signup join-su" id="signup" hidden>
-        <label class="sr" for="su-email">Email for beta invites</label>
-        <div class="su-row">
-          <input id="su-email" name="email" type="email" required autocomplete="email" placeholder="you@email.com">
-          <button class="btn btn-solid btn-sm" type="submit">Join the beta</button>
-        </div>
-        <div class="su-done" role="status" hidden></div>
-      </form>
-      <a class="btn btn-glass js-discord" href="#" target="_blank" rel="noopener" hidden><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><use href="#i-discord"/></svg>Join our Discord</a>
-    </div>
-  </div>
+<section id="join" class="sec join ground">
+<div class="join-bg" aria-hidden="true"><img src="/assets/img/key/aurora-1600.webp?v=9" srcset="/assets/img/key/aurora-960.webp?v=9 960w, /assets/img/key/aurora-1600.webp?v=9 1600w, /assets/img/key/aurora-2400.webp?v=9 2400w" sizes="100vw" width="2576" height="1438" alt="" loading="lazy" decoding="async"></div>
+<div class="wrap join-in">
+<div><header class="mark " data-r><p class="pre">05 · Closed beta</p><h2 class="arc">Join the closed beta.</h2></header>
+<p class="join-alt" data-r><a class="btn btn-ghost js-discord" href="#" target="_blank" rel="noopener" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-discord"/></svg><span>Join our Discord</span></a></p></div>
+<div class="join-card" data-r>
+<p class="su-perk su-prize"><span class="perk"><img class="rare-egg" src="/assets/img/egg-gold-128.webp" srcset="/assets/img/egg-gold-128.webp 1x, /assets/img/egg-gold-256.webp 2x" width="64" height="64" alt="" decoding="async"><span class="perk-t"><span class="perk-a">Early sign-ups get a</span><b class="rare">rare Boki egg.</b></span></span></p>
+<form class="signup join-su" id="signup" hidden>
+<label class="sr" for="su-email">Email for beta invites</label>
+<div class="su-row"><span class="bd" aria-hidden="true"></span><input id="su-email" name="email" type="email" required autocomplete="email" placeholder="you@email.com"><button class="btn btn-ink" type="submit"><i class="cap">Enter</i><span>Join the beta</span></button></div>
+<div class="su-done" role="status" hidden></div>
+</form>
+</div>
+</div>
 </section>
 
-<section id="faq" class="faq">
-  <div class="faq-glow" aria-hidden="true"></div>
-  <div class="wrap faq-in">
-    <div class="faq-side" data-r="stagger">
-      <header class="head"><h2>FAQ</h2></header>
-      <div class="faq-art" aria-hidden="true"><div class="bub-wrap" id="bub"><img class="bub-base" src="assets/img/faq/bubblisk-nogum-960.webp" alt="" width="960" height="960" loading="lazy"><button class="bub" type="button" tabindex="-1"><img src="assets/img/faq/bubblisk-gum-960.webp" alt="" width="960" height="960" loading="lazy"></button><span class="bub-burst"></span></div></div>
-      <a class="faq-ask js-discord" href="#" target="_blank" rel="noopener" hidden><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><use href="#i-discord"/></svg>Ask us on Discord</a>
-    </div>
-    <div class="qa" data-r="stagger">
+<section id="faq" class="sec faq ground ground-b">
+<div class="wrap">
+<header class="mark " data-r><p class="pre">06 · Questions</p><h2 class="arc">FAQ</h2></header>
+<div class="faq-in">
+<div class="faq-side" data-r>
+<div class="faq-art" aria-hidden="true"><div class="bub-wrap" id="bub"><img class="bub-base" src="/assets/img/faq/bubblisk-nogum-960.webp" alt="" width="960" height="960" loading="lazy"><button class="bub" type="button" tabindex="-1"><img src="/assets/img/faq/bubblisk-gum-960.webp" alt="" width="960" height="960" loading="lazy"></button><span class="bub-burst"></span></div></div>
+<a class="btn btn-ghost js-discord" href="#" target="_blank" rel="noopener" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-discord"/></svg><span>Ask us on Discord</span></a>
+</div>
+<div class="qa" data-r="stagger">
       <details><summary><span class="qn" aria-hidden="true">01</span><span class="qt">What is Project Boki?</span></summary><div class="a"><p>A creature-raising game built around a top-down hero shooter. Matches run on real physics, and you catch wild creatures in high-stakes extraction runs.</p></div></details>
       <details><summary><span class="qn" aria-hidden="true">02</span><span class="qt">What are Boki?</span></summary><div class="a"><p>Digital creatures that learn, bond with you and fight at your side. Keep them fed and safe: take one into a hard match and you could lose it for good. Easier matches only injure them and cost a little trust.</p></div></details>
       <details><summary><span class="qn" aria-hidden="true">03</span><span class="qt">Is it pay to win?</span></summary><div class="a"><p>No. You can never buy Boki or power. No loot boxes, paid eggs, energy systems or timers.</p></div></details>
@@ -260,40 +260,39 @@
       <details><summary><span class="qn" aria-hidden="true">05</span><span class="qt">What will it cost?</span></summary><div class="a"><p>The beta is free. Launch pricing isn't decided yet: we may charge for the game, or we may not. Either way, you'll never be able to buy Boki or power.</p></div></details>
       <details><summary><span class="qn" aria-hidden="true">06</span><span class="qt">How do I join?</span></summary><div class="a"><p>Sign up above or hop into our Discord. Early sign-ups get a rare egg, and a second one when 3 friends join with your link. Questions? Reach us at <a href="mailto:hello@projectboki.com">hello@projectboki.com</a>.</p></div></details>
     </div>
-  </div>
-  <p class="faq-join"><a class="btn btn-solid" href="#join">Join the beta</a></p>
-</section>
-
-</main>
-
-<footer class="foot">
-  <div class="foot-in">
-    <a class="foot-wm" href="#top" aria-label="Project Boki, back to top"><img src="assets/img/lockup-640.webp" width="640" height="324" alt="Project Boki" loading="lazy"></a>
-    <nav aria-label="Footer">
-    <a class="js-discord" href="#" target="_blank" rel="noopener" hidden>Discord</a>
-    <a href="https://github.com/OrriBogdan2/project-boki" target="_blank" rel="noopener">GitHub</a>
-    <a href="presskit.html">Press kit</a>
-    <a href="devlog.html">Devlog</a>
-    <a href="mailto:hello@projectboki.com">Contact</a>
-    <a href="privacy.html">Privacy</a>
-    <a class="js-cookies" href="#" hidden>Cookies</a>
-  </nav>
-  </div>
-  <p class="foot-c">© 2026 Project Boki</p>
-</footer>
-
-<div class="consent" id="consent" role="dialog" aria-live="polite" aria-label="Cookie choice" hidden>
-  <p>We use cookies to see how people find Boki. Nothing is sold.<a href="privacy.html">Privacy</a></p>
-  <div class="consent-b"><button class="btn btn-glass btn-sm" type="button" data-no>Decline</button><button class="btn btn-solid btn-sm" type="button" data-yes>Accept</button></div>
 </div>
-
+<p class="faq-join"><a class="btn" href="#join">Join the beta</a></p>
+</div>
+</section>
+</main>
+<footer class="foot"><div class="wrap">
+<div class="foot-in">
+<a class="foot-wm" href="#top" aria-label="Project Boki, back to top"><img src="/assets/img/lockup-640.webp" width="640" height="324" alt="Project Boki" loading="lazy"></a>
+<nav aria-label="Footer">
+<a href="/hunters/">Hunters</a>
+<a href="/bokidex/">Bokidex</a>
+<a class="js-discord" href="#" target="_blank" rel="noopener" hidden>Discord</a>
+<a href="https://github.com/OrriBogdan2/project-boki" target="_blank" rel="noopener">GitHub</a>
+<a href="/presskit.html">Press kit</a>
+<a href="/devlog.html">Devlog</a>
+<a href="mailto:hello@projectboki.com">Contact</a>
+<a href="/privacy.html">Privacy</a>
+<a class="js-cookies" href="#" hidden>Cookies</a>
+</nav>
+</div>
+<p class="foot-c">© 2026 Project Boki</p>
+</div></footer>
+<div class="consent" id="consent" role="dialog" aria-live="polite" aria-label="Cookie choice" hidden>
+<p>We use cookies to see how people find Boki. Nothing is sold. <a href="/privacy.html">Privacy</a></p>
+<div class="consent-b"><button class="btn btn-ghost btn-sm" type="button" data-no>Decline</button><button class="btn btn-solid btn-sm" type="button" data-yes>Accept</button></div>
+</div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-discord" viewBox="0 0 24 24"><path d="M20.3 4.4A19.8 19.8 0 0 0 15.4 3l-.6 1.3a18.4 18.4 0 0 0-5.6 0L8.6 3a19.7 19.7 0 0 0-4.9 1.5C.6 9.1-.3 13.6.1 18.1a20 20 0 0 0 6 3l1.3-2.1c-.7-.3-1.4-.6-2-1l.5-.4a14.2 14.2 0 0 0 12.2 0l.5.4-2 1 1.3 2.1a20 20 0 0 0 6-3c.5-5.2-.8-9.7-3.6-13.7ZM8 15.4c-1.2 0-2.2-1.1-2.2-2.4S6.8 10.6 8 10.6s2.2 1.1 2.2 2.4-1 2.4-2.2 2.4Zm8 0c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4Z"/></symbol>
   <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.4-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5Z"/></symbol>
 </svg>
-
-<script src="assets/site.min.js?v=4b39ef14ff"></script>
-<script src="assets/signup.min.js?v=17284c2755"></script>
+<script>window.BOKI_HUNTERS=[{"id":"vex","name":"Vex","title":"The Hired Gun","role":"Gunslinger","fx":36,"color":"#ff9a5c","style":"Daze an enemy with Coin Blast, then shoot them while it lasts.","alt":"Vex, The Hired Gun","set":"/assets/img/hunters/h/vex-960.68fbaa02a8.webp 960w, /assets/img/hunters/h/vex-1600.06c1f0a9ac.webp 1600w, /assets/img/hunters/h/vex-2400.57cd0d6c16.webp 2400w","src":"/assets/img/hunters/h/vex-1600.06c1f0a9ac.webp","full":"/assets/img/hunters/h/vex-2400.57cd0d6c16.webp"},{"id":"tarek","name":"Tenzo","title":"The Stone Seer","role":"Brawler","fx":50,"color":"#d9a35b","style":"Raise rocks for cover, then punch them at enemies.","alt":"Tenzo, The Stone Seer","set":"/assets/img/hunters/h/tarek-960.fa946c91a9.webp 960w, /assets/img/hunters/h/tarek-1600.7ec5053f03.webp 1600w, /assets/img/hunters/h/tarek-2400.1c2d3b1f57.webp 2400w","src":"/assets/img/hunters/h/tarek-1600.7ec5053f03.webp","full":"/assets/img/hunters/h/tarek-2400.1c2d3b1f57.webp"},{"id":"ryzz","name":"Sparkle","title":"The Storm Chaser","role":"Skirmisher","fx":55,"color":"#5fe3c8","style":"Stack 4 Static on one enemy, then Wirerun through them.","alt":"Sparkle, The Storm Chaser","set":"/assets/img/hunters/h/ryzz-960.54a3e25ee3.webp 960w, /assets/img/hunters/h/ryzz-1600.b8693633ea.webp 1600w, /assets/img/hunters/h/ryzz-2400.6ebbfd376f.webp 2400w","src":"/assets/img/hunters/h/ryzz-1600.b8693633ea.webp","full":"/assets/img/hunters/h/ryzz-2400.6ebbfd376f.webp"},{"id":"kael","name":"Kael","title":"The Unbroken","role":"Bruiser","fx":62,"color":"#ff8a6a","style":"Stay close and finish hurt enemies.","alt":"Kael, The Unbroken","set":"/assets/img/hunters/h/kael-960.dcf05c544e.webp 960w, /assets/img/hunters/h/kael-1600.bed79128bd.webp 1600w, /assets/img/hunters/h/kael-2400.deb92adcbd.webp 2400w","src":"/assets/img/hunters/h/kael-1600.bed79128bd.webp","full":"/assets/img/hunters/h/kael-2400.deb92adcbd.webp"},{"id":"lisette","name":"Lace","title":"The Red Stitch","role":"Marksman","fx":55,"color":"#e8483e","style":"Time your draws and pin enemies to walls from range.","alt":"Lace, The Red Stitch","set":"/assets/img/hunters/h/lisette-960.a356a98301.webp 960w, /assets/img/hunters/h/lisette-1600.d3b6e4f0e0.webp 1600w, /assets/img/hunters/h/lisette-2400.57ad8fca42.webp 2400w","src":"/assets/img/hunters/h/lisette-1600.d3b6e4f0e0.webp","full":"/assets/img/hunters/h/lisette-2400.57ad8fca42.webp"},{"id":"breaker","name":"Albert","title":"The Barnacle Knight","role":"Tank","fx":55,"color":"#8fd0ff","style":"Block with your shield and knock enemies into walls.","alt":"Albert, The Barnacle Knight","set":"/assets/img/hunters/h/breaker-960.63e39dca86.webp 960w, /assets/img/hunters/h/breaker-1600.77246eedb5.webp 1600w, /assets/img/hunters/h/breaker-2400.680b7c7ab0.webp 2400w","src":"/assets/img/hunters/h/breaker-1600.77246eedb5.webp","full":"/assets/img/hunters/h/breaker-2400.680b7c7ab0.webp"},{"id":"pip","name":"Meeko","title":"The Dawnfox","role":"Support","fx":58,"color":"#ffc46a","style":"Heal your team and carry downed teammates to safety.","alt":"Meeko, The Dawnfox","set":"/assets/img/hunters/h/pip-960.00a219baf5.webp 960w, /assets/img/hunters/h/pip-1600.e39cccac21.webp 1600w, /assets/img/hunters/h/pip-2400.c04af2b4f7.webp 2400w","src":"/assets/img/hunters/h/pip-1600.e39cccac21.webp","full":"/assets/img/hunters/h/pip-2400.c04af2b4f7.webp"},{"id":"claire","name":"Neve","title":"The Snowglide","role":"Controller","fx":42,"color":"#5fd6c4","style":"Slow enemies with ice and block them off with your wall.","alt":"Neve, The Snowglide","set":"/assets/img/hunters/h/claire-960.4dc80806ff.webp 960w, /assets/img/hunters/h/claire-1600.8c5c1dda80.webp 1600w, /assets/img/hunters/h/claire-2400.9cf6d63b5a.webp 2400w","src":"/assets/img/hunters/h/claire-1600.8c5c1dda80.webp","full":"/assets/img/hunters/h/claire-2400.9cf6d63b5a.webp"},{"id":"grimble","name":"Grimble","title":"The Scrap King","role":"Initiator","fx":55,"color":"#e0b040","style":"Pull an enemy to you and finish them up close.","alt":"Grimble, The Scrap King","set":"/assets/img/hunters/h/grimble-960.eeb5f3f0fb.webp 960w, /assets/img/hunters/h/grimble-1600.278f8789b8.webp 1600w, /assets/img/hunters/h/grimble-2400.d473f3a559.webp 2400w","src":"/assets/img/hunters/h/grimble-1600.278f8789b8.webp","full":"/assets/img/hunters/h/grimble-2400.d473f3a559.webp"},{"id":"cinder","name":"Cinder","title":"The Ashen Kiss","role":"Initiator","fx":50,"color":"#ff9a3a","style":"Get close and keep fire on enemies until they burn.","alt":"Cinder, The Ashen Kiss","set":"/assets/img/hunters/h/cinder-960.d2ba2ad1bf.webp 960w, /assets/img/hunters/h/cinder-1600.67be5ae9a6.webp 1600w, /assets/img/hunters/h/cinder-2400.ccda0bd83d.webp 2400w","src":"/assets/img/hunters/h/cinder-1600.67be5ae9a6.webp","full":"/assets/img/hunters/h/cinder-2400.ccda0bd83d.webp"},{"id":"motley","name":"Motley","title":"The Void Jester","role":"Controller","fx":55,"color":"#7fe0d0","style":"Stun from range, then swap places to set up your bomb.","alt":"Motley, The Void Jester","set":"/assets/img/hunters/h/motley-960.9dc133be60.webp 960w, /assets/img/hunters/h/motley-1600.4f65fc6d6b.webp 1600w, /assets/img/hunters/h/motley-2400.8375565994.webp 2400w","src":"/assets/img/hunters/h/motley-1600.4f65fc6d6b.webp","full":"/assets/img/hunters/h/motley-2400.8375565994.webp"},{"id":"gill","name":"Gill","title":"The Novice Mage","role":"Controller","fx":46,"color":"#3f8fe0","style":"Fence up close and throw vials to stun enemies.","alt":"Gill, The Novice Mage","set":"/assets/img/hunters/h/gill-960.ed10a984e0.webp 960w, /assets/img/hunters/h/gill-1600.a5242b009b.webp 1600w, /assets/img/hunters/h/gill-2400.733cfa3c67.webp 2400w","src":"/assets/img/hunters/h/gill-1600.a5242b009b.webp","full":"/assets/img/hunters/h/gill-2400.733cfa3c67.webp"},{"id":"sable","name":"Sable","title":"The Silver Thief","role":"Duelist","fx":46,"color":"#c9a0ff","style":"Stick to one enemy and stack Marks on them.","alt":"Sable, The Silver Thief","set":"/assets/img/hunters/h/sable-960.43d3d77230.webp 960w, /assets/img/hunters/h/sable-1600.4d6f2ac06e.webp 1600w, /assets/img/hunters/h/sable-2400.436e0238b3.webp 2400w","src":"/assets/img/hunters/h/sable-1600.4d6f2ac06e.webp","full":"/assets/img/hunters/h/sable-2400.436e0238b3.webp"}]</script>
+<script src="/assets/signup.min.js?v=17284c2755"></script>
 <script src="/assets/topbar.js?v=9" defer></script>
+<script src="/js/glass/site.js?v=11" defer></script>
 </body>
 </html>
