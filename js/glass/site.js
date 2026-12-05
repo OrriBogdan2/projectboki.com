@@ -76,11 +76,38 @@
     d.getElementById("h-prev").addEventListener("click", function () { show(cur - 1, true, -1); });
     d.getElementById("h-next").addEventListener("click", function () { show(cur + 1, true, 1); });
     swipe(box, function (n) { show(cur + n, true, n); });
-    // On its own the roster moves on to the next Hunter, left to right: a ~2.5 s stop on each, then the slide (0.7 s).
+    // Owner 12-05 "stop the scroll for a bit on the hunter part", then "make the scroll not move between hunters, but keep
+    // the stop": on desktop and laptop the stage sticks (CSS sticky, centred under the nav) for PIN_HOLD of a screen of
+    // plain native scroll (no wheel hijack, no snapping), then lets go. Scroll never changes the Hunter; it only drives
+    // --pin-p 0 -> 1 (splash push-in + text settle, in site.css). Phones (<760px), reduced motion or a window too short
+    // for the whole stage: no pin. The auto-advance below keeps running while pinned.
+    var pin = d.getElementById("st-pin"), PIN_HOLD = 0.75, pinOn = false, pinTop = 0, pinLen = 1, pinRaf = 0, pinMq = matchMedia("(min-width:760px)");
+    var pinScroll = function () {
+      pinRaf = 0; if (!pinOn) return;
+      var p = (pinTop - pin.getBoundingClientRect().top) / pinLen;
+      stage.style.setProperty("--pin-p", Math.min(1, Math.max(0, p)).toFixed(3));
+    };
+    var pinFit = function () {
+      var nav = parseFloat(getComputedStyle(d.documentElement).getPropertyValue("--nav")) || 72, vh = innerHeight, sh = stage.offsetHeight;
+      pinOn = !calm && pinMq.matches && sh + nav + 16 <= vh;
+      pin.classList.toggle("pin-on", pinOn);
+      if (!pinOn) { stage.style.removeProperty("--pin-p"); return; }
+      pinTop = Math.round(nav + (vh - nav - sh) / 2); pinLen = Math.round(vh * PIN_HOLD);
+      pin.style.setProperty("--pin-top", pinTop + "px"); pin.style.setProperty("--pin-len", pinLen + "px");
+      pinScroll();
+    };
+    if (pin) {
+      pinFit();
+      addEventListener("scroll", function () { if (!pinRaf) pinRaf = requestAnimationFrame(pinScroll); }, { passive: true });
+      addEventListener("resize", pinFit); addEventListener("load", pinFit);
+    }
+    stage._pin = { hold: PIN_HOLD, on: function () { return pinOn; }, top: function () { return pinTop; }, len: function () { return pinLen; } }; // read by the browser checks
+    // On its own the roster moves on to the next Hunter, left to right: a ~3.5 s stop on each (owner 12-05 "add a second
+    // or so": was 2.5 s), then the slide (0.7 s, unchanged). The pin doesn't pause it.
     // It waits while the mouse is over the stage, the arrows or the diamonds, and for 6 s after any touch, click or key
     // there (owner 12-05: "a brief stop on the hunters"). Off screen, in a background tab, with the full-art viewer open,
     // or with reduced motion it doesn't move. Arrows, keys, swipes and wheel still step it by hand.
-    var HOLD = 2500, SLIDE = 700, timer = 0, hover = 0, until = 0, seen = false;
+    var HOLD = 3500, SLIDE = 700, timer = 0, hover = 0, until = 0, seen = false;
     var arm = function () { clearTimeout(timer); timer = setTimeout(tick, HOLD + SLIDE); };
     var tick = function () {
       if (hover || Date.now() < until || !seen || d.hidden || (lb && !lb.hidden)) return arm();
