@@ -76,89 +76,41 @@
     d.getElementById("h-prev").addEventListener("click", function () { show(cur - 1, true, -1); });
     d.getElementById("h-next").addEventListener("click", function () { show(cur + 1, true, 1); });
     swipe(box, function (n) { show(cur + n, true, n); });
-    // Owner 12-05 "the scroll on the website should stop when you get to the bottom of the hunter part for like 1s for the
-    // first scroll down" (replaces the 0.75-screen sticky hold): once per page load, the first time a scroll DOWN brings the
-    // bottom of the Hunter part (the stage, plus the diamond rail and the All Hunters button when they fit as well) to the
-    // bottom of the window, the page stops there for STOP_MS. Down input (wheel, trackpad, keys, touch) is swallowed
-    // meanwhile; up always works at once and ends the stop. A trackpad's coasting tail is dropped during the stop and just
-    // after it, so it lets go cleanly; a fresh swipe or a mouse-wheel notch scrolls again at once. No stop on phones
-    // (<760px), with reduced motion, or when the window is shorter than the stage. The auto-advance keeps running.
-    var STOP_MS = 1000, sMq = matchMedia("(min-width:760px)"), sSt = 0, sY = 0, sEnd = 0, sLastY = scrollY, sIn = 0, sTail = 0, sTailD = 0, sTm = 0, sTy = null;
-    var sEls = [stage, d.querySelector("#hunters .rail-row") || d.getElementById("h-pick"), d.querySelector("#hunters .all-h")];
-    var sTarget = function () { // scrollY where the stop sits, or -1 for none
-      if (calm || !sMq.matches) return -1;
-      var room = innerHeight - (parseFloat(getComputedStyle(root).getPropertyValue("--nav")) || 72), top = stage.getBoundingClientRect().top, b = -1;
-      for (var i = 0; i < sEls.length; i++) {
-        if (!sEls[i]) continue;
-        var bt = sEls[i].getBoundingClientRect().bottom;
-        if (bt - top > room) break;
-        b = bt;
-      }
-      if (b < 0) return -1;
-      var y = Math.round(scrollY + b - innerHeight);
-      return y > 0 ? y : -1;
+    // Owner 12-05 round 2: "the stop on the scroll shakes a bit, needs to be more smooth. i also liked the earlier affect of
+    // it scrolling with you, want that back too". The 1 s stop (wheel/keys/touch swallowed + scrollTo snaps: the shake) is
+    // gone; the sticky hold is back, on phones too. The stage sticks, centred under the nav, while .pin-run (PIN_HOLD of a
+    // screen, 75svh in site.css) scrolls past, then lets go. Plain CSS sticky: every input (wheel, trackpad, keys, touch)
+    // scrolls natively, nothing is prevented or snapped. JS only measures the stage height (--sh) and eases --pin-p 0 -> 1
+    // (splash push-in + text settle). svh units: the phone address bar showing/hiding never moves the pinned stage.
+    // Off with reduced motion or when the stage doesn't fit the small viewport under the nav. Scroll never changes the
+    // Hunter; the auto-advance below keeps running while pinned.
+    var pin = d.getElementById("st-pin"), PIN_HOLD = 0.75, pinOn = false, pinStart = 0, pinTop = 0, pinLen = 1, pinRaf = 0;
+    var svh = d.createElement("i");
+    svh.style.cssText = "position:fixed;top:0;left:0;width:0;height:100svh;visibility:hidden;pointer-events:none";
+    var pinScroll = function () {
+      pinRaf = 0; if (!pinOn) return;
+      var p = Math.min(1, Math.max(0, (scrollY - pinStart) / pinLen));
+      stage.style.setProperty("--pin-p", (1 - (1 - p) * (1 - p)).toFixed(3)); // ease-out
     };
-    var sTo = function (y, how) { scrollTo({ top: y, behavior: how || "instant" }); };
-    var sDone = function () { sSt = 2; clearTimeout(sTm); };
-    var sBegin = function (y, how) {
-      sSt = 1; sY = y; sTail = 0;
-      if (Math.abs(scrollY - y) > 0.5) sTo(y, how);
-      sTm = setTimeout(function () { if (sSt === 1) { sSt = 3; sEnd = Date.now(); } }, STOP_MS);
+    var pinFit = function () {
+      var nav = parseFloat(getComputedStyle(root).getPropertyValue("--nav")) || 72, vh = svh.offsetHeight || innerHeight, sh = stage.offsetHeight;
+      pinOn = !calm && sh + nav + 16 <= vh;
+      pin.classList.toggle("pin-on", pinOn);
+      if (!pinOn) { stage.style.removeProperty("--pin-p"); return; }
+      pin.style.setProperty("--sh", sh + "px");
+      pinTop = nav + (vh - nav - sh) / 2; pinLen = vh * PIN_HOLD;
+      pinStart = pin.getBoundingClientRect().top + scrollY - pinTop;
+      pinScroll();
     };
-    var sDown = function (dy) { // a down input of dy px: true = swallow it
-      var now = Date.now();
-      sIn = now;
-      if (sSt === 1) { sTail = now; sTailD = dy; return true; }
-      if (sSt === 3) { // just released: drop the decaying tail of a trackpad fling (under 100 px and shrinking, <120 ms apart);
-        // a steady stream, a growing one (a new swipe) or a mouse-wheel notch scrolls again at once
-        if (sTail && now - sTail < 120 && dy < 100 && (dy < sTailD - 0.01 || dy <= 4) && now - sEnd < 1500) { sTail = now; sTailD = dy; return true; }
-        sDone(); return false;
-      }
-      if (sSt === 0) {
-        var y = sTarget();
-        if (y >= 0 && scrollY < y - 0.5 && scrollY + dy >= y - 0.5) { sBegin(y, dy > 60 ? "smooth" : "instant"); return true; }
-      }
-      return false;
-    };
-    if (stage) {
-      addEventListener("wheel", function (e) {
-        if (sSt === 2 || e.defaultPrevented || e.ctrlKey || e.shiftKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
-        var dy = e.deltaY * (e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? innerHeight : 1);
-        if (dy > 0 && sDown(dy)) e.preventDefault();
-      }, { passive: false });
-      addEventListener("keydown", function (e) {
-        if (sSt === 2 || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
-        var t = e.target, k = e.key;
-        if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
-        var dy = k === "ArrowDown" ? 40 : (k === "PageDown" || (k === " " && !e.shiftKey)) ? innerHeight * 0.85 : k === "End" ? 1e7 : 0;
-        if (dy && sDown(dy)) e.preventDefault();
-      });
-      addEventListener("touchstart", function (e) { sTy = e.touches.length === 1 ? e.touches[0].clientY : null; }, { passive: true });
-      addEventListener("touchmove", function (e) {
-        if (sTy === null || sSt === 2) return;
-        var y = e.touches[0].clientY, dy = sTy - y; sTy = y;
-        if (dy > 0 && sSt === 1) { sIn = Date.now(); if (e.cancelable) e.preventDefault(); } else if (dy > 0) sIn = Date.now();
-      }, { passive: false });
-      // Anything the handlers above didn't catch (a smooth-scroll in flight, a touch fling): crossing the stop going down
-      // within 0.5 s of a down input starts it there; a big jump (scrollbar drag, link, End) just uses it up. While
-      // stopped the page is held at the stop going down; any move up ends the stop.
-      addEventListener("scroll", function () {
-        var y = scrollY;
-        if (sSt === 0) {
-          var t = sTarget();
-          if (t >= 0 && sLastY < t - 0.5 && y >= t - 0.5) {
-            if (Date.now() - sIn < 500 && y - t < innerHeight * 0.4) sBegin(t); else sDone();
-          }
-        } else if (sSt === 1) {
-          if (y < sLastY - 0.5 && y < sY - 1) sDone();
-          else if (y > sY + 1) { sTo(sY); y = sY; }
-        }
-        sLastY = y;
-      }, { passive: true });
+    if (pin) {
+      d.body.appendChild(svh); pinFit();
+      addEventListener("scroll", function () { if (!pinRaf) pinRaf = requestAnimationFrame(pinScroll); }, { passive: true });
+      addEventListener("resize", pinFit); addEventListener("load", pinFit);
+      if (d.fonts) d.fonts.ready.then(pinFit);
     }
-    stage._stop = { ms: STOP_MS, state: function () { return sSt; }, y: function () { return sY; }, target: sTarget }; // read by the browser checks
+    stage._pin = { hold: PIN_HOLD, on: function () { return pinOn; }, top: function () { return pinTop; }, len: function () { return pinLen; }, start: function () { return pinStart; } }; // read by the browser checks
     // On its own the roster moves on to the next Hunter, left to right: a ~3.5 s stop on each (owner 12-05 "add a second
-    // or so": was 2.5 s), then the slide (0.7 s, unchanged). The 1 s scroll stop doesn't pause it.
+    // or so": was 2.5 s), then the slide (0.7 s, unchanged). The pin doesn't pause it.
     // It waits while the mouse is over the stage, the arrows or the diamonds, and for 6 s after any touch, click or key
     // there (owner 12-05: "a brief stop on the hunters"). Off screen, in a background tab, with the full-art viewer open,
     // or with reduced motion it doesn't move. Arrows, keys, swipes and wheel still step it by hand.
@@ -180,7 +132,7 @@
     }
     stage._auto = { hold: HOLD, slide: SLIDE, cur: function () { return cur; } }; // read by the browser checks
     // Left / Right step the Hunters whenever the roster (stage or diamond rail) is at least 40% on screen: no click or
-    // focus needed first. Up, Down, Space and Page keys are left to the page (bar the one 1 s stop above).
+    // focus needed first. Up, Down, Space and Page keys are left to the page (the pin above is plain sticky).
     var rEl = d.getElementById("h-pick"), rVis = {}, rOn = !("IntersectionObserver" in window);
     if (!rOn) {
       var rIo = new IntersectionObserver(function (es) {
