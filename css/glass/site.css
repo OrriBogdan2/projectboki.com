@@ -223,16 +223,6 @@ html.su-signed .su-perk,html.su-signed .faq-join{display:none}
 .roster{overflow-x:clip}
 @media (max-width:899px){.stage-art{order:-1;width:auto;margin-inline:calc(-1 * var(--gut))}}
 .stage .h-style{min-height:2.8em}
-/* owner 12-05 "stop the scroll for a bit on the hunter part" + "scroll not move between hunters, but keep the stop":
-   site.js adds .pin-on (760px+, motion allowed, the whole stage fits the window). The stage sticks centred under the nav
-   while .pin-run (the hold, --pin-len) scrolls past, then lets go. Plain sticky: native scroll, no wheel hijack, no snap.
-   During the hold --pin-p goes 0 -> 1: the splash pushes in 1.00 -> 1.04 and the name/kit text settles. Hunters keep
-   their own timer. */
-.pin-run{display:none}
-.pin-on>.stage{position:sticky;top:var(--pin-top,var(--nav))}
-.pin-on>.pin-run{display:block;height:var(--pin-len,75vh)}
-.pin-on .stage-art img{scale:calc(1 + .04 * var(--pin-p,0))}
-.pin-on .stage-info{transform:translateY(calc((1 - var(--pin-p,0)) * 18px));opacity:calc(.82 + .18 * var(--pin-p,0))}
 .arrows{display:flex;gap:10px;margin-top:18px}
 .arrow{display:inline-flex;padding:6px;border:0;background:none;color:var(--bone);cursor:pointer}
 .arrow .cap{height:40px;min-width:48px;font-size:20px}

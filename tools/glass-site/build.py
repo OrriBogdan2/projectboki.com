@@ -9,7 +9,7 @@ import hashlib, html, json, os, re
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))  # site root: pages are written here
 KITS = json.load(open(os.path.join(ROOT, "assets", "hunters.json")))
-V = "18"  # bump to bust the glass css/js caches
+V = "19"  # bump to bust the glass css/js caches
 
 
 def read(*p):
@@ -322,7 +322,6 @@ def home():
 <section id="hunters" class="sec roster ground ground-b">
 <div class="wrap">
 {mark("01 · Roster", "Choose your Hunter.", "A top-down hero shooter with WASD controls.")}
-<div class="pin" id="st-pin">
 <div class="stage" id="stage" style="--hc:{k0["color"]}" data-r>
 <div class="stage-info" aria-live="polite">
 <p class="pre">Hunter <span id="st-no">01</span> / {len(HUNTERS)}</p>
@@ -333,8 +332,6 @@ def home():
 <div class="arrows"><button class="arrow" type="button" id="h-prev" aria-label="Previous Hunter">{cap("←")}</button><button class="arrow" type="button" id="h-next" aria-label="Next Hunter">{cap("→")}</button></div>
 </div>
 <div class="stage-art">{blend(vex[0])}{splash(vex[0], f"{vex[1]}, {vex[2]}", ART_SIZES, vex[4], True, "st-img", True)}</div>{expand()}</div>
-</div>
-<div class="pin-run" aria-hidden="true"></div>
 </div>
 <p class="swipe">Swipe for all {len(HUNTERS)}</p>
 {rail("hunters/", vex[0], True)}
