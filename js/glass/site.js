@@ -76,7 +76,27 @@
     d.getElementById("h-prev").addEventListener("click", function () { show(cur - 1, true, -1); });
     d.getElementById("h-next").addEventListener("click", function () { show(cur + 1, true, 1); });
     swipe(box, function (n) { show(cur + n, true, n); });
-    // No auto-advance (owner 12-05): the roster only moves when you ask it to.
+    // On its own the roster moves on to the next Hunter, left to right: a ~2.5 s stop on each, then the slide (0.7 s).
+    // It waits while the mouse is over the stage, the arrows or the diamonds, and for 6 s after any touch, click or key
+    // there (owner 12-05: "a brief stop on the hunters"). Off screen, in a background tab, with the full-art viewer open,
+    // or with reduced motion it doesn't move. Arrows, keys, swipes and wheel still step it by hand.
+    var HOLD = 2500, SLIDE = 700, timer = 0, hover = 0, until = 0, seen = false;
+    var arm = function () { clearTimeout(timer); timer = setTimeout(tick, HOLD + SLIDE); };
+    var tick = function () {
+      if (hover || Date.now() < until || !seen || d.hidden || (lb && !lb.hidden)) return arm();
+      show(cur + 1, true, 1); arm();
+    };
+    var poke = function () { until = Date.now() + 6000; arm(); };
+    if (!calm && "IntersectionObserver" in window) {
+      [stage, d.getElementById("h-pick")].concat([].slice.call(d.querySelectorAll(".rail-go"))).forEach(function (el) {
+        el.addEventListener("pointerenter", function (e) { if (e.pointerType === "mouse") hover = 1; });
+        el.addEventListener("pointerleave", function (e) { if (e.pointerType === "mouse") { hover = 0; arm(); } });
+        el.addEventListener("pointerdown", poke); el.addEventListener("focusin", poke); el.addEventListener("keydown", poke);
+        el.addEventListener("touchstart", poke, { passive: true });
+      });
+      new IntersectionObserver(function (es) { seen = es[0].isIntersecting; if (seen) arm(); }, { threshold: 0.35 }).observe(stage);
+    }
+    stage._auto = { hold: HOLD, slide: SLIDE, cur: function () { return cur; } }; // read by the browser checks
     // Left / Right step the Hunters whenever the roster (stage or diamond rail) is at least 40% on screen: no click or
     // focus needed first. Up, Down, Space and Page keys are never touched, so the page still scrolls as usual.
     var rEl = d.getElementById("h-pick"), rVis = {}, rOn = !("IntersectionObserver" in window);
@@ -88,6 +108,7 @@
       rIo.observe(stage); rIo.observe(rEl);
     }
     railKey = function (e) {
+      if (typeof poke === "function" && (e.key === "ArrowRight" || e.key === "ArrowLeft") && rOn) poke();
       if (!rOn || (e.key !== "ArrowRight" && e.key !== "ArrowLeft")) return false;
       var n = e.key === "ArrowRight" ? 1 : -1, t = d.activeElement, on = t && t.classList && t.classList.contains("tile");
       e.preventDefault(); show(cur + n, true, n);
