@@ -9,7 +9,7 @@ import hashlib, html, json, os, re
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))  # site root: pages are written here
 KITS = json.load(open(os.path.join(ROOT, "assets", "hunters.json")))
-V = "11"  # bump to bust the glass css/js caches
+V = "12"  # bump to bust the glass css/js caches
 
 
 def read(*p):
@@ -287,7 +287,6 @@ def home():
 <a class="btn su-fallback" href="#join">Join the beta</a>
 {perk()}
 </div>
-<p class="keys" aria-hidden="true"><span>{cap("W")}{cap("A")}{cap("S")}{cap("D")} Move</span><span>{cap("LMB")} Shoot</span><span>{cap("Shift")} Dash</span></p>
 </div></div>
 </section>
 <div class="band-tick" aria-hidden="true"><span class="bd"></span><p><span>Drop in.</span><u></u><span>Claim the heart.</span><u></u><span>Get out.</span></p></div>

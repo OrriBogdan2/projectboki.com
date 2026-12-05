@@ -77,7 +77,7 @@ a{color:inherit}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none;flex:none}
 .brand img{width:44px;height:44px}
 .brand-t{display:flex;align-items:baseline;gap:9px}
-.brand small{font:500 12px var(--bc);letter-spacing:.55em;text-transform:uppercase}
+.brand small{font:600 18px var(--bc);letter-spacing:.4em;text-transform:uppercase}
 .brand b{font:800 40px/1 var(--gt);color:var(--bone)}
 .nav-links{display:flex;gap:clamp(10px,1.8vw,30px);margin-left:auto}
 .nav-links a{position:relative;isolation:isolate;padding:6px 8px 2px;font:700 21px/1 var(--bs);letter-spacing:.06em;text-transform:uppercase;text-decoration:none;white-space:nowrap;transition:color .12s}
@@ -158,7 +158,7 @@ html.su-signed .su-perk,html.su-signed .faq-join{display:none}
 .hero-body{position:relative;z-index:2;padding-block:40px}
 .hero-col{width:min(34%,580px)}
 .lockup{margin:0;line-height:.86}
-.lockup small{display:block;font:500 clamp(14px,1vw,18px)/1 var(--bc);letter-spacing:.7em;text-transform:uppercase}
+.lockup small{display:block;font:600 clamp(28px,2.8vw,52px)/1 var(--bc);letter-spacing:.42em;text-transform:uppercase}
 .lockup b{display:block;margin-top:.12em;padding-bottom:.08em;font:800 clamp(104px,10.5vw,210px)/.86 var(--gt);color:var(--bone)}
 .hero-tag{margin:.2em 0 28px;font:italic 600 clamp(22px,1.7vw,30px)/1.2 var(--cg)}
 .hero-tag i{color:var(--pink);font-style:normal}
