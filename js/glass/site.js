@@ -109,6 +109,128 @@
       if (d.fonts) d.fonts.ready.then(pinFit);
     }
     stage._pin = { hold: PIN_HOLD, on: function () { return pinOn; }, top: function () { return pinTop; }, len: function () { return pinLen; }, start: function () { return pinStart; } }; // read by the browser checks
+    // Owner 12-05 round 3: "it doesnt do the scroll down with the hunters like before, bring it back - and keep the stop. it
+    // was cool because it made sense with vex being fired on the rope". The ride above stays plain sticky; at its end (the
+    // stage still pinned) the first scroll down stops for STOP_MS, without the old shake: nothing ever scrolls back, nothing
+    // snaps. Over the last ZONE of the ride, down input (wheel, trackpad, keys, touch) is taken over and its steps eased
+    // (gain 1 -> GMIN) so the page glides onto the stop; there it holds STOP_MS (down input swallowed), then the gain ramps
+    // 0 -> 1 over RAMP so a trackpad stream or a flick picks up gently, and the page goes back to native scrolling. Wheel
+    // notches and keys glide toward their target each frame; a touch drag follows the finger (times the gain) and a flick
+    // coasts on. Once per page load; up input always works (before the stop it re-arms, after it ends it). Off with the pin.
+    // States: 0 armed, 1 gliding in, 2 holding, 3 ramping out, 4 done (an owned touch gesture/flick still finishes).
+    var STOP_MS = 1000, RAMP = 350, GMIN = 0.18, sSt = 0, sZ = 200, sT = 0, sK = 1, sRaf = 0, sHold = 0, sIn = -1e9, sLastY = scrollY;
+    var sDn = true, sTo = 0, sTy = 0, sTx = 0, sTt = 0, sTv = 0, sMom = 0, sMomT = 0;
+    var sStop = function () { return Math.min(Math.round(pinStart + pinLen), root.scrollHeight - innerHeight); };
+    var sGo = function () { if (!sRaf) sRaf = requestAnimationFrame(sFrame); };
+    var sFree = function () { root.style.overflowY = root.style.scrollbarGutter = ""; };
+    var sEnd = function () { sSt = 4; sMom = 0; sT = scrollY; sFree(); };
+    var sAdd = function (dy) { // move the owned target by an input of dy px
+      var S = sStop();
+      if (dy) sDn = dy > 0;
+      if (sSt === 1 && dy > 0) {
+        for (var left = dy, c; left > 0 && sT < S; left -= c) { c = Math.min(4, left); sT = Math.min(S, sT + c * (GMIN + (1 - GMIN) * Math.min(1, (S - sT) / sZ))); }
+      } else if (sSt === 2) {
+        if (dy < 0) { sEnd(); sT = scrollY + dy; }
+      } else if (sSt === 3 && dy > 0) {
+        var r = Math.min(1, Math.max(0, (performance.now() - sHold - STOP_MS) / RAMP)); sT += dy * r * r * (3 - 2 * r);
+      } else sT += dy;
+      sT = Math.max(0, Math.min(sT, root.scrollHeight - innerHeight)); sGo();
+    };
+    var sFrame = function (now) {
+      sRaf = 0;
+      if (!((sSt >= 1 && sSt <= 3) || sTo === 1 || sMom)) return;
+      if (sMom) { var dt = Math.min(40, now - sMomT), m = sMom * dt; sMomT = now; sMom *= Math.exp(-dt / 450); if (Math.abs(sMom) < 0.02) sMom = 0; sAdd(m); }
+      var S = sStop(), y = scrollY;
+      if (sDn && y > sT) sT = y; // never pull the page back to an older target
+      var n = Math.abs(sT - y) <= 2 ? sT : y + (sT - y) * sK; // whole-pixel scroll: finish short gaps
+      if (Math.abs(n - y) < 1 && Math.abs(sT - y) >= 1) n = y + (sT > y ? 1 : -1);
+      if (sSt !== 2 && Math.abs(n - y) > 0.05) { scrollTo({ top: n, behavior: "instant" }); y = scrollY; }
+      if (sSt === 1 && y >= S - 1) { sSt = 2; sHold = now; sT = y; root.style.scrollbarGutter = "stable"; root.style.overflowY = "hidden"; }
+      else if (sSt === 2 && now - sHold >= STOP_MS) { sSt = 3; sFree(); }
+      else if (sSt === 3 && now - sHold >= STOP_MS + RAMP && Math.abs(sT - y) < 1 && sTo !== 1 && !sMom) sSt = 4;
+      else if (sSt === 1 && sTo !== 1 && !sMom && Math.abs(sT - y) < 1 && y < S - sZ - innerHeight * 3) sSt = 0;
+      if (sSt === 2 || sSt === 3 || sMom || Math.abs(sT - y) >= 1) sGo();
+    };
+    var sTake = function (dy, k, far) { // a wheel/key input of dy px: true = taken over (the caller prevents the native scroll)
+      sIn = performance.now();
+      if (dy < 0) { if (sSt === 1) { sSt = 0; sMom = 0; sT = scrollY; } else if (sSt === 2 || sSt === 3) sEnd(); return false; }
+      if (sSt === 0) {
+        var S = sStop();
+        if (scrollY >= S - 1 || scrollY + dy <= S - sZ - far) return false; // already past it, or not yet near it
+        sSt = 1; sT = scrollY;
+      }
+      sK = k; sAdd(dy); return true;
+    };
+    if (pin && stage) {
+      var sFit = function () { sZ = Math.max(90, (svh.offsetHeight || innerHeight) * 0.22); };
+      sFit(); addEventListener("resize", sFit);
+      var sOff = function () { return !pinOn || sSt === 4 || (lb && !lb.hidden); };
+      addEventListener("wheel", function (e) {
+        if (sOff() || e.defaultPrevented || e.ctrlKey || e.shiftKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+        // Chrome makes the rest of a wheel gesture uncancelable once its first event scrolled natively: those are never
+        // fought (that tug-of-war was the old shake); a gesture is taken whole, from its first event, within 3 screens
+        // of the stop (so a flick from the top of the page glides in too). Notches glide, trackpad streams follow 1:1.
+        if (!e.cancelable) { sIn = performance.now(); return; }
+        var dy = e.deltaY * (e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? innerHeight : 1);
+        if (sTake(dy, Math.abs(dy) >= 50 ? 0.28 : 1, innerHeight * 3)) e.preventDefault();
+      }, { passive: false });
+      addEventListener("keydown", function (e) {
+        if (sOff() || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
+        var t = e.target, k = e.key;
+        if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || (k === " " && /^(BUTTON|A|SUMMARY)$/.test(t.tagName)))) return;
+        if (k === "End") { if (sSt) sEnd(); return; }
+        var dy = k === "ArrowDown" ? 40 : (k === "PageDown" || (k === " " && !e.shiftKey)) ? innerHeight * 0.85 : (k === "ArrowUp" || k === "PageUp" || k === " " || k === "Home") ? -1 : 0;
+        if (dy && sTake(dy, 0.2, 0)) e.preventDefault();
+      });
+      // Touch: a gesture's first move decides. It is taken over when it starts within 2 screens above the stop (or during
+      // the stop); otherwise it scrolls natively (and a native flick crossing the stop is caught there by the scroll check).
+      addEventListener("touchstart", function (e) {
+        sTo = e.touches.length === 1 ? 0 : -1; sIn = performance.now();
+        if (sTo === 0) { sTy = e.touches[0].clientY; sTx = e.touches[0].clientX; sTt = sIn; sTv = 0; sMom = 0; }
+      }, { passive: true });
+      addEventListener("touchmove", function (e) {
+        if (sTo === -1 || e.touches.length !== 1) return;
+        var p = e.touches[0], dy = sTy - p.clientY, dx = sTx - p.clientX, now = performance.now();
+        sIn = now;
+        if (sTo === 0) {
+          if (!dy && !dx) return;
+          var S = sStop();
+          if (sOff() || !e.cancelable || Math.abs(dx) > Math.abs(dy) || (sSt === 0 && (dy < 0 || scrollY >= S - 1 || scrollY < S - sZ - innerHeight * 2))) { sTo = -1; return; }
+          if (sSt === 0) { sSt = 1; sT = scrollY; }
+          sTo = 1;
+        }
+        e.preventDefault();
+        var v = dy / Math.max(8, now - sTt);
+        sTv = sTv ? 0.6 * v + 0.4 * sTv : v; sTy = p.clientY; sTx = p.clientX; sTt = now; sK = 1;
+        if (dy < 0 && (sSt === 2 || sSt === 3)) sEnd();
+        sAdd(dy);
+      }, { passive: false });
+      var sLift = function () {
+        if (sTo === 1 && performance.now() - sTt < 90 && Math.abs(sTv) > 0.15) { sMom = Math.max(-6, Math.min(6, sTv)); sMomT = performance.now(); }
+        sTo = 0; sIn = performance.now(); sGo();
+      };
+      addEventListener("touchend", sLift, { passive: true }); addEventListener("touchcancel", sLift, { passive: true });
+      // Anything not taken over (a native flick, a smooth scroll in flight, the scrollbar): crossing the stop going down
+      // within 1.2 s of an input holds right where the page is (stopping the motion there, never pulling it back); a big
+      // jump (scrollbar drag, link, End) just uses the stop up.
+      addEventListener("scroll", function () {
+        var y = scrollY;
+        if (sSt === 0 && pinOn) {
+          var S = sStop();
+          if (sLastY < S - 1 && y >= S - 1) {
+            if (performance.now() - sIn < 1200 && y - S < innerHeight * 0.5) {
+              sSt = 2; sHold = performance.now(); sT = y; sMom = 0;
+              scrollTo({ top: y, behavior: "instant" });
+              root.style.scrollbarGutter = "stable"; root.style.overflowY = "hidden"; // stops a flick or an uncancelable
+              // trackpad stream right there for the hold; the gutter keeps the layout from shifting
+              sGo();
+            } else sSt = 4;
+          }
+        }
+        sLastY = y;
+      }, { passive: true });
+    }
+    stage._stop = { ms: STOP_MS, state: function () { return sSt; }, at: sStop, zone: function () { return sZ; } }; // read by the browser checks
     // On its own the roster moves on to the next Hunter, left to right: a ~3.5 s stop on each (owner 12-05 "add a second
     // or so": was 2.5 s), then the slide (0.7 s, unchanged). The pin doesn't pause it.
     // It waits while the mouse is over the stage, the arrows or the diamonds, and for 6 s after any touch, click or key
