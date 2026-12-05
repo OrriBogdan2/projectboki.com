@@ -146,7 +146,7 @@ nav.bottom{display:none}
 .meter{height:6px;background:var(--surface2);border-radius:3px;overflow:hidden;margin-top:8px}.meter i{display:block;height:100%;border-radius:3px}
 .list{display:flex;flex-direction:column}.list>div{padding:9px 0;border-top:1px solid var(--line)}.list>div:first-child{border-top:0;padding-top:0}.list>div:last-child{padding-bottom:0}
 .list .t{font-size:var(--t-xs);color:var(--muted);white-space:nowrap}
-.feed>div{display:grid;grid-template-columns:62px 1fr;gap:10px;align-items:baseline;cursor:pointer}.feed>div:hover .ell{text-decoration:underline}
+.feed>div{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:10px;align-items:baseline;cursor:pointer}.feed>div:hover .ell{text-decoration:underline}
 .kv{display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;font-size:13px}.kv dt{color:var(--muted)}.kv dd{margin:0;min-width:0;overflow-wrap:anywhere}
 pre{background:var(--surface2);border:1px solid var(--line);border-radius:var(--r-sm);padding:10px 12px;overflow:auto;font-size:13px;line-height:1.5;max-height:60vh;white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0 0}
 .md p{margin:6px 0}.md ul{margin:4px 0;padding-left:18px}.md code{background:var(--surface2);padding:0 4px;border-radius:4px;font-size:13px}.md h4{margin:10px 0 2px;font-size:13px}
@@ -281,7 +281,7 @@ table.plain th{cursor:default}
 .quote{font-size:var(--t-md);color:var(--ink2);border-left:2px solid var(--line2);padding-left:10px;margin:2px 0 4px;line-height:1.5}
 ul.bul,ol.bul{margin:2px 0 0;padding-left:18px;font-size:var(--t-sm);line-height:1.5;color:var(--ink2)}ul.bul li,ol.bul li{margin:2px 0}ul.bul.ok li::marker{color:var(--good)}ul.bul.bad{color:var(--crit)}
 .kvrow{display:grid;grid-template-columns:minmax(120px,190px) 1fr;gap:12px;padding:8px 0;border-top:1px solid var(--line);font-size:var(--t-sm);line-height:1.45}.kvrow:first-of-type{border-top:0;padding-top:0}.kvrow b{font-weight:600}
-.feed.wide>div{grid-template-columns:132px 1fr;cursor:default}.feed.wide>div span:last-child{line-height:1.45}
+.feed.wide>div{grid-template-columns:minmax(132px,max-content) minmax(0,1fr);cursor:default}.feed.wide>div span:last-child{line-height:1.45}
 .card .tw{border-radius:var(--r-sm)}
 @media (max-width:719px){.kvrow{grid-template-columns:1fr;gap:2px}.feed.wide>div{grid-template-columns:1fr;gap:2px}.card .tw tr{background:var(--surface2);border:0}}
 .mini{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0 8px}.mini b{display:block;font-size:var(--t-xl);font-weight:650;letter-spacing:-.01em;line-height:1.1;font-variant-numeric:tabular-nums}.mini span{font-size:13px;color:var(--muted)}
@@ -1641,7 +1641,7 @@ function mtRender(t, el){
   ${mtFlowHTML(t)}
   ${fold('bl-lanes', 'Waiting by lane, and the oldest branches', `${(u.lanes||[]).length} lanes`, `<div class="grid cols2">
     <div><div class="lbl">By lane (guessed from the branch name)</div>${hbars((u.lanes||[]).map(l=>({label:l.lane, v:l.n, fmt:`${l.n}`})))}</div>
-    <div><div class="lbl">Oldest finished branches not merged</div>${u.oldest ? `<div class="list">${u.oldest.map(o=>`<div class="row small"><span class="t" style="width:92px;flex:none">${esc(o.t ? fmtWd.format(new Date(o.t*1000+43200000))+' '+tDay(o.t+43200) : 'no date')}</span><span class="mono ell grow">${esc(o.branch)}</span><span class="muted">${esc(o.lane)}</span></div>`).join('')}</div>` : `<div class="note">Branch names show here once the Control Room API is restarted.</div>`}</div></div>`)}
+    <div><div class="lbl">Oldest finished branches not merged</div>${u.oldest ? `<div class="list">${u.oldest.map(o=>`<div class="row small"><span class="t" style="min-width:92px;flex:none">${esc(o.t ? fmtWd.format(new Date(o.t*1000+43200000))+' '+tDay(o.t+43200) : 'no date')}</span><span class="mono ell grow">${esc(o.branch)}</span><span class="muted">${esc(o.lane)}</span></div>`).join('')}</div>` : `<div class="note">Branch names show here once the Control Room API is restarted.</div>`}</div></div>`)}
   ${fold('bl-pipe', 'Release pipeline', rel ? `last release ${esc(rel.tag)} · ${inTrain} branches in the next one` : '', `<div class="list">
       <div><div class="lbl">Last merge run</div>${gl ? `${esc(tWk(gl.t))}: <b>${gl.merged}</b> merged, <b class="vc v-${gl.new_red?'bad':'good'}">${gl.new_red ?? '?'} newly failing</b>` : '—'}</div>
       ${gr ? `<div><div class="lbl">Merge run going now</div>since ${esc(tWk(gr.since))}${gr.merged!=null?` · ${gr.merged} merged so far`:''}</div>` : ''}
