@@ -61,7 +61,7 @@
           old.style.setProperty("--sd", dir > 0 ? "-100%" : "100%"); img.parentNode.insertBefore(old, img.nextSibling);
           setTimeout(function () { old.remove(); }, 900);
         }
-        img.srcset = h.set; img.src = h.src; img.alt = h.alt; img.setAttribute("data-full", h.full); img.style.objectPosition = h.fx + "% 30%";
+        img.srcset = h.set; img.src = h.src; img.alt = h.alt; img.setAttribute("data-full", h.full); img.style.objectPosition = h.fx + "% 30%"; img.parentNode.style.cssText = h.bl || ""; // per-Hunter fade sizes (BLEND in build.py)
         img.style.setProperty("--sd", dir > 0 ? "100%" : "-100%");
         img.classList.remove("swap", "slide-in"); void img.offsetWidth; img.classList.add(calm ? "swap" : "slide-in");
       };

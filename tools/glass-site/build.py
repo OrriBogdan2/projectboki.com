@@ -9,7 +9,7 @@ import hashlib, html, json, os, re
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))  # site root: pages are written here
 KITS = json.load(open(os.path.join(ROOT, "assets", "hunters.json")))
-V = "16"  # bump to bust the glass css/js caches
+V = "17"  # bump to bust the glass css/js caches
 
 
 def read(*p):
@@ -23,6 +23,20 @@ def live(name):
 # splash focal x (%) for the 16:9 splashes (design choice of the glass pages)
 FOCAL = {"vex": 50, "tarek": 50, "ryzz": 55, "kael": 62, "lisette": 55, "breaker": 66, "pip": 58, "claire": 38,
          "grimble": 55, "cinder": 50, "motley": 56, "gill": 46, "sable": 46}
+# per-Hunter splash fade sizes (css .blend vars; default: bottom 20% desktop / 24% phone, left 8-18-30%).
+# Art-gate 12-05: feet that reach the bottom edge of the splash keep a short bottom fade so the boots stay visible;
+# Kael's sword tip reaches the far left, so his left fade is narrower and straight (a slanted
+# fade that starts at 0% leaves a hard seam on the box edge; it vanished at 1366) and his hunter page
+# frames the splash from its left edge (H_FOCAL; the 16:10 box crops ~10% of the width, the cards keep FOCAL).
+BLEND = {"vex": "--fbh:3%", "claire": "--fbh:3%", "tarek": "--fbh:5%", "gill": "--fbh:5%",
+         "kael": "--fbh:4%;--fla:90deg;--fl0:0%;--fl1:7%;--fl2:18%"}
+H_FOCAL = {"kael": 0}
+
+
+def blend(hid):
+    return f'<div class="blend" style="{BLEND[hid]}">' if hid in BLEND else '<div class="blend">'
+
+
 # id, name, title, role, focal x: names, order and roles come from the live roster table in assets/site.js
 _roster = re.search(r"^const HUNTERS = \[\n(.*?)\n\];", read("assets", "site.js"), re.S | re.M).group(1)
 HUNTERS = [(i, n, t, r, FOCAL[i]) for i, n, t, r in re.findall(r'\["(\w+)", "([^"]+)", "([^"]+)", (?:true|false), "([^"]+)"\]', _roster)]
@@ -286,7 +300,7 @@ def home():
     vex = HUNTERS[0]
     k0 = KITS[vex[0]]
     data = [dict(id=h[0], name=h[1], title=h[2], role=h[3], fx=h[4], color=KITS[h[0]]["color"], style=KITS[h[0]]["style"],
-                 alt=f"{h[1]}, {h[2]}", set=srcset(h[0]), src=art(h[0], 1600), full=art(h[0], 2400)) for h in HUNTERS]
+                 alt=f"{h[1]}, {h[2]}", set=srcset(h[0]), src=art(h[0], 1600), full=art(h[0], 2400), bl=BLEND.get(h[0], "")) for h in HUNTERS]
     picture = live("hero-picture").replace('class="hero-art"', 'class="hero-img"')
     s = top(home_head(), "#how", ' class="home"')
     s += nav(True)
@@ -317,7 +331,7 @@ def home():
 <a class="btn" id="st-link" href="hunters/{vex[0]}/">{cap("Enter")}<span>Abilities</span></a>
 <div class="arrows"><button class="arrow" type="button" id="h-prev" aria-label="Previous Hunter">{cap("←")}</button><button class="arrow" type="button" id="h-next" aria-label="Next Hunter">{cap("→")}</button></div>
 </div>
-<div class="stage-art"><div class="blend">{splash(vex[0], f"{vex[1]}, {vex[2]}", ART_SIZES, vex[4], True, "st-img", True)}</div>{expand()}</div>
+<div class="stage-art">{blend(vex[0])}{splash(vex[0], f"{vex[1]}, {vex[2]}", ART_SIZES, vex[4], True, "st-img", True)}</div>{expand()}</div>
 </div>
 <p class="swipe">Swipe for all {len(HUNTERS)}</p>
 {rail("hunters/", vex[0], True)}
@@ -414,7 +428,7 @@ def hunter(i):
     s += nav()
     s += f'''<main id="main" style="--hc:{col}">
 <section class="h-roster ground ground-b">
-<div class="h-art"><div class="blend">{splash(hid, f"{name}, {title}", ART_SIZES, fx, False, "", True)}</div>{expand()}</div>
+<div class="h-art">{blend(hid)}{splash(hid, f"{name}, {title}", ART_SIZES, H_FOCAL.get(hid, fx), False, "", True)}</div>{expand()}</div>
 <div class="wrap h-in">
 <div class="dos">
 <p class="pre">Roster · {i + 1:02d} / {len(HUNTERS)}</p>
