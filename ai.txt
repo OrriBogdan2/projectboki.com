@@ -1,0 +1,3 @@
+# Project Boki: AI use policy (a courtesy signal, like robots.txt; it does not enforce anything).
+User-Agent: *
+Disallow: /
