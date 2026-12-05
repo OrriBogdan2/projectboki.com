@@ -9,7 +9,7 @@ import hashlib, html, json, os, re
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))  # site root: pages are written here
 KITS = json.load(open(os.path.join(ROOT, "assets", "hunters.json")))
-V = "12"  # bump to bust the glass css/js caches
+V = "13"  # bump to bust the glass css/js caches
 
 
 def read(*p):
@@ -45,6 +45,7 @@ def signup_ref():
 
 
 e = html.escape
+PROJECT = "".join(f"<span>{c}</span>" for c in "Project")  # one box per letter: the lockup spreads them to Boki's width
 
 FONTS = "https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;700;900&family=Grenze+Gotisch:wght@800&family=Barlow+Condensed:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@1,500;1,600&display=swap"
 
@@ -141,7 +142,7 @@ def nav(home=False):
     at = "" if home else "/"
     brand = "#top" if home else "/"
     return f'''<header class="nav" id="nav"><div class="wrap nav-in">
-<a class="brand" href="{brand}" aria-label="Project Boki home"><img src="/assets/img/brand-96.webp?v=2" width="44" height="44" alt=""><span class="brand-t"><small>Project</small> <b>Boki</b></span></a>
+<a class="brand" href="{brand}" aria-label="Project Boki home"><img src="/assets/img/brand-96.webp?v=2" width="44" height="44" alt=""><span class="brand-t"><small>{PROJECT}</small><b>Boki</b></span></a>
 <nav class="links nav-links" aria-label="Main">
 <a href="{at}#hunters">Hunters</a>
 <a href="{at}#faq">FAQ</a>
@@ -280,7 +281,7 @@ def home():
 <section class="hero ground" id="hero" aria-label="Project Boki">
 <div class="hero-media wedge" aria-hidden="true">{rooted(picture)}</div>
 <div class="wrap hero-body"><div class="hero-col">
-<h1 class="lockup" aria-label="Project Boki"><small>Project</small><b>Boki</b></h1>
+<h1 class="lockup" aria-label="Project Boki"><small>{PROJECT}</small><b>Boki</b></h1>
 <p class="hero-tag">a creature collector <i>×</i> extraction game for PC</p>
 <div class="hero-card">
 {form("hero-su", "hero-su", "hero-email")}

@@ -35,12 +35,13 @@
   // Roster stage: a diamond, the arrows or a swipe picks the Hunter; the button goes to the Hunter page
   var stage = d.getElementById("stage"), data = window.BOKI_HUNTERS, step = null;
   if (stage && data) {
-    var img = d.getElementById("st-img"), tiles = [].slice.call(d.querySelectorAll(".rail .tile")), cur = 0, tok = 0;
+    var img = d.getElementById("st-img"), box = stage.querySelector(".stage-art"), tiles = [].slice.call(d.querySelectorAll(".rail .tile")), cur = 0, tok = 0;
     tiles.forEach(function (t, n) { if (t.classList.contains("on")) cur = n; });
     var set = function (id, v) { d.getElementById(id).textContent = v; };
-    var show = function (i, move) {
+    var show = function (i, move, dir) {
       i = (i + data.length) % data.length;
       if (i === cur) return;
+      dir = dir || (i > cur ? 1 : -1);
       cur = i; var h = data[i], my = ++tok;
       tiles.forEach(function (t, n) { t.classList.toggle("on", n === i); t.setAttribute("aria-pressed", n === i ? "true" : "false"); });
       stage.style.setProperty("--hc", h.color);
@@ -53,8 +54,16 @@
       var pre = new Image();
       var swap = function () {
         if (my !== tok) return;
+        // the old picture slides off one side while the new one slides in from the other (the old .h-track slide)
+        [].slice.call(box.querySelectorAll(".slide-out")).forEach(function (o) { o.remove(); });
+        if (!calm) {
+          var old = img.cloneNode(false); old.removeAttribute("id"); old.className = "slide-out"; old.alt = ""; old.setAttribute("aria-hidden", "true");
+          old.style.setProperty("--sd", dir > 0 ? "-100%" : "100%"); img.parentNode.insertBefore(old, img.nextSibling);
+          setTimeout(function () { old.remove(); }, 900);
+        }
         img.srcset = h.set; img.src = h.src; img.alt = h.alt; img.setAttribute("data-full", h.full); img.style.objectPosition = h.fx + "% 30%";
-        img.classList.remove("swap"); void img.offsetWidth; img.classList.add("swap");
+        img.style.setProperty("--sd", dir > 0 ? "100%" : "-100%");
+        img.classList.remove("swap", "slide-in"); void img.offsetWidth; img.classList.add(calm ? "swap" : "slide-in");
       };
       pre.onload = pre.onerror = swap;
       pre.sizes = img.sizes; pre.srcset = h.set; pre.src = h.src;
@@ -62,10 +71,30 @@
       var rail = d.getElementById("h-pick");
       if (move && tiles[i] && rail.scrollWidth > rail.clientWidth) rail.scrollTo({ left: tiles[i].parentNode.offsetLeft - (rail.clientWidth - tiles[i].offsetWidth) / 2, behavior: calm ? "auto" : "smooth" });
     };
-    step = function (dir) { show(cur + dir, true); return [data[cur].full, data[cur].alt]; };
-    d.getElementById("h-prev").addEventListener("click", function () { show(cur - 1, true); });
-    d.getElementById("h-next").addEventListener("click", function () { show(cur + 1, true); });
-    swipe(stage.querySelector(".stage-art"), function (n) { show(cur + n, true); });
+    step = function (dir) { show(cur + dir, true, dir); return [data[cur].full, data[cur].alt]; };
+    d.getElementById("h-prev").addEventListener("click", function () { show(cur - 1, true, -1); });
+    d.getElementById("h-next").addEventListener("click", function () { show(cur + 1, true, 1); });
+    swipe(box, function (n) { show(cur + n, true, n); });
+    // On its own the roster moves on to the next Hunter, left to right: a ~2.5 s stop on each, then the slide (0.7 s).
+    // It waits while the mouse is over the stage or the diamonds, and for 6 s after any touch, click or key there.
+    // Off screen, in a background tab, with the full-art viewer open, or with reduced motion it doesn't move.
+    var HOLD = 2500, SLIDE = 700, timer = 0, hover = 0, until = 0, seen = false;
+    var arm = function () { clearTimeout(timer); timer = setTimeout(tick, HOLD + SLIDE); };
+    var tick = function () {
+      if (hover || Date.now() < until || !seen || d.hidden || (lb && !lb.hidden)) return arm();
+      show(cur + 1, true, 1); arm();
+    };
+    var poke = function () { until = Date.now() + 6000; arm(); };
+    if (!calm && "IntersectionObserver" in window) {
+      [stage, d.getElementById("h-pick")].forEach(function (el) {
+        el.addEventListener("pointerenter", function (e) { if (e.pointerType === "mouse") hover = 1; });
+        el.addEventListener("pointerleave", function (e) { if (e.pointerType === "mouse") { hover = 0; arm(); } });
+        el.addEventListener("pointerdown", poke); el.addEventListener("focusin", poke); el.addEventListener("keydown", poke);
+        el.addEventListener("touchstart", poke, { passive: true });
+      });
+      new IntersectionObserver(function (es) { seen = es[0].isIntersecting; if (seen) arm(); }, { threshold: 0.35 }).observe(stage);
+    }
+    stage._auto = { hold: HOLD, slide: SLIDE, cur: function () { return cur; } }; // read by the browser checks
     tiles.forEach(function (t, i) {
       t.setAttribute("role", "button"); t.setAttribute("aria-pressed", i === cur ? "true" : "false");
       t.addEventListener("click", function (e) { if (e.metaKey || e.ctrlKey) return; e.preventDefault(); show(i, false); });
@@ -133,6 +162,7 @@
     once.observe(sec);
     new IntersectionObserver(function (es) { vis = es[0].isIntersecting; sync(); }, { threshold: 0.05 }).observe(sec);
     v.addEventListener("playing", function () { sec.classList.add("live"); }, { once: true });
+    v.addEventListener("timeupdate", function () { v.classList.toggle("dip", v.duration - v.currentTime < 0.6); }); // the loop dissolves through the still
   }
 
   // The rare egg hops when pressed
@@ -142,25 +172,6 @@
     egg.classList.remove("pop"); void egg.getBoundingClientRect(); egg.classList.add("pop");
   });
   d.addEventListener("animationend", function (e) { if (e.animationName === "egg-pop") e.target.classList.remove("pop"); });
-
-  // Bubblisk in the FAQ: tap his bubble, it pops into droplets, and he blows a new one
-  var bub = d.getElementById("bub");
-  if (bub) {
-    var btn = bub.querySelector(".bub"), burst = bub.querySelector(".bub-burst"), busy = false;
-    btn.addEventListener("click", function () {
-      if (busy) return; busy = true;
-      var r = bub.offsetWidth * 0.129, px = function (n) { return n.toFixed(1) + "px"; };
-      var out = '<span class="ring" style="width:' + px(r * 1.6) + ";height:" + px(r * 1.6) + ";margin:" + px(-r * 0.8) + " 0 0 " + px(-r * 0.8) + '"></span>';
-      for (var i = 0; i < 12; i++) {
-        var a = (i / 12) * Math.PI * 2 + Math.random() * 0.4, far = r * (1.1 + Math.random() * 0.9), size = Math.max(4, r * (0.12 + Math.random() * 0.14));
-        out += '<i style="--s:' + px(size) + ";--dx:" + px(Math.cos(a) * far) + ";--dy:" + px(Math.sin(a) * far + r * 0.4) + ";animation-delay:" + Math.round(Math.random() * 60) + 'ms"></i>';
-      }
-      burst.innerHTML = out; setTimeout(function () { burst.innerHTML = ""; }, 900);
-      bub.classList.remove("grow"); bub.classList.add("pop");
-      setTimeout(function () { bub.classList.remove("pop"); bub.classList.add("grow"); }, 1500);
-      setTimeout(function () { bub.classList.remove("grow"); busy = false; }, 2600);
-    });
-  }
 
   // Boki wall: the revealed Boki plus a few still hidden, from the same data file the live site and the Bokidex use
   var wall = d.getElementById("wall");
@@ -179,4 +190,308 @@
     while (s < sil.length) { mix.push(out[rev.length + s]); s++; }
     wall.innerHTML = mix.join("");
   }).catch(function () { wall.hidden = true; });
+})();
+
+/* ---------- Bubblisk (ported from the pre-glass home, 342b4d80 assets/site.js): WebGL warp, grab + throw, bounces off the FAQ's edges,
+   pops his bubble and blows a new one. ---------- */
+(function () {
+  const calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const wrap = document.getElementById("bub"); if (!wrap) return;
+  const btn = wrap.querySelector(".bub"), burst = wrap.querySelector(".bub-burst");
+  const BC = [0.176, 0.566], BR = 0.129, MOUTH = [0.27, 0.52], HEAD = [0.33, 0.42];
+  let bub = { s: 1, a: 1, o: BC }; // bubble scale, alpha, scale origin (texture space)
+  let anim = null; // { t0, dur, from, to, origin, ease }
+  const tween = (to, dur, origin, ease) => { anim = { t0: performance.now(), dur, from: { s: bub.s, a: bub.a }, to, origin, ease }; bub.o = origin; };
+  let busy = false, gl = null;
+  btn.addEventListener("click", () => {
+    if (busy) return; busy = true;
+    const r = wrap.offsetWidth * BR;
+    let html = `<span class="ring" style="width:${(r * 1.6).toFixed(0)}px;height:${(r * 1.6).toFixed(0)}px;margin:${(-r * .8).toFixed(0)}px 0 0 ${(-r * .8).toFixed(0)}px"></span>`;
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * Math.PI * 2 + Math.random() * 0.4, d = r * (1.1 + Math.random() * 0.9), s = Math.max(4, r * (0.12 + Math.random() * 0.14));
+      html += `<i style="--s:${s.toFixed(1)}px;--dx:${(Math.cos(a) * d).toFixed(1)}px;--dy:${(Math.sin(a) * d + r * 0.4).toFixed(1)}px;animation-delay:${(Math.random() * 60).toFixed(0)}ms"></i>`;
+    }
+    burst.innerHTML = html; setTimeout(() => { burst.innerHTML = ""; }, 900);
+    if (gl) { // swell, then burst
+      tween({ s: 1.14, a: 1 }, 110, BC, (k) => k);
+      setTimeout(() => tween({ s: 1.4, a: 0 }, 150, BC, (k) => k), 110);
+      setTimeout(() => { bub = { s: 0.05, a: 0.6, o: MOUTH }; tween({ s: 1, a: 1 }, 1000, MOUTH, (k) => 1 + 2.4 * Math.pow(k - 1, 3) + 1.4 * Math.pow(k - 1, 2)); }, 1500);
+      setTimeout(() => { busy = false; }, 2600);
+    } else {
+      wrap.classList.remove("grow"); wrap.classList.add("pop");
+      setTimeout(() => { wrap.classList.remove("pop"); wrap.classList.add("grow"); }, 1500);
+      setTimeout(() => { wrap.classList.remove("grow"); busy = false; }, 2600);
+    }
+  });
+  if (calm) return; // reduced motion: the still picture (the pop still works)
+
+  // ---- the living version: every pixel is pulled through a warp (WebGL), so the painting itself moves
+  const cv = document.createElement("canvas"); cv.className = "bub-gl";
+  document.addEventListener("boki-lite", () => { // lite switched on mid-visit: back to the still picture
+    ready = false; gl = null; cv.remove(); wrap.classList.remove("gl"); wrap.style.transform = ""; const hd = wrap.querySelector(".bub-grab"); if (hd) hd.remove();
+    btn.style.translate = ""; burst.style.translate = "";
+  });
+  gl = cv.getContext("webgl", { premultipliedAlpha: true, alpha: true, antialias: false });
+  if (!gl) return;
+  const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
+  const prog = (vs, fs) => { const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(p); return gl.getProgramParameter(p, gl.LINK_STATUS) ? p : null; };
+  const E1 = [0.4365, 0.372, 0.0615, 0.0635], E2 = [0.228, 0.393, 0.021, 0.057]; // the big eye and the side eye (center, radii)
+  // where each part of him moves to: head after the pointer (and turning), body breathing and hopping, tail swaying
+  const MOVE = `
+    uniform vec2 uOff; uniform float uT, uBreath, uLean, uTurn, uHop, uSquash, uSwim, uPh;
+    vec2 move(vec2 p) {
+      vec2 h = p - vec2(${HEAD[0]}, ${HEAD[1]});
+      float wh = exp(-dot(h, h) / (2.0 * 0.19 * 0.19));
+      vec2 d = uOff * wh;
+      d.x += -uTurn * h.x * 0.45 * wh;                                         // the head narrows as it turns
+      vec2 b = p - vec2(0.55, 0.48); float wb = exp(-dot(b, b) / (2.0 * 0.26 * 0.26));
+      d.y += (p.y - 0.70) * uBreath * wb; d.x += (p.x - 0.55) * uBreath * 0.5 * wb;
+      float wt = smoothstep(0.6, 0.86, p.y) * smoothstep(0.5, 0.78, p.x);
+      d.x += sin(uPh + p.y * 6.0) * (0.016 + 0.03 * uSwim) * wt; d.y += cos(uPh * 0.8 + p.x * 5.0) * (0.008 + 0.016 * uSwim) * wt;
+      float wsb = smoothstep(0.22, 0.4, p.x) * smoothstep(0.1, 0.35, p.y) * smoothstep(0.95, 0.8, p.y);   // swimming: a wave runs down his body
+      d.y += sin(uPh * 1.4 - p.x * 9.0) * 0.016 * uSwim * wsb;
+      d.x += uLean * (0.72 - p.y) * 0.4;
+      d.y += (p.y - 0.70) * uSquash; d.x -= (p.x - 0.55) * uSquash * 0.6;     // squash and stretch
+      d.y -= uHop;                                                               // and hop
+      return d;
+    }`;
+  const quadV = `attribute vec2 a; varying vec2 v; void main() { v = a; gl_Position = vec4(a.x * 2.0 - 1.0, 1.0 - a.y * 2.0, 0.0, 1.0); }`;
+  const baseP = prog(quadV, `
+    #ifdef GL_FRAGMENT_PRECISION_HIGH
+    precision highp float;
+    #else
+    precision mediump float;
+    #endif
+    varying vec2 v; uniform sampler2D tex; uniform vec2 uLook; uniform float uBlink, uWide;
+    ${MOVE}
+    vec2 eye(vec2 uv, vec4 e, float s) {                    // the iris slides toward the look, and widens when startled
+      vec2 q = (uv - e.xy) / e.zw; float w = exp(-dot(q, q) / (2.0 * 0.5 * 0.5));
+      uv -= uLook * e.zw * 0.42 * s * w;
+      uv = e.xy + (uv - e.xy) * (1.0 - 0.2 * uWide * w);
+      return uv;
+    }
+    vec4 lid(vec2 uv, vec4 e, vec2 skinAt, vec4 c) {         // the lids close: the upper one down, the lower one up a little
+      vec2 q = (uv - e.xy) / e.zw; float r = dot(q, q);
+      if (r > 0.98 || uBlink <= 0.0) return c;
+      float shut = 0.32 + 0.22 * (1.0 - q.x * q.x);                 // where they meet: a curve just below the middle
+      float up = mix(-1.05, shut, uBlink), lo = mix(1.05, shut, uBlink);
+      float inUp = step(q.y, up), inLo = step(lo, q.y);
+      if (inUp + inLo < 0.5) return c;
+      vec4 skin = texture2D(tex, skinAt);
+      float shade = inUp > 0.5 ? 1.02 - 0.16 * smoothstep(-1.0, up, q.y) : 0.9;   // rounded: lighter at the top, darker at the lash
+      vec4 l = vec4(skin.rgb * shade, skin.a);
+      float lash = inUp > 0.5 ? smoothstep(0.16, 0.0, up - q.y) : smoothstep(0.1, 0.0, q.y - lo) * 0.5;
+      l = mix(l, vec4(0.27, 0.14, 0.35, 1.0) * skin.a, lash * 0.9);
+      return mix(c, l, smoothstep(0.98, 0.84, r));
+    }
+    void main() {
+      vec2 body = v - move(v);                                // where this pixel is on his body
+      vec2 uv = eye(body, vec4(${E1.join(", ")}), 1.0);       // then the irises look around inside the eyes
+      uv = eye(uv, vec4(${E2.join(", ")}), 0.6);
+      vec4 c = texture2D(tex, uv);
+      if (uv.x < 0.0 || uv.y < 0.0 || uv.x > 1.0 || uv.y > 1.0) c = vec4(0.0);
+      c = lid(body, vec4(${E1.join(", ")}), vec2(${E1[0]}, ${(E1[1] - E1[3] * 1.35).toFixed(4)}), c);
+      c = lid(body, vec4(${E2.join(", ")}), vec2(${(E2[0] + 0.03).toFixed(4)}, ${(E2[1] - E2[3] * 1.2).toFixed(4)}), c);
+      gl_FragColor = c;
+    }`);
+  const bubP = prog(`attribute vec2 a; varying vec2 v; uniform mediump vec2 uC; uniform mediump float uR; uniform vec2 uO; uniform float uS; ${MOVE}
+    void main() { vec2 c = uO + (uC - uO) * uS; vec2 m = move(vec2(${MOUTH[0]}, ${MOUTH[1]}));
+      vec2 q = c + m + (a * 2.0 - 1.0) * uR * uS; v = uC + (a * 2.0 - 1.0) * uR;
+      gl_Position = vec4(q.x * 2.0 - 1.0, 1.0 - q.y * 2.0, 0.0, 1.0); }`,
+    `precision mediump float; varying vec2 v; uniform sampler2D tex; uniform mediump vec2 uC; uniform mediump float uR; uniform float uA;
+     void main() { float d = length(v - uC) / uR; vec4 c = texture2D(tex, v); gl_FragColor = c * uA * (1.0 - smoothstep(0.96, 1.0, d)); }`);
+  if (!baseP || !bubP) { gl = null; return; }
+  const qb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, qb); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW);
+  const texOf = (img) => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); return t; };
+  const load = (src) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
+  const baseImg = wrap.querySelector(".bub-base"), fullImg = btn.querySelector("img");
+  let tBase, tFull, ready = false;
+  const near = () => new Promise((ok) => new IntersectionObserver(([en], o) => { if (en.isIntersecting) { o.disconnect(); ok(); } }, { rootMargin: "800px 0px" }).observe(wrap));
+  near().then(() => Promise.all([load(baseImg.currentSrc || baseImg.src), load(fullImg.currentSrc || fullImg.src)])).then(([b, f]) => {
+    tBase = texOf(b); tFull = texOf(f); ready = true; wrap.insertBefore(cv, wrap.firstChild); wrap.classList.add("gl"); size(); loop();
+  }).catch(() => { gl = null; });
+  const size = () => { const w = wrap.offsetWidth, dpr = Math.min(2, devicePixelRatio || 1); cv.width = cv.height = Math.round(w * dpr); };
+  addEventListener("resize", size);
+  let px = null, py = null, lastMove = -1e9, finger = false, lastFlee = 0;
+  const track = (e) => { if (e.pointerType === "touch") return; px = e.clientX; py = e.clientY; lastMove = performance.now(); };
+  addEventListener("pointermove", track, { passive: true }); addEventListener("pointerdown", track, { passive: true });
+  // phones: follow the finger itself, even while it scrolls the page, and forget it the moment it lifts
+  const touch = (e) => {
+    const p = e.touches[0]; if (!p || drag) return;
+    if (e.type === "touchstart" && !btn.hidden) { // the mini-game: land right on the bubble and it pops before he can dodge
+      const b = btn.getBoundingClientRect(), r = Math.max(b.width, b.height) / 2 + 10, cx = b.left + b.width / 2, cy = b.top + b.height / 2;
+      if (Math.hypot(p.clientX - cx, p.clientY - cy) < r) { finger = false; px = py = null; btn.click(); return; }
+    }
+    px = p.clientX; py = p.clientY; lastMove = performance.now(); finger = true;
+  };
+  const lift = (e) => { if (!e.touches.length && !drag) { finger = false; px = py = null; } };
+  addEventListener("touchstart", touch, { passive: true }); addEventListener("touchmove", touch, { passive: true });
+  addEventListener("touchend", lift, { passive: true }); addEventListener("touchcancel", lift, { passive: true });
+  // his little brain: where to look, when to blink, when to hop
+  let ox = 0, oy = 0, lean = 0, turn = 0, lx = 0, ly = 0, ex = 0, vis = false, t = 0, last = 0, bph = 0;
+  let blinkAt = 1.5, blinkK = -1, double = false, hopK = -1, nextHop = 0, wide = 0, glance = { x: 0, y: 0, until: 0 };
+  // swimming: in the FAQ he leaves his spot and loops around the pointer, then swims home
+  const fine = matchMedia("(hover: hover) and (pointer: fine)").matches, faqSec = document.getElementById("faq"), home = wrap.parentNode;
+  let sx = 0, sy = 0, vx = 0, vy = 0, swim = 0, ph = 0, tilt = 0, fl = 1, flT = 1, flee = null, wT = Math.random() * 50, calmUntil = 0, dirHold = 0, lastDir = 0;
+  btn.addEventListener("click", () => { wide = 1; hopK = 0; blinkK = -1; });
+  // Catch him and you can drag him around and fling him. He trails your hand like he's underwater, keeps the throw,
+  // bounces off the edges of the FAQ, wobbles upright and swims home.
+  let drag = null, flungUntil = 0, spin = 0, spinV = 0, pvx = 0, pvy = 0;
+  const grab = (x, y, id) => {
+    drag = { id, x0: x, y0: y, sx0: sx, sy0: sy, x, y, t: performance.now() }; pvx = pvy = 0;
+    flee = null; finger = false; px = x; py = y; lastMove = performance.now();
+    wide = 1; blinkK = -1; wrap.classList.add("held"); loop();
+  };
+  const dragTo = (x, y) => {
+    const now = performance.now(), dt = Math.max(1, now - drag.t) / 1000, a = 1 - Math.exp(-dt * 18);
+    pvx += ((x - drag.x) / dt - pvx) * a; pvy += ((y - drag.y) / dt - pvy) * a; // the hand's speed, smoothed
+    drag.x = x; drag.y = y; drag.t = now; px = x; py = y; lastMove = now;
+  };
+  const drop = () => {
+    if (!drag) return;
+    const fresh = performance.now() - drag.t < 80; // a hand that stopped before letting go doesn't throw
+    const cap = 2600, kx = fresh ? Math.max(-cap, Math.min(cap, pvx)) : 0, ky = fresh ? Math.max(-cap, Math.min(cap, pvy)) : 0;
+    vx = kx; vy = ky; spinV += kx * 0.25; flungUntil = performance.now() + 2200; calmUntil = flungUntil + 600;
+    if (Math.hypot(kx, ky) > 600) hopK = 0;
+    drag = null; wrap.classList.remove("held");
+  };
+  // an invisible round handle on his body (the rest of him lets clicks through to the FAQ). Mouse and finger alike.
+  const handle = document.createElement("span"); handle.className = "bub-grab"; handle.setAttribute("aria-hidden", "true"); wrap.insertBefore(handle, btn);
+  handle.addEventListener("pointerdown", (e) => {
+    if (e.button !== 0 || !ready || drag) return;
+    e.preventDefault(); try { handle.setPointerCapture(e.pointerId); } catch (er) {}
+    grab(e.clientX, e.clientY, e.pointerId);
+  });
+  handle.addEventListener("pointermove", (e) => { if (drag && e.pointerId === drag.id) dragTo(e.clientX, e.clientY); });
+  const up = (e) => { if (drag && e.pointerId === drag.id) { drop(); if (e.pointerType === "touch") px = py = null; } };
+  handle.addEventListener("pointerup", up); handle.addEventListener("pointercancel", up); handle.addEventListener("lostpointercapture", up);
+  new IntersectionObserver(([en]) => { vis = en.isIntersecting; if (vis && ready) loop(); }, { rootMargin: "100px" }).observe(wrap);
+  const U = {}; const loc = (p, n) => (U[n + p.__id] ||= gl.getUniformLocation(p, n)); baseP.__id = "b"; bubP.__id = "u";
+  let raf = 0;
+  function loop() { if (!raf) raf = requestAnimationFrame(frame); }
+  function frame(now) {
+    raf = 0; if (!vis || !ready) return;
+    const dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60; last = now; t += dt;
+    const r = wrap.getBoundingClientRect(), hx = r.left + r.width * HEAD[0], hy = r.top + r.height * HEAD[1];
+    let tx, ty, near = 0, dirx, diry;
+    if (px !== null && now - lastMove < 5000) {
+      const dx = px - hx, dy = py - hy, d = Math.hypot(dx, dy) || 1, k = Math.min(1, d / 380);
+      dirx = dx / d * k; diry = dy / d * k; near = Math.max(0, 1 - d / 300);
+    } else { // idle: glances around now and then
+      if (t > glance.until) glance = { x: Math.random() * 2 - 1, y: Math.random() * 1.4 - 0.7, until: t + 1.2 + Math.random() * 2 };
+      dirx = glance.x * 0.7; diry = glance.y * 0.6;
+    }
+    // He floats gently in a small area around his spot. Bring the cursor close and he turns and darts to the far
+    // side of that area, then settles and floats again. Kept small and slow so he never twitches.
+    const hr = home.getBoundingClientRect(), AX = Math.min(80, hr.width * 0.3), AY = Math.min(46, hr.height * 0.17);
+    wT += dt;
+    let gx = (Math.sin(wT * 0.21) * 0.8 + Math.sin(wT * 0.47 + 1.7) * 0.2) * AX, gy = (Math.cos(wT * 0.29) * 0.75 + Math.sin(wT * 0.61) * 0.25) * AY;
+    if (drag || now < flungUntil) { /* held or just thrown: no dodging */ }
+    else if (finger && px !== null) { // phones: a wider sense of the finger, a bigger escape, and he keeps clear while it stays
+      const vw = innerWidth, R = Math.max(95, hr.width * 0.85);
+      const bx = hr.left + hr.width / 2 + sx, by = hr.top + hr.height / 2 + sy;
+      const hx0 = hr.left + hr.width / 2, hy0 = hr.top + hr.height / 2;
+      if (Math.hypot(bx - px, by - py) < R && now - lastFlee > 300) {
+        // the open spot farthest from the finger that keeps him on screen
+        const minX = Math.max(-Math.min(150, hr.left - 120), 10 - hr.left), maxX = vw - 10 - hr.right, minY = -46, maxY = 46;
+        let best = null, bd = -1;
+        for (const cx of [minX, (minX + maxX) / 2, maxX, minX * 0.5]) for (const cy of [minY, 0, maxY]) {
+          const d = Math.hypot(hx0 + cx - px, hy0 + cy - py); if (d > bd) { bd = d; best = { x: cx, y: cy }; }
+        }
+        flee = { x: best.x, y: best.y, until: now + 1300 }; lastFlee = now;
+        flT = best.x > sx ? -1 : 1; // face where he's going (his art faces left)
+      } else if (flee && Math.hypot(hx0 + flee.x - px, hy0 + flee.y - py) > R) flee.until = Math.max(flee.until, now + 250); // finger still around: stay away
+    } else if (px !== null && now > calmUntil) {
+      const hx0 = hr.left + hr.width / 2, hy0 = hr.top + hr.height / 2, bx = hx0 + sx, by = hy0 + sy;
+      const ddx = bx - px, ddy = by - py, dd = Math.hypot(ddx, ddy) || 1;
+      if (flee) { // already stepped aside: he stays there while the cursor is still around, so he never darts back and forth under it
+        if (now - lastMove < 6000 && Math.hypot(hx0 - px, hy0 - py) < hr.width * 0.85) flee.until = Math.max(flee.until, now + 300);
+      } else if (now - lastMove < 2000 && now - lastFlee > 3000 && dd < hr.width * 0.5 && dd > hr.width * 0.22) {
+        // the cursor is coming close (not already on him): one step to the far side of his area, away from it
+        const side = px < bx ? 1 : -1;
+        flee = { x: side * AX * 1.35, y: Math.max(-AY, Math.min(AY, sy + (ddy > 0 ? 1 : -1) * AY * 0.8)), until: now + 1300 }; lastFlee = now;
+        flT = side > 0 ? -1 : 1; // turn to face where he's going (his art faces left)
+      }
+    }
+    if (flee) { if (now > flee.until) { flee = null; calmUntil = now + 900; } else { gx = flee.x; gy = flee.y; } }
+    if (drag) { // he trails the hand, a little behind, like he's underwater
+      const txx = drag.sx0 + drag.x - drag.x0, tyy = drag.sy0 + drag.y - drag.y0;
+      vx += ((txx - sx) * 70 - vx * 12) * dt; vy += ((tyy - sy) * 70 - vy * 12) * dt;
+    } else {
+      const thrown = now < flungUntil, k = flee ? (finger ? 22 : 14) : thrown ? 1.6 : 3, c = flee ? (finger ? 9 : 7.6) : thrown ? 1.1 : 3.4; // thrown: he carries the throw, then drifts home
+      vx += ((gx - sx) * k - vx * c) * dt; vy += ((gy - sy) * k - vy * c) * dt;
+    }
+    sx += vx * dt; sy += vy * dt;
+    if (!drag) { // bounce off the edges of the FAQ (it clips anything outside) and the screen
+      const fr = faqSec.getBoundingClientRect(), cx0 = hr.left + hr.width / 2, cy0 = hr.top + hr.height / 2, mx = hr.width * 0.42, my = hr.height * 0.42;
+      const L = Math.max(fr.left, 0) + mx - cx0, R = Math.min(fr.right, innerWidth) - mx - cx0, T = fr.top + my - cy0, B = fr.bottom - my - cy0; // top and bottom are the FAQ only, so he scrolls away with it instead of riding the screen edge over the questions
+      if (L < R) { if (sx < L) { sx = L; vx = Math.abs(vx) * 0.55; spinV -= vy * 0.1; } else if (sx > R) { sx = R; vx = -Math.abs(vx) * 0.55; spinV += vy * 0.1; } }
+      if (T < B) { if (sy < T) { sy = T; vy = Math.abs(vy) * 0.55; } else if (sy > B) { sy = B; vy = -Math.abs(vy) * 0.55; } }
+    }
+    // a wobble that settles him upright again
+    spinV += (-spin * 14 - spinV * 2.6) * dt; spin += spinV * dt;
+    const sp = Math.hypot(vx, vy);
+    swim += (Math.min(1, 0.2 + sp / 300) - swim) * (1 - Math.exp(-dt * 4));
+    ph += dt * (1.6 + swim * 5);
+    if (drag || now < flungUntil) { const d = vx > 40 ? -1 : vx < -40 ? 1 : 0; if (d) flT = d; } // face the way he's moving
+    else if (!flee) { // while floating, only turn once he's clearly been heading one way for a moment
+      const d = vx > 6 ? -1 : vx < -6 ? 1 : 0;
+      if (d && d === lastDir) dirHold += dt; else dirHold = 0;
+      lastDir = d; if (d && dirHold > 0.7) flT = d;
+    }
+    fl += (flT - fl) * (1 - Math.exp(-dt * (flee ? 12 : 5)));
+    tilt += ((Math.max(-1, Math.min(1, vy / 300)) * 10 * -fl + (drag ? Math.max(-22, Math.min(22, pvx / 45)) : 0)) - tilt) * (1 - Math.exp(-dt * (drag ? 10 : 4)));
+    if (drag) { wide = Math.max(wide, 0.6); pvx *= Math.exp(-dt * 6); pvy *= Math.exp(-dt * 6); } // eyes wide while held; the hand's speed fades if it stops
+    const edge = 1 - Math.abs(fl);
+    wrap.style.transform = `translate3d(${sx.toFixed(1)}px, ${sy.toFixed(1)}px, 0) rotate(${(tilt + Math.max(-60, Math.min(60, spin))).toFixed(2)}deg) scale(${(fl * (1 - 0.06 * edge) || 0.001).toFixed(3)}, ${(1 + 0.08 * edge).toFixed(3)})`;
+    if (fl < 0) dirx = -dirx; // look the right way while mirrored
+    tx = dirx * 0.045; ty = diry * 0.035;
+    const f = 1 - Math.exp(-dt * 7), fe = 1 - Math.exp(-dt * 16);
+    ox += (tx - ox) * f; oy += (ty - oy) * f; lean += (dirx * 0.07 - lean) * f; turn += (dirx * 0.5 - turn) * f;
+    lx += (dirx - lx) * fe; ly += (diry - ly) * fe;                 // the eyes get there first
+    ex += (near - ex) * (1 - Math.exp(-dt * 3));
+    // blink every few seconds, sometimes twice
+    if (blinkK < 0 && t > blinkAt) { blinkK = 0; double = Math.random() < 0.25; }
+    let blink = 0;
+    if (blinkK >= 0) { blinkK += dt / 0.17; blink = Math.sin(Math.min(1, blinkK) * Math.PI);
+      if (blinkK >= 1) { if (double) { double = false; blinkK = -0.6; } else { blinkK = -1; blinkAt = t + 2 + Math.random() * 3.5; } } }
+    else if (blinkK > -1 && blinkK < 0) { blinkK += dt / 0.17; if (blinkK >= 0) blinkK = 0; }
+    // excited hops when you're close
+
+    let hop = 0, squash = 0;
+    if (hopK >= 0) { hopK += dt / 0.5; const k = hopK;
+      if (k < 0.18) squash = 0.05 * Math.sin(k / 0.18 * Math.PI);                 // crouch
+      else if (k < 0.82) { const a = (k - 0.18) / 0.64; hop = 0.05 * Math.sin(a * Math.PI); squash = -0.03 * Math.sin(a * Math.PI); } // up, stretched
+      else if (k < 1) squash = 0.04 * Math.sin((k - 0.82) / 0.18 * Math.PI);        // land
+      if (hopK >= 1) { hopK = -1; nextHop = t + 0.35 + Math.random() * 0.9; } }
+    wide *= Math.exp(-dt * 2.2);
+    bph += dt * (2.2 + ex * 1.5); // his breathing speeds up when you're close. The phase is added up frame by frame: multiplying the
+    const breath = Math.sin(bph) * (0.010 + ex * 0.004); // clock by a changing speed made him shudder whenever the cursor moved near him
+    if (anim) { const k = Math.min(1, (now - anim.t0) / anim.dur), e = anim.ease(k);
+      bub.s = anim.from.s + (anim.to.s - anim.from.s) * e; bub.a = anim.from.a + (anim.to.a - anim.from.a) * Math.min(1, k); if (k >= 1) anim = null; }
+    gl.viewport(0, 0, cv.width, cv.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    const set = (p) => { gl.uniform2f(loc(p, "uOff"), ox, oy); gl.uniform1f(loc(p, "uT"), t); gl.uniform1f(loc(p, "uBreath"), breath); gl.uniform1f(loc(p, "uLean"), lean);
+      gl.uniform1f(loc(p, "uTurn"), turn * 0.12); gl.uniform1f(loc(p, "uHop"), hop); gl.uniform1f(loc(p, "uSquash"), squash);
+      gl.uniform1f(loc(p, "uSwim"), swim); gl.uniform1f(loc(p, "uPh"), ph); };
+    gl.bindBuffer(gl.ARRAY_BUFFER, qb);
+    gl.useProgram(baseP); set(baseP);
+    gl.uniform2f(loc(baseP, "uLook"), lx, ly); gl.uniform1f(loc(baseP, "uBlink"), blink); gl.uniform1f(loc(baseP, "uWide"), wide);
+    let al = gl.getAttribLocation(baseP, "a"); gl.enableVertexAttribArray(al); gl.vertexAttribPointer(al, 2, gl.FLOAT, false, 0, 0);
+    gl.bindTexture(gl.TEXTURE_2D, tBase); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    if (bub.a > 0.01) {
+      gl.useProgram(bubP); set(bubP);
+      gl.uniform2f(loc(bubP, "uC"), BC[0], BC[1]); gl.uniform2f(loc(bubP, "uO"), bub.o[0], bub.o[1]); gl.uniform1f(loc(bubP, "uS"), bub.s); gl.uniform1f(loc(bubP, "uR"), BR); gl.uniform1f(loc(bubP, "uA"), bub.a);
+      al = gl.getAttribLocation(bubP, "a"); gl.enableVertexAttribArray(al); gl.vertexAttribPointer(al, 2, gl.FLOAT, false, 0, 0);
+      gl.bindTexture(gl.TEXTURE_2D, tFull); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    }
+    // the tap target and the burst ride along with his mouth
+    const h = [MOUTH[0] - HEAD[0], MOUTH[1] - HEAD[1]], wh = Math.exp(-(h[0] ** 2 + h[1] ** 2) / (2 * 0.19 * 0.19));
+    const mx = ox * wh - turn * 0.12 * h[0] * 0.45 * wh + lean * (0.72 - MOUTH[1]) * 0.4, my = oy * wh - hop;
+    btn.style.translate = `${(mx * 100).toFixed(2)}% ${(my * 100).toFixed(2)}%`; burst.style.translate = `${(mx * r.width).toFixed(1)}px ${(my * r.height).toFixed(1)}px`;
+    raf = requestAnimationFrame(frame);
+  }
 })();
