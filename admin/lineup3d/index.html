@@ -100,6 +100,7 @@ body.sheet #revbar{display:none}
     <label>Sort <select id="sort"><option value="game">by on-screen size in a match</option><option value="head">by body height</option><option value="all">by tallest point</option><option value="name">by name</option></select></label>
     <div class="grp" id="pager" role="group" aria-label="Pairs page"><button id="pg-prev" aria-label="Previous page">‹</button><span id="pg-n"></span><button id="pg-next" aria-label="Next page">›</button></div>
     <label id="rev-lbl" class="hide" title="Draft model PRs not on main yet (the PR number is on each label). Shown apart from the live models, never mixed in."><input type="checkbox" id="rev"> In review (draft PRs)</label>
+    <label id="nvo-lbl" class="hide" title="Each hunter that has a newer model: the live game model (left) beside the new work-in-progress one (right), same scale and facing."><input type="checkbox" id="nvo"> New vs old (WIP)</label>
     <label title="ext/hunter-size-onscreen-1127: Hunter.VIS_SCALE = 1.12 x match_k per hunter"><input type="checkbox" id="pend"> Pending sizes</label>
     <div class="grp" role="group" aria-label="Camera">
       <button data-view="fit">Fit all</button>
@@ -107,7 +108,7 @@ body.sheet #revbar{display:none}
       <button data-view="ref">Reference</button>
       <button data-view="game" aria-pressed="false">Game camera</button>
     </div>
-    <span class="key"><span id="key-live"><i style="background:var(--accent)"></i>ours</span><span><i style="background:var(--ref)"></i>reference</span><span id="key-rev" class="hide"><i style="background:var(--rev)"></i>in review</span></span>
+    <span class="key"><span id="key-live"><i style="background:var(--accent)"></i>ours</span><span><i style="background:var(--ref)"></i>reference</span><span id="key-rev" class="hide"><i style="background:var(--rev)"></i><span id="key-rev-t">in review</span></span></span>
     <span class="st" id="st">loading…</span>
   <div id="revbar" class="hide">IN REVIEW · draft model PRs, not in the game yet. The live models are hidden while this is on; untick to go back to them.</div>
   </div>
@@ -119,6 +120,7 @@ body.sheet #revbar{display:none}
     <p><b>Body height</b> = the crown of the head, feet on the floor: no hats, ears, horns, weapons or props. <b>Tallest point</b> = the highest point of the whole model, shown as a second number. Pairs are ordered by the reference's size on screen in a match (biggest first), which is what a player sees; crown height alone can order two hunters differently.</p>
     <p>Our world body_scale is 1.16 (our base hunter 2.04 m vs the reference 1.76 m, decision 0061).</p>
     <p><b>In review</b> (purple, off by default) swaps the live models for the draft-model PRs that are not on main yet, each labelled with its PR number. They are exported the same way as the live ones, from a scratch merge of those PRs, and are never drawn together with the live set.</p>
+    <p><b>New vs old (WIP)</b> shows, for every hunter that has a newer model, the live one (orange, left) next to the new one (purple, right) at the same scale and facing, labelled "Live" and "New (WIP)". The new models are the work-in-progress Meshy models and the draft hunter-model PRs, exported exactly like the live ones; none of them is in the game yet. The default stays the comparison with the reference hunters.</p>
     <p>Ruler lines every 0.25 m (brighter every 0.5 m and 1 m). Drag to orbit, scroll or pinch to zoom, right-drag to pan. Click a hunter for its numbers, double-click to fly to it.</p>
     <div id="sel"></div>
     <p id="built" style="font-size:12px"></p>
@@ -178,14 +180,16 @@ async function onGoogle(resp){
 const PHONE = () => innerWidth < 720;
 const MAX_TEX = PHONE() ? 512 : 1024;   // the lineup is seen from metres away: smaller textures keep 38 models in GPU memory
 const C_OURS = 0xffb347, C_REF = 0x6fd3ff, C_REV = 0xe07bff;
-let review = false, reviewLoaded = false;   // 'In review' toggle: draft-PR models, group 'v', off by default
+let review = false, reviewLoaded = false, nvo = false;   // nvo: 'New vs old' toggle, live next to its new model, per hunter
+// 'In review' toggle: draft-PR models, group 'v', off by default
 const RULER_TOP = 4, GAP = 0.32, PAIR_GAP = 1.4, GROUP_GAP = 3;
 const ORTHO_FOV = 4;   // pairs view: a long lens from far away reads as a flat front elevation, so heights compare at any depth
 const GAME = {pitch: 66, dist: 23, fov: 32, focusY: 1.0};   // content/rules/camera.json "default" style (match camera)
 const SHEET = Q.get('sheet') ? Math.max(1, parseInt(Q.get('sheet'), 10) || 1) : 0;   // ?sheet=N: bare page N of the pairs view for screenshots (no UI, only that page's models are loaded)
 const PER_PAGE = Math.max(2, Math.min(6, parseInt(Q.get('pp'), 10) || 4));
 let renderer, scene, camera, controls, wall, models = [], manifest, mode = 'pairs', sortKey = 'game', pending = false, gameCam = false, page = SHEET || 1, floor = [];
-const overlayOn = () => mode === 'pairs';
+const curMode = () => nvo ? 'pairs' : mode;   // New vs old is always the pairs view
+const overlayOn = () => curMode() === 'pairs';
 let touched = false, selected = null, pages = 1;
 
 function initScene(){
@@ -323,7 +327,9 @@ function rankOf(row, grp){
   const pr = (manifest.pairs || []).find(p => p[0] === (row.base || row.name)), r = pr && manifest.theirs.find(t => t.name === pr[1]);
   return r ? (r.size_rank ?? 99) : 99;
 }
-const rvTag = m => m.grp === 'v' ? `<i class="rv">IN REVIEW #${esc(m.row.pr)}</i>` : '';
+const newDetail = m => m.row.tag ? m.row.tag.replace(/^WIP: /, '') : 'draft PR #' + m.row.pr;
+const rvTag = m => nvo ? (m.grp === 'v' ? `<i class="rv">NEW (WIP)</i><span class="w">${esc(newDetail(m))}</span>` : m.grp === 'o' ? '<i class="rv" style="color:var(--accent)">LIVE</i>' : '')
+  : m.grp === 'v' ? `<i class="rv">IN REVIEW ${m.row.tag ? esc(m.row.tag) : '#' + esc(m.row.pr)}</i>` : '';
 function labelHtml(m){
   const s = scaleOf(m), h = (m.head * s).toFixed(2), a = (m.all * s).toFixed(2), tall = m.all - m.head > TALL_MIN;
   if (overlayOn()) return `<b>${esc(m.name)}</b>${rvTag(m)}<em>${h} m</em>` + (tall ? `<span class="w">tallest ${a} m</span>` : '')
@@ -340,6 +346,7 @@ function sorted(list){
 function layout(){
   const ours = models.filter(m => m.grp === liveGrp()), refs = models.filter(m => m.grp === 'r');
   let order = [];   // [model, gap before]
+  const mode = curMode();
   if (mode === 'split') {
     sorted(ours).forEach((m, i) => order.push([m, i ? GAP : 0]));
     sorted(refs).forEach((m, i) => order.push([m, i ? GAP : (ours.length ? GROUP_GAP : 0)]));
@@ -347,8 +354,9 @@ function layout(){
     sorted(models.filter(m => m.grp !== (review ? 'o' : 'v'))).forEach((m, i) => order.push([m, i ? GAP : 0]));
   } else {
     const byName = Object.fromEntries(refs.map(m => [m.name, m]));
-    const pairs = (manifest.pairs || []).map(([o, r]) => [ours.find(m => (m.row.base || m.name) === o), byName[r]]).filter(p => review ? p[0] : (p[0] || p[1]));   // in review, only references that have a draft twin
-    if (review) for (const m of ours) if (!pairs.some(p => p[0] === m)) pairs.push([m, undefined]);   // a draft model with no reference twin still gets a slot
+    const pairs = nvo ? models.filter(m => m.grp === 'v').map(v => [models.find(m => m.grp === 'o' && m.name === v.row.base), v]).filter(p => p[0])   // live | its new model
+      : (manifest.pairs || []).map(([o, r]) => [ours.find(m => (m.row.base || m.name) === o), byName[r]]).filter(p => review ? p[0] : (p[0] || p[1]));   // in review, only references that have a draft twin
+    if (review && !nvo) for (const m of ours) if (!pairs.some(p => p[0] === m)) pairs.push([m, undefined]);   // a draft model with no reference twin still gets a slot
     const pk = p => sortKey === 'game' ? ((p[1] || p[0]).rank) : p[0] ? p[0][sortKey] * scaleOf(p[0]) : 0;
     pairs.sort((a, b) => sortKey === 'name' ? (a[0] || a[1]).name.localeCompare((b[0] || b[1]).name) : pk(a) - pk(b));
     pages = Math.max(1, Math.ceil(pairs.length / PER_PAGE)); page = Math.min(Math.max(page, 1), pages);
@@ -360,7 +368,8 @@ function layout(){
   for (const [m, gap] of order) { const w = Math.max(m.w * scaleOf(m), slotMin); if (gap >= GROUP_GAP) posts.push(x + gap / 2); x += gap + w / 2; xs.push(x); x += w / 2; }
   const off = x / 2;
   order.forEach(([m], i) => { m.g.position.set(xs[i] - off, 0, 0); m.g.scale.setScalar(scaleOf(m)); });
-  document.body.classList.toggle('rev-on', review); $('#key-rev').classList.toggle('hide', !review); $('#key-live').classList.toggle('hide', review);
+  document.body.classList.toggle('rev-on', review || nvo); $('#key-rev').classList.toggle('hide', !(review || nvo)); $('#key-live').classList.toggle('hide', review);
+  $('#key-rev-t').textContent = nvo ? 'new (WIP)' : 'in review';
   for (const m of models) { m.g.visible = shown.has(m); m.el.style.display = shown.has(m) ? '' : 'none'; m.el.innerHTML = labelHtml(m); m.wd = 0; m.x = m.g.position.x; }
   document.body.classList.toggle('pairs-on', overlayOn()); $('#labels').classList.toggle('big', overlayOn());
   for (const m of models) m.tk.visible = !overlayOn();
@@ -533,11 +542,21 @@ function wireUi(){
   $('#pg-next').onclick = () => { page = page >= pages ? 1 : page + 1; layout(); frameView('all'); };
   $('#pend').onchange = e => { pending = e.target.checked; layout(); };
   $('#rev').onchange = async e => {   // draft-PR models: loaded only when first asked for, shown instead of (never beside) the live set
-    review = e.target.checked;
+    review = e.target.checked; if (review) { nvo = false; $('#nvo').checked = false; }
     if (review && !reviewLoaded) { reviewLoaded = true; await loadJobs((manifest.review || []).map(r => ['v', r])); }
-    $('#revbar').classList.toggle('hide', !review); layout(); frameView('all');
+    setBar(); layout(); frameView('all');
+  };
+  $('#nvo').onchange = async e => {   // live model beside its new (WIP / draft-PR) model, per hunter; the review models load the first time it is asked for
+    nvo = e.target.checked; if (nvo) { review = false; $('#rev').checked = false; }
+    if (nvo && !reviewLoaded) { reviewLoaded = true; await loadJobs((manifest.review || []).map(r => ['v', r])); }
+    setBar(); layout(); frameView('all');
   };
   document.querySelectorAll('[data-view]').forEach(b => b.onclick = () => { touched = true; b.dataset.view === 'game' ? gameView() : frameView(b.dataset.view); });
+}
+function setBar(){
+  const b = $('#revbar'); b.classList.toggle('hide', !(review || nvo));
+  b.textContent = nvo ? 'NEW VS OLD · each hunter that has a newer model: LIVE (the game now, orange) on the left, NEW (WIP, purple) on the right. The new ones are not in the game yet. Untick to go back to the reference comparison.'
+    : 'IN REVIEW · draft model PRs, not in the game yet. The live models are hidden while this is on; untick to go back to them.';
 }
 // load order: the pairs of the page you are looking at first, then the next pages (the default sort's pair order), so the first screen fills in seconds
 function loadOrder(jobs){
@@ -591,6 +610,8 @@ async function showApp(){
   }
   await loadJobs(jobs);
   $('#rev-lbl').classList.toggle('hide', !(manifest.review || []).length || !!SHEET);
+  $('#nvo-lbl').classList.toggle('hide', !(manifest.review || []).some(r => r.base) || !!SHEET && !Q.get('nvo'));
+  if (Q.get('nvo') === '1' && (manifest.review || []).some(r => r.base)) { $('#nvo').checked = true; nvo = reviewLoaded = true; await loadJobs(manifest.review.map(r => ['v', r])); setBar(); }
   if (Q.get('review') === '1' && (manifest.review || []).length && !SHEET) { $('#rev').checked = true; review = reviewLoaded = true; await loadJobs(manifest.review.map(r => ['v', r])); $('#revbar').classList.remove('hide'); }
   layout(); if (!touched) { Q.get('view') === 'game' ? gameView(0) : frameView(Q.get('view') || 'all'); }
   document.fonts && await document.fonts.ready; redraw();
@@ -598,7 +619,7 @@ async function showApp(){
 }
 // read-only hook for the screenshot check: per model, where it stands and how tall its box is
 window.__lineup = () => models.map(m => ({grp: m.grp, name: m.name, x: +m.x.toFixed(3), visible: m.g.visible, head: m.head, all: m.all,
-  review, scale: scaleOf(m), top: +(new THREE.Box3().setFromObject(m.g.children[0], true).max.y).toFixed(3), bottom: +m.bottom.toFixed(3)}));
+  review, nvo, scale: scaleOf(m), top: +(new THREE.Box3().setFromObject(m.g.children[0], true).max.y).toFixed(3), bottom: +m.bottom.toFixed(3)}));
 boot();
 </script>
 </body>

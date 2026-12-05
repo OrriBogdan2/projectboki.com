@@ -1598,8 +1598,9 @@ async function mtRange(el, t){
   groupBars($('#mt-u', el), days.map(d => ({label: lab(d), title: `${dn(d)} ${d.day}`, parts: {u: d.unmerged || 0, x: d.max || 0}, faint: d.est, note: none(d) ? 'no count that day' : d.est ? 'rebuilt from history (estimate), no highest-of-day' : d.max != null ? `highest ${d.max} at ${tEST(d.max_t)}` : ''})),
     [{k:'u', label:'end of day', color:'var(--accent)', faint:true}, {k:'x', label:'highest that day', color:'var(--c-yellow)', faint:true}], {h:170});
   const b = d => Math.max(0, (d.left_gap||0) - ((d.left_unmerged||{}).total||0));
-  const io = days.filter(d => d.ready != null || d.merged != null), ioEl = $('#mt-io', el);     // older days have no finished / merged count
-  if (io.length) groupBars(ioEl, io.map(d => ({label: lab(d), title: `${dn(d)} ${d.day}`, parts: {r: d.ready, m: d.merged, b: d.merged == null ? 0 : b(d)}, note: d.merged == null ? 'no merged count that day' : `${d.merged} PRs carried ${b(d)} branches`})),
+  const mp = d => d.merged_prs != null ? d.merged_prs : d.merged;   // GitHub merged-PR count (12-05: no direct-to-main commits mixed in)
+  const io = days.filter(d => d.ready != null || mp(d) != null), ioEl = $('#mt-io', el);     // older days have no finished / merged count
+  if (io.length) groupBars(ioEl, io.map(d => ({label: lab(d), title: `${dn(d)} ${d.day}`, parts: {r: d.ready, m: mp(d), b: mp(d) == null || d.left_gap == null ? 0 : b(d)}, note: mp(d) == null ? 'no merged count that day' : d.left_gap == null ? `${mp(d)} PRs merged` : `${mp(d)} PRs carried ${b(d)} branches`})),
     [{k:'r', label:'new finished', color:'var(--c-yellow)'}, {k:'m', label:'PRs merged', color:'var(--good)'}, {k:'b', label:'branches landed (inside those PRs)', color:'var(--c-cory)'}], {h:170});
   else ioEl.innerHTML = '<div class="note">No finished or merged counts for these days.</div>';
   $('#mt-io-note', el).textContent = io.length && io.length < days.length ? `These counts reach back ${io.length} days (to ${dn(io[0])} ${io[0].day.slice(5)}); older days have none.` : '';
@@ -1634,7 +1635,7 @@ function mtRender(t, el){
   <div class="pn-jump" id="mt-range" role="group" aria-label="How many days to show" style="margin-top:var(--s3);flex-wrap:wrap;overflow:visible">${MT_RANGES.map(r => `<button type="button" class="chip" data-r="${r[0]}" aria-pressed="false" style="min-height:34px;height:auto;padding:4px 14px">${r[1]}</button>`).join('')}<span class="small muted" id="mt-range-note" style="align-self:center;flex:1 1 180px"></span></div>
   <div class="grid cols2" style="margin-top:var(--s2)">
     <div class="card"><h3>Waiting to merge, end of each day and highest of the day</h3><div class="chart" id="mt-u"></div><div class="note"><div id="mt-peaks"></div>Faded = no live count that day (rebuilt from history, an estimate).</div></div>
-    <div class="card"><h3>New finished vs merged, per day</h3><div class="chart" id="mt-io"></div><div class="note">Blue = branches inside the green pull requests. <span id="mt-io-note"></span></div></div>
+    <div class="card"><h3>New finished vs merged, per day</h3><div class="chart" id="mt-io"></div><div class="note">Blue = branches inside the green pull requests. How it is calculated: yellow = branches that posted READY that day; green = pull requests GitHub shows as merged into main that day (every merged PR, all history); days are US Eastern. Why it matters: when green stays under yellow the waiting pile grows. <span id="mt-io-note"></span></div></div>
   </div>
   ${sectionH('Details')}
   ${mtHourHTML(t)}
