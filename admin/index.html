@@ -475,7 +475,7 @@ const LEAD = {
   servers: s => { const w = s.workers || [], on = w.filter(x => x.online).length; return `<b>${on}</b> of ${w.length} worker computers online. Render jobs: <b>${s.jobq.running.length}</b> running, <b>${s.jobq.queue.length}</b> waiting.` + legend(['running','queued']); },
   capacity: c => { const u = c.cpu || {}; return u.cores ? `<b>${Math.round(u.idle_cores ?? 0)}</b> of ${u.cores} server cores are free right now. Free cores mean room for more agents.` : ''; },
   system: c => { const h = c.headline || {}; return h.score == null ? 'The system score has no data yet. It updates every hour.' : `The system found <b>${esc(h.score)}%</b> of problems before you did. The goal is 90%.`; },
-  money: m => `Spending <b>$${Math.round(m.burn.day)}</b> a day (<b>$${(Math.round(m.burn.hr * 10) / 10)}</b> an hour).`,
+  money: m => m.ledger ? `All costs <b>$${Math.round(m.ledger.total.per_day_3d).toLocaleString()}</b> a day over 3 days (<b>$${Math.round(m.ledger.total.per_day_7d).toLocaleString()}</b> over 7). Claude at API prices <b>$${Math.round(m.ledger.claude.windows.d7.value_per_day).toLocaleString()}</b> a day vs plans <b>$${Math.round(m.ledger.claude.windows.d7.paid / m.ledger.windows.d7.days)}</b>.` : `Spending <b>$${Math.round(m.burn.day)}</b> a day (<b>$${(Math.round(m.burn.hr * 10) / 10)}</b> an hour).`,
   usage: u => { const A = u.accounts || [], hi = A.filter(a => (a.week_pct ?? a.weekly_pct ?? 0) >= 90).length; return hi ? `<b>${hi}</b> account${hi > 1 ? 's are' : ' is'} at 90% or more of the week.` : ''; },
   team: t => { const c = t.counts || {}; return `<b>${c.running_fleet ?? 0}</b> fleet and <b>${c.running_member ?? 0}</b> team agents working, <b>${c.claims ?? 0}</b> files claimed, <b>${c.open_asks ?? 0}</b> asks waiting for you.`; },
   backlog: b => `The work flow below runs top to bottom, from tasks to merged. In the task list, the top one runs next.` + legend(['queued','blocked']),
@@ -854,9 +854,9 @@ VIEWS.home = (o, el) => {
       word: a24 ? (a24.stalled ? `${a24.stalled} stalled` : a24.fail_pct != null ? `${a24.fail_pct}% failed` : 'Idle') : '',
       line: a24 ? `${a24.done} done, ${a24.partial} partly done${a24.blocked?', '+a24.blocked+' blocked':''} in 24 h` : `${o.done_24h ?? 0} done in 24 h`,
       sub: `${by || 'none running'}${o.backlog != null ? ` · ${o.backlog} tasks waiting` : ''}`}),
-    isTeam() ? '' : stat({href:'#money', label:'Spend since midnight EST', value: money(sp.today,0), unit: sp.estimate ? 'estimate' : '', v: rp ? (vOf(rp.level) || 'good') : '',
+    isTeam() ? '' : stat({href:'#money', label:'Spend since midnight EST', value: money(sp.all_in_today ?? sp.today,0), unit: sp.estimate ? 'estimate' : '', v: rp ? (vOf(rp.level) || 'good') : '',
       word: rp && rp.level ? 'Top up' : 'Funded', line: `RunPod balance ${money(sp.runpod_balance,0)}${rp && rp.out_text ? ` · ${rp.level ? 'runs out ' : ''}${esc(rp.out_text)}` : ''}`,
-      sub: `${money(sp.month,0)} this month · ${money(sp.hr)}/h`}),
+      sub: sp.all_in_per_day_7d != null ? `${money(sp.all_in_per_day_7d,0)}/day over 7 days · Claude at API prices ${money(sp.claude_value_today,0)} since midnight (${money(sp.claude_value_per_day_7d,0)}/day, not billed)` : `${money(sp.month,0)} this month · ${money(sp.hr)}/h`}),
     stat({href:'#patches', label:'Last patch', value: lp ? esc(lp.tag) : '—', line: lp ? `${esc(ago(lp.published))} · ${esc(tEST(lp.published))}` : notconn(o.sources && o.sources.releases),
       sub: lp && lp.note && lp.note !== 'Release '+lp.tag ? esc(lp.note) : ''}),
   ];
@@ -1425,40 +1425,90 @@ VIEWS.system = (c, el) => {
     Days marked * count only alerts that left a dated record, so they read low. Alerts the system raises are counted from the first hourly run. The thresholds are constants at the top of system-score.</div>`)}
   <div class="small" style="margin-top:var(--s3)"><a href="#capacity">Computer and GPU use: see the Capacity tab</a></div>`;
 };
+// Money (12-05 rebuild, owner: "money page needs to track everything"): every cost source in one table, all with the same windows
+// (since midnight EST, last 7 days, this month, $/day over 3 then 7 days) and a data-source tag; unreadable sources stay as "unknown" rows.
+const BASIS = {'live API':['s-done','Read from the provider just now'], billed:['s-online',"The provider's own bill"], estimate:['s-partial','Our own count x a price'],
+  manual:['s-other','Typed into admin-costs.json'], unknown:['s-failed','No number: check the provider']};
+function basisTag(b){ const x = BASIS[b] || BASIS.unknown; return `<span class="badge plain ${x[0]}" title="${esc(x[1])}">${esc(b)}</span>`; }
+function ratioTxt(r){ return r == null ? '—' : `${r.toLocaleString('en-US',{maximumFractionDigits:1})}x`; }
 VIEWS.money = (m, el) => {
-  const b = m.burn, t = m.today, mo = m.month;
-  const parts = [['RunPod','runpod','var(--c-gc)'],['Hetzner','hetzner','var(--c-cory)'],['Claude','claude','var(--c-coord)'],['Other','other','var(--muted)']];
+  const b = m.burn, L = m.ledger;
   const rw = m.runway || {}, rp = rw.runpod, ms = rw.meshy, left = m.runpod.balance && m.runpod.spend_hr ? dur(m.runpod.balance/m.runpod.spend_hr*3600)+' left at this rate' : '';
+  if (!L) { el.innerHTML = srcLine(m.sources) + `<div class="empty">The admin API is older than this page: restart it to see the full money table.</div>`; return; }
+  const T = L.total, W = L.windows, C = L.claude, cw = C.windows;
+  const unk = T.unknown || [], warns = L.rows.filter(r => r.warn);
+  const dayWord = `since midnight EST (${esc(W.today.from)})`;
   el.innerHTML = srcLine(m.sources) + `
+  ${[...warns.map(r => ({level:'warning', text:r.warn})), ...(rw.alerts||[])].map(a => `<div class="card v-${vOf(a.level)}" style="margin-bottom:var(--s2)"><div class="verdict">${vd(a.level, a.level==='critical'?'Act now':'Check')}<span>${esc(a.text)}</span></div></div>`).join('')}
   <div class="grid tiles t3">
-    ${stat({label:'Spending rate', value: money(b.hr), unit:'/ hour', sub:`${money(b.day)} / day · ${money(b.month,0)} / month`})}
-    ${stat({label:'Today', value: money(t.runpod+t.hetzner+t.claude,0), sub:`RunPod ${money(t.runpod)} · Hetzner ${money(t.hetzner)} · Claude ${money(t.claude)}`})}
-    ${stat({label:'This month', value: money(mo.runpod+mo.hetzner+mo.claude+mo.other,0), sub:`RunPod ${money(mo.runpod,0)} · Hetzner ${money(mo.hetzner,0)} · Claude ${money(mo.claude,0)}`})}
+    ${stat({label:'All costs, '+`since midnight EST (${W.today.from})`, value: money(T.today,0), sub:`${money(T.d7,0)} in the last 7 days · ${money(T.month,0)} this month (from ${esc(W.month.from)})`})}
+    ${stat({label:'All costs per day', value: money(T.per_day_3d,0), unit:'/ day, last 3 days', sub:`${money(T.per_day_7d,0)} / day over the last 7 days`})}
+    ${stat({label:'A full month at the 7-day rate', value: money(T.monthly,0), v: unk.length ? 'watch' : '', word: unk.length ? `${unk.length} not counted` : '',
+      line: unk.length ? 'rows with no number yet' : '', sub:`${money(T.estimated_monthly,0)} of it is estimated or typed in`})}
+    ${stat({label:'Claude at API prices, '+`since midnight EST (${W.today.from})`, value: money(cw.today.value,0),
+      sub:`${money(cw.d3.value_per_day,0)} / day over 3 days · ${money(cw.d7.value_per_day,0)} / day over 7 days. Plans cost ${money(cw.d7.paid / W.d7.days,0)} / day: ${ratioTxt(cw.d7.per_paid)} value per $ paid.`})}
     ${stat({label:'RunPod balance', value: money(m.runpod.balance), v: rp ? (rp.level ? vOf(rp.level) : rp.auto ? 'good' : '') : '', word: rp && rp.level ? (rp.level==='critical'?'Under 24 h':'Under 48 h') : 'Funded',
-      line: rp ? `${rp.level ? 'runs out ' : ''}${esc(rp.out_text||'')}` : '', sub: m.runpod.spend_hr!=null ? `${money(m.runpod.spend_hr)}/h${left ? ': '+left : ''}` : notconn(m.sources.runpod)})}
+      line: rp ? `${rp.level ? 'runs out ' : ''}${esc(rp.out_text||'')}` : '', sub: m.runpod.spend_hr!=null ? `${money(m.runpod.spend_hr)}/h now${left ? ': '+left : ''}` : notconn(m.sources.runpod)})}
     ${stat({label:'Meshy credits', value: m.meshy ? m.meshy.balance.toLocaleString() : '—', v: m.meshy ? (ms && ms.level ? vOf(ms.level) : 'good') : '', word: ms && ms.level ? (ms.level==='critical'?'Almost out':'Running low') : 'Enough',
       sub: m.meshy ? `${m.meshy.monthly + m.meshy.permanent} credits` : notconn(m.sources.meshy)})}
   </div>
-  <div class="grid cols2" style="margin-top:var(--s3)">
-    <div class="card"><h3>Burn by source ($/h)</h3>${hbars(parts.map(([l,k,c])=>({label:l,v:b.parts_hr[k]||0,fmt:money(b.parts_hr[k]||0),color:c})))}</div>
-    <div class="card"><h3>RunPod balance over time</h3>${m.runpod.balance_series.length>1 ? '<div class="chart" id="bal"></div>' : '<div class="empty">Only a few balance readings so far. The chart fills in by itself as more are saved.</div>'}</div>
-  </div>
-  ${m.api_spend ? `${sectionH('Image spend', 'estimate')}
-  <div class="card"><div class="grid cols2">${m.api_spend.providers.map(a => `<div><h3>${esc(a.label)}</h3><div class="kpi">${money(a.usd_24h,0)}<small>last 24 hours</small></div><div class="small muted">${money(a.usd_7d,0)} in the last 7 days</div></div>`).join('')}</div>
-  <div class="note" style="margin-top:8px">${m.api_spend.have ? `Together ${money(m.api_spend.total_24h,0)} in 24 hours, ${money(m.api_spend.total_7d,0)} in 7 days.` : 'Collecting.'}</div></div>` : ''}
-  ${sectionH('Where it goes')}
-  ${fold('mn-rp', 'RunPod pods', `${m.runpod.pods.length} pods · ${money(b.parts_hr.runpod||0)}/h`, '', {id:'rp'})}
-  ${fold('mn-hc', 'Hetzner Cloud servers', `${m.hetzner.servers.length} servers · month to date ${money(m.hetzner.month_to_date)}`, '', {id:'hc'})}
-  ${fold('mn-cl', 'Claude subscriptions', `${m.claude.accounts.length} accounts`, '', {id:'cl'})}
-  ${(m.to_date && Object.values(m.to_date).some(v=>typeof v==='number')) ? fold('mn-life', 'Lifetime totals', '', hbars(Object.entries(m.to_date).filter(([k,v])=>typeof v==='number').map(([k,v])=>({label:k,v,fmt:money(v,0)})))) : ''}
-  ${fold('mn-how', 'Details: where the numbers come from', '', `<div class="note">RunPod is billed spend, Hetzner is price times hours, Claude is the monthly subscription total.</div>`)}`;
+  ${sectionH('Every cost', 'tag = where the number comes from')}
+  <div class="note" style="margin-bottom:var(--s2)">Windows: since midnight EST (${esc(W.today.from)}); last 7 days = from midnight EST ${esc(W.d7.from)}; this month = from ${esc(W.month.from)}.
+    $/day = the window's total / days in it, 3-day first, 7-day second. A full month = the 7-day $/day x 30.44 (fixed prices: the price itself).
+    ${unk.length ? `<b>Not counted (no number yet):</b> ${unk.map(esc).join(', ')}. Type the monthly price into admin-costs.json "other_monthly" to count one.` : ''}</div>
+  <div id="ml"></div>
+  <div class="card" style="margin-top:var(--s2)"><div class="grid tiles t3" style="gap:var(--s2)">
+    <div><h3>Total, ${dayWord}</h3><div class="kpi">${money(T.today,0)}</div></div>
+    <div><h3>Total $/day</h3><div class="kpi">${money(T.per_day_3d,0)}<small>3-day</small></div><div class="small muted">${money(T.per_day_7d,0)} 7-day</div></div>
+    <div><h3>Total last 7 days · this month</h3><div class="kpi">${money(T.d7,0)}<small>${money(T.month,0)} month</small></div><div class="small muted">a full month at this rate ${money(T.monthly,0)}</div></div>
+  </div></div>
+  ${sectionH('Claude: what we pay vs what it would cost', 'API prices, not billed')}
+  <div class="card"><div id="mcw"></div>
+    <div class="note" style="margin-top:8px"><b>How:</b> ${esc(C.how)}<br><b>Why it matters:</b> ${esc(C.why)}
+    ${C.sessions_have ? '' : '<br><b>Not yet counted:</b> sessions outside fleet jobs (coordinator, art gate): their first scan is still running.'}</div></div>
+  ${fold('mn-cla', 'Claude per account', `${C.accounts.length} accounts${C.extra_usage_on.length ? ` · paid extra usage ON: ${C.extra_usage_on.map(esc).join(', ')}` : ''}`, '', {id:'mca', open:true})}
+  ${fold('mn-clm', 'Claude per model', `${C.models.length} models`, '', {id:'mcm'})}
+  ${Object.keys(C.sessions_by_kind||{}).length ? fold('mn-clk', 'Claude outside fleet jobs, by kind', '', '', {id:'mck'}) : ''}
+  ${sectionH('Details')}
+  ${fold('mn-rp', 'RunPod pods', `${m.runpod.pods.length} pods · ${money(b.parts_hr.runpod||0)}/h now`, `${m.runpod.balance_series.length>1 ? '<h3>Balance over time</h3><div class="chart" id="bal"></div>' : ''}<div id="rp"></div>`)}
+  ${fold('mn-hc', 'Hetzner servers and volumes', `${m.hetzner.servers.length} servers`, '<div id="hc"></div><div id="hv" style="margin-top:var(--s2)"></div>')}
+  ${(m.to_date && Object.values(m.to_date).some(v=>typeof v==='number')) ? fold('mn-life', 'Lifetime totals', '', hbars(Object.entries(m.to_date).filter(([k,v])=>typeof v==='number').map(([k,v])=>({label:k,v,fmt:money(v,0)})))) : ''}`;
   const fs = fstate('money');
-  if (m.runpod.balance_series.length>1){ const pts = m.runpod.balance_series; const ymax = Math.max(...pts.map(p=>p[1]))*1.1;
-    const el2 = $('#bal', el); const W = chartWidth(el2), H = 120, ml=40; const x0=pts[0][0], x1=pts[pts.length-1][0]||x0+1; const X=t=>ml+(t-x0)/Math.max(1,x1-x0)*(W-ml-8), Y=v=>8+(1-v/ymax)*(H-30);
-    el2.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}"><g class="grid">${[0,0.5,1].map(f=>`<line x1="${ml}" x2="${W-8}" y1="${Y(f*ymax)}" y2="${Y(f*ymax)}"/><text x="${ml-5}" y="${Y(f*ymax)+4}" text-anchor="end">$${Math.round(f*ymax)}</text>`).join('')}</g><path class="ln" stroke="var(--c-gc)" d="${pts.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1)).join(' ')}"/><text x="${ml}" y="${H-6}">${esc(tShort(x0))}</text><text x="${W-8}" y="${H-6}" text-anchor="end">${esc(tShort(x1))}</text></svg>`; }
+  const cell = (v, d=0) => v == null ? '<span class="muted" style="white-space:nowrap">unknown</span>' : money(v, v !== 0 && Math.abs(v) < 10 ? 2 : d);
+  table($('#ml', el), {state: fs.ml = fs.ml || {sort:'mo'}, rows: L.rows, lim: 40, noun: 'sources',
+    filters: [{k:'basis', label:'Data source', get:r=>r.basis}, {k:'group', label:'Kind', get:r=>r.group}],
+    cols: [{k:'name', label:'Source', get:r=>r.name, lead:true, render:r=>`${esc(r.name)} ${basisTag(r.basis)}${r.note?` <span class="small muted">${esc(r.note)}</span>`:''}${r.warn?`<div class="small" style="color:var(--warn)">${esc(r.warn)}</div>`:''}<div class="small muted" style="white-space:normal">${esc(r.how)} <i>${esc(r.why)}</i></div>`},
+      {k:'today', label:'Since midnight', get:r=>r.today, num:true, render:r=>cell(r.today)},
+      {k:'r3', label:'$/day 3-day', get:r=>r.per_day_3d, num:true, render:r=>cell(r.per_day_3d)},
+      {k:'r7', label:'$/day 7-day', get:r=>r.per_day_7d, num:true, render:r=>cell(r.per_day_7d)},
+      {k:'d7', label:'Last 7 days', get:r=>r.d7, num:true, render:r=>cell(r.d7)},
+      {k:'month', label:'This month', get:r=>r.month, num:true, render:r=>cell(r.month)},
+      {k:'mo', label:'A full month', get:r=>r.monthly, num:true, render:r=>cell(r.monthly)}]});
+  const wrow = [['Since midnight EST ('+W.today.from+')','today'],['Last 3 days, per day','d3',1],['Last 7 days, per day','d7',1],['Last 7 days (from '+W.d7.from+')','d7'],['This month (from '+W.month.from+')','month']];
+  $('#mcw', el).innerHTML = `<div class="tw"><table><thead><tr><th>Window</th><th class="right">At API prices</th><th class="right">Plans paid</th><th class="right">Value per $ paid</th></tr></thead><tbody>${
+    wrow.map(([l,k,pd]) => `<tr><td class="lead" data-l="Window"><span class="cell">${esc(l)}</span></td><td class="right num" data-l="At API prices"><span class="cell">${money(pd ? cw[k].value_per_day : cw[k].value,0)}</span></td><td class="right num" data-l="Plans paid"><span class="cell">${money(pd ? cw[k].paid / W[k].days : cw[k].paid,0)}</span></td><td class="right num" data-l="Value per $"><span class="cell">${ratioTxt(cw[k].per_paid)}</span></td></tr>`).join('')}</tbody></table></div>`;
+  table($('#mca', el), {state: fs.mca = fs.mca || {sort:'v7'}, rows: C.accounts, lim: 12, noun: 'accounts',
+    cols: [{k:'label', label:'Account', get:a=>a.label, lead:true, render:a=>acct(a.label) + (a.extra_usage_on ? ' <span class="badge plain s-warning">paid extra usage ON</span>' : '')},
+      {k:'plan', label:'Plan', get:a=>a.plan||a.plan_typed||'', render:a=>esc(a.plan || a.plan_typed || '—') + (a.plan && a.plan_typed && a.plan !== a.plan_typed ? ` <span class="small muted">(typed: ${esc(a.plan_typed)})</span>` : '')},
+      {k:'m', label:'Paid / month', get:a=>a.monthly_usd, num:true, render:a=>cell(a.monthly_usd)},
+      {k:'vt', label:'API value since midnight', get:a=>a.value_today, num:true, render:a=>money(a.value_today||0,0)},
+      {k:'v7', label:'API value 7 days', get:a=>a.value_7d, num:true, render:a=>money(a.value_7d||0,0)},
+      {k:'vm', label:'API value this month', get:a=>a.value_month, num:true, render:a=>money(a.value_month||0,0)},
+      {k:'r', label:'Value per $ (7 d)', get:a=>a.per_paid_7d, num:true, render:a=>ratioTxt(a.per_paid_7d)},
+      {k:'j', label:'Jobs 7 days', get:a=>a.jobs_7d, num:true}]});
+  table($('#mcm', el), {state: fs.mcm = fs.mcm || {sort:'d7'}, rows: C.models, lim: 12, noun: 'models',
+    cols: [{k:'model', label:'Model', get:x=>x.model, lead:true}, {k:'today', label:'Since midnight', get:x=>x.today, num:true, render:x=>money(x.today,0)},
+      {k:'d7', label:'Last 7 days', get:x=>x.d7, num:true, render:x=>money(x.d7,0)}, {k:'month', label:'This month', get:x=>x.month, num:true, render:x=>money(x.month,0)}]});
+  if ($('#mck', el)) table($('#mck', el), {state: fs.mck = fs.mck || {sort:'d7'}, rows: Object.entries(C.sessions_by_kind).map(([k,v]) => ({k, ...v})), lim: 10, noun: 'kinds',
+    cols: [{k:'k', label:'Kind', get:x=>x.k, lead:true}, {k:'today', label:'Since midnight', get:x=>x.today, num:true, render:x=>money(x.today,0)},
+      {k:'d7', label:'Last 7 days', get:x=>x.d7, num:true, render:x=>money(x.d7,0)}, {k:'month', label:'This month', get:x=>x.month, num:true, render:x=>money(x.month,0)}]});
+  if (m.runpod.balance_series.length>1 && $('#bal', el)){ const pts = m.runpod.balance_series; const ymax = Math.max(...pts.map(p=>p[1]))*1.1;
+    const el2 = $('#bal', el); const Wd = chartWidth(el2), H = 120, ml=40; const x0=pts[0][0], x1=pts[pts.length-1][0]||x0+1; const X=t=>ml+(t-x0)/Math.max(1,x1-x0)*(Wd-ml-8), Y=v=>8+(1-v/ymax)*(H-30);
+    el2.innerHTML = `<svg viewBox="0 0 ${Wd} ${H}" width="${Wd}" height="${H}"><g class="grid">${[0,0.5,1].map(f=>`<line x1="${ml}" x2="${Wd-8}" y1="${Y(f*ymax)}" y2="${Y(f*ymax)}"/><text x="${ml-5}" y="${Y(f*ymax)+4}" text-anchor="end">$${Math.round(f*ymax)}</text>`).join('')}</g><path class="ln" stroke="var(--c-gc)" d="${pts.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1)).join(' ')}"/><text x="${ml}" y="${H-6}">${esc(tShort(x0))}</text><text x="${Wd-8}" y="${H-6}" text-anchor="end">${esc(tShort(x1))}</text></svg>`; }
   table($('#rp', el), {state: fs.rp = fs.rp || {}, rows: m.runpod.pods, empty: m.sources.runpod.ok?'no pods':'RunPod not connected', cols: [{k:'name',label:'Pod',get:p=>p.name,lead:true},{k:'status',label:'Status',get:p=>p.status},{k:'cost',label:'$/h',get:p=>p.cost_hr,num:true,render:p=>money(p.cost_hr)},{k:'day',label:'$/day',get:p=>p.cost_hr*24,num:true,render:p=>money(p.cost_hr*24)},{k:'mon',label:'$/month',get:p=>p.cost_hr*730,num:true,render:p=>money(p.cost_hr*730,0)},{k:'since',label:'Running since',get:p=>p.started,num:true,render:p=>esc(tEST(p.started))}]});
   table($('#hc', el), {state: fs.hc = fs.hc || {}, rows: m.hetzner.servers, empty: m.sources.hcloud.ok?'no servers':'Hetzner Cloud not connected', cols: [{k:'name',label:'Server',get:x=>x.name,lead:true},{k:'type',label:'Type',get:x=>x.type},{k:'price',label:'$/h',get:x=>x.price_hr,num:true,render:x=>money(x.price_hr,4)},{k:'mon',label:'$/month',get:x=>x.price_hr*730,num:true,render:x=>money(x.price_hr*730,0)},{k:'status',label:'Status',get:x=>x.status}]});
-  table($('#cl', el), {state: fs.cl = fs.cl || {}, rows: m.claude.accounts, cols: [{k:'label',label:'Account',get:a=>a.label,lead:true,render:a=>acct(a.label)},{k:'plan',label:'Plan',get:a=>a.plan||''},{k:'m',label:'$/month',get:a=>a.monthly_usd,num:true,render:a=>money(a.monthly_usd,0)}]});
+  const vr = (L.rows.find(r => r.key === 'hetzner_volumes') || {}).detail || [];
+  table($('#hv', el), {state: fs.hv = fs.hv || {}, rows: vr, empty: 'no volume data', noun: 'volumes', cols: [{k:'name',label:'Volume',get:x=>x.name,lead:true},{k:'gb',label:'Size GB',get:x=>x.size_gb,num:true},{k:'loc',label:'Where',get:x=>x.location},{k:'mon',label:'$/month',get:x=>x.month_usd,num:true,render:x=>money(x.month_usd,2)}]});
 };
 
 // Fable meter block for a usage card (data from fable-meters via admin_data.fable_meters). Plain words, age shown, 3-day trend.
@@ -2092,7 +2142,7 @@ const LINK_GROUPS = [
   ['/admin/#capacity','Capacity','How much of the servers and the weekly agent budget is in use, live.'],
   ['/admin/#system','System','How automated the dev system is getting: scores, trends and recent catches.'],
   ['/admin/#backlog','Merge queue','The task queue (what runs next) and work waiting to be merged, and why.'],
-  ['/admin/#money','Money','What the fleet spends per hour and per day.',true],
+  ['/admin/#money','Money','Every cost source (RunPod, Hetzner, Claude, image APIs, services) since midnight EST, 7 days, month, $/day; Claude at API prices vs plans paid.',true],
   ['/admin/#usage','Usage','How much of each AI account\'s week is used.',true],
   ['/admin/#site','Site','Visitors to projectboki.com.'],
   ['/admin/#signups','Signups','Who joined the waitlist (emails).',true],
