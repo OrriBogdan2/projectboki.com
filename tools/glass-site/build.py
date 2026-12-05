@@ -9,7 +9,7 @@ import hashlib, html, json, os, re
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))  # site root: pages are written here
 KITS = json.load(open(os.path.join(ROOT, "assets", "hunters.json")))
-V = "15"  # bump to bust the glass css/js caches
+V = "16"  # bump to bust the glass css/js caches
 
 
 def read(*p):
@@ -278,7 +278,7 @@ def write(rel, s):
     open(path, "w").write(s)
 
 
-ART_SIZES = "(min-width:900px) 64vw, 100vw"
+ART_SIZES = "(min-width:900px) 70vw, 100vw"  # 12-05: bigger blended stage/roster art (70% wide on desktop, full bleed on phones)
 
 
 # ------------------------------------------------------------------ home
@@ -317,7 +317,7 @@ def home():
 <a class="btn" id="st-link" href="hunters/{vex[0]}/">{cap("Enter")}<span>Abilities</span></a>
 <div class="arrows"><button class="arrow" type="button" id="h-prev" aria-label="Previous Hunter">{cap("←")}</button><button class="arrow" type="button" id="h-next" aria-label="Next Hunter">{cap("→")}</button></div>
 </div>
-<div class="stage-art wedge">{splash(vex[0], f"{vex[1]}, {vex[2]}", ART_SIZES, vex[4], True, "st-img", True)}{expand()}</div>
+<div class="stage-art"><div class="blend">{splash(vex[0], f"{vex[1]}, {vex[2]}", ART_SIZES, vex[4], True, "st-img", True)}</div>{expand()}</div>
 </div>
 <p class="swipe">Swipe for all {len(HUNTERS)}</p>
 {rail("hunters/", vex[0], True)}
@@ -414,7 +414,7 @@ def hunter(i):
     s += nav()
     s += f'''<main id="main" style="--hc:{col}">
 <section class="h-roster ground ground-b">
-<div class="h-art wedge">{splash(hid, f"{name}, {title}", ART_SIZES, fx, False, "", True)}{expand()}</div>
+<div class="h-art"><div class="blend">{splash(hid, f"{name}, {title}", ART_SIZES, fx, False, "", True)}</div>{expand()}</div>
 <div class="wrap h-in">
 <div class="dos">
 <p class="pre">Roster · {i + 1:02d} / {len(HUNTERS)}</p>

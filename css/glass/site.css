@@ -156,6 +156,14 @@ html.su-signed .su-perk,html.su-signed .faq-join{display:none}
 /* ---------- home hero: the lobby layout (mark top left, PLAY bar, key hints) with the art in the roster wedge, pink edge, never darkened ---------- */
 .wedge{--wa:24%;--wb:6%;position:relative;background:var(--pink);clip-path:polygon(var(--wa) 0,100% 0,100% 100%,var(--wb) 100%)}
 .wedge img{width:100%;height:100%;object-fit:cover;clip-path:polygon(calc(var(--wa) + 8px) 0,100% 0,100% 100%,calc(var(--wb) + 8px) 100%)}
+/* the mask sits on an inner layer so the View-full-art button over it stays solid */
+/* owner 12-05 "make the splashes blend into the background": no box edge, the splash fades into the page on every side that meets it.
+   A slanted soft left edge keeps the wedge's diagonal; the art itself is never darkened, only faded out at the rim. */
+.blend{position:absolute;inset:0;overflow:hidden;--fl:linear-gradient(100deg,transparent 8%,rgba(0,0,0,.6) 18%,#000 30%);--fb:linear-gradient(to top,transparent 0,#000 20%);--ft:linear-gradient(to bottom,transparent 0,#000 12%);
+  -webkit-mask:var(--fl),var(--fb),var(--ft);-webkit-mask-composite:source-in;mask:var(--fl),var(--fb),var(--ft);mask-composite:intersect}
+.blend img{width:100%;height:100%;object-fit:cover}
+.h-art .blend{--ft:linear-gradient(#000,#000)}
+@media (max-width:899px){.blend{--fl:linear-gradient(#000,#000);--fb:linear-gradient(to top,transparent 0,#000 24%);--ft:linear-gradient(to bottom,transparent 0,#000 10%)}.h-art .blend{--ft:linear-gradient(#000,#000)}}
 .hero{display:flex;align-items:center;min-height:min(calc(100svh - var(--nav)),860px);overflow:hidden}
 .hero-media{position:absolute;top:0;right:0;bottom:0;width:66%;--wa:12%;--wb:0%}
 .hero-media img{position:absolute;inset:0;object-position:100% 50%}
@@ -197,7 +205,7 @@ html.su-signed .su-perk,html.su-signed .faq-join{display:none}
 .stage{display:grid;gap:clamp(20px,3vw,48px);align-items:center}
 .stage-info{position:relative;z-index:2}
 .stage-info .btn{margin-top:28px}
-.stage-art{aspect-ratio:16/9;width:100%}
+.stage-art{position:relative;aspect-ratio:16/9;width:100%}
 .stage-art img{position:absolute;inset:0}
 .stage-art img.swap{animation:fxArt .42s var(--out) both}
 .stage-art{overflow:hidden}
@@ -206,10 +214,12 @@ html.su-signed .su-perk,html.su-signed .faq-join{display:none}
 .stage-art img.slide-out{z-index:1;pointer-events:none;animation:stSlide .7s cubic-bezier(.65,0,.35,1) reverse both}
 @keyframes stSlide{from{translate:var(--sd,100%) 0}to{translate:0 0}}
 @media (min-width:900px){
-  .stage{grid-template-columns:5fr 8fr}
-  .stage-art{--wa:14%;--wb:0%;aspect-ratio:16/10}
+  .stage{grid-template-columns:4fr 9fr}
+  /* owner 12-05 "bigger, show more": the art runs out to the window edge at full 16:9 (no side crop) */
+  .stage-art{aspect-ratio:16/9;width:auto;margin-right:calc(-1 * var(--gut) - max(0px,(100vw - 1680px) / 2))}
 }
-@media (max-width:899px){.stage-art{order:-1;clip-path:none;background:none}.stage-art img{clip-path:none}}
+.roster{overflow-x:clip}
+@media (max-width:899px){.stage-art{order:-1;width:auto;margin-inline:calc(-1 * var(--gut))}}
 .stage .h-style{min-height:2.8em}
 .arrows{display:flex;gap:10px;margin-top:18px}
 .arrow{display:inline-flex;padding:6px;border:0;background:none;color:var(--bone);cursor:pointer}
@@ -386,8 +396,9 @@ html.lb-open{overflow:hidden}
 .card .h-title{margin-top:.15em;font-size:clamp(19px,1.4vw,23px)}
 
 /* ---------- hunter page: her roster page (wedge art, name slab, kit with key caps, hints) ---------- */
-.h-roster{position:relative;min-height:min(calc(100svh - var(--nav)),1040px);display:flex;align-items:center;overflow:hidden}
-.h-art{position:absolute;top:0;right:0;bottom:0;width:58%;--wa:20%;--wb:0%}
+.h-roster{position:relative;min-height:min(calc(100svh - var(--nav)),1040px,42vw);display:flex;align-items:center;overflow:hidden}
+/* 12-05: wider and closer to the art's own 16:9 (shows ~90% of it, was ~60%), fades into the page on the left and bottom */
+.h-art{position:absolute;top:0;right:0;width:68%;aspect-ratio:16/10;max-height:100%}
 .h-art img{position:absolute;inset:0}
 .h-in{position:relative;z-index:2}
 .dos{width:min(40%,560px);padding-block:clamp(28px,4vw,64px)}
@@ -404,8 +415,7 @@ html.lb-open{overflow:hidden}
 .pn a:hover{color:var(--acid)}
 @media (max-width:899px){
   .h-roster{display:block;min-height:0}
-  .h-art{position:relative;width:100%;aspect-ratio:16/9;background:none;clip-path:none}
-  .h-art img{clip-path:none}
+  .h-art{position:relative;width:100%;aspect-ratio:16/9;max-height:none}
   .dos{width:100%;padding-block:20px 40px}
 }
 
