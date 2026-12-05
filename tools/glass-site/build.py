@@ -9,7 +9,7 @@ import hashlib, html, json, os, re
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))  # site root: pages are written here
 KITS = json.load(open(os.path.join(ROOT, "assets", "hunters.json")))
-V = "13"  # bump to bust the glass css/js caches
+V = "14"  # bump to bust the glass css/js caches
 
 
 def read(*p):
@@ -21,8 +21,8 @@ def live(name):
 
 
 # splash focal x (%) for the 16:9 splashes (design choice of the glass pages)
-FOCAL = {"vex": 36, "tarek": 50, "ryzz": 55, "kael": 62, "lisette": 55, "breaker": 55, "pip": 58, "claire": 42,
-         "grimble": 55, "cinder": 50, "motley": 55, "gill": 46, "sable": 46}
+FOCAL = {"vex": 50, "tarek": 50, "ryzz": 55, "kael": 62, "lisette": 55, "breaker": 66, "pip": 58, "claire": 38,
+         "grimble": 55, "cinder": 50, "motley": 56, "gill": 46, "sable": 46}
 # id, name, title, role, focal x: names, order and roles come from the live roster table in assets/site.js
 _roster = re.search(r"^const HUNTERS = \[\n(.*?)\n\];", read("assets", "site.js"), re.S | re.M).group(1)
 HUNTERS = [(i, n, t, r, FOCAL[i]) for i, n, t, r in re.findall(r'\["(\w+)", "([^"]+)", "([^"]+)", (?:true|false), "([^"]+)"\]', _roster)]
@@ -223,14 +223,18 @@ def face(hid, sizes="96px", lazy=True):
     return f'<img src="{art(hid, "face-192")}" width="192" height="192" alt=""{l}>'
 
 
-def rail(p, on=None):
-    """Glass's diamond portraits (the party seats / store list): a bone frame, the face clipped to a diamond."""
-    out = ['<ul class="rail" id="h-pick">']
+def rail(p, on=None, go=False):
+    """Glass's diamond portraits (the party seats / store list): a bone frame, the face clipped to a diamond.
+    go=True (home): big prev/next arrows on both sides; site.js steps the roster with them, the arrow keys and sideways wheel."""
+    out = ['<div class="rail-row">', f'<button class="rail-go prev" type="button" aria-label="Previous Hunter">{cap("←")}</button>'] if go else []
+    out.append('<ul class="rail" id="h-pick">')
     for hid, name, title, role, fx in HUNTERS:
         col = KITS[hid]["color"]
         cls = "tile on" if hid == on else "tile"
         out.append(f'<li><a class="{cls}" href="{p}{hid}/" style="--hc:{col}" aria-label="{e(name)}, {e(title)}"><span class="dia">{face(hid)}</span><span class="nm">{e(name)}</span></a></li>')
     out.append("</ul>")
+    if go:
+        out += [f'<button class="rail-go next" type="button" aria-label="Next Hunter">{cap("→")}</button>', "</div>"]
     return "\n".join(out)
 
 
@@ -253,9 +257,18 @@ def expand():
     return '<button class="expand" type="button" aria-label="View full art"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"/></svg><span>View full art</span></button>'
 
 
+# owner 12-05: a subclass shows its own name in its family's colour (Gunslinger = Marksman colour, like Lace)
+ROLE_FAMILY = {"gunslinger": "marksman"}
+
+
+def role_family(role):
+    r = role.lower()
+    return ROLE_FAMILY.get(r, r)
+
+
 def role_line(role, title):
-    t = "the " + title[4:] if title.startswith("The ") else title
-    return f'<em>{e(role)}</em>, {e(t)}'
+    # owner 12-05: "Gunslinger, the Hired Gun" read as if Gunslinger were her name; title first, then class
+    return f'{e(title)} <span class="h-role">&middot; <em class="r-{role_family(role)}">{e(role)}</em></span>'
 
 
 def write(rel, s):
@@ -307,7 +320,7 @@ def home():
 <div class="stage-art wedge">{splash(vex[0], f"{vex[1]}, {vex[2]}", ART_SIZES, vex[4], True, "st-img", True)}{expand()}</div>
 </div>
 <p class="swipe">Swipe for all {len(HUNTERS)}</p>
-{rail("hunters/", vex[0])}
+{rail("hunters/", vex[0], True)}
 <p class="all-h" data-r><a class="btn btn-ghost" href="hunters/">All Hunters</a></p>
 </div>
 </section>

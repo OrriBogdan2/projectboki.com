@@ -56,6 +56,10 @@ a{color:inherit}
 /* role line and style line (her "Duelist, the Lamplighter") */
 .h-title{margin:.45em 0 0;font:italic 600 clamp(22px,1.9vw,32px)/1.2 var(--cg)}
 .h-title em{color:var(--pink)}
+/* class colours (owner 12-05): a subclass takes its family colour, e.g. Gunslinger = Marksman */
+.h-title em.r-marksman{color:#ffb347}.h-title em.r-tank{color:#6fb7ff}.h-title em.r-support{color:#7cf0a8}
+.h-title em.r-controller{color:#b58cff}.h-title em.r-initiator{color:#ff6b6b}.h-title em.r-bruiser{color:#ff8a3d}
+.h-title em.r-brawler{color:#e8b77a}.h-title em.r-skirmisher{color:#5fe8f0}.h-title em.r-duelist{color:var(--pink)}
 .h-style{margin:.7em 0 0;max-width:36ch;font:500 clamp(18px,1.2vw,21px)/1.4 var(--bc);opacity:.9}
 
 /* ---------- buttons: her APPLY / BUY slab (parallelogram, key cap inside) and the hint-style ghost ---------- */
@@ -250,8 +254,20 @@ html.lb-open{overflow:hidden}
   .swipe{display:block}
   .rail{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;scroll-snap-type:x mandatory;margin:12px calc(-1 * var(--gut)) 0;padding:6px var(--gut) 12px;scrollbar-width:none}
   .rail::-webkit-scrollbar{display:none}
-  .rail li{scroll-snap-align:center;flex:none}
+  .rail{scroll-padding-inline:var(--gut)}
+  .rail li{scroll-snap-align:start;scroll-snap-stop:always;flex:none} /* one diamond per step, landing on its edge */
 }
+/* home: big prev/next arrows on both sides of the rail (desktop); the phone strip swipes instead */
+.rail-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:clamp(8px,1.5vw,28px);margin-top:clamp(32px,4vw,56px)}
+.rail-row .rail{max-width:none;margin:0;flex-wrap:nowrap;justify-content:safe center;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 0 12px;scrollbar-width:none}
+.rail-row .rail::-webkit-scrollbar{display:none}
+.rail-row .rail li{scroll-snap-align:start;scroll-snap-stop:always;flex:none}
+.rail-go{display:inline-flex;padding:8px;border:0;background:none;color:var(--bone);cursor:pointer}
+.rail-go .cap{height:64px;min-width:76px;font-size:32px;border-width:2px;transition:background-color .12s,color .12s,transform .2s var(--out)}
+.rail-go:hover .cap,.rail-go:focus-visible .cap{background:var(--acid);border-color:var(--acid);color:var(--ink)}
+.rail-go.prev:hover .cap{transform:translateX(-4px)}
+.rail-go.next:hover .cap{transform:translateX(4px)}
+@media (max-width:899px){.rail-row{display:block;margin-top:0}.rail-row .rail{margin:12px calc(-1 * var(--gut)) 0;padding:6px var(--gut) 12px;justify-content:flex-start}.rail-go{display:none}}
 
 /* ---------- heist: her bone paper sheet (the social page) ---------- */
 .heist{padding:0;background:var(--ink)}

@@ -33,7 +33,7 @@
   } else rs.forEach(function (el) { el.classList.add("in"); });
 
   // Roster stage: a diamond, the arrows or a swipe picks the Hunter; the button goes to the Hunter page
-  var stage = d.getElementById("stage"), data = window.BOKI_HUNTERS, step = null;
+  var stage = d.getElementById("stage"), data = window.BOKI_HUNTERS, step = null, railKey = null;
   if (stage && data) {
     var img = d.getElementById("st-img"), box = stage.querySelector(".stage-art"), tiles = [].slice.call(d.querySelectorAll(".rail .tile")), cur = 0, tok = 0;
     tiles.forEach(function (t, n) { if (t.classList.contains("on")) cur = n; });
@@ -46,8 +46,8 @@
       tiles.forEach(function (t, n) { t.classList.toggle("on", n === i); t.setAttribute("aria-pressed", n === i ? "true" : "false"); });
       stage.style.setProperty("--hc", h.color);
       set("st-name", h.name); set("st-style", h.style); set("st-no", two(i + 1));
-      var t = h.title.indexOf("The ") === 0 ? "the " + h.title.slice(4) : h.title, tl = d.getElementById("st-title");
-      tl.textContent = ", " + t; var em = d.createElement("em"); em.textContent = h.role; tl.insertBefore(em, tl.firstChild);
+      var tl = d.getElementById("st-title"), sp = d.createElement("span"), em = d.createElement("em");
+      tl.textContent = h.title + " "; sp.className = "h-role"; sp.textContent = "\u00b7 "; em.textContent = h.role; var rf = h.role.toLowerCase(); em.className = "r-" + (rf === "gunslinger" ? "marksman" : rf); sp.appendChild(em); tl.appendChild(sp);
       d.getElementById("st-link").href = "hunters/" + h.id + "/";
       // her rule: no cross-fades. The slab wipes on again and the new art slides in with a hard edge.
       var bd = d.querySelector("#st-slab .bd"); bd.style.animation = "none"; void bd.offsetWidth; bd.style.animation = "";
@@ -68,41 +68,53 @@
       pre.onload = pre.onerror = swap;
       pre.sizes = img.sizes; pre.srcset = h.set; pre.src = h.src;
       // keep the picked diamond in view on the phone strip, without scrolling the page
-      var rail = d.getElementById("h-pick");
-      if (move && tiles[i] && rail.scrollWidth > rail.clientWidth) rail.scrollTo({ left: tiles[i].parentNode.offsetLeft - (rail.clientWidth - tiles[i].offsetWidth) / 2, behavior: calm ? "auto" : "smooth" });
+      // the strip steps one diamond per press and lands on its start edge (the snap points)
+      var rl = d.getElementById("h-pick");
+      if (move && tiles[i] && rl.scrollWidth > rl.clientWidth) rl.scrollTo({ left: rl.scrollLeft + tiles[i].parentNode.getBoundingClientRect().left - rl.getBoundingClientRect().left - (parseFloat(getComputedStyle(rl).scrollPaddingLeft) || 0), behavior: calm ? "auto" : "smooth" });
     };
     step = function (dir) { show(cur + dir, true, dir); return [data[cur].full, data[cur].alt]; };
     d.getElementById("h-prev").addEventListener("click", function () { show(cur - 1, true, -1); });
     d.getElementById("h-next").addEventListener("click", function () { show(cur + 1, true, 1); });
     swipe(box, function (n) { show(cur + n, true, n); });
-    // On its own the roster moves on to the next Hunter, left to right: a ~2.5 s stop on each, then the slide (0.7 s).
-    // It waits while the mouse is over the stage or the diamonds, and for 6 s after any touch, click or key there.
-    // Off screen, in a background tab, with the full-art viewer open, or with reduced motion it doesn't move.
-    var HOLD = 2500, SLIDE = 700, timer = 0, hover = 0, until = 0, seen = false;
-    var arm = function () { clearTimeout(timer); timer = setTimeout(tick, HOLD + SLIDE); };
-    var tick = function () {
-      if (hover || Date.now() < until || !seen || d.hidden || (lb && !lb.hidden)) return arm();
-      show(cur + 1, true, 1); arm();
-    };
-    var poke = function () { until = Date.now() + 6000; arm(); };
-    if (!calm && "IntersectionObserver" in window) {
-      [stage, d.getElementById("h-pick")].forEach(function (el) {
-        el.addEventListener("pointerenter", function (e) { if (e.pointerType === "mouse") hover = 1; });
-        el.addEventListener("pointerleave", function (e) { if (e.pointerType === "mouse") { hover = 0; arm(); } });
-        el.addEventListener("pointerdown", poke); el.addEventListener("focusin", poke); el.addEventListener("keydown", poke);
-        el.addEventListener("touchstart", poke, { passive: true });
-      });
-      new IntersectionObserver(function (es) { seen = es[0].isIntersecting; if (seen) arm(); }, { threshold: 0.35 }).observe(stage);
+    // No auto-advance (owner 12-05): the roster only moves when you ask it to.
+    // Left / Right step the Hunters whenever the roster (stage or diamond rail) is at least 40% on screen: no click or
+    // focus needed first. Up, Down, Space and Page keys are never touched, so the page still scrolls as usual.
+    var rEl = d.getElementById("h-pick"), rVis = {}, rOn = !("IntersectionObserver" in window);
+    if (!rOn) {
+      var rIo = new IntersectionObserver(function (es) {
+        es.forEach(function (x) { rVis[x.target.id] = x.intersectionRatio >= 0.4; });
+        rOn = !!(rVis.stage || rVis["h-pick"]);
+      }, { threshold: [0, 0.4, 0.7, 1] });
+      rIo.observe(stage); rIo.observe(rEl);
     }
-    stage._auto = { hold: HOLD, slide: SLIDE, cur: function () { return cur; } }; // read by the browser checks
+    railKey = function (e) {
+      if (!rOn || (e.key !== "ArrowRight" && e.key !== "ArrowLeft")) return false;
+      var n = e.key === "ArrowRight" ? 1 : -1, t = d.activeElement, on = t && t.classList && t.classList.contains("tile");
+      e.preventDefault(); show(cur + n, true, n);
+      if (on) tiles[cur].focus({ preventScroll: true }); // a focused diamond keeps focus on the picked one
+      return true;
+    };
+    // Sideways scrolling over the roster browses it too: a trackpad swipe left or right, or Shift + wheel. One Hunter
+    // per swipe (a flung swipe's coasting tail is swallowed). Plain up/down wheel is left alone for the page.
+    var wAcc = 0, wLast = 0, wUsed = false, wSgn = 0;
+    var rWheel = function (e) {
+      var dx = e.deltaX || (e.shiftKey ? e.deltaY : 0);
+      if (!dx || Math.abs(dx) < Math.abs(e.shiftKey ? 0 : e.deltaY)) return;
+      e.preventDefault(); // and not the browser's back/forward swipe
+      var now = Date.now(), v = dx * (e.deltaMode === 1 ? 32 : 1), sg = v > 0 ? 1 : -1;
+      if (now - wLast > 220 || sg !== wSgn) { wAcc = 0; wUsed = false; }
+      wSgn = sg; wLast = now; if (wUsed) return;
+      wAcc += v;
+      if (Math.abs(wAcc) > 40) { wUsed = true; show(cur + sg, true, sg); }
+    };
+    stage.addEventListener("wheel", rWheel, { passive: false }); rEl.parentNode.addEventListener("wheel", rWheel, { passive: false });
+    [].slice.call(d.querySelectorAll(".rail-go")).forEach(function (b) {
+      b.addEventListener("click", function () { var n = b.classList.contains("next") ? 1 : -1; show(cur + n, true, n); });
+    });
+    stage._cur = function () { return cur; }; // read by the browser checks
     tiles.forEach(function (t, i) {
       t.setAttribute("role", "button"); t.setAttribute("aria-pressed", i === cur ? "true" : "false");
       t.addEventListener("click", function (e) { if (e.metaKey || e.ctrlKey) return; e.preventDefault(); show(i, false); });
-      t.addEventListener("keydown", function (e) {
-        var n = e.key === "ArrowRight" ? i + 1 : e.key === "ArrowLeft" ? i - 1 : -1;
-        if (n < 0 || n >= tiles.length) return;
-        e.preventDefault(); tiles[n].focus(); show(n, true);
-      });
     });
   }
 
@@ -138,12 +150,13 @@
 
   // Keys: the viewer first; otherwise, on a Hunter page, the arrows step through the roster and Esc goes back to the list
   d.addEventListener("keydown", function (e) {
-    if (e.metaKey || e.ctrlKey || e.altKey || /INPUT|TEXTAREA|SELECT/.test((e.target.tagName || ""))) return;
+    if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || e.target.isContentEditable || /INPUT|TEXTAREA|SELECT/.test((e.target.tagName || ""))) return;
     if (lb && !lb.hidden) {
       if (e.key === "Escape") close();
       else if (step && (e.key === "ArrowRight" || e.key === "ArrowLeft")) { e.preventDefault(); go(e.key === "ArrowRight" ? 1 : -1); }
       return;
     }
+    if (railKey && railKey(e)) return;
     var a = d.querySelector('.pn a[data-key="' + e.key + '"]') || (e.key === "Escape" && d.querySelector(".pn a:last-child"));
     if (a) { e.preventDefault(); location.href = a.href; }
   });
