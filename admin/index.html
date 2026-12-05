@@ -1478,9 +1478,30 @@ function fableBlock(a){
     <div class="small muted">${rd ? 'read ' + esc(ago(rd)) : 'never read'}${f.source && f.source !== 'none' ? ' · ' + esc(f.source) : ''}</div>${hold}</div>`;
 }
 
+// Whole-fleet week summary for the Usage tab (12-05). All numbers come from u.accounts / u.series; nothing typed in.
+function fleetWeek(u){
+  const A = (u.accounts || []).filter(a => a.pct != null), now = u.x1 || Date.now()/1000, N = A.length;
+  if (!N) return '';
+  const sum = A.reduce((t, a) => t + a.pct, 0), avg = sum / N;
+  const el = a => a.resets_at && a.resets_at > now && a.resets_at - now <= 604800 ? 1 - (a.resets_at - now) / 604800 : null;
+  const P = A.filter(a => el(a) != null), pace = P.length ? P.reduce((t, a) => t + el(a) * 100, 0) / P.length : null;
+  const gain = days => { const c = now - days * 86400; let tot = 0; A.forEach(a => { const s = ((u.series || []).find(x => x.label === a.label) || {}).pts || []; const w = s.filter(p => p[0] >= c);
+    for (let i = 1; i < w.length; i++) { const d = w[i][1] - w[i-1][1]; if (d > 0) tot += d; } }); return tot / N / days; };   // average points gained per account per day; resets (drops) ignored
+  const g3 = gain(3), g7 = gain(7), left = 100 - avg;
+  const names = A.map(a => acct(a.label)).join(' ');
+  const skipped = (u.accounts || []).filter(a => a.pct == null).map(a => esc(a.label));
+  const d = pace == null ? null : avg - pace;
+  const box = (h, big, how, why) => `<div class="card"><h3>${h}</h3><div class="kpi">${big}</div><div class="small muted">How: ${how}</div><div class="small muted">Why: ${why}</div></div>`;
+  return sectionH('Whole fleet, this week', `${N} accounts, updated ${esc(ago(u.snapshot_at))}`) + `<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr))">
+    ${box('All accounts together', `${Math.round(sum)} of ${N*100}<small> account-week points (${pct(Math.round(sum / N))})</small>`, `add each account's week % (${A.map(a => Math.round(a.pct)).join(' + ')}), out of ${N} x 100.`, 'shows how much of all the AI we can use this week is gone.')}
+    ${box('Average week used', pct(Math.round(avg * 10) / 10), `total ${Math.round(sum)} divided by ${N} accounts.`, `a quick read on how full a typical account is; ${Math.round(left)} points per account are still free.`)}
+    ${box('Where it should be by now', pace == null ? 'n/a' : pct(Math.round(pace * 10) / 10), `for each account, the share of its own 7 days already passed (from its reset time), averaged over ${P.length} accounts.`, d == null ? 'needs reset times.' : d < -5 ? `we are ${Math.round(-d)} points behind: unused budget is lost at reset.` : d > 5 ? `we are ${Math.round(d)} points ahead of a steady climb.` : 'we are on the steady climb.')}
+    ${box('Pace of use', `${g3.toFixed(1)}<small> points per account per day, last 3 days</small>`, `points gained by each account over the last 3 days (resets ignored), averaged over ${N} accounts and 3 days. Last 7 days: ${g7.toFixed(1)}.`, `a full week needs about ${(100/7).toFixed(1)} a day; ${g3 >= 100/7 - 1 ? 'we are at or above that' : 'we are below that'}.`)}
+  </div><div class="small muted" style="margin:var(--s2) 0 var(--s3)">Counted: ${names}.${skipped.length ? ' Not counted (no reading): ' + skipped.join(', ') + '.' : ' Nothing left out.'}</div>`;
+}
 // ---------- usage
 VIEWS.usage = (u, el) => {
-  el.innerHTML = `<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr))" id="accs"></div>
+  el.innerHTML = `${fleetWeek(u)}<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr))" id="accs"></div>
   ${sectionH('Weekly usage, last 7 days', `updated ${esc(ago(u.snapshot_at))}`)}<div class="card"><div class="chart" id="uc"></div></div>
   <div class="grid cols2" style="margin-top:var(--s3)"><div class="card"><h3>Jobs per day (${u.jobs_per_day.length} days, ET)</h3><div class="chart" id="pd"></div></div><div class="card"><h3>Jobs per hour of day (ET)</h3><div class="chart" id="ph"></div></div></div>`;
   $('#accs', el).innerHTML = u.accounts.map(a => { const b = a.ballistic, d = a.done_24h || {};
