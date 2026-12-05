@@ -21,14 +21,15 @@ def live(name):
 
 
 # splash focal x (%) for the 16:9 splashes (design choice of the glass pages)
-FOCAL = {"vex": 50, "tarek": 50, "ryzz": 55, "kael": 62, "lisette": 55, "breaker": 66, "pip": 58, "claire": 38,
+FOCAL = {"vex": 50, "tarek": 50, "ryzz": 55, "kael": 62, "lisette": 55, "breaker": 85, "pip": 58, "claire": 38,
          "grimble": 55, "cinder": 50, "motley": 56, "gill": 46, "sable": 46}
 # per-Hunter splash fade sizes (css .blend vars; default: bottom 20% desktop / 24% phone, left 8-18-30%).
 # Art-gate 12-05: feet that reach the bottom edge of the splash keep a short bottom fade so the boots stay visible;
+# Albert (12-05 late): splash reframed head-to-boots, helmet near the top and boots + hammer near the bottom: short top and bottom fades.
 # Kael's sword tip reaches the far left, so his left fade is narrower and straight (a slanted
 # fade that starts at 0% leaves a hard seam on the box edge; it vanished at 1366) and his hunter page
 # frames the splash from its left edge (H_FOCAL; the 16:10 box crops ~10% of the width, the cards keep FOCAL).
-BLEND = {"vex": "--fbh:3%", "claire": "--fbh:3%", "tarek": "--fbh:5%", "gill": "--fbh:5%",
+BLEND = {"vex": "--fbh:3%", "breaker": "--fbh:4%;--ft:linear-gradient(to bottom,transparent 0,#000 2%)", "claire": "--fbh:3%", "tarek": "--fbh:5%", "gill": "--fbh:5%",
          "kael": "--fbh:4%;--fla:90deg;--fl0:0%;--fl1:7%;--fl2:18%"}
 H_FOCAL = {"kael": 0}
 
