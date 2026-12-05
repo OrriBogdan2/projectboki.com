@@ -118,6 +118,11 @@ nav.bottom{display:none}
 .cols2{grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
 .cols3{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--s4) var(--s4) 14px;min-width:0;box-shadow:var(--shadow-card)}
+.lk-h{margin:28px 0 2px;font-size:16px;font-weight:600}.lk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:var(--s3);margin-top:10px}
+.lk-card{display:flex!important;flex-direction:column;gap:3px}.lk-card b{font-weight:600}.lk-card .d{color:var(--ink2);font-size:13px;line-height:1.45}
+.lk-u{margin-top:auto;padding-top:6px;color:var(--muted);font-size:13px;font-family:var(--mono);overflow-wrap:anywhere}
+.lk-tag{align-self:flex-start;margin-top:6px;font-size:13px;color:var(--accent);background:color-mix(in srgb,var(--accent) 11%,transparent);border-radius:999px;padding:0 8px;line-height:18px;font-weight:600}
+@media (max-width:719px){.lk-grid{grid-template-columns:1fr}}
 .card.click,a.card{cursor:pointer;transition:border-color .12s,box-shadow .12s;color:inherit;display:block}.card.click:hover,a.card:hover{border-color:var(--line2);box-shadow:var(--shadow);text-decoration:none}
 .card h3{margin-bottom:var(--s2)}
 .kpi{font-size:var(--t-kpi);font-weight:650;letter-spacing:-.02em;line-height:1.1;color:var(--ink)}
@@ -361,7 +366,7 @@ details.cg>summary:hover{background:var(--surface2)}
     <div class="topbar">
       <h1 id="title">Home</h1>
       <span class="grow"></span>
-      <a class="toplink" id="toplinks" href="/admin/links/" title="All private pages, grouped"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg><span>Links</span></a>
+      <a class="toplink" id="toplinks" href="#links" title="All private pages, grouped"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg><span>Links</span></a>
       <span class="stamp" id="stamp">—</span>
       <span class="fresh hide" id="fresh"></span>
       <button class="icon" id="refresh" title="Refresh" aria-label="Refresh"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></svg></button>
@@ -401,12 +406,13 @@ const SECTIONS = [
   ['alerts','Alerts','M12 3l10 18H2zM12 10v4M12 17.5h.01','today'],
   ['site','Site','M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18','audience'],
   ['signups','Signups','M3 6h18v12H3zM3 7l9 6 9-6','audience'],
+  ['links','Links','M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1','pages'],
 ];
 // the 15 sections keep their keys and hashes; the nav only shows them in five labelled groups
-const GROUPS = [['today','Today'],['game','Game'],['fleet','Fleet'],['money','Money'],['audience','Audience']];
+const GROUPS = [['today','Today'],['game','Game'],['fleet','Fleet'],['money','Money'],['audience','Audience'],['pages','Pages']];
 const PRIMARY_MOBILE = ['home','focus','patches','agents'];
 const phone = () => innerWidth < 720;
-const ENDPOINT = {home:'overview',focus:'focus',patches:'patches',agents:'agents',team:'team',progress:'progress',servers:'servers',capacity:'capacity',system:'system',hunters:'hunters',money:'money',usage:'usage/data',backlog:'backlog',alerts:'alerts',site:'traffic',signups:'signups'};
+const ENDPOINT = {home:'overview',focus:'focus',patches:'patches',agents:'agents',team:'team',progress:'progress',servers:'servers',capacity:'capacity',system:'system',hunters:'hunters',money:'money',usage:'usage/data',backlog:'backlog',alerts:'alerts',site:'traffic',signups:'signups',links:'(local)'};   // links is drawn in the page, no API call
 const ACC = {Cory:'var(--c-cory)',GC:'var(--c-gc)',OrriB:'var(--c-orrib)',ProjectBoki:'var(--c-coord)',corybogdan:'var(--c-cory)','Outlook 1':'var(--c-yellow)','Outlook 2':'var(--c-magenta)',acct:'var(--muted)'};
 const STATUS = {done:'var(--good)',running:'var(--accent)',partial:'var(--c-yellow)',failed:'var(--crit)',blocked:'var(--crit)',skipped:'var(--muted)',other:'var(--muted)',redo:'var(--muted)'};
 const AREA_LABEL = {feel:'Game feel',farm:'Farm',combat:'Combat',anim:'Animation',vfx:'VFX',sfx:'SFX',ui:'UI',tutorial:'Tutorial'};
@@ -577,7 +583,7 @@ function showApp(){
   $('#who').textContent = me.display || me.role;
   $('#sidenav').innerHTML = `<div class="wordmark">Project Boki<small>Control Room</small></div>` +
     GROUPS.map(([g,gl]) => `<div class="navgroup">${gl}</div>` + SECTIONS.filter(x => x[3] === g).map(([k,l,d]) => `<a class="navitem" data-s="${k}" href="#${k}">${icon(d)}<span>${l}</span><span class="cnt" id="cnt-${k}"></span></a>`).join('')).join('') +
-    `<a class="navitem" href="/admin/links/">${icon('M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1')}<span>Links</span></a>` + `<div class="foot">Times are Eastern (ET). Updates every minute.</div>`;
+    `<div class="foot">Times are Eastern (ET). Updates every minute.</div>`;
   $('#bottomnav').innerHTML = PRIMARY_MOBILE.map(k => { const s = SECTIONS.find(x=>x[0]===k); return `<a class="navitem" data-s="${k}" href="#${k}">${icon(s[2])}<span>${s[1]}</span></a>`; }).join('') +
     `<a class="navitem" id="more" href="#more">${icon('M5 12h.01M12 12h.01M19 12h.01')}<span>More</span></a>`;
   $('#more').onclick = ev => { ev.preventDefault(); openSheet(); };
@@ -592,7 +598,7 @@ function showApp(){
 }
 function openSheet(){
   const scrim = document.createElement('div'); scrim.className='scrim'; const sheet = document.createElement('div'); sheet.className='sheet';
-  sheet.innerHTML = GROUPS.map(([g,gl]) => `<div class="navgroup">${gl}</div><div class="grid">${SECTIONS.filter(x => x[3] === g).map(([k,l,d]) => `<a class="navitem ${k===cur?'on':''}" href="#${k}">${icon(d)}<span>${l}</span></a>`).join('')}</div>`).join('') + `<div class="navgroup">Pages</div><div class="grid"><a class="navitem" href="/admin/links/">${icon('M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1')}<span>Links</span></a></div>`
+  sheet.innerHTML = GROUPS.map(([g,gl]) => `<div class="navgroup">${gl}</div><div class="grid">${SECTIONS.filter(x => x[3] === g).map(([k,l,d]) => `<a class="navitem ${k===cur?'on':''}" href="#${k}">${icon(d)}<span>${l}</span></a>`).join('')}</div>`).join('')
   + `
     <div class="row" style="margin-top:12px;justify-content:space-between"><span class="small muted">${esc(me.display||me.role)}</span><button class="small" id="sheet-out">Sign out</button></div>`;
   const close = () => { scrim.remove(); sheet.remove(); }; scrim.onclick = close; sheet.onclick = e => { if (e.target.closest('a')) close(); };
@@ -612,6 +618,7 @@ $('#refresh').onclick = () => load(cur, false, true);
 async function load(sec, quiet, force){
   if (!force && quiet && document.hidden) return;
   if (!force && quiet && sec === 'hunters' && loadedAt[sec] && now() - loadedAt[sec] < 290) return;   // hunters.json is rebuilt every 15 min; poll it every 5
+  if (sec === 'links') { data.links = {}; if (sec === cur) render(); return; }   // Links tab has no API data
   const stamp = $('#stamp'); if (!quiet) stamp.textContent = 'updating…';
   try {
     data[sec] = await api('/admin/' + ENDPOINT[sec]); loadedAt[sec] = now();
@@ -2048,6 +2055,69 @@ function signupStats(all, withInternal){
   const board = Object.values(lb).sort((a,b) => b.n - a.n || b.v - a.v).map(e => ({...e, who: owner[e.code] || ''}));
   return {rows, ver, days, per, last7, prev7, bySource: tally(r => r.source), byCame: tally(cameFrom), byCountry: tally(r => r.country), board, owner, hidden: all.length - rows.length};
 }
+// Links tab (was /admin/links/). 4th field true = money or waitlist emails: shown to owner/admin only, never rendered for team.
+const GH = 'https://github.com/OrriBogdan2/project-boki';
+const LINK_GROUPS = [
+ ['Control Room tabs', 'Each tab of the admin panel, opened straight to it.', [
+  ['/admin/#home','Home','What needs you right now: agents working, jobs finished, open asks.'],
+  ['/admin/#focus','Focus','The current goals and how far along each one is.'],
+  ['/admin/#alerts','Alerts','Anything broken or stuck, with the latest coordinator notes.'],
+  ['/admin/#patches','Patches','What players have, and what is lined up for the next patch.'],
+  ['/admin/#progress','Progress','Work areas (game feel, combat, art...) and which have an agent on them.'],
+  ['/admin/#hunters','Hunters','Each hunter\'s parts, pictures and art rounds, with your rating (red under 6, green at the ship bar).'],
+  ['/admin/#agents','Agents','Every agent job: running, finished, failed.'],
+  ['/admin/#team','Team','Team members\' agents next to the fleet: who is working on what, and which files are claimed.'],
+  ['/admin/#servers','Servers','Worker computers and render queue.'],
+  ['/admin/#capacity','Capacity','How much of the servers and the weekly agent budget is in use, live.'],
+  ['/admin/#system','System','How automated the dev system is getting: scores, trends and recent catches.'],
+  ['/admin/#backlog','Merge queue','The task queue (what runs next) and work waiting to be merged, and why.'],
+  ['/admin/#money','Money','What the fleet spends per hour and per day.',true],
+  ['/admin/#usage','Usage','How much of each AI account\'s week is used.',true],
+  ['/admin/#site','Site','Visitors to projectboki.com.'],
+  ['/admin/#signups','Signups','Who joined the waitlist (emails).',true],
+ ]],
+ ['3D and art', 'The room for looking at models and art.', [
+  ['/3d/','Model Room','Every 3D model, with animations.','Google or room password'],
+  ['/3d/v95/','Model Room v95','The current 60k-triangle hunter models used in game.','Google or room password'],
+  ['/3d/boki/','Boki 3D','The Boki creature models, in their own room.','Google or room password'],
+  ['/admin/lineup3d/','3D lineup','Our hunters in 3D, side by side at true height with the reference hunters.','Admin sign-in'],
+  ['/2d/','2D art','Hunter splashes and 2D art, current set.'],
+  ['/2d/old.html','2D art (old page)','The earlier 2D art page, kept for reference.'],
+  ['/bokidex/','Bokidex','All Boki creatures, art and dex text. Admins get rating tools here.'],
+ ]],
+ ['Status', 'Quick health pages.', [
+  ['/usage/status.html','System status','One-page status: release, merges, servers and spend, in plain words.',true],
+  ['/usage/','Usage (opens in Control Room)','Redirects to the Usage tab of the admin panel.',true],
+ ]],
+ ['Claude.ai artifacts', 'Shared pages that live on claude.ai, not on projectboki.com.', [
+  ['https://claude.ai/artifact/7jHwLHtD5hiWaohq79EgLB','Bokidex Rating Room','Where Boki art options were rated and picked; the ratings feed the Bokidex.'],
+  ['https://claude.ai/artifact/A3kKRSv1dNXdYBTzPC55cm','World lore','The world story: premise, factions, hunters, and the open lore questions.'],
+  ['https://claude.ai/artifact/PodikuWhvcPpLMY2TCCRfu','Boki prompt pack','The 42 image-prompt cards (3 batches) used to make Boki turnaround art.'],
+  ['https://claude.ai/artifact/3awPG23rAjj3yUnUmKBzVF','Boki art pack 42 (read-only)','The 42-card Boki art pack as a read-only copy, uploads closed.'],
+  ['https://claude.ai/artifact/1MAP6vXS3tr4BFifi52EFc','Boki art pack 42 (original)','The original 42-card pack with the upload box. It may not open for every account; use the read-only copy.'],
+ ]],
+ ['Game and code', 'Where the game itself lives.', [
+  ['/','projectboki.com','The public site.'],
+  [GH,'Game code (GitHub)','The Godot 4.6 project. Needs repo access from Orri.','GitHub invite'],
+  [GH+'/pulls','Open pull requests','Changes waiting to be reviewed or merged.','GitHub invite'],
+ ]],
+];
+
+VIEWS.links = (_, el) => {
+  const admin = !isTeam();
+  const tabOk = h => { const m = /^\/admin\/#([a-z]+)$/.exec(h); return !m || !!ENDPOINT[m[1]]; };   // a tab this role does not have is not listed
+  el.innerHTML = `<p class="small muted" style="max-width:70ch;margin:0">Every private Project Boki page in one place: what it is and where to open it. Anything that shows spending or waitlist emails is only listed for admins.</p>` +
+    LINK_GROUPS.map(([g, note, items]) => {
+      const shown = items.filter(i => (admin || i[3] !== true) && tabOk(i[0]));
+      if (!shown.length) return '';
+      return `<h2 class="lk-h">${esc(g)}</h2><div class="small muted">${esc(note)}</div><div class="lk-grid">` + shown.map(([href, title, desc, a]) => {
+        const tag = typeof a === 'string' ? a : '', ext = /^https?:/.test(href);
+        const to = href.replace(/^\/admin\/(?=#)/, '');   // tab links stay hash-only so the click switches tabs without a page load
+        return `<a class="card lk-card" href="${esc(to)}"${ext ? ' target="_blank" rel="noopener"' : ''}><b>${esc(title)}</b><span class="d">${esc(desc)}</span>${tag ? `<span class="lk-tag">${esc(tag)}</span>` : ''}<span class="lk-u">${esc(ext ? href.replace(/^https?:\/\//, '') : href)}</span></a>`;
+      }).join('') + '</div>';
+    }).join('') +
+    `<div class="small muted" style="margin-top:32px">Missing a link? Ask Orri and it gets added here. The list is kept in <span style="font-family:var(--mono)">admin/index.html</span> (LINK_GROUPS).</div>`;
+};
 VIEWS.signups = (s, el) => {
   const all = s.rows || s.last || [], ph = s.posthog, fs = fstate('signups');
   const note = ph && ph !== 'ok' ? `<div class="small" style="margin-bottom:12px;color:var(--crit)">${ph === 'no key' ? 'Site stats not connected: showing only signups stored on the server.' : 'Site stats lookup failed: showing only signups stored on the server.'}</div>` : '';
