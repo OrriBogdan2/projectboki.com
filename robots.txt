@@ -2,5 +2,18 @@ User-agent: *
 Allow: /
 Disallow: /3d/
 Disallow: /2d/
+Disallow: /admin/
+Disallow: /usage/
+Disallow: /team/
+
+# AI training crawlers: not welcome anywhere. (A courtesy signal only; well-behaved bots obey it, bad ones do not.)
+User-agent: GPTBot
+User-agent: CCBot
+User-agent: Google-Extended
+User-agent: anthropic-ai
+User-agent: Bytespider
+User-agent: Applebot-Extended
+User-agent: meta-externalagent
+Disallow: /
 
 Sitemap: https://projectboki.com/sitemap.xml

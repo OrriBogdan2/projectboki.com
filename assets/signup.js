@@ -202,9 +202,17 @@ if (POSTHOG_KEY) {
   const utm = {}; try { const q = new URLSearchParams(location.search); ["utm_source", "utm_medium", "utm_campaign"].forEach((k) => { const v = (q.get(k) || "").slice(0, 80); if (v) utm[k] = v; }); } catch (e) {}
   forms.forEach((form) => {
     if (form.id !== "nav-su") form.hidden = false;
+    // Bot traps: an off-screen field only a script fills, and a form nobody can fill in under 1.5 s. Either one gets the normal
+    // "saved" screen but nothing is sent, so a bot learns nothing and no mail goes out.
+    const trap = document.createElement("input");
+    trap.type = "text"; trap.name = "bk_hp"; trap.tabIndex = -1; trap.autocomplete = "off"; trap.setAttribute("aria-hidden", "true");
+    trap.style.cssText = "position:absolute;left:-9999px;width:1px;height:1px;opacity:0";
+    form.appendChild(trap);
+    const shown = Date.now();
     form.addEventListener("submit", (e) => {
       e.preventDefault();
       const email = form.email.value.trim(); if (!email) return;
+      if (trap.value || Date.now() - shown < 1500) { saving(form); return; }
       startPH();
       if (!myRef) { myRef = mkRef(); try { localStorage.setItem("boki-ref", myRef); } catch (e) {} }
       const who = { email, ref_code: myRef }; if (refBy) who.referred_by = refBy;
