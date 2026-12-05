@@ -281,6 +281,20 @@ table.plain th{cursor:default}
 .sparkrow{display:flex;align-items:flex-end;gap:8px;margin-top:8px;font-size:13px;color:var(--muted)}.sparkrow .spark{width:96px;height:24px;flex:none}
 .urow{display:grid;grid-template-columns:104px minmax(40px,1fr) 40px 84px;gap:10px;align-items:center;padding:5px 0;font-size:var(--t-sm)}.urow .num{text-align:right;white-space:nowrap}.urow .vc{font-weight:650}
 .ubar{position:relative;height:8px;background:var(--surface2);border-radius:4px}.ubar i{display:block;height:100%;border-radius:4px}.ubar b{position:absolute;top:-3px;bottom:-3px;width:2px;margin-left:-1px;background:var(--ink);border-radius:1px}
+/* Usage tab (12-05 redo): pace bar = fill used, black tick = week passed, dashed = target */
+.pbar{position:relative;height:12px;background:var(--surface2);border-radius:6px;margin:10px 0 6px}.pbar i{position:absolute;left:0;top:0;bottom:0;border-radius:6px}
+.pbar b{position:absolute;top:-4px;bottom:-4px;width:3px;margin-left:-1.5px;background:var(--ink);border-radius:2px;box-shadow:0 0 0 1.5px var(--surface)}
+.pbar s{position:absolute;top:-2px;bottom:-2px;border-left:2px dashed var(--serious);margin-left:-1px}
+.ucard-h{justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center}.ucard-h h3{margin:0}
+.ugrid{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+.ukl{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}.ukr{display:grid;grid-template-columns:84px 1fr;gap:8px;font-size:var(--t-sm);line-height:1.45;padding:2px 0}
+.umini{display:block;width:100%;height:44px;margin-top:10px}.umini .g{stroke:var(--line);stroke-width:1;vector-effect:non-scaling-stroke}
+.ufs-g{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--s3);margin-top:var(--s3)}.ufs{background:var(--surface2);border-radius:var(--r-sm);padding:10px 12px;min-width:0}
+.ufs-v{font-size:20px;font-weight:650;margin:2px 0}.ufs-v small{font-size:12px;font-weight:500;color:var(--muted);margin-left:4px}
+.uchips{margin-top:var(--s3);font-size:var(--t-sm);line-height:1.7}.uchips>div{margin:2px 0}
+.uhow{display:grid;grid-template-columns:repeat(2,1fr);gap:6px 24px;font-size:var(--t-sm);line-height:1.45}.uhow>div{display:grid;grid-template-columns:150px 1fr;gap:8px}.uhow i{color:var(--muted);font-style:normal}
+@media (max-width:1100px){.ufs-g{grid-template-columns:repeat(2,1fr)}.uhow{grid-template-columns:1fr}}
+@media (max-width:719px){.ufs-g{grid-template-columns:1fr;gap:8px}.ufs{padding:8px 10px}.uhow>div{grid-template-columns:1fr;gap:0}.ufleet .kpi small{display:block;margin:4px 0 0}}
 @media (max-width:719px){.tiles>.card:first-child:nth-last-child(odd){grid-column:1/-1}.urow{grid-template-columns:90px minmax(24px,1fr) 34px 94px;gap:8px}.sparkrow{flex-wrap:wrap;gap:4px 8px}.sparkrow span{white-space:nowrap}}
 .lbl{font-size:13px;font-weight:600;color:var(--ink2);margin-bottom:4px}
 .quote{font-size:var(--t-md);color:var(--ink2);border-left:2px solid var(--line2);padding-left:10px;margin:2px 0 4px;line-height:1.5}
@@ -476,7 +490,8 @@ const LEAD = {
   capacity: c => { const u = c.cpu || {}; return u.cores ? `<b>${Math.round(u.idle_cores ?? 0)}</b> of ${u.cores} server cores are free right now. Free cores mean room for more agents.` : ''; },
   system: c => { const h = c.headline || {}; return h.score == null ? 'The system score has no data yet. It updates every hour.' : `The system found <b>${esc(h.score)}%</b> of problems before you did. The goal is 90%.`; },
   money: m => m.ledger ? `All costs <b>$${Math.round(m.ledger.total.per_day_3d).toLocaleString()}</b> a day over 3 days (<b>$${Math.round(m.ledger.total.per_day_7d).toLocaleString()}</b> over 7). Claude at API prices <b>$${Math.round(m.ledger.claude.windows.d7.value_per_day).toLocaleString()}</b> a day vs plans <b>$${Math.round(m.ledger.claude.windows.d7.paid / m.ledger.windows.d7.days)}</b>.` : `Spending <b>$${Math.round(m.burn.day)}</b> a day (<b>$${(Math.round(m.burn.hr * 10) / 10)}</b> an hour).`,
-  usage: u => { const A = u.accounts || [], hi = A.filter(a => (a.week_pct ?? a.weekly_pct ?? 0) >= 90).length; return hi ? `<b>${hi}</b> account${hi > 1 ? 's are' : ' is'} at 90% or more of the week.` : ''; },
+  usage: u => { const A = (u.accounts || []).filter(a => a.pct != null); if (!A.length) return ''; const S = A.map(a => uState(a, u)), n = S.filter(s => s.hasRoom).length, f = S.filter((s, i) => s.full && !A[i].coord).length;
+    return `Fleet <b>${pct(A.reduce((t, a) => t + a.pct, 0) / A.length)}</b> of the week used on average; <b>${n}</b> account${n === 1 ? ' has' : 's have'} room for more jobs${f ? `, ${f} ${f === 1 ? 'is' : 'are'} full until reset` : ''}.`; },
   team: t => { const c = t.counts || {}; return `<b>${c.running_fleet ?? 0}</b> fleet and <b>${c.running_member ?? 0}</b> team agents working, <b>${c.claims ?? 0}</b> files claimed, <b>${c.open_asks ?? 0}</b> asks waiting for you.`; },
   backlog: b => `The work flow below runs top to bottom, from tasks to merged. In the task list, the top one runs next.` + legend(['queued','blocked']),
   alerts: a => '',
@@ -1528,52 +1543,128 @@ function fableBlock(a){
     <div class="small muted">${rd ? 'read ' + esc(ago(rd)) : 'never read'}${f.source && f.source !== 'none' ? ' · ' + esc(f.source) : ''}</div>${hold}</div>`;
 }
 
-// Whole-fleet week summary for the Usage tab (12-05). All numbers come from u.accounts / u.series; nothing typed in.
-function fleetWeek(u){
-  const A = (u.accounts || []).filter(a => a.pct != null), now = u.x1 || Date.now()/1000, N = A.length;
-  if (!N) return '';
-  const sum = A.reduce((t, a) => t + a.pct, 0), avg = sum / N;
-  const el = a => a.resets_at && a.resets_at > now && a.resets_at - now <= 604800 ? 1 - (a.resets_at - now) / 604800 : null;
-  const P = A.filter(a => el(a) != null), pace = P.length ? P.reduce((t, a) => t + el(a) * 100, 0) / P.length : null;
-  const gain = days => { const c = now - days * 86400; let tot = 0; A.forEach(a => { const s = ((u.series || []).find(x => x.label === a.label) || {}).pts || []; const w = s.filter(p => p[0] >= c);
-    for (let i = 1; i < w.length; i++) { const d = w[i][1] - w[i-1][1]; if (d > 0) tot += d; } }); return tot / N / days; };   // average points gained per account per day; resets (drops) ignored
-  const g3 = gain(3), g7 = gain(7), left = 100 - avg;
-  const names = A.map(a => acct(a.label)).join(' ');
-  const skipped = (u.accounts || []).filter(a => a.pct == null).map(a => esc(a.label));
-  const d = pace == null ? null : avg - pace;
-  const box = (h, big, how, why) => `<div class="card"><h3>${h}</h3><div class="kpi">${big}</div><div class="small muted">How: ${how}</div><div class="small muted">Why: ${why}</div></div>`;
-  return sectionH('Whole fleet, this week', `${N} accounts, updated ${esc(ago(u.snapshot_at))}`) + `<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr))">
-    ${box('All accounts together', `${Math.round(sum)} of ${N*100}<small> account-week points (${pct(Math.round(sum / N))})</small>`, `add each account's week % (${A.map(a => Math.round(a.pct)).join(' + ')}), out of ${N} x 100.`, 'shows how much of all the AI we can use this week is gone.')}
-    ${box('Average week used', pct(Math.round(avg * 10) / 10), `total ${Math.round(sum)} divided by ${N} accounts.`, `a quick read on how full a typical account is; ${Math.round(left)} points per account are still free.`)}
-    ${box('Where it should be by now', pace == null ? 'n/a' : pct(Math.round(pace * 10) / 10), `for each account, the share of its own 7 days already passed (from its reset time), averaged over ${P.length} accounts.`, d == null ? 'needs reset times.' : d < -5 ? `we are ${Math.round(-d)} points behind: unused budget is lost at reset.` : d > 5 ? `we are ${Math.round(d)} points ahead of a steady climb.` : 'we are on the steady climb.')}
-    ${box('Pace of use', `${g3.toFixed(1)}<small> points per account per day, last 3 days</small>`, `points gained by each account over the last 3 days (resets ignored), averaged over ${N} accounts and 3 days. Last 7 days: ${g7.toFixed(1)}.`, `a full week needs about ${(100/7).toFixed(1)} a day; ${g3 >= 100/7 - 1 ? 'we are at or above that' : 'we are below that'}.`)}
-  </div><div class="small muted" style="margin:var(--s2) 0 var(--s3)">Counted: ${names}.${skipped.length ? ' Not counted (no reading): ' + skipped.join(', ') + '.' : ' Nothing left out.'}</div>`;
+// ---------- usage (12-05 redo, owner "make the usage shared tracker look better and be better").
+// One fleet summary, one pace card per account, a how-to-read card, then 3-day and 7-day charts. Every number comes from
+// /admin/usage/data (accounts + series); nothing typed in. Targets come from accounts.json (owner rule 11-28: coordinator 90%, others 97%).
+const UWEEK = 604800;
+function uCd(e){ if (!e) return 'unknown'; let m = Math.max(0, Math.floor((e*1000 - Date.now())/60000)); if (!m) return 'now';
+  const D = Math.floor(m/1440), H = Math.floor(m%1440/60), M = m%60; return D ? `${D}d ${H}h` : H ? `${H}h ${M}m` : `${M}m`; }
+const uSign = v => (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(1);
+// points gained per day over the last `days` (rises only). If the account reset inside that window, count from the reset
+// instead (the flat full days before it are not slow use). Returns {v, d} = points/day and the days actually measured.
+function uRate(pts, resets, now, days, fromReset){ const lr = Math.max(0, ...(resets || []).filter(t => t <= now)); let c = now - days*86400;
+  if (fromReset && lr > c && now - lr >= 6*3600) c = lr; const w = (pts||[]).filter(p => p[0] >= c); let t = 0;
+  for (let i = 1; i < w.length; i++){ const d = w[i][1] - w[i-1][1]; if (d > 0) t += d; } const dd = (now - c) / 86400; return w.length > 1 ? {v: t / dd, d: dd} : null; }
+function uState(a, u){
+  const now = u.x1 || Date.now()/1000, ser = (u.series || []).find(s => s.label === a.label) || {}, pts = ser.pts || [];
+  const left = a.resets_at && a.resets_at > now ? a.resets_at - now : null;
+  const el = left != null && left <= UWEEK ? (1 - left/UWEEK) * 100 : null;          // % of this account's week already passed
+  const cap = ucap(a), rule = a.coord ? 90 : 97;
+  const line = el != null ? el / 100 * cap : null;                                     // steady climb to the target, now
+  const gap = line != null && a.pct != null ? a.pct - line : null;
+  const room = a.pct != null ? Math.max(0, cap - a.pct) : null;
+  const slots = Math.max(0, (a.max_jobs || 0) - (a.running || 0));
+  const R3 = uRate(pts, ser.resets, now, 3, true), R7 = uRate(pts, ser.resets, now, 7, false), r3 = R3 && R3.v, r7 = R7 && R7.v, r3d = R3 && R3.d, dl = left != null ? left / 86400 : null;
+  const need = room != null && dl ? room / dl : null;
+  const full = a.pct != null && a.pct >= cap - 1;
+  const proj = a.pct != null && r3 != null && dl != null ? Math.min(100, a.pct + r3 * dl) : null;
+  const hitAt = !full && r3 > 0 && room != null && dl != null && room / r3 < dl ? now + room / r3 * 86400 : null;
+  let v, word;
+  if (a.pct == null) { v = ''; word = 'No reading'; }
+  else if (a.coord) { v = a.pct > cap ? 'watch' : 'good'; word = a.pct > cap ? 'Over its reserve limit' : 'Coordinator reserve'; }
+  else if (full) { v = left != null && left < 86400 ? 'good' : ''; word = left != null && left < 86400 ? 'Week used, resets soon' : 'Full until reset'; }
+  else if (gap != null && gap < -5) { v = 'watch'; word = 'Behind: needs more jobs'; }
+  else if (proj != null && proj < cap - 5) { v = 'watch'; word = 'Too slow to reach ' + cap + '%'; }
+  else if (gap != null && gap > 5) { v = 'good'; word = 'Ahead of pace'; }
+  else { v = 'good'; word = 'On pace'; }
+  const hasRoom = !a.coord && a.pct != null && !full && slots > 0;
+  return {now, pts, r3d, left, el, cap, rule, line, gap, room, slots, r3, r7, need, full, proj, hitAt, v, word, hasRoom};
 }
-// ---------- usage
+// pace bar: fill = used, black tick = how much of the week has passed, dashed line = target
+const uBar = (used, el, cap, color) => `<div class="pbar" role="img" aria-label="${pct(used)} used, ${pct(el)} of the week passed, target ${cap}%"><i style="width:${Math.max(0, Math.min(100, used || 0))}%;background:${color}"></i><s style="left:${Math.min(100, cap)}%"></s>${el != null ? `<b style="left:${Math.max(0, Math.min(100, el))}%"></b>` : ''}</div>`;
+function uMini(pts, x0, x1, color){
+  const w = 300, h = 44, P = (pts || []).filter(p => p[0] >= x0); if (P.length < 2) return '';
+  const X = t => (t - x0) / (x1 - x0) * w, Y = v => h - 2 - v / 100 * (h - 4);
+  return `<svg class="umini" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-label="Used %, last 3 days"><line x1="0" x2="${w}" y1="${Y(100)}" y2="${Y(100)}" class="g"/><line x1="0" x2="${w}" y1="${Y(50)}" y2="${Y(50)}" class="g"/><path d="${P.map((p, i) => (i ? 'L' : 'M') + X(p[0]).toFixed(1) + ' ' + Y(p[1]).toFixed(1)).join(' ')}" stroke="${color}" fill="none" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`;
+}
+function uFleet(u, S){
+  const A = (u.accounts || []).filter(a => a.pct != null), N = A.length; if (!N) return '';
+  const avg = f => { const xs = A.map(f).filter(x => x != null); return xs.length ? xs.reduce((t, x) => t + x, 0) / xs.length : null; };
+  const used = avg(a => a.pct), target = avg(a => S[a.label].cap), el = avg(a => S[a.label].el), line = avg(a => S[a.label].line);
+  const r3 = avg(a => S[a.label].r3), r7 = avg(a => S[a.label].r7), need = avg(a => S[a.label].need);
+  const roomPts = A.reduce((t, a) => t + (S[a.label].room || 0), 0), gap = line != null ? used - line : null;
+  const v = gap == null ? '' : gap < -5 ? 'watch' : 'good', word = gap == null ? 'No reset times' : gap < -5 ? 'Behind' : gap > 5 ? 'Ahead of pace' : 'On pace';
+  const roomA = A.filter(a => S[a.label].hasRoom), fullA = A.filter(a => !a.coord && S[a.label].full), busyA = A.filter(a => !a.coord && !S[a.label].full && !S[a.label].hasRoom), coordA = A.filter(a => a.coord);
+  const nextA = A.filter(a => S[a.label].left != null).sort((x, y) => x.resets_at - y.resets_at)[0];
+  const off = (u.accounts || []).filter(a => a.cap && a.cap !== (a.coord ? 90 : 97));
+  const tile = (h, big, line1) => `<div class="ufs"><div class="small muted">${h}</div><div class="ufs-v">${big}</div><div class="small muted">${line1}</div></div>`;
+  return `<div class="card ufleet v-${v || 'none'}"><div class="row ucard-h"><h3>Whole fleet this week</h3>${vd(v, word)}</div>
+    <div class="kpi">${pct(used)}<small>used on average · target ${pct(target)} · a steady climb would be at ${pct(line)} now</small></div>
+    ${uBar(used, el, target, 'var(--accent)')}
+    <div class="small muted">${gap != null ? `${Math.abs(Math.round(gap))} points ${gap >= 0 ? 'ahead of' : 'behind'} a steady climb to the targets. ` : ''}Average of ${N} accounts' used %; each account has its own reset, so "week passed" (black tick) is averaged too (${pct(el)}).</div>
+    <div class="ufs-g">
+      ${tile('Speed, last 3 days', `${r3 != null ? uSign(r3) : '—'}<small> points/day per account</small>`, `7 days: ${r7 != null ? uSign(r7) : '—'}. Needed to hit every target: ${need != null ? '+' + need.toFixed(1) : '—'}/day. Slower than needed = week left unused.`)}
+      ${tile('Room left before targets', `${(roomPts / 100).toFixed(1)}<small> account-weeks (${Math.round(roomPts)} points)</small>`, 'Sum of (target − used) over every account. What more jobs can still use.')}
+      ${tile('Next reset', nextA ? `${acct(nextA.label)} <span data-rs="${nextA.resets_at}">${uCd(nextA.resets_at)}</span>` : '—', nextA ? `${esc(tEST(nextA.resets_at))}. Its unused week is lost then.` : '')}
+      ${tile('Accounts with room for jobs', `${roomA.length}<small> of ${A.length - coordA.length} worker accounts</small>`, 'Below its target and has free job slots: new jobs should go here.')}
+    </div>
+    <div class="uchips"><div><b class="vc v-good">Room for jobs:</b> ${roomA.length ? roomA.map(a => `${acct(a.label)} <span class="muted">${S[a.label].slots} free slot${S[a.label].slots === 1 ? '' : 's'}</span>`).join(' · ') : 'none'}</div>
+      ${busyA.length ? `<div><b>Has room, slots full:</b> ${busyA.map(a => `${acct(a.label)} <span class="muted">${a.max_jobs ? `${a.running} of ${a.max_jobs} slots busy` : 'no job slots set'}</span>`).join(' · ')}</div>` : ''}
+      ${fullA.length ? `<div><b>Full until reset:</b> ${fullA.map(a => `${acct(a.label)} <span class="muted">resets in ${uCd(a.resets_at)}</span>`).join(' · ')}</div>` : ''}
+      ${coordA.length ? `<div><b>Coordinator reserve:</b> ${coordA.map(a => `${acct(a.label)} <span class="muted">${Math.round(S[a.label].room)} of its ${S[a.label].cap}% left</span>`).join(' · ')}</div>` : ''}</div>
+    <div class="small muted" style="margin-top:8px">Targets: coordinator 90%, every other account 97% (owner rule 11-28). Never past 100%: that is paid credits.${off.length ? ` Set differently right now in accounts.json: ${off.map(a => `${esc(a.label === 'corybogdan' ? 'Cory' : a.label)} ${a.cap}%`).join(', ')}.` : ''}</div></div>`;
+}
+function uCard(a, s){
+  const col = ACC[a.label] || 'var(--accent)', d = a.done_24h || {}, f = a.fable, b = a.ballistic;
+  const jobs = ['done','partial','failed','skipped','blocked'].filter(k => d[k]).map(k => `<span class="uj-${k}" title="${esc(SHELP[k]||'')}">${d[k]} ${sw(k)}</span>`).join(' · ') || 'none';
+  const row = (k, val) => `<div class="ukr"><span class="muted">${k}</span><span>${val}</span></div>`;
+  const fw = f ? (FABLE_WORDS[f.state] || FABLE_WORDS.unknown) : null;
+  const fore = s.full ? `at its target; idle until reset` : s.hitAt ? `reaches ${s.cap}% ${esc(tShort(s.hitAt))} ET, before reset` : s.proj != null ? `ends the week near ${pct(s.proj)} <span class="${s.proj < s.cap - 5 ? 'vc v-watch' : ''}">(target ${s.cap}%)</span>` : '—';
+  return `<div class="card ucard v-${s.v || 'none'}">
+    <div class="row ucard-h"><span>${acct(a.label)}${a.coord ? ' <span class="badge plain" style="color:var(--c-coord)">coordinator</span>' : ''}</span>${vd(s.v, s.word)}</div>
+    <div class="kpi" style="margin-top:6px">${pct(a.pct)}<small>of its week used · target ${s.cap}%${s.cap !== s.rule ? ` <span title="owner rule is ${s.rule}%; this is the value in accounts.json">(rule ${s.rule}%)</span>` : ''}</small></div>
+    ${uBar(a.pct, s.el, s.cap, col)}
+    <div class="small muted">${s.el != null ? `${pct(s.el)} of its week has passed` : 'reset time unknown'}${s.gap != null ? ` · <b class="vc v-${s.gap < -5 ? 'watch' : 'good'}">${Math.abs(Math.round(s.gap))} points ${s.gap >= 0 ? 'ahead' : 'behind'}</b>` : ''}</div>
+    <div class="ukl">
+      ${row('Resets', `<b data-rs="${a.resets_at || ''}">${uCd(a.resets_at)}</b> · ${esc(tEST(a.resets_at))}`)}
+      ${row('Jobs', a.coord ? `${a.running} running · coordinator work comes first` : s.full ? `${a.running} running · full: no new jobs until reset` : `${a.running} running · ${a.max_jobs ? `${s.slots} free slot${s.slots === 1 ? '' : 's'} of ${a.max_jobs}` : 'no job slots set'}`)}
+      ${row('Speed', s.r3 != null ? `${uSign(s.r3)} points/day <span class="muted">${s.r3d < 2.9 ? `since its reset ${Math.round(s.r3d*24)} h ago` : 'last 3 days'} (7 days ${s.r7 != null ? uSign(s.r7) : '—'})</span>${!s.full && s.need != null ? ` · needs +${s.need.toFixed(1)}` : ''}` : '—')}
+      ${row('Forecast', fore)}
+      ${f ? row('Fable', `${f.fable_pct != null ? pct(f.fable_pct) + ' used' : '—'} · <span style="color:${fw[1]}">${esc(fw[0].toLowerCase())}</span>${f.hold_until ? ` · <span style="color:var(--serious)">on hold until ${esc(tEST(Date.parse(f.hold_until)/1000))}</span>` : ''}`) : a.fable_pct != null ? row('Fable', pct(a.fable_pct) + ' used') : ''}
+    </div>
+    ${uMini(s.pts, s.now - 3*86400, s.now, col)}<div class="small muted" style="margin-top:-2px">Used %, last 3 days</div>
+    ${fold('us-' + a.label, 'Last 24 hours', `${a.done_24h ? Object.values(d).reduce((t, x) => t + x, 0) : 0} jobs ended`, `<dl class="ukv"><dt>Jobs ended</dt><dd>${jobs}</dd>
+      <dt>Week used</dt><dd>${a.spent_24h != null ? a.spent_24h + ' points' : '—'}</dd>
+      ${b ? `<dt>Speed now</dt><dd>${b.rate_h >= 0 ? '+' : ''}${b.rate_h} points/hour · at this speed 90% in ${b.to90_h} h${b.flag ? ` <span class="muted">(${b.to90_h < b.reset_h ? 'before' : 'after'} its reset in ${b.reset_h} h)</span>` : ''}</dd>` : ''}
+      ${f && f.seven_day_pct != null ? `<dt>All models</dt><dd>${pct(f.seven_day_pct)} of 7 days (Claude's own meter)</dd>` : ''}
+      <dt>Lane</dt><dd>${esc(a.lane || '—')}</dd></dl>`, {plain: true})}</div>`;
+}
 VIEWS.usage = (u, el) => {
-  el.innerHTML = `${fleetWeek(u)}<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr))" id="accs"></div>
-  ${sectionH('Weekly usage, last 7 days', `updated ${esc(ago(u.snapshot_at))}`)}<div class="card"><div class="chart" id="uc"></div></div>
-  <div class="grid cols2" style="margin-top:var(--s3)"><div class="card"><h3>Jobs per day (${u.jobs_per_day.length} days, ET)</h3><div class="chart" id="pd"></div></div><div class="card"><h3>Jobs per hour of day (ET)</h3><div class="chart" id="ph"></div></div></div>`;
-  $('#accs', el).innerHTML = u.accounts.map(a => { const b = a.ballistic, d = a.done_24h || {};
-    const jobs = ['done','partial','failed','skipped','blocked'].filter(k => d[k]).map(k => `<span class="uj-${k}" title="${esc(SHELP[k]||'')}">${d[k]} ${sw(k)}</span>`).join(' · ') || 'none';
-    const v = usageV(a), gap = a.pace_cap_gap != null ? Math.abs(Math.round(a.pace_cap_gap)) : null;
-    return `<div class="card ucard v-${v}"><div class="row">${acct(a.label)}${a.coord?`<span class="badge plain" style="color:var(--c-coord)">coordinator</span>`:""}</div>
-    <div class="small muted ulane">${a.running ? a.running + ' job' + (a.running===1?'':'s') + ' running now' : 'No jobs running now'}${a.coord ? ' · also runs coordinator work' : ''}</div>
-    <div class="kpi vc" style="margin-top:8px">${pct(a.pct)}<small>of this account's weekly limit${a.resets_at ? ', resets ' + esc(tEST(a.resets_at)) : ''}</small></div>
-    <div class="ubar" style="margin:10px 0 2px"><i style="width:${Math.max(0,Math.min(100,a.pct||0))}%;background:${ACC[a.label]||'var(--accent)'}"></i>${a.pace_cap_pct!=null?`<b style="left:${Math.max(0,Math.min(100,a.pace_cap_pct))}%"></b>`:''}</div>
-    <div class="small muted">${a.coord ? 'Kept free for coordinator work: only ' + ucap(a) + '% may be used' : 'Goal: use ' + ucap(a) + '% of the week'} by the reset.${paceWords(a) ? ' ' + esc(paceWords(a)) + '.' : ''}</div>
-    <div class="verdict">${vd(v, usageWord(a))}<span>${gap != null ? `${gap} point${gap===1?'':'s'} ${a.pace_cap_gap < 0 ? 'behind the steady climb: spare budget expires at reset, more jobs should go here' : 'ahead of the steady climb: good, the week is being used'}` : ''}</span></div>
-    <div class="ureset"><div class="ucount num" data-reset="${a.resets_at || ''}">${resetIn(a.resets_at)}</div>${a.resets_at ? `<div class="small muted">${esc(tEST(a.resets_at))}</div>` : ''}</div>
-    ${fableBlock(a)}
-    ${fold('us-'+a.label, 'Detail', `${a.running} running`, `<dl class="ukv">${a.fable_pct != null && !a.fable ? `<dt>Fable</dt><dd>${pct(a.fable_pct)}</dd>` : ''}
-      <dt>Running</dt><dd>${a.running}</dd>
-      <dt>Last 24h</dt><dd>${jobs}</dd>
-      <dt>Spent 24h</dt><dd>${a.spent_24h != null ? a.spent_24h + '%' : '—'}</dd>
-      ${b ? `<dt>Burn</dt><dd>${b.rate_h >= 0 ? '+' : ''}${b.rate_h}%/h · 90% in ${b.to90_h}h${b.flag ? ' ' + badge('warning', b.flag) : ''}</dd>` : ''}</dl>`, {plain:true, open: !phone()})}</div>`; }).join('');
-  if (!window._resetTick) window._resetTick = setInterval(() => document.querySelectorAll('[data-reset]').forEach(n => { n.textContent = resetIn(+n.dataset.reset); }), 30000);
-  lineChart($('#uc', el), u.series.map(s => ({label:s.label, color:ACC[s.label]||ACC.acct, pts:s.pts, resets:s.resets})), {x0:u.x0, x1:u.x1, yMax:100, caps:u.accounts.filter(a => a.cap).map(a => ({label:a.label, cap:a.cap, color:ACC[a.label]||ACC.acct})), h:200});
+  const S = {}; (u.accounts || []).forEach(a => { S[a.label] = uState(a, u); });
+  const x1 = u.x1 || Date.now()/1000;
+  const how = [
+    ['Used %', "Claude's own weekly meter for that account, read every few minutes.", 'This is the budget: it refills at reset.'],
+    ['Black tick', 'Time since the last reset, divided by 7 days.', 'Used to the right of the tick = ahead, to the left = behind.'],
+    ['Dashed line', 'The target from accounts.json (owner rule: coordinator 90%, others 97%).', 'Stop there: past 100% is paid credits.'],
+    ['Points ahead / behind', 'Used % minus a steady climb to the target (week passed × target).', 'Behind = unused week that is lost at reset.'],
+    ['Speed', 'Rises in used % over the last 3 days ÷ days (from the reset if it reset since; 7 days = all rises ÷ 7 for comparison).', 'Shows if jobs are flowing right now.'],
+    ['Needs', '(Target − used) ÷ days to reset.', 'If speed is below this, send that account more jobs.'],
+    ['Forecast', 'Used % + last-3-day speed × days left, capped at 100%.', 'When it will be full, or how far short it will end.'],
+    ['Free slots', 'Max jobs for the account (accounts.json) minus jobs running now.', 'Room in the week and a free slot = it can take a new job.'],
+  ];
+  el.innerHTML = `${sectionH('Usage this week', `${(u.accounts || []).length} accounts · read ${esc(ago(u.snapshot_at))} · times ET`)}${uFleet(u, S)}
+  <div class="grid ugrid" style="margin-top:var(--s3)">${(u.accounts || []).map(a => uCard(a, S[a.label])).join('')}</div>
+  ${fold('us-how', 'How each number is worked out, and why it matters', '', `<div class="uhow">${how.map(h => `<div><b>${h[0]}</b><span>${h[1]} <i>${h[2]}</i></span></div>`).join('')}</div>`, {plain: true, open: !phone()})}
+  ${sectionH('Used %, last 3 days', 'one line per account · ▲ = reset')}<div class="card"><div class="chart" id="uc3"></div></div>
+  ${sectionH('Used %, last 7 days', 'longer view of the same lines')}<div class="card"><div class="chart" id="uc"></div></div>
+  ${sectionH('Jobs that ended', 'shows how much work each day and hour got through')}
+  <div class="grid cols2"><div class="card"><h3>Per day (${u.jobs_per_day.length} days, ET)</h3><div class="chart" id="pd"></div></div><div class="card"><h3>Per hour of day (ET, same days)</h3><div class="chart" id="ph"></div></div></div>`;
+  if (!window._usageTick) window._usageTick = setInterval(() => document.querySelectorAll('[data-rs]').forEach(n => { if (+n.dataset.rs) n.textContent = uCd(+n.dataset.rs); }), 30000);
+  const ser = x0 => (u.series || []).map(s => ({label: s.label === 'corybogdan' ? 'Cory' : s.label, color: ACC[s.label] || ACC.acct, pts: s.pts.filter(p => p[0] >= x0), resets: (s.resets || []).filter(t => t >= x0)}));
+  lineChart($('#uc3', el), ser(x1 - 3*86400), {x0: x1 - 3*86400, x1, yMax: 100, h: 220});
+  lineChart($('#uc', el), ser(u.x0), {x0: u.x0, x1, yMax: 100, h: 200});
   const keys = [{k:'done',label:'done',color:'var(--good)'},{k:'partial',label:'partly done',color:'var(--c-yellow)'},{k:'skipped',label:'not needed',color:'var(--muted)'},{k:'failed',label:'failed',color:'var(--crit)'},{k:'blocked',label:'blocked',color:'var(--serious)'}];
-  stackedBars($('#pd', el), u.jobs_per_day.map(d => ({label: d.day.slice(5), title: d.day, parts: d})), keys, {h:160});
+  stackedBars($('#pd', el), u.jobs_per_day.map((d, i, A) => ({label: phone() && (A.length - 1 - i) % 2 ? '' : d.day.slice(5).replace('-', '/'), title: d.day, parts: d})), keys, {h:160});
   stackedBars($('#ph', el), u.jobs_per_hour.map((h,i) => ({label: i%3?'':String(i), title: `${i}:00 ET`, parts: h})), keys, {h:160});
 };
 
