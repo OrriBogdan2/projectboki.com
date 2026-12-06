@@ -248,7 +248,8 @@ html.su-signed .su-perk,html.su-signed .faq-join{display:none}
 .arrow:hover{color:var(--acid)}
 .arrows .arrow:first-child{margin-left:-6px}
 img[data-zoom]{cursor:zoom-in}
-.expand{position:absolute;right:12px;bottom:12px;z-index:3;display:inline-flex;align-items:center;gap:8px;padding:8px 12px 6px;border:1.5px solid var(--bone);background:var(--ink);color:var(--bone);font:700 15px/1 var(--bs);letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
+/* owner 12-06: the corner button sat on hunters' feet (Tenzo's foot) and weapon tips; art tops and top-right corners are sky/background on all 13 splashes, so it lives top-right now */
+.expand{position:absolute;right:12px;top:12px;z-index:3;display:inline-flex;align-items:center;gap:8px;padding:8px 12px 6px;border:1.5px solid var(--bone);background:var(--ink);color:var(--bone);font:700 15px/1 var(--bs);letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
 .expand svg{width:16px;height:16px}
 .expand:hover{color:var(--acid);border-color:var(--acid)}
 .all-h{display:flex;justify-content:center;margin:24px 0 0}
