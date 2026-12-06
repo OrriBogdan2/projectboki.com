@@ -40,7 +40,7 @@ body::before{content:"";position:absolute;inset:0;z-index:-2;pointer-events:none
   -webkit-mask:linear-gradient(transparent,#000 var(--gf),#000 calc(100% - var(--gf)),transparent);mask:linear-gradient(transparent,#000 var(--gf),#000 calc(100% - var(--gf)),transparent)}
 
 /* ---------- her type kit ---------- */
-.pre{margin:0;font:500 clamp(13px,1vw,17px)/1.2 var(--bc);letter-spacing:.6em;text-transform:uppercase}
+.pre{margin:0;font:700 clamp(18px,1.5vw,26px)/1.2 var(--bc);letter-spacing:.45em;text-transform:uppercase;color:var(--acid)}
 .arc{margin:.08em 0 0;font:800 clamp(52px,6.6vw,112px)/.9 var(--gt);letter-spacing:.01em;color:var(--bone);padding-bottom:.1em}
 @supports ((-webkit-background-clip:text) or (background-clip:text)){
   .arc,.lockup b{color:transparent;background:url(ui/paint_b.webp) -40px -260px/1500px;-webkit-background-clip:text;background-clip:text;filter:brightness(1.12)}
@@ -341,7 +341,8 @@ html.lb-open{overflow:hidden}
 .qa summary::-webkit-details-marker{display:none}
 .qa summary::after{content:"";position:absolute;right:20px;top:50%;width:14px;height:14px;margin-top:-7px;border:1.5px solid currentColor;transform:rotate(45deg)}
 .qa summary:hover{color:var(--acid)}
-.qa .qn{flex:none;width:1.4em;font:600 15px/1 var(--bc);letter-spacing:.08em;opacity:.65}
+.qa .qn{flex:none;width:1.4em;font:700 22px/1 var(--bc);letter-spacing:.08em;color:var(--acid)}
+.qa details[open] .qn{color:var(--ink)}
 .qa details[open] summary{color:var(--ink)}
 .qa details[open] summary::before{content:"";position:absolute;inset:2px -20px 0 -8px;z-index:-1;background:var(--acid);-webkit-mask:var(--brush3) center/100% 100% no-repeat;mask:var(--brush3) center/100% 100% no-repeat;animation:fxSlab .26s var(--out) both}
 .qa details[open] summary::after{background:var(--ink)}
