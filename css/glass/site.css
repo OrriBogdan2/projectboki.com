@@ -515,7 +515,7 @@ html.lb-open{scrollbar-gutter:stable}
   .stage-info>.slab{justify-self:start}
   .st-count{margin-bottom:4px}
   .stage-info .h-title{margin-top:6px}
-  .stage .h-style{min-height:0;max-width:none;margin-top:4px;font-size:17px;line-height:1.3;text-wrap:balance}
+  .stage .h-style{display:none}  /* owner 12-06 4:00 PM EST: no ability blurb on phones */
   .stage-info .btn{margin-top:10px}
   .arrows{margin-top:10px;gap:0}
   .arrows .arrow:first-child{margin-left:0}
