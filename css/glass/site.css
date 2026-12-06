@@ -473,6 +473,9 @@ html.lb-open{scrollbar-gutter:stable}
 .expand:hover,.expand:focus-visible{background:var(--ink);color:var(--acid);border-color:var(--acid)}
 .expand:hover span,.expand:focus-visible span{max-width:10em;margin-left:8px}
 .stage-art{cursor:zoom-in}
+/* owner 12-06 target screenshot: on desktop the full-art chip sits, labelled and solid, just under the art's bottom-right corner, above the roster
+   (it was top-right over the opponent; inside the art it touched Tenzo's toe and Motley's mask, so it sits off the art; .blend clips the image); phones keep the top-right glyph below */
+@media (min-width:900px){.stage-art{overflow:visible}.expand{top:calc(100% + 8px);right:6px;bottom:auto;padding:6px 6px 5px;font-size:12px;background:var(--ink);border-color:rgba(241,233,220,.7);color:var(--bone)}.expand span{max-width:10em;margin-left:8px}}
 @media (max-width:899px){
   .expand{top:8px;right:8px;width:28px;height:28px;padding:0;justify-content:center;border:0;background:rgba(9,10,30,.32);color:rgba(241,233,220,.62)}
   .expand svg{width:14px;height:14px}

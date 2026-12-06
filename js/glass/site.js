@@ -153,13 +153,24 @@
       // stage rides pinned, lets go at pinStart + pinLen, then scrolls on up to this framing.
       var stTop = pin.getBoundingClientRect().top + scrollY, btn = d.querySelector("#hunters .all-h a"), mk = d.querySelector("#hunters .mark");
       if (btn) {
-        var span = btn.getBoundingClientRect().bottom + scrollY - stTop - pinLen, spare = vh - span; // the hold (pin-run) has scrolled past by then
+        // Owner 12-06 r5: a window that only just fits (1440x790: the button bottom 1 px off the edge) keeps an 8 px margin
+        // under the button so it reads as fully on screen; phones keep the r4 framing (already cropped).
+        var span = btn.getBoundingClientRect().bottom + scrollY - stTop - pinLen, spare = vh - span - (innerWidth > 700 ? 8 : 0); // the hold (pin-run) has scrolled past by then
         var gap = mk ? stTop - (mk.getBoundingClientRect().bottom + scrollY) : 24;
         pinTopM = spare >= 0 ? Math.max(0, Math.min(spare / 2, gap - 6)) : Math.max(spare / 2, -24);
       } else pinTopM = pinTop;
       pinStopAt = pinStart + pinLen + Math.max(0, pinTop - pinTopM);
       pinScroll();
     };
+    // Owner 12-06 r5: at the stop the ALL HUNTERS button sits in the bottom 8% of the window, which the reveal above skips
+    // (rootMargin -8%), so it stayed at opacity 0 and the stop looked cut off. Reveal it as soon as any of it is on screen.
+    var allH = d.querySelector("#hunters .all-h");
+    if (allH && "IntersectionObserver" in window) {
+      var allIo = new IntersectionObserver(function (es) {
+        if (es[0].isIntersecting) { allH.classList.add("in"); io.unobserve(allH); allIo.disconnect(); }
+      });
+      allIo.observe(allH);
+    }
     if (pin) {
       d.body.appendChild(svh); pinFit();
       addEventListener("scroll", function () { if (!pinRaf) pinRaf = requestAnimationFrame(pinScroll); }, { passive: true });
