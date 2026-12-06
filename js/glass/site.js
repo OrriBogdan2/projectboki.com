@@ -287,6 +287,14 @@
         sTo = 0; sIn = performance.now(); sGo();
       };
       addEventListener("touchend", sLift, { passive: true }); addEventListener("touchcancel", sLift, { passive: true });
+      // Owner 12-06 "pressing faq ... gets caught on the catcher": an in-page link (FAQ, nav, #join...) goes straight to
+      // its target (topbar.js smooth-scrolls it). The tap/wheel just before it no longer counts as recent input, and a glide or hold in progress ends.
+      addEventListener("click", function (e) {
+        var a = e.target.closest && e.target.closest("a[href*='#']");
+        if (!a || !a.hash || a.target || a.hasAttribute("aria-controls") || a.pathname !== location.pathname || a.host !== location.host) return;
+        sIn = -1e9; sMom = 0;
+        if (sSt === 1) { sSt = 0; sT = scrollY; } else if (sSt === 2 || sSt === 3) sEnd();
+      });
       // Anything not taken over (a native flick, a smooth scroll in flight, the scrollbar): crossing the stop going down
       // within 1.2 s of an input holds right where the page is (stopping the motion there, never pulling it back); a big
       // jump (scrollbar drag, link, End) just uses the stop up.
