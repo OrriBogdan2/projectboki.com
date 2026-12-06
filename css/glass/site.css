@@ -25,14 +25,18 @@ a{color:inherit}
 .wrap{width:100%;max-width:1680px;margin:0 auto;padding-inline:var(--gut)}
 .sec{position:relative;padding:clamp(64px,8vw,128px) 0;overflow-x:clip}
 
-/* ---------- grounds: night + her violet paint + dust (screen), as on her plates ---------- */
-.ground{position:relative;isolation:isolate;background:var(--ink)}
-/* owner 12-05 "the bottom background shifts when switching hunters / opening FAQ": these two layers were center/cover on the section,
-   so any height change re-scaled and re-centred them. Now width-sized, top-anchored and mirror-tiled (the _m files are the image plus
-   its vertical flip, so repeat-y has no seam): section height never touches them. */
-.ground::before{content:"";position:absolute;inset:0;z-index:-2;background:url(ui/paint_vm.webp) center top/max(100%,2200px) auto repeat-y;opacity:.42;pointer-events:none}
-.ground-b::before{filter:hue-rotate(-34deg) brightness(.7);opacity:.6}
-.ground::after{content:"";position:absolute;inset:0;z-index:-2;background:url(ui/dust_m2.webp) center top/max(100%,2200px) auto repeat-y;mix-blend-mode:screen;opacity:.18;pointer-events:none}
+/* ---------- the ground: night + her violet paint + dust (screen), ONE layer for the whole page ----------
+   Owner 12-06 "make sure it all flows into each other, and it can be higher quality like the source": the paint and dust no
+   longer restart in every section (that gave seams, colour steps and separately lit blocks); they sit once behind the whole
+   page on body::before. Still width-sized, top-anchored and tiled (owner 12-05 no-shift rule): page height changes
+   (FAQ open, hunter switch) never rescale or move them. ground_hq.webp is one 3200 px tile, regenerated at 4K from her paint + dust and seamless top/bottom (repeat-y, no seam,
+   no mirror); paint at .42 over ink and dust screened at .18 are baked into it (same look as the old two layers, one sharp file).
+   The roster/FAQ navy shift is a tint inside the section with long soft fades, so the light changes, never in a hard line. */
+body{position:relative}
+body::before{content:"";position:absolute;inset:0;z-index:-2;pointer-events:none;background:url(ui/ground_hq.webp) center top/max(100%,2200px) auto repeat-y}
+.ground{position:relative;isolation:isolate}
+.ground-b::before{--gf:clamp(140px,16vw,300px);content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:var(--tint-b,rgba(4,16,64,.42));
+  -webkit-mask:linear-gradient(transparent,#000 var(--gf),#000 calc(100% - var(--gf)),transparent);mask:linear-gradient(transparent,#000 var(--gf),#000 calc(100% - var(--gf)),transparent)}
 
 /* ---------- her type kit ---------- */
 .pre{margin:0;font:500 clamp(13px,1vw,17px)/1.2 var(--bc);letter-spacing:.6em;text-transform:uppercase}
@@ -310,7 +314,7 @@ html.lb-open{overflow:hidden}
 @media (max-width:899px){.rail-row{display:block;margin-top:0}.rail-row .rail{margin:12px calc(-1 * var(--gut)) 0;padding:6px var(--gut) 12px;justify-content:flex-start}.rail-go{display:none}}
 
 /* ---------- heist: her bone paper sheet (the social page) ---------- */
-.heist{padding:0;background:var(--ink)}
+.heist{padding:0}
 .sheet{position:relative;isolation:isolate;padding:calc(5vw + clamp(56px,6vw,96px)) 0;background:var(--paper) url(ui/paper.webp) center/cover;color:var(--pen);clip-path:polygon(0 5vw,100% 0,100% calc(100% - 5vw),0 100%)}
 .steps{display:grid;gap:18px clamp(20px,3vw,48px);margin:0;padding:0;list-style:none}
 .step{position:relative;isolation:isolate;display:flex;align-items:center;gap:18px;font:900 clamp(40px,4.4vw,76px)/1 var(--bs);text-transform:uppercase;padding:10px 14px 6px 0}
@@ -355,6 +359,9 @@ html.lb-open{overflow:hidden}
 .join .arc,.join .pre,.join-card .su-perk{text-shadow:0 2px 14px rgba(9,10,30,.9)}
 @media (max-width:1099px){.join{display:block;min-height:0;padding-top:0}.join-bg{position:relative;z-index:0;aspect-ratio:4/3;margin-bottom:32px;border-bottom:8px solid var(--pink)}}
 @media (min-width:600px) and (max-width:1099px){.join-bg{aspect-ratio:16/9}}
+/* owner 12-06 flow: the Join key art fades into the page ground at its top and bottom too (was a hard image edge against FAQ and the footer) */
+@media (min-width:1100px){.join-bg img{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 11%),linear-gradient(transparent,#000 14%,#000 86%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent 0,#000 11%),linear-gradient(transparent,#000 14%,#000 86%,transparent);mask-composite:intersect}}
+@media (max-width:1099px){.join-bg img{-webkit-mask-image:linear-gradient(transparent,#000 28%);mask-image:linear-gradient(transparent,#000 28%)}}
 .join .arc{background:none;color:var(--bone);filter:none}
 .join-card .su-perk{margin:0 0 18px}
 
@@ -453,7 +460,7 @@ html.lb-open{overflow:hidden}
 }
 
 /* ---------- footer and consent ---------- */
-.foot{position:relative;isolation:isolate;padding:56px 0 calc(28px + var(--ch,0px));background:var(--ink);border-top:1px solid rgba(241,233,220,.14)}
+.foot{position:relative;isolation:isolate;padding:56px 0 calc(28px + var(--ch,0px))}
 .foot::before{content:"";position:absolute;left:0;top:22px;width:min(1100px,100vw);height:140px;z-index:-1;background:var(--blue-2);-webkit-mask:var(--brush5) center/100% 100% no-repeat;mask:var(--brush5) center/100% 100% no-repeat;transform:rotate(-2deg);opacity:.8}
 .foot-in{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:20px 40px}
 .foot-wm{display:block;width:220px;flex:none}
