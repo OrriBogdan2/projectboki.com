@@ -289,8 +289,9 @@ html.lb-open{overflow:hidden}
 @media (max-width:599px){.wall{aspect-ratio:3/5.5;--u:calc(100% / 3)}}
 .bk{position:absolute;left:var(--x);top:var(--y);width:calc(var(--u) * .74 * var(--s));margin:0;translate:-50% -50%;animation:bob var(--t) ease-in-out var(--dl) infinite alternate}
 .bk img{display:block;width:100%;height:auto;filter:drop-shadow(0 10px 8px rgba(4,2,20,.55));transition:scale .3s var(--out)}
-.bk.sil img{opacity:.5;filter:drop-shadow(0 0 1px var(--bone)) drop-shadow(0 0 6px var(--pink))}
-.bk figcaption{position:absolute;left:50%;top:100%;translate:-50% 0;white-space:nowrap;padding:6px 0 0;font:700 14px/1 var(--bs);letter-spacing:.08em;text-transform:uppercase}
+.bk.sil img{opacity:.9;filter:drop-shadow(0 0 1.5px var(--bone)) drop-shadow(0 0 8px var(--pink))}
+.bk figcaption{position:absolute;left:50%;top:100%;translate:-50% 0;white-space:nowrap;padding:6px 0 0;font:700 17px/1 var(--bs);letter-spacing:.08em;text-transform:uppercase}
+@media (max-width:599px){.bk figcaption{font-size:14px}}
 .bk:hover{z-index:300!important}.bk:hover img{scale:1.1}
 @keyframes bob{from{transform:translateY(-9px) rotate(-2.5deg)}to{transform:translateY(9px) rotate(2.5deg)}}
 .wall .bk-more{position:absolute;left:var(--x);top:var(--y);translate:-50% -50%;width:calc(var(--u) * .8);z-index:400;aspect-ratio:1;container-type:inline-size}
