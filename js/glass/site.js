@@ -344,6 +344,46 @@
     open(art, b || art);
   });
 
+  // Owner 12-06 "let me swipe anywhere on the hunter page on mobile ... not just on the photo (as long as they show at least
+  // 30% on the page)": on a touch screen a sideways swipe anywhere on the page steps the Hunter while the Hunter area (home:
+  // the stage; a Hunter page: its top section) shows at least 30% (of itself, or of the screen when it is taller than the
+  // screen). Same switch as before: home = the stage's step (its slide), a Hunter page = the prev/next link the arrow keys use.
+  // Passive listeners, nothing is prevented: vertical scrolling is never touched. A swipe counts when it ends with |dx| > 40 px
+  // and |dx| > 1.5 |dy| and the page did not scroll during it. Not counted when it starts on a form field, a slider, an open
+  // menu or dialog, the full-art viewer, anything that scrolls sideways (the diamond rail), the home splash (it has its own
+  // swipe), or when a link was held down (long press); not with two fingers or a pinch-zoomed page.
+  var zone = stage || d.querySelector(".h-roster"), zPn = d.querySelector(".pn");
+  if (zone && (step || zPn)) {
+    var zx = null, zy = 0, zt = 0, zs = 0, zLink = false;
+    var zSide = function (el) { // does el (or an ancestor) scroll sideways?
+      for (; el && el !== d.body && el.nodeType === 1; el = el.parentElement) {
+        if (el.scrollWidth > el.clientWidth + 1) { var o = getComputedStyle(el).overflowX; if (o === "auto" || o === "scroll") return true; }
+      }
+      return false;
+    };
+    var zSeen = function () { // the Hunter area's share on screen: of itself, or of the screen when it is taller than that
+      var r = zone.getBoundingClientRect(), vh = innerHeight, h = Math.min(r.height, vh);
+      return h > 0 ? Math.max(0, Math.min(r.bottom, vh) - Math.max(r.top, 0)) / h : 0;
+    };
+    addEventListener("touchstart", function (e) {
+      zx = null;
+      var t = e.target;
+      if (e.touches.length !== 1 || !t || !t.closest || (lb && !lb.hidden) || (window.visualViewport && visualViewport.scale > 1.01)) return;
+      if (t.closest('input,textarea,select,label,[contenteditable],[role="slider"],[role="dialog"],dialog,.lb,.show,.stage-art') || zSide(t) || zSeen() < 0.3) return;
+      zx = e.touches[0].clientX; zy = e.touches[0].clientY; zt = Date.now(); zs = scrollY; zLink = !!t.closest("a");
+    }, { passive: true });
+    addEventListener("touchend", function (e) {
+      if (zx === null) return;
+      var p = e.changedTouches[0], dx = p.clientX - zx, dy = p.clientY - zy; zx = null;
+      if (Math.abs(dx) <= 40 || Math.abs(dx) <= Math.abs(dy) * 1.5 || Math.abs(scrollY - zs) > 8 || (zLink && Date.now() - zt > 450)) return;
+      var n = dx < 0 ? 1 : -1;
+      if (step) { if (typeof poke === "function") poke(); step(n); return; }
+      var a = zPn.querySelector('a[data-key="' + (n > 0 ? "ArrowRight" : "ArrowLeft") + '"]');
+      if (a) location.href = a.href;
+    }, { passive: true });
+    addEventListener("touchcancel", function () { zx = null; }, { passive: true });
+  }
+
   // Keys: the viewer first; otherwise, on a Hunter page, the arrows step through the roster and Esc goes back to the list
   d.addEventListener("keydown", function (e) {
     if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || e.target.isContentEditable || /INPUT|TEXTAREA|SELECT/.test((e.target.tagName || ""))) return;
