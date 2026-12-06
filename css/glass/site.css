@@ -283,15 +283,21 @@ html.lb-open{overflow:hidden}
 @media (min-width:900px){.steps{grid-template-columns:repeat(3,auto);justify-content:start}}
 
 /* ---------- Boki wall: creatures stand on diamonds (her store list) ---------- */
-.wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:22px 14px}
-@media (max-width:600px){.wall{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 8px}.bk figcaption{font-size:14px}}
-.bk{position:relative;margin:0;min-width:0;display:flex;flex-direction:column;align-items:center}
-.bk::before{content:"";position:absolute;top:6%;left:8%;right:8%;aspect-ratio:1;background:var(--violet);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);box-shadow:inset 0 0 0 2px var(--bone)}
-.bk::after{content:"";position:absolute;top:6%;left:8%;right:8%;aspect-ratio:1;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%,50% 0,50% 2px,2px 50%,50% calc(100% - 2px),calc(100% - 2px) 50%,50% 2px);background:rgba(241,233,220,.7)}
-.bk img{position:relative;z-index:1;width:100%;height:auto;aspect-ratio:1;object-fit:contain}
-.bk figcaption{position:relative;z-index:1;margin-top:4px;font:700 17px/1 var(--bs);letter-spacing:.08em;text-transform:uppercase;text-align:center}
-.bk.sil::before{background:#4B4874}
-.bk.sil img{opacity:.85}
+.wall{position:relative;aspect-ratio:6/3.4;--u:calc(100% / 6)}
+.wall::before{content:"";position:absolute;inset:8% -4% -6%;background:radial-gradient(closest-side,rgba(255,42,120,.16),rgba(52,16,79,.35) 60%,transparent);pointer-events:none}
+@media (max-width:999px){.wall{aspect-ratio:4/4.3;--u:calc(100% / 4)}}
+@media (max-width:599px){.wall{aspect-ratio:3/5.5;--u:calc(100% / 3)}}
+.bk{position:absolute;left:var(--x);top:var(--y);width:calc(var(--u) * .74 * var(--s));margin:0;translate:-50% -50%;animation:bob var(--t) ease-in-out var(--dl) infinite alternate}
+.bk img{display:block;width:100%;height:auto;filter:drop-shadow(0 10px 8px rgba(4,2,20,.55));transition:scale .3s var(--out)}
+.bk.sil img{opacity:.5;filter:drop-shadow(0 0 1px var(--bone)) drop-shadow(0 0 6px var(--pink))}
+.bk figcaption{position:absolute;left:50%;top:100%;translate:-50% 0;white-space:nowrap;padding:6px 0 0;font:700 14px/1 var(--bs);letter-spacing:.08em;text-transform:uppercase}
+.bk:hover{z-index:300!important}.bk:hover img{scale:1.1}
+@keyframes bob{from{transform:translateY(-9px) rotate(-2.5deg)}to{transform:translateY(9px) rotate(2.5deg)}}
+.wall .bk-more{position:absolute;left:var(--x);top:var(--y);translate:-50% -50%;width:calc(var(--u) * .8);z-index:400;aspect-ratio:1;container-type:inline-size}
+.wall .bk-more-n{font-size:max(15px,21cqi)}.wall .bk-more-t{font-size:max(9px,9cqi)}
+.wall .bk-more::before,.wall .bk-more::after{content:"";position:absolute;inset:6% 8%;background:var(--bone);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+.wall .bk-more::after{inset:calc(6% + 3px) calc(8% + 3px);background:#241a52}
+.wall .bk-more:hover::before{background:var(--bone)}.wall .bk-more:hover::after{background:var(--violet)}
 .wall-foot{margin:40px 0 0}
 .bk-more{min-width:0;text-decoration:none;color:var(--bone)}
 .bk-more::before{background:#241a52}

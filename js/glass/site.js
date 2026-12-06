@@ -541,29 +541,26 @@
   });
   d.addEventListener("animationend", function (e) { if (e.animationName === "egg-pop") e.target.classList.remove("pop"); });
 
-  // Boki wall: the revealed Boki plus a few still hidden, from the same data file the live site and the Bokidex use
+  // Boki wall, spaced out (owner 12-06 "orderly but more spaced out", rows offset by half a cell): the Boki in a grid with a "+N more" tile into the Bokidex
+  // in the last spot, a few still-hidden silhouettes mixed in, each on its own slow bob. Same data file the Bokidex uses.
   var wall = d.getElementById("wall");
-  // Whole rows only (owner 12-06: a part-filled last row looked arbitrary). The last slot is a "+N more" tile into the Bokidex.
   if (wall) fetch("/assets/boki.json").then(function (r) { return r.json(); }).then(function (data) {
     var cols0 = 0;
     function draw() {
-      var cols = getComputedStyle(wall).gridTemplateColumns.split(" ").filter(Boolean).length || 3;
+      var cols = innerWidth < 600 ? 3 : innerWidth < 1000 ? 4 : 6, rows = cols === 3 ? 5 : cols === 4 ? 4 : 3, pts = [];
       if (cols === cols0) return; cols0 = cols;
-      var n = cols * (cols >= 6 ? 3 : 4) - 1, hid = Math.max(2, Math.round(n / 5)), out = [];
-      var rev = (data.revealed || []).slice(0, n - hid), sil = (data.hidden || []).slice(0, hid);
-      rev.forEach(function (b) {
-        out.push('<figure class="bk"><img src="/assets/img/boki-front/' + b.id + '-480.webp?v=' + (b.v || 1) + '" width="480" height="480" alt="' + b.name + '" loading="lazy" decoding="async"><figcaption>' + b.name + '</figcaption></figure>');
+      for (var r = 0; r < rows; r++) for (var c = 0, odd = r % 2 * .5; c < cols - odd * 2; c++) pts.push([c + .5 + odd, r + .5]);
+      var seed = 11, rnd = function () { seed = seed * 16807 % 2147483647; return seed / 2147483647; }, n = pts.length - 1, ns = cols > 3 ? 3 : 2, step = Math.floor(n / ns), ri = 0, si = 0;
+      var rev = data.revealed.slice(0, n - ns), sil = data.hidden.filter(function (b, i) { return i % 5 < 2; }).slice(0, ns);
+      var out = pts.slice(0, n).map(function (q, k) {
+        var b = k % step === step - 1 && si < ns ? { sil: sil[si++].sil, stage: 2 } : rev[ri++], s = 1;
+        var st = "--x:" + ((q[0]) / cols * 100).toFixed(1) + "%;--y:" + ((q[1]) / rows * 100).toFixed(1) + "%;--s:" + s + ";--t:" + (3 + rnd() * 2.5).toFixed(2) + "s;--dl:-" + (rnd() * 5).toFixed(2) + "s";
+        return b.sil ? '<figure class="bk sil" style="' + st + '"><img src="/assets/img/boki-sil/' + b.sil + '-240.webp" width="240" height="240" alt="" loading="lazy" decoding="async"></figure>'
+          : '<figure class="bk" style="' + st + '"><img src="/assets/img/boki-front/' + b.id + '-480.webp?v=' + (b.v || 1) + '" width="480" height="480" alt="' + b.name + '" loading="lazy" decoding="async"><figcaption>' + b.name + '</figcaption></figure>';
       });
-      sil.forEach(function (b) {
-        out.push('<figure class="bk sil"><img src="/assets/img/boki-sil/' + b.sil + '-240.webp" width="240" height="240" alt="" loading="lazy" decoding="async"></figure>');
-      });
-      // hidden ones are mixed in, not stacked at the end
-      var mix = [], step = Math.floor(rev.length / (sil.length + 1)) || 1, s = 0;
-      for (var i = 0; i < rev.length; i++) { mix.push(out[i]); if ((i + 1) % step === 0 && s < sil.length) { mix.push(out[rev.length + s]); s++; } }
-      while (s < sil.length) { mix.push(out[rev.length + s]); s++; }
-      var more = (data.total || (data.revealed || []).length + (data.hidden || []).length) - rev.length - sil.length;
-      mix.push('<a class="bk bk-more" href="/bokidex/" aria-label="See all ' + (more + rev.length + sil.length) + ' Boki in the Bokidex"><span class="bk-more-box"><span class="bk-more-n">+' + more + '</span><span class="bk-more-t">more</span></span></a>');
-      wall.innerHTML = mix.join("");
+      var q = pts[n];
+      out.push('<a class="bk-more" style="--x:' + (q[0] / cols * 100).toFixed(1) + '%;--y:' + (q[1] / rows * 100).toFixed(1) + '%" href="/bokidex/" aria-label="See all ' + data.total + ' Boki in the Bokidex"><span class="bk-more-box"><span class="bk-more-n">+' + (data.total - n) + '</span><span class="bk-more-t">more</span></span></a>');
+      wall.innerHTML = out.join("");
     }
     draw();
     var t; addEventListener("resize", function () { clearTimeout(t); t = setTimeout(draw, 150); });
