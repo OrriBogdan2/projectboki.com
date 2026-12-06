@@ -286,6 +286,8 @@ table.plain th{cursor:default}
 .pbar b{position:absolute;top:-4px;bottom:-4px;width:3px;margin-left:-1.5px;background:var(--ink);border-radius:2px;box-shadow:0 0 0 1.5px var(--surface)}
 .pbar s{position:absolute;top:-2px;bottom:-2px;border-left:2px dashed var(--serious);margin-left:-1px}
 .ucard-h{justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center}.ucard-h h3{margin:0}
+.utk,.utd{display:inline-block;vertical-align:-2px;margin-right:2px}.utk{width:3px;height:12px;background:var(--ink);border-radius:2px}.utd{width:0;height:12px;border-left:2px dashed var(--serious)}
+.ugrid{row-gap:0}.ucard{display:grid;grid-template-rows:subgrid;grid-row:span 11;row-gap:0;margin-bottom:var(--s3)}.ucard>.ukl{grid-row:span 5;display:grid;grid-template-rows:subgrid;row-gap:0}.ucard .kpi small{white-space:nowrap}.ucp{min-height:2.9em}@media (max-width:719px){.ucp{min-height:0}}
 .ugrid{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
 .ukl{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}.ukr{display:grid;grid-template-columns:84px 1fr;gap:8px;font-size:var(--t-sm);line-height:1.45;padding:2px 0}
 .umini{display:block;width:100%;height:44px;margin-top:10px}.umini .g{stroke:var(--line);stroke-width:1;vector-effect:non-scaling-stroke}
@@ -1552,9 +1554,9 @@ function uCd(e){ if (!e) return 'unknown'; let m = Math.max(0, Math.floor((e*100
 const uSign = v => (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(1);
 // points gained per day over the last `days` (rises only). If the account reset inside that window, count from the reset
 // instead (the flat full days before it are not slow use). Returns {v, d} = points/day and the days actually measured.
-function uRate(pts, resets, now, days, fromReset){ const lr = Math.max(0, ...(resets || []).filter(t => t <= now)); let c = now - days*86400;
-  if (fromReset && lr > c && now - lr >= 6*3600) c = lr; const w = (pts||[]).filter(p => p[0] >= c); let t = 0;
-  for (let i = 1; i < w.length; i++){ const d = w[i][1] - w[i-1][1]; if (d > 0) t += d; } const dd = (now - c) / 86400; return w.length > 1 ? {v: t / dd, d: dd} : null; }
+function uRate(pts, resets, now, days){ const lr = Math.max(0, ...(resets || []).filter(t => t <= now)); let c = now - days*86400;
+  if (lr > c && now - lr >= 6*3600) c = lr; const w = (pts||[]).filter(p => p[0] >= c); let t = 0;
+  for (let i = 1; i < w.length; i++){ const d = w[i][1] - w[i-1][1]; if (d > 0) t += d; } const dd = (now - w[0]?.[0]) / 86400; return w.length > 1 && dd > 0 ? {v: t / dd, d: dd} : null; }
 function uState(a, u){
   const now = u.x1 || Date.now()/1000, ser = (u.series || []).find(s => s.label === a.label) || {}, pts = ser.pts || [];
   const left = a.resets_at && a.resets_at > now ? a.resets_at - now : null;
@@ -1564,24 +1566,29 @@ function uState(a, u){
   const gap = line != null && a.pct != null ? a.pct - line : null;
   const room = a.pct != null ? Math.max(0, cap - a.pct) : null;
   const slots = Math.max(0, (a.max_jobs || 0) - (a.running || 0));
-  const R3 = uRate(pts, ser.resets, now, 3, true), R7 = uRate(pts, ser.resets, now, 7, false), r3 = R3 && R3.v, r7 = R7 && R7.v, r3d = R3 && R3.d, dl = left != null ? left / 86400 : null;
+  // the account's own reset time (resets_at - 7 days) is the week start even when the series never saw that reset (it only covers ~4 days)
+  const ws = left != null && left <= UWEEK ? a.resets_at - UWEEK : null, wd = ws != null ? (now - ws) / 86400 : null;
+  const R3 = uRate(pts, ws != null ? [...(ser.resets || []), ws] : ser.resets, now, 3), r3 = R3 && R3.v, r3d = R3 && R3.d, dl = left != null ? left / 86400 : null;
+  const r7 = wd != null && wd >= 0.25 && a.pct != null ? a.pct / wd : null;                  // week so far: used % (starts at 0 at reset) / days since reset
   const need = room != null && dl ? room / dl : null;
   const full = a.pct != null && a.pct >= cap - 1;
   const proj = a.pct != null && r3 != null && dl != null ? Math.min(100, a.pct + r3 * dl) : null;
   const hitAt = !full && r3 > 0 && room != null && dl != null && room / r3 < dl ? now + room / r3 * 86400 : null;
+  const over = !a.coord && a.pct != null && a.pct - cap > 1;
   let v, word;
   if (a.pct == null) { v = ''; word = 'No reading'; }
   else if (a.coord) { v = a.pct > cap ? 'watch' : 'good'; word = a.pct > cap ? 'Over its reserve limit' : 'Coordinator reserve'; }
+  else if (over) { v = 'watch'; word = Math.round(a.pct - cap) + ' points over target'; }
   else if (full) { v = left != null && left < 86400 ? 'good' : ''; word = left != null && left < 86400 ? 'Week used, resets soon' : 'Full until reset'; }
   else if (gap != null && gap < -5) { v = 'watch'; word = 'Behind: needs more jobs'; }
   else if (proj != null && proj < cap - 5) { v = 'watch'; word = 'Too slow to reach ' + cap + '%'; }
   else if (gap != null && gap > 5) { v = 'good'; word = 'Ahead of pace'; }
   else { v = 'good'; word = 'On pace'; }
   const hasRoom = !a.coord && a.pct != null && !full && slots > 0;
-  return {now, pts, r3d, left, el, cap, rule, line, gap, room, slots, r3, r7, need, full, proj, hitAt, v, word, hasRoom};
+  return {now, pts, over, r3d, left, el, cap, rule, line, gap, room, slots, r3, r7, need, full, proj, hitAt, v, word, hasRoom};
 }
 // pace bar: fill = used, black tick = how much of the week has passed, dashed line = target
-const uBar = (used, el, cap, color) => `<div class="pbar" role="img" aria-label="${pct(used)} used, ${pct(el)} of the week passed, target ${cap}%"><i style="width:${Math.max(0, Math.min(100, used || 0))}%;background:${color}"></i><s style="left:${Math.min(100, cap)}%"></s>${el != null ? `<b style="left:${Math.max(0, Math.min(100, el))}%"></b>` : ''}</div>`;
+const uBar = (used, line, cap, color) => `<div class="pbar" role="img" aria-label="${pct(used)} used, should be at ${pct(line)} by now, target ${Math.round(cap)}%"><i style="width:${Math.max(0, Math.min(100, used || 0))}%;background:${color}"></i><s style="left:${Math.min(100, cap)}%"></s>${line != null ? `<b style="left:${Math.max(0, Math.min(100, line))}%"></b>` : ''}</div>`;
 function uMini(pts, x0, x1, color){
   const w = 300, h = 44, P = (pts || []).filter(p => p[0] >= x0); if (P.length < 2) return '';
   const X = t => (t - x0) / (x1 - x0) * w, Y = v => h - 2 - v / 100 * (h - 4);
@@ -1590,27 +1597,27 @@ function uMini(pts, x0, x1, color){
 function uFleet(u, S){
   const A = (u.accounts || []).filter(a => a.pct != null), N = A.length; if (!N) return '';
   const avg = f => { const xs = A.map(f).filter(x => x != null); return xs.length ? xs.reduce((t, x) => t + x, 0) / xs.length : null; };
-  const used = avg(a => a.pct), target = avg(a => S[a.label].cap), el = avg(a => S[a.label].el), line = avg(a => S[a.label].line);
+  const used = avg(a => a.pct), target = avg(a => S[a.label].cap), line = avg(a => S[a.label].line);
   const r3 = avg(a => S[a.label].r3), r7 = avg(a => S[a.label].r7), need = avg(a => S[a.label].need);
-  const roomPts = A.reduce((t, a) => t + (S[a.label].room || 0), 0), gap = line != null ? used - line : null;
+  const roomPts = A.reduce((t, a) => t + (S[a.label].room || 0), 0), gap = line != null ? used - line : null, gapR = line != null ? Math.round(used) - Math.round(line) : 0;
   const v = gap == null ? '' : gap < -5 ? 'watch' : 'good', word = gap == null ? 'No reset times' : gap < -5 ? 'Behind' : gap > 5 ? 'Ahead of pace' : 'On pace';
   const roomA = A.filter(a => S[a.label].hasRoom), fullA = A.filter(a => !a.coord && S[a.label].full), busyA = A.filter(a => !a.coord && !S[a.label].full && !S[a.label].hasRoom), coordA = A.filter(a => a.coord);
   const nextA = A.filter(a => S[a.label].left != null).sort((x, y) => x.resets_at - y.resets_at)[0];
   const off = (u.accounts || []).filter(a => a.cap && a.cap !== (a.coord ? 90 : 97));
   const tile = (h, big, line1) => `<div class="ufs"><div class="small muted">${h}</div><div class="ufs-v">${big}</div><div class="small muted">${line1}</div></div>`;
   return `<div class="card ufleet v-${v || 'none'}"><div class="row ucard-h"><h3>Whole fleet this week</h3>${vd(v, word)}</div>
-    <div class="kpi">${pct(used)}<small>used on average · target ${pct(target)} · a steady climb would be at ${pct(line)} now</small></div>
-    ${uBar(used, el, target, 'var(--accent)')}
-    <div class="small muted">${gap != null ? `${Math.abs(Math.round(gap))} points ${gap >= 0 ? 'ahead of' : 'behind'} a steady climb to the targets. ` : ''}Average of ${N} accounts' used %; each account has its own reset, so "week passed" (black tick) is averaged too (${pct(el)}).</div>
+    <div class="kpi">${pct(used)}<small>used on average · average target ${pct(target)}</small></div>
+    ${uBar(used, line, target, 'var(--accent)')}
+    <div class="small muted">${line != null ? `<i class="utk"></i> Should be at ${pct(line)} by now: ${Math.abs(gapR)} points <b class="vc v-${gap < -5 ? 'watch' : 'good'}">${gap >= 0 ? 'ahead' : 'behind'}</b>. ` : ''}<span class="nowrap"><i class="utd"></i> Average target ${pct(target)}.</span> Each account has its own reset, so both are averages over ${N} accounts.</div>
     <div class="ufs-g">
-      ${tile('Speed, last 3 days', `${r3 != null ? uSign(r3) : '—'}<small> points/day per account</small>`, `7 days: ${r7 != null ? uSign(r7) : '—'}. Needed to hit every target: ${need != null ? '+' + need.toFixed(1) : '—'}/day. Slower than needed = week left unused.`)}
+      ${tile('Speed, last 3 days', `${r3 != null ? uSign(r3) : '—'}<small> points/day per account</small>`, `Week so far: ${r7 != null ? uSign(r7) : '—'}. Needed to hit every target: ${need != null ? '+' + need.toFixed(1) : '—'}/day. Slower than needed = part of the week is left unused.`)}
       ${tile('Room left before targets', `${(roomPts / 100).toFixed(1)}<small> account-weeks (${Math.round(roomPts)} points)</small>`, 'Sum of (target − used) over every account. What more jobs can still use.')}
       ${tile('Next reset', nextA ? `${acct(nextA.label)} <span data-rs="${nextA.resets_at}">${uCd(nextA.resets_at)}</span>` : '—', nextA ? `${esc(tEST(nextA.resets_at))}. Its unused week is lost then.` : '')}
       ${tile('Accounts with room for jobs', `${roomA.length}<small> of ${A.length - coordA.length} worker accounts</small>`, 'Below its target and has free job slots: new jobs should go here.')}
     </div>
     <div class="uchips"><div><b class="vc v-good">Room for jobs:</b> ${roomA.length ? roomA.map(a => `${acct(a.label)} <span class="muted">${S[a.label].slots} free slot${S[a.label].slots === 1 ? '' : 's'}</span>`).join(' · ') : 'none'}</div>
       ${busyA.length ? `<div><b>Has room, slots full:</b> ${busyA.map(a => `${acct(a.label)} <span class="muted">${a.max_jobs ? `${a.running} of ${a.max_jobs} slots busy` : 'no job slots set'}</span>`).join(' · ')}</div>` : ''}
-      ${fullA.length ? `<div><b>Full until reset:</b> ${fullA.map(a => `${acct(a.label)} <span class="muted">resets in ${uCd(a.resets_at)}</span>`).join(' · ')}</div>` : ''}
+      ${fullA.length ? `<div><b>Full until reset:</b> ${fullA.map(a => `${acct(a.label)} <span class="muted">resets in ${uCd(a.resets_at)}${S[a.label].over ? `, ${Math.round(a.pct)}% vs ${S[a.label].cap}% target` : ''}</span>`).join(' · ')}</div>` : ''}
       ${coordA.length ? `<div><b>Coordinator reserve:</b> ${coordA.map(a => `${acct(a.label)} <span class="muted">${Math.round(S[a.label].room)} of its ${S[a.label].cap}% left</span>`).join(' · ')}</div>` : ''}</div>
     <div class="small muted" style="margin-top:8px">Targets: coordinator 90%, every other account 97% (owner rule 11-28). Never past 100%: that is paid credits.${off.length ? ` Set differently right now in accounts.json: ${off.map(a => `${esc(a.label === 'corybogdan' ? 'Cory' : a.label)} ${a.cap}%`).join(', ')}.` : ''}</div></div>`;
 }
@@ -1619,20 +1626,20 @@ function uCard(a, s){
   const jobs = ['done','partial','failed','skipped','blocked'].filter(k => d[k]).map(k => `<span class="uj-${k}" title="${esc(SHELP[k]||'')}">${d[k]} ${sw(k)}</span>`).join(' · ') || 'none';
   const row = (k, val) => `<div class="ukr"><span class="muted">${k}</span><span>${val}</span></div>`;
   const fw = f ? (FABLE_WORDS[f.state] || FABLE_WORDS.unknown) : null;
-  const fore = s.full ? `at its target; idle until reset` : s.hitAt ? `reaches ${s.cap}% ${esc(tShort(s.hitAt))} ET, before reset` : s.proj != null ? `ends the week near ${pct(s.proj)} <span class="${s.proj < s.cap - 5 ? 'vc v-watch' : ''}">(target ${s.cap}%)</span>` : '—';
+  const fore = s.over ? `${Math.round(a.pct - s.cap)} points over its ${s.cap}% target; idle until reset` : s.full ? `at its target; idle until reset` : s.hitAt ? `reaches ${s.cap}% ${esc(tShort(s.hitAt))} ET, before reset` : s.proj != null ? `ends the week near ${pct(s.proj)} <span class="${s.proj < s.cap - 5 ? 'vc v-watch' : ''}">(target ${s.cap}%)</span>` : '—';
   return `<div class="card ucard v-${s.v || 'none'}">
     <div class="row ucard-h"><span>${acct(a.label)}${a.coord ? ' <span class="badge plain" style="color:var(--c-coord)">coordinator</span>' : ''}</span>${vd(s.v, s.word)}</div>
-    <div class="kpi" style="margin-top:6px">${pct(a.pct)}<small>of its week used · target ${s.cap}%${s.cap !== s.rule ? ` <span title="owner rule is ${s.rule}%; this is the value in accounts.json">(rule ${s.rule}%)</span>` : ''}</small></div>
-    ${uBar(a.pct, s.el, s.cap, col)}
-    <div class="small muted">${s.el != null ? `${pct(s.el)} of its week has passed` : 'reset time unknown'}${s.gap != null ? ` · <b class="vc v-${s.gap < -5 ? 'watch' : 'good'}">${Math.abs(Math.round(s.gap))} points ${s.gap >= 0 ? 'ahead' : 'behind'}</b>` : ''}</div>
+    <div class="kpi" style="margin-top:6px">${pct(a.pct)}<small>used · target ${s.cap}%${s.cap !== s.rule ? ` <span title="owner rule is ${s.rule}%; this is the value in accounts.json">(rule ${s.rule}%)</span>` : ''}</small></div>
+    ${uBar(a.pct, s.line, s.cap, col)}
+    <div class="small muted ucp">${s.line != null ? `<i class="utk"></i> Should be at ${pct(s.line)} by now${s.over ? ` · <b class="vc v-watch">${Math.round(a.pct - s.cap)} points over target</b>` : s.gap != null ? ` · <b class="vc v-${s.gap < -5 ? 'watch' : 'good'}">${Math.abs(Math.round(a.pct) - Math.round(s.line))} points ${s.gap >= 0 ? 'ahead' : 'behind'}</b>` : ''}` : 'reset time unknown'}</div>
     <div class="ukl">
       ${row('Resets', `<b data-rs="${a.resets_at || ''}">${uCd(a.resets_at)}</b> · ${esc(tEST(a.resets_at))}`)}
       ${row('Jobs', a.coord ? `${a.running} running · coordinator work comes first` : s.full ? `${a.running} running · full: no new jobs until reset` : `${a.running} running · ${a.max_jobs ? `${s.slots} free slot${s.slots === 1 ? '' : 's'} of ${a.max_jobs}` : 'no job slots set'}`)}
-      ${row('Speed', s.r3 != null ? `${uSign(s.r3)} points/day <span class="muted">${s.r3d < 2.9 ? `since its reset ${Math.round(s.r3d*24)} h ago` : 'last 3 days'} (7 days ${s.r7 != null ? uSign(s.r7) : '—'})</span>${!s.full && s.need != null ? ` · needs +${s.need.toFixed(1)}` : ''}` : '—')}
+      ${row('Speed', s.r3 != null ? `${uSign(s.r3)} points/day <span class="muted">${s.r3d < 2.9 ? `since reset ${Math.round(s.r3d*24)} h ago` : 'last 3 days'}${s.r7 != null && s.r3d >= 2.9 ? `; week so far ${uSign(s.r7)}` : ''}</span>${!s.full && s.need != null ? ` · needs +${s.need.toFixed(1)}` : ''}` : s.r7 != null ? `${uSign(s.r7)} points/day <span class="muted">week so far</span>` : '—')}
       ${row('Forecast', fore)}
       ${f ? row('Fable', `${f.fable_pct != null ? pct(f.fable_pct) + ' used' : '—'} · <span style="color:${fw[1]}">${esc(fw[0].toLowerCase())}</span>${f.hold_until ? ` · <span style="color:var(--serious)">on hold until ${esc(tEST(Date.parse(f.hold_until)/1000))}</span>` : ''}`) : a.fable_pct != null ? row('Fable', pct(a.fable_pct) + ' used') : ''}
     </div>
-    ${uMini(s.pts, s.now - 3*86400, s.now, col)}<div class="small muted" style="margin-top:-2px">Used %, last 3 days</div>
+    <div class="umw">${uMini(s.pts, s.now - 3*86400, s.now, col)}<div class="small muted" style="margin-top:-2px">Used %, last 3 days</div></div>
     ${fold('us-' + a.label, 'Last 24 hours', `${a.done_24h ? Object.values(d).reduce((t, x) => t + x, 0) : 0} jobs ended`, `<dl class="ukv"><dt>Jobs ended</dt><dd>${jobs}</dd>
       <dt>Week used</dt><dd>${a.spent_24h != null ? a.spent_24h + ' points' : '—'}</dd>
       ${b ? `<dt>Speed now</dt><dd>${b.rate_h >= 0 ? '+' : ''}${b.rate_h} points/hour · at this speed 90% in ${b.to90_h} h${b.flag ? ` <span class="muted">(${b.to90_h < b.reset_h ? 'before' : 'after'} its reset in ${b.reset_h} h)</span>` : ''}</dd>` : ''}
@@ -1644,10 +1651,10 @@ VIEWS.usage = (u, el) => {
   const x1 = u.x1 || Date.now()/1000;
   const how = [
     ['Used %', "Claude's own weekly meter for that account, read every few minutes.", 'This is the budget: it refills at reset.'],
-    ['Black tick', 'Time since the last reset, divided by 7 days.', 'Used to the right of the tick = ahead, to the left = behind.'],
+    ['Black tick', 'Where used % should be by now: share of the week gone since the reset × the target.', 'Used to the right of the tick = ahead, to the left = behind.'],
     ['Dashed line', 'The target from accounts.json (owner rule: coordinator 90%, others 97%).', 'Stop there: past 100% is paid credits.'],
-    ['Points ahead / behind', 'Used % minus a steady climb to the target (week passed × target).', 'Behind = unused week that is lost at reset.'],
-    ['Speed', 'Rises in used % over the last 3 days ÷ days (from the reset if it reset since; 7 days = all rises ÷ 7 for comparison).', 'Shows if jobs are flowing right now.'],
+    ['Points ahead / behind', 'Used % minus the black tick.', 'Behind = unused week that is lost at reset. Over target = already past its target: no new jobs.'],
+    ['Speed', "Rises in used % over the last 3 days ÷ days measured. The window starts at the account's last reset if that was less than 3 days ago. Week so far = used % ÷ days since reset.", 'Shows if jobs are flowing right now. A full account shows a low recent speed because it stopped.'],
     ['Needs', '(Target − used) ÷ days to reset.', 'If speed is below this, send that account more jobs.'],
     ['Forecast', 'Used % + last-3-day speed × days left, capped at 100%.', 'When it will be full, or how far short it will end.'],
     ['Free slots', 'Max jobs for the account (accounts.json) minus jobs running now.', 'Room in the week and a free slot = it can take a new job.'],
