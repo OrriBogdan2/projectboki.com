@@ -1,7 +1,7 @@
 # Model Room source manifest (not secret). Stale check: build3d.py WORK --check
 ref origin/main
-commit c2e6c1621b1f611bf464d4e43f2088a9efe024f1
-built 2026-12-06T10:21Z
+commit b4a82690eaa25cebe7b932dc7abea5aea865e6df
+built 2026-12-06T14:11Z
 h_vex bf837800a3419a7a358a164085143f20d370f24d art/wardens/vex/vex_meshy.glb ba433db56a0e 2026-11-29
 c_vex_0 bb31f8bd56d7e1750a5cd3bd5616b6e35c5667ee art/wardens/vex/vex_clips.glb clips=3
 c_vex_1 78c5fda8529a2dea5728328161b4a6b9f37f0d25 art/wardens/vex/vex_fidget_clips.glb clips=1
@@ -141,7 +141,7 @@ b_zephyrak 79433c2ccc3c8b61d1901c27cb051dd87a80017f art/kin/zephyrak/zephyrak.gl
 b_casquebill 5a05403bb6884a2120a63cb6cf6c14306c44c748 art/kin/casquebill/casquebill.glb 8cf87907781e 2026-12-04
 b_spatewader 1bc05d4bc8d1c7f765a9b398a2671c8c1f6175d0 art/kin/spatewader/spatewader.glb a68a9816aec5 2026-12-01
 b_cindowary 09597cfb1fc9e442d8abe804e1412acb5ed5aee7 art/kin/cindowary/cindowary.glb ef76b840437b 2026-12-04
-b_goliathite ca1187084317356de7f7a9eb83727b2c2941353e art/kin/goliathite/goliathite.glb bda76ab8302e 2026-12-03
+b_goliathite 12658eb7ef4c3bd42bd952d9b0c133cbce80d0dc art/kin/goliathite/goliathite.glb d87e6dd5555d 2026-12-06
 b_ermink aabf44924472cd4557f6c15086a2b73e2733cf75 art/kin/ermink/ermink.glb c80ee6299d15 2026-12-03
 b_gloamshell e1cdc904e8356e2bd9e54dcc6f8e878f6eeb0f55 art/kin/gloamshell/gloamshell.glb a68a9816aec5 2026-12-01
 b_lodestick 91a0d75dff5955e0b828b45d516c6f132274e7e7 art/kin/lodestick/lodestick.glb a68a9816aec5 2026-12-01
