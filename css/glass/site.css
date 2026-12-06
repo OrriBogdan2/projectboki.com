@@ -133,8 +133,6 @@ html.su-signed .su-perk,html.su-signed .faq-join{display:none}
   -webkit-mask:var(--fl),var(--fb),var(--ft);-webkit-mask-composite:source-in;mask:var(--fl),var(--fb),var(--ft);mask-composite:intersect}
 .blend img{width:100%;height:100%;object-fit:cover}
 .h-art .blend{--ft:linear-gradient(#000,#000)}
-/* owner 12-06 "grimbles splash looks a bit too low": his splash is composed low in the frame (head at ~53% of the box, other hunters' heads sit in the top third), and the box is 16:9 so object-position cannot lift it; zoom Grimble only, anchored at the bottom so his head and shoulders rise and nothing opens at the bottom edge. `scale` is its own property, so it never fights the card hover transform. */
-.blend img[alt^="Grimble"],.card-art img[alt^="Grimble"]{scale:1.28;transform-origin:68% 100%}
 @media (max-width:899px){.blend{--fl:linear-gradient(#000,#000);--fb:linear-gradient(to top,transparent 0,#000 var(--fbh,24%));--ft:linear-gradient(to bottom,transparent 0,#000 10%)}.h-art .blend{--ft:linear-gradient(#000,#000)}}
 .hero{display:flex;align-items:center;min-height:min(calc(100svh - var(--nav)),860px);overflow:hidden}
 .hero-media{position:absolute;top:0;right:0;bottom:0;width:66%;--wa:12%;--wb:0%}
