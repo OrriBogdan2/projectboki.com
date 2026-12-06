@@ -264,6 +264,12 @@ html.lb-open{overflow:hidden}
 .trailer.live video{opacity:1}
 .trailer.live video.dip{opacity:0} /* the loop point dissolves through the still under it */
 @media (max-width:899px){.trailer{height:clamp(300px,75vw,62svh)}}
+/* "Video coming soon" label (owner 12-06): centred on the panel, her type kit, a label and not a player so no play button */
+.tr-soon{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);z-index:2;text-align:center;padding-inline:var(--gut);pointer-events:none}
+.tr-soon::before{content:"";position:absolute;left:50%;top:50%;width:min(980px,96%);height:190%;transform:translate(-50%,-50%);background:radial-gradient(closest-side,rgba(9,10,30,.86),rgba(9,10,30,.5) 62%,rgba(9,10,30,0));z-index:-1}
+.tr-soon-pre{font-size:clamp(15px,1.3vw,22px);color:var(--bone);text-shadow:0 2px 16px rgba(9,10,30,.9)}
+.tr-soon .tr-soon-h{margin-top:.18em;font-size:clamp(46px,7.2vw,120px);color:var(--bone);background:none;-webkit-background-clip:border-box;background-clip:border-box;filter:none;text-shadow:0 4px 30px rgba(9,10,30,.8),0 1px 3px rgba(9,10,30,.8)}
+@media (max-width:560px){.tr-soon-pre{letter-spacing:.4em}.tr-soon-h{font-size:clamp(40px,13vw,60px)}}
 .swipe{display:none;margin:28px 0 0;font:500 13px var(--bc);letter-spacing:.5em;text-transform:uppercase;opacity:.75}
 
 /* diamond portraits (her party seats and store list): bone frame, face clipped to a diamond */
