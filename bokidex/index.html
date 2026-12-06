@@ -611,8 +611,11 @@ details.qk p{font-size:1rem;line-height:1.55;margin:10px 0 0}
 }
 }</style>
 
-<!-- Shared top bar (site repo: tools/bokidex/patch.py + assets/topbar.js). -->
+<!-- Shared top bar (site repo: tools/bokidex/patch.py + css/glass/topbar.css + assets/topbar.js). -->
 <script>document.documentElement.classList.add("tb-dex")</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;700;900&family=Grenze+Gotisch:wght@800&family=Barlow+Condensed:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@1,500;1,600&display=swap">
+<link rel="stylesheet" href="/css/glass/topbar.css?v=1">
+<style id="tbdex">@layer dex,dexbar;@layer dexbar{.nav,.nav :not(svg *),.nav :not(svg *)::before,.nav :not(svg *)::after{all:revert}}html.tb-dex{--tbh:72px;--tbo:var(--tbh)}@media (max-width:480px){html.tb-dex{--tbh:64px}}html.tb-dex.tb-hide{--tbo:0px}html.tb-dex #nav{z-index:35;background:var(--ink)}</style>
 <!-- UI fixes 11-11 (site repo: tools/bokidex/patch.py) bx-fix-1111 -->
 <style>@layer dex{
 /* card badge: one fixed-height pill for every variant (N forms, male/female, both) */
@@ -723,9 +726,6 @@ details.qk p{font-size:1rem;line-height:1.55;margin:10px 0 0}
 }</style>
 <style id="chiprows-1114">@layer dex{.mhead .mh{flex:0 0 100%;margin-bottom:0}.mhead .mtypes{flex:0 0 100%;flex-wrap:wrap}.mhead .chip,.mhead .lchip{white-space:nowrap}}</style>
 <style id="glow-1114">@layer dex{:root[data-theme="light"]{--hglow:9%} :root[data-theme="light"] .dcard .hero:not(.opq):not(.sil){background:radial-gradient(ellipse 44% 7% at 50% 89%,rgba(60,40,10,.13),transparent),radial-gradient(circle at 50% 42%,color-mix(in srgb,var(--g,var(--g-wild)) var(--hglow),transparent),transparent 62%),var(--hbase)} :root[data-theme="light"] .dcard{--cardsh:0 1px 2px rgba(60,40,10,.05),0 10px 24px -18px rgba(60,40,10,.26)}@media (hover:hover){ :root[data-theme="light"] .dcard:hover{border-color:color-mix(in srgb,var(--g,var(--ty)) 30%,var(--line));box-shadow:0 12px 26px -20px color-mix(in srgb,var(--g,var(--ty)) 28%,transparent)} :root[data-theme="light"] .dcard.lg:not(.on):hover{border-color:var(--lt);box-shadow:0 0 0 1px color-mix(in srgb,var(--lt) 45%,transparent),0 12px 26px -20px color-mix(in srgb,var(--g,var(--ty)) 28%,transparent)}} :root[data-theme="light"] .dcard:not(.lg:not(.on)):focus-visible{box-shadow:0 12px 26px -20px color-mix(in srgb,var(--g,var(--ty)) 28%,transparent)}@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--hglow:9%} :root:not([data-theme="dark"]) .dcard .hero:not(.opq):not(.sil){background:radial-gradient(ellipse 44% 7% at 50% 89%,rgba(60,40,10,.13),transparent),radial-gradient(circle at 50% 42%,color-mix(in srgb,var(--g,var(--g-wild)) var(--hglow),transparent),transparent 62%),var(--hbase)} :root:not([data-theme="dark"]) .dcard{--cardsh:0 1px 2px rgba(60,40,10,.05),0 10px 24px -18px rgba(60,40,10,.26)}@media (hover:hover){ :root:not([data-theme="dark"]) .dcard:hover{border-color:color-mix(in srgb,var(--g,var(--ty)) 30%,var(--line));box-shadow:0 12px 26px -20px color-mix(in srgb,var(--g,var(--ty)) 28%,transparent)} :root:not([data-theme="dark"]) .dcard.lg:not(.on):hover{border-color:var(--lt);box-shadow:0 0 0 1px color-mix(in srgb,var(--lt) 45%,transparent),0 12px 26px -20px color-mix(in srgb,var(--g,var(--ty)) 28%,transparent)}} :root:not([data-theme="dark"]) .dcard:not(.lg:not(.on)):focus-visible{box-shadow:0 12px 26px -20px color-mix(in srgb,var(--g,var(--ty)) 28%,transparent)}}}</style>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;700;900&family=Grenze+Gotisch:wght@800&family=Barlow+Condensed:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@1,500;1,600&display=swap">
-<link rel="stylesheet" href="/css/glass/topbar.css?v=1">
-<style id="tbdex">@layer dex,dexbar;@layer dexbar{.nav,.nav :not(svg *),.nav :not(svg *)::before,.nav :not(svg *)::after{all:revert}}html.tb-dex{--tbh:72px;--tbo:var(--tbh)}@media (max-width:480px){html.tb-dex{--tbh:64px}}html.tb-dex.tb-hide{--tbo:0px}html.tb-dex #nav{z-index:35;background:var(--ink)}</style>
 </head>
 <body>
 <header class="nav" id="nav"><div class="wrap nav-in">
