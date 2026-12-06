@@ -263,6 +263,21 @@
     });
   }
 
+  /* ---------- in-page links land with the section framed ----------
+     The bar slides away on any scroll down, but scroll-padding-top assumed it stayed: every link going DOWN stopped a bar-height
+     (72px, 64px on phones) short with an empty gap above the section. Same smooth scroll as before, aimed at where the bar
+     will be: hidden going down (section top at the screen top), shown going up (section top right under it). */
+  doc.addEventListener("click", function (e) {
+    var a = e.target.closest && e.target.closest("a[href]"); if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target) return;
+    var u; try { u = new URL(a.href, location.href); } catch (x) { return; }
+    if (!u.hash || u.hash.length < 2 || u.pathname.replace(/index\.html$/, "") !== location.pathname.replace(/index\.html$/, "") || (u.search && u.search !== location.search)) return;
+    var el = doc.getElementById(decodeURIComponent(u.hash.slice(1))); if (!el || a.hasAttribute("aria-controls")) return;
+    var top = el.getBoundingClientRect().top + (window.pageYOffset || root.scrollTop || 0), cur = window.pageYOffset || root.scrollTop || 0;
+    var nav = bar.getBoundingClientRect().height || 72, to = top > cur + 1 ? top : top - nav;
+    e.preventDefault(); try { history.pushState(null, "", u.hash); } catch (x) {}
+    window.scrollTo({ top: Math.max(0, Math.round(to)), behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  });
+
   /* ---------- assemble ---------- */
   function linkEls(list, cur) {
     return list.map(function (l) { var a = h("a", { href: l[1], text: l[0] }); if (cur === l[1]) a.setAttribute("aria-current", "page"); return a; });
