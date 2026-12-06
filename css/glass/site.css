@@ -195,8 +195,9 @@ html.su-signed .su-perk,html.su-signed .faq-join{display:none}
 @media (min-width:900px) and (max-width:1399px){.hero-col{width:40%}.hero-media{width:60%}.hero-card .su-row{flex-wrap:wrap}.hero-card .su-row input{flex-basis:100%}.hero-card .su-row .btn{width:100%}}
 @media (max-width:899px){
   .hero{display:block;min-height:0}
-  .hero-media{position:relative;width:100%;height:clamp(260px,calc(100svh - var(--nav) - 390px),133vw);clip-path:none;background:none}
-  .hero-media img{clip-path:none;object-position:50% 30%}
+  /* owner 12-06 "too zoomed, cant see the boki on top": box at least square (shows top 3/4 of the 3:4 art) and pinned to the top so the Boki stay in */
+  .hero-media{position:relative;width:100%;height:clamp(min(100vw,560px),calc(100svh - var(--nav) - 390px),133vw);clip-path:none;background:none}
+  .hero-media img{clip-path:none;object-position:50% 0%}
   .hero-col{width:100%}
   .hero-body{padding-block:16px 36px}
   .hero-tag{margin-bottom:14px}
