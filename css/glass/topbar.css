@@ -2,9 +2,9 @@
    and bokidex/index.html links it, so the bar is one set of rules. Every rule is scoped under .nav (or a name only the bar uses)
    and tokens are set on .nav, so it renders the same on pages whose own CSS reuses .brand / .btn / .wrap (the Bokidex).
    Owner 12-06 "match the bokidex topbar to the main top bar". Markup: tools/glass-site/build.py nav(), Bokidex copy: tools/bokidex/patch.py. */
-.nav,.nav-su,.tb-scope{
+.nav,.nav-su,.tb-scope{ font-synthesis:none;
   --bone:#F1E9DC; --acid:#E8FF2A; --ink:#090A1E; --pen:#14122B;
-  --gt:'Grenze Gotisch',Georgia,serif; --bs:'Big Shoulders Display','Arial Narrow',sans-serif;
+  --gt:'Pirata One',Georgia,serif; --bs:'Bebas Neue','Arial Narrow',sans-serif;
   --bc:'Barlow Condensed','Arial Narrow',sans-serif; --cg:'Cormorant Garamond',Georgia,serif;
   --out:cubic-bezier(.16,1,.3,1); --nav:72px; --line:rgba(241,233,220,.14); --gut:clamp(16px,5vw,96px);
   --brush3:url(ui/brush3.webp);
