@@ -497,3 +497,11 @@ html.lb-open{scrollbar-gutter:stable}
   .rail-go:hover .cap{background:none;border-color:currentColor;color:var(--bone);transform:none}
   .arrow:hover{color:var(--bone)}
 }
+/* owner 12-06: closed beta section has no hunter art now; the header, Discord button, egg perk and signup sit centered */
+.join{display:block;min-height:0;padding-block:clamp(72px,9vw,140px)}
+.join-in{grid-template-columns:minmax(0,560px)!important;justify-content:center!important;justify-items:center;text-align:center}
+.join-in>*{width:100%}
+.join .mark{text-align:center}
+.join-alt{display:flex;justify-content:center}
+.join-card .su-perk{display:flex;justify-content:center}
+.join-card .perk{justify-content:center;text-align:left}
