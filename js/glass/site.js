@@ -541,7 +541,7 @@
   });
   d.addEventListener("animationend", function (e) { if (e.animationName === "egg-pop") e.target.classList.remove("pop"); });
 
-  // Boki wall, spaced out (owner 12-06 "orderly but more spaced out", rows offset by half a cell): the Boki in a grid with a "+N more" tile into the Bokidex
+  // Boki wall, spaced out (owner 12-06 "orderly but more spaced out", rows offset by half a cell above the phone breakpoint, even rows on phones): the Boki in a grid with a "+N more" tile into the Bokidex
   // in the last spot, a few still-hidden silhouettes mixed in, each on its own slow bob. Same data file the Bokidex uses.
   var wall = d.getElementById("wall");
   if (wall) fetch("/assets/boki.json").then(function (r) { return r.json(); }).then(function (data) {
@@ -549,7 +549,7 @@
     function draw() {
       var cols = innerWidth < 600 ? 3 : innerWidth < 1000 ? 4 : 6, rows = cols === 3 ? 5 : cols === 4 ? 4 : 3, pts = [];
       if (cols === cols0) return; cols0 = cols;
-      for (var r = 0; r < rows; r++) for (var c = 0, odd = r % 2 * .5; c < cols - odd * 2; c++) pts.push([c + .5 + odd, r + .5]);
+      for (var r = 0; r < rows; r++) for (var c = 0, odd = cols > 3 ? r % 2 * .5 : 0; c < cols - odd * 2; c++) pts.push([c + .5 + odd, r + .5]);
       var seed = 11, rnd = function () { seed = seed * 16807 % 2147483647; return seed / 2147483647; }, n = pts.length - 1, ns = cols > 3 ? 3 : 2, step = Math.floor(n / ns), ri = 0, si = 0;
       var rev = data.revealed.slice(0, n - ns), sil = data.hidden.filter(function (b, i) { return i % 5 < 2; }).slice(0, ns);
       var out = pts.slice(0, n).map(function (q, k) {
