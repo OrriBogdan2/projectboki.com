@@ -21,6 +21,9 @@ It is safe to run more than once. It adds:
      15 deg above). Every Bokidex GLB faces +Z (the glTF front; audit 11-11: /home/boki/meshy/facing/), so theta 0
      is the face. The export wrote 215deg, which is the back.
   8. cleanup (11-12, tools/bokidex/patch.py step 8): old-concept leftovers out of the page. See CLEANUP_8 below.
+ 12. the home page's top bar (owner 12-06 "match the bokidex topbar to the main top bar"): the same <header class="nav"> markup
+     (tools/glass-site/build.py nav()), styled by css/glass/topbar.css, which css/glass/site.css also imports. The page's own CSS
+     goes into @layer dex so it cannot restyle the bar (see TOPBAR_12 below). Must run last: it wraps every <style> in the head.
 """
 import os, re, sys
 P = os.path.join(os.path.dirname(__file__), "..", "..", "bokidex", "index.html")
@@ -58,14 +61,28 @@ if "Swipe left / right on an open entry" not in s:
     if at < 0: at = s.rfind("</body>")
     s = s[:at] + SWIPE + s[at:]
 
+# 12. (defined here so step 4 can use it) the head side of the shared bar: glass fonts + css/glass/topbar.css, the layer order, and the layout reserve.
+#     Layers: the page's own styles are wrapped in `@layer dex` (step 12 below); unlayered css/glass/topbar.css and assets/topbar.js
+#     therefore win over them. `dexbar` sits after `dex` and resets every inherited page rule that reaches the bar (the page styles
+#     bare header, a, .brand, .btn, .wrap), so only the bar's own rules apply (not SVG children: `all` also resets the `d` property that draws a <path>). --tbo is the bar height, 0 while it is slid away;
+#     the page's sticky header and filter bar use it as their top offset (assets/topbar.js). The bar sits under the entry sheet
+#     (#detail is z-index 40), as the old bar did, and is solid ink (the page behind it is light; on the home page it is the dark hero).
+GLASS_FONTS = "https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;700;900&family=Grenze+Gotisch:wght@800&family=Barlow+Condensed:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@1,500;1,600&display=swap"
+TB_STYLE = ('<style id="tbdex">@layer dex,dexbar;@layer dexbar{.nav,.nav :not(svg *),.nav :not(svg *)::before,.nav :not(svg *)::after{all:revert}}'
+            'html.tb-dex{--tbh:72px;--tbo:var(--tbh)}@media (max-width:480px){html.tb-dex{--tbh:64px}}html.tb-dex.tb-hide{--tbo:0px}'
+            'html.tb-dex #nav{z-index:35;background:var(--ink)}</style>\n')
+TB_HEAD = ('<!-- Shared top bar (site repo: tools/bokidex/patch.py + css/glass/topbar.css + assets/topbar.js). -->\n'
+           '<script>document.documentElement.classList.add("tb-dex")</script>\n'
+           '<link rel="stylesheet" href="' + GLASS_FONTS + '">\n'
+           '<link rel="stylesheet" href="/css/glass/topbar.css?v=1">\n' + TB_STYLE)
+
 # 4. shared top bar: a head-side layout reserve (no jump while the script loads) and the script itself
-TB_HEAD = '<!-- Shared top bar (site repo: tools/bokidex/patch.py + assets/topbar.js). -->\n<script>document.documentElement.classList.add("tb-dex")</script>\n<style>html.tb-dex{--tbh:72px;--tbo:var(--tbh)}@media (max-width:720px){html.tb-dex{--tbh:64px}}html.tb-dex.tb-hide{--tbo:0px}html.tb-dex body{padding-top:calc(var(--tbh) + env(safe-area-inset-top,0px))}</style>\n'
 if "tb-dex" not in s:
     s = s.replace("</head>", TB_HEAD + "</head>", 1)
 if "<script src=\"/assets/topbar.js" not in s:
     at = s.find('<script src="owner.js')
     if at < 0: at = s.rfind("</body>")
-    s = s[:at] + '<script src="/assets/topbar.js?v=5" defer></script>\n' + s[at:]
+    s = s[:at] + '<script src="/assets/topbar.js?v=11" defer></script>\n' + s[at:]
 
 # 5. UI fixes (11-11). Markers: "bx-fix-1111" (css + click script), "site fix 11-11" (badge + card label + sex toggle).
 SVG_M = '<svg class="sxg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="14" r="5.5"/><path d="M14 10l6-6M15 4h5v5"/></svg>'
@@ -408,6 +425,37 @@ if "glow-1114" not in s and "</head>" in s:
     _css = _scope(':root[data-theme="light"]')
     _css += "@media (prefers-color-scheme:light){" + _scope(':root:not([data-theme="dark"])') + "}"
     s = s.replace("</head>", '<style id="glow-1114">' + _css + '</style>\n</head>', 1)
+
+# 12. the home page's top bar. Idempotent. Runs last: it wraps every <style> in the head, including ones added by steps 5-11.
+DISCORD_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.3 4.4A19.8 19.8 0 0 0 15.4 3l-.6 1.3a18.4 18.4 0 0 0-5.6 0L8.6 3a19.7 19.7 0 0 0-4.9 1.5C.6 9.1-.3 13.6.1 18.1a20 20 0 0 0 6 3l1.3-2.1c-.7-.3-1.4-.6-2-1l.5-.4a14.2 14.2 0 0 0 12.2 0l.5.4-2 1 1.3 2.1a20 20 0 0 0 6-3c.5-5.2-.8-9.7-3.6-13.7ZM8 15.4c-1.2 0-2.2-1.1-2.2-2.4S6.8 10.6 8 10.6s2.2 1.1 2.2 2.4-1 2.4-2.2 2.4Zm8 0c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4Z"/></svg>'
+# Same markup as tools/glass-site/build.py nav(home=False), minus the pop-out form (the Bokidex loads no signup script: "Join the beta"
+# goes to the main page's sign-up, as before) and with the Discord link already shown (js/glass/site.js does that on the home page).
+TOPBAR_12 = ('<header class="nav" id="nav"><div class="wrap nav-in">\n'
+  '<a class="brand" href="/" aria-label="Project Boki home"><img src="/assets/img/brand-96.webp?v=2" width="44" height="44" alt=""><span class="brand-t"><small>'
+  + "".join("<span>%s</span>" % c for c in "Project") + '</small><b>Boki</b></span></a>\n'
+  '<nav class="links nav-links" aria-label="Main">\n<a href="/#hunters">Hunters</a>\n<a href="/#faq">FAQ</a>\n</nav>\n'
+  '<div class="nav-cta">\n'
+  '<a class="icon-btn js-discord" href="https://discord.gg/nbeBaU7xt" target="_blank" rel="noopener" aria-label="Discord">' + DISCORD_SVG + '</a>\n'
+  '<a class="btn btn-solid btn-sm" id="nav-join" href="/#join">Join the beta</a>\n'
+  '</div>\n</div></header>\n')
+if 'id="nav"' not in s:
+    s = s.replace("<body>\n", "<body>\n" + TOPBAR_12, 1)
+# the page's own CSS goes into the `dex` layer (idempotent: already-wrapped blocks and the bar's own block are skipped)
+_h = s.find("</head>")
+def _wrap(m):
+    css = m.group(2)
+    if 'id="tbdex"' in m.group(1) or css.lstrip().startswith("@layer"): return m.group(0)
+    return m.group(1) + "@layer dex{" + css + "}" + m.group(3)
+if _h > 0:
+    s = re.sub(r"(<style\b[^>]*>)(.*?)(</style>)", _wrap, s[:_h], flags=re.S) + s[_h:]
+# bars from an earlier run of step 4 (old reserve block, padding under a fixed bar): replace with the current head block
+s = re.sub(r'<style>@layer dex\{html\.tb-dex\{--tbh:72px;.*?\}</style>\n', "", s, count=1, flags=re.S)
+if 'id="tbdex"' in s:
+    s = re.sub(r'<style id="tbdex">.*?</style>\n', lambda m: TB_STYLE, s, count=1, flags=re.S)
+else:
+    s = s.replace("</head>", '<link rel="stylesheet" href="' + GLASS_FONTS + '">\n<link rel="stylesheet" href="/css/glass/topbar.css?v=1">\n' + TB_STYLE + "</head>", 1)
+s = s.replace("topbar.js?v=5", "topbar.js?v=11")
+
 
 if s != before:
     open(P, "w", encoding="utf-8").write(s); print("bokidex/index.html patched")

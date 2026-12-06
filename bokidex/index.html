@@ -27,7 +27,7 @@ if(t!=="light"&&t!=="dark")t=null;
 var c=h.getAttribute("data-theme");
 if(t)h.setAttribute("data-theme",t);
 else if(c!=="light"&&c!=="dark"){try{h.setAttribute("data-theme",matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}catch(e){h.setAttribute("data-theme","light")}}})();</script>
-<style>
+<style>@layer dex{
 /* Bokidex: one page, two audiences. #dex is the public creature dex (grid + entry + viewer); #edit and #audit are the owner's Rating Room and audit trail. */
 :root{
   color-scheme:light;
@@ -609,13 +609,12 @@ details.qk p{font-size:1rem;line-height:1.55;margin:10px 0 0}
   .aura .a1{top:50%}.aura .ring{width:min(96%,320px);top:50%}
   .mkick{font-size:.7rem;gap:8px}.mkick::before{display:none}.mkick span::before{margin-right:8px}.mh{font-size:2.4rem}.mline{margin-top:10px}
 }
-</style>
+}</style>
 
 <!-- Shared top bar (site repo: tools/bokidex/patch.py + assets/topbar.js). -->
 <script>document.documentElement.classList.add("tb-dex")</script>
-<style>html.tb-dex{--tbh:72px;--tbo:var(--tbh)}@media (max-width:720px){html.tb-dex{--tbh:64px}}html.tb-dex.tb-hide{--tbo:0px}html.tb-dex body{padding-top:calc(var(--tbh) + env(safe-area-inset-top,0px))}</style>
 <!-- UI fixes 11-11 (site repo: tools/bokidex/patch.py) bx-fix-1111 -->
-<style>
+<style>@layer dex{
 /* card badge: one fixed-height pill for every variant (N forms, male/female, both) */
 .dcard .fbadge{display:inline-flex;align-items:center;justify-content:center;gap:5px;height:20px;padding:0 8px;box-sizing:border-box;font:700 .62rem/1 var(--mono);letter-spacing:.06em;white-space:nowrap;overflow:visible}
 .dcard .fbadge .fn{display:block;line-height:1;transform:translateY(.02em)}
@@ -643,13 +642,13 @@ details.qk p{font-size:1rem;line-height:1.55;margin:10px 0 0}
 /* room at the end for the Safari address pill on phones */
 .wrap{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
 @media (max-width:759px){.wrap{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}}
-</style>
-<style>/* cleanup-1112 (tools/bokidex/patch.py step 8) */
+}</style>
+<style>@layer dex{/* cleanup-1112 (tools/bokidex/patch.py step 8) */
 #surprise .qm{display:flex;align-items:center;justify-content:center}
 .blurb.mut{color:var(--mute)}
 @media (max-width:759px){.mkick{gap:4px 14px}.mkick span::before{display:none}}
-</style>
-<style>/* detail-1112 (tools/bokidex/patch.py step 9) */
+}</style>
+<style>@layer dex{/* detail-1112 (tools/bokidex/patch.py step 9) */
 /* 3D button: large, filled, under the picture */
 .v3d{display:inline-flex;align-items:center;justify-content:center;gap:10px;align-self:center;min-width:188px;min-height:48px;padding:0 24px 0 20px;border:0;border-radius:999px;background:var(--accent);color:var(--bg);font:700 1rem/1 var(--body);cursor:pointer;box-shadow:0 8px 18px -10px rgba(0,0,0,.5);transition:filter .15s,transform .15s}
 .v3d svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round;flex:none}
@@ -680,8 +679,8 @@ details.qk p{font-size:1rem;line-height:1.55;margin:10px 0 0}
   .mnav.pv{left:10px}.mnav.nx{right:10px}
   .minfo{padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))}
 }
-</style>
-<style>/* 3dnav-1113 (tools/bokidex/patch.py step 10) */
+}</style>
+<style>@layer dex{/* 3dnav-1113 (tools/bokidex/patch.py step 10) */
 .vstage{flex:1;min-height:0;position:relative}
 .vstage #vbody{position:absolute;inset:0}
 .vnav{position:absolute;top:50%;transform:translateY(-50%);z-index:3;width:52px;height:52px;padding:0;border-radius:50%;border:1px solid color-mix(in srgb,var(--ink) 16%,transparent);background:color-mix(in srgb,var(--panel) 58%,transparent);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:var(--ink);display:grid;place-items:center;cursor:pointer;opacity:.82;transition:opacity .15s,background .15s,transform .15s;-webkit-tap-highlight-color:transparent}
@@ -721,11 +720,25 @@ details.qk p{font-size:1rem;line-height:1.55;margin:10px 0 0}
 .tf .lgbtn::before{width:9px;height:9px;border-radius:0;background:var(--ty);-webkit-mask:var(--lgstar) center/contain no-repeat;mask:var(--lgstar) center/contain no-repeat}
 .tf .tsep{flex:none;width:1px;align-self:stretch;margin:3px 4px;background:var(--line)}
 :root{--lgstar:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1.5l2.6 7.9 7.9 2.6-7.9 2.6L12 22.5l-2.6-7.9L1.5 12l7.9-2.6z'/%3E%3C/svg%3E")}
-</style>
-<style id="chiprows-1114">.mhead .mh{flex:0 0 100%;margin-bottom:0}.mhead .mtypes{flex:0 0 100%;flex-wrap:wrap}.mhead .chip,.mhead .lchip{white-space:nowrap}</style>
-<style id="glow-1114">:root[data-theme="light"]{--hglow:9%} :root[data-theme="light"] .dcard .hero:not(.opq):not(.sil){background:radial-gradient(ellipse 44% 7% at 50% 89%,rgba(60,40,10,.13),transparent),radial-gradient(circle at 50% 42%,color-mix(in srgb,var(--g,var(--g-wild)) var(--hglow),transparent),transparent 62%),var(--hbase)} :root[data-theme="light"] .dcard{--cardsh:0 1px 2px rgba(60,40,10,.05),0 10px 24px -18px rgba(60,40,10,.26)}@media (hover:hover){ :root[data-theme="light"] .dcard:hover{border-color:color-mix(in srgb,var(--g,var(--ty)) 30%,var(--line));box-shadow:0 12px 26px -20px color-mix(in srgb,var(--g,var(--ty)) 28%,transparent)} :root[data-theme="light"] .dcard.lg:not(.on):hover{border-color:var(--lt);box-shadow:0 0 0 1px color-mix(in srgb,var(--lt) 45%,transparent),0 12px 26px -20px color-mix(in srgb,var(--g,var(--ty)) 28%,transparent)}} :root[data-theme="light"] .dcard:not(.lg:not(.on)):focus-visible{box-shadow:0 12px 26px -20px color-mix(in srgb,var(--g,var(--ty)) 28%,transparent)}@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--hglow:9%} :root:not([data-theme="dark"]) .dcard .hero:not(.opq):not(.sil){background:radial-gradient(ellipse 44% 7% at 50% 89%,rgba(60,40,10,.13),transparent),radial-gradient(circle at 50% 42%,color-mix(in srgb,var(--g,var(--g-wild)) var(--hglow),transparent),transparent 62%),var(--hbase)} :root:not([data-theme="dark"]) .dcard{--cardsh:0 1px 2px rgba(60,40,10,.05),0 10px 24px -18px rgba(60,40,10,.26)}@media (hover:hover){ :root:not([data-theme="dark"]) .dcard:hover{border-color:color-mix(in srgb,var(--g,var(--ty)) 30%,var(--line));box-shadow:0 12px 26px -20px color-mix(in srgb,var(--g,var(--ty)) 28%,transparent)} :root:not([data-theme="dark"]) .dcard.lg:not(.on):hover{border-color:var(--lt);box-shadow:0 0 0 1px color-mix(in srgb,var(--lt) 45%,transparent),0 12px 26px -20px color-mix(in srgb,var(--g,var(--ty)) 28%,transparent)}} :root:not([data-theme="dark"]) .dcard:not(.lg:not(.on)):focus-visible{box-shadow:0 12px 26px -20px color-mix(in srgb,var(--g,var(--ty)) 28%,transparent)}}</style>
+}</style>
+<style id="chiprows-1114">@layer dex{.mhead .mh{flex:0 0 100%;margin-bottom:0}.mhead .mtypes{flex:0 0 100%;flex-wrap:wrap}.mhead .chip,.mhead .lchip{white-space:nowrap}}</style>
+<style id="glow-1114">@layer dex{:root[data-theme="light"]{--hglow:9%} :root[data-theme="light"] .dcard .hero:not(.opq):not(.sil){background:radial-gradient(ellipse 44% 7% at 50% 89%,rgba(60,40,10,.13),transparent),radial-gradient(circle at 50% 42%,color-mix(in srgb,var(--g,var(--g-wild)) var(--hglow),transparent),transparent 62%),var(--hbase)} :root[data-theme="light"] .dcard{--cardsh:0 1px 2px rgba(60,40,10,.05),0 10px 24px -18px rgba(60,40,10,.26)}@media (hover:hover){ :root[data-theme="light"] .dcard:hover{border-color:color-mix(in srgb,var(--g,var(--ty)) 30%,var(--line));box-shadow:0 12px 26px -20px color-mix(in srgb,var(--g,var(--ty)) 28%,transparent)} :root[data-theme="light"] .dcard.lg:not(.on):hover{border-color:var(--lt);box-shadow:0 0 0 1px color-mix(in srgb,var(--lt) 45%,transparent),0 12px 26px -20px color-mix(in srgb,var(--g,var(--ty)) 28%,transparent)}} :root[data-theme="light"] .dcard:not(.lg:not(.on)):focus-visible{box-shadow:0 12px 26px -20px color-mix(in srgb,var(--g,var(--ty)) 28%,transparent)}@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--hglow:9%} :root:not([data-theme="dark"]) .dcard .hero:not(.opq):not(.sil){background:radial-gradient(ellipse 44% 7% at 50% 89%,rgba(60,40,10,.13),transparent),radial-gradient(circle at 50% 42%,color-mix(in srgb,var(--g,var(--g-wild)) var(--hglow),transparent),transparent 62%),var(--hbase)} :root:not([data-theme="dark"]) .dcard{--cardsh:0 1px 2px rgba(60,40,10,.05),0 10px 24px -18px rgba(60,40,10,.26)}@media (hover:hover){ :root:not([data-theme="dark"]) .dcard:hover{border-color:color-mix(in srgb,var(--g,var(--ty)) 30%,var(--line));box-shadow:0 12px 26px -20px color-mix(in srgb,var(--g,var(--ty)) 28%,transparent)} :root:not([data-theme="dark"]) .dcard.lg:not(.on):hover{border-color:var(--lt);box-shadow:0 0 0 1px color-mix(in srgb,var(--lt) 45%,transparent),0 12px 26px -20px color-mix(in srgb,var(--g,var(--ty)) 28%,transparent)}} :root:not([data-theme="dark"]) .dcard:not(.lg:not(.on)):focus-visible{box-shadow:0 12px 26px -20px color-mix(in srgb,var(--g,var(--ty)) 28%,transparent)}}}</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;700;900&family=Grenze+Gotisch:wght@800&family=Barlow+Condensed:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@1,500;1,600&display=swap">
+<link rel="stylesheet" href="/css/glass/topbar.css?v=1">
+<style id="tbdex">@layer dex,dexbar;@layer dexbar{.nav,.nav :not(svg *),.nav :not(svg *)::before,.nav :not(svg *)::after{all:revert}}html.tb-dex{--tbh:72px;--tbo:var(--tbh)}@media (max-width:480px){html.tb-dex{--tbh:64px}}html.tb-dex.tb-hide{--tbo:0px}html.tb-dex #nav{z-index:35;background:var(--ink)}</style>
 </head>
 <body>
+<header class="nav" id="nav"><div class="wrap nav-in">
+<a class="brand" href="/" aria-label="Project Boki home"><img src="/assets/img/brand-96.webp?v=2" width="44" height="44" alt=""><span class="brand-t"><small><span>P</span><span>r</span><span>o</span><span>j</span><span>e</span><span>c</span><span>t</span></small><b>Boki</b></span></a>
+<nav class="links nav-links" aria-label="Main">
+<a href="/#hunters">Hunters</a>
+<a href="/#faq">FAQ</a>
+</nav>
+<div class="nav-cta">
+<a class="icon-btn js-discord" href="https://discord.gg/nbeBaU7xt" target="_blank" rel="noopener" aria-label="Discord"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.3 4.4A19.8 19.8 0 0 0 15.4 3l-.6 1.3a18.4 18.4 0 0 0-5.6 0L8.6 3a19.7 19.7 0 0 0-4.9 1.5C.6 9.1-.3 13.6.1 18.1a20 20 0 0 0 6 3l1.3-2.1c-.7-.3-1.4-.6-2-1l.5-.4a14.2 14.2 0 0 0 12.2 0l.5.4-2 1 1.3 2.1a20 20 0 0 0 6-3c.5-5.2-.8-9.7-3.6-13.7ZM8 15.4c-1.2 0-2.2-1.1-2.2-2.4S6.8 10.6 8 10.6s2.2 1.1 2.2 2.4-1 2.4-2.2 2.4Zm8 0c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4Z"/></svg></a>
+<a class="btn btn-solid btn-sm" id="nav-join" href="/#join">Join the beta</a>
+</div>
+</div></header>
 <div class="wrap" id="app" hidden>
 <header>
   <div class="brand"><div><h1>Bokidex</h1><div class="rd"><span class="rdk">Field index</span><i></i><span>Specimens <b id="rdn">···</b></span></div></div></div>
@@ -1337,7 +1350,7 @@ async function ownerUnlock(k){
   },{passive:true});
 })();
 </script>
-<script src="/assets/topbar.js?v=5" defer></script>
+<script src="/assets/topbar.js?v=11" defer></script>
 <script>
 /* bx-fix-1111 (site repo: tools/bokidex/patch.py): a tap on a card's badge opens the female look, or the other form. */
 document.addEventListener("click",ev=>{

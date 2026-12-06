@@ -1,3 +1,4 @@
+@import url(topbar.css?v=1);
 /* Home and Hunter pages in Glass's UI pack "Project Arcanepunk, direction III Hard Light".
    Tokens, type, brush masks, paint textures, slabs, key caps and diamond portraits are lifted from the pack's gate1/d3_*.html pages.
    Rules carried over from its fx_page.js: spatial moves, hard edges, no cross-fades, no bloom, 120 to 520 ms.
@@ -42,7 +43,7 @@ body::before{content:"";position:absolute;inset:0;z-index:-2;pointer-events:none
 .pre{margin:0;font:500 clamp(13px,1vw,17px)/1.2 var(--bc);letter-spacing:.6em;text-transform:uppercase}
 .arc{margin:.08em 0 0;font:800 clamp(52px,6.6vw,112px)/.9 var(--gt);letter-spacing:.01em;color:var(--bone);padding-bottom:.1em}
 @supports ((-webkit-background-clip:text) or (background-clip:text)){
-  .arc,.lockup b,.brand b{color:transparent;background:url(ui/paint_b.webp) -40px -260px/1500px;-webkit-background-clip:text;background-clip:text;filter:brightness(1.12)}
+  .arc,.lockup b{color:transparent;background:url(ui/paint_b.webp) -40px -260px/1500px;-webkit-background-clip:text;background-clip:text;filter:brightness(1.12)}
 }
 .ss{margin:.5em 0 0;font:italic 500 clamp(20px,1.6vw,27px)/1.25 var(--cg);opacity:.9}
 .mark{position:relative;margin-bottom:clamp(28px,3.4vw,56px)}
@@ -82,46 +83,6 @@ body::before{content:"";position:absolute;inset:0;z-index:-2;pointer-events:none
 .btn-ghost{background:none;color:var(--bone);clip-path:none;border:1.5px solid rgba(241,233,220,.8)}
 .btn-ghost:hover{background:none;color:var(--acid);border-color:var(--acid)}
 
-/* ---------- nav: the pack's page chrome (eyebrow + blackletter mark, Big Shoulders menu, acid brush tab on the current page) ---------- */
-.nav{position:sticky;top:0;z-index:50;height:var(--nav);background:rgba(9,10,30,.94);border-bottom:1px solid var(--line)}
-.nav-in{display:flex;align-items:center;gap:clamp(14px,2.4vw,44px);height:100%}
-.brand{display:flex;align-items:center;gap:10px;text-decoration:none;flex:none}
-.brand img{width:44px;height:44px}
-.brand-t{display:flex;flex-direction:column;width:fit-content;gap:5px} /* the hero lockup in small: PROJECT tracked out to Boki's width, stacked on it */
-.brand small{display:flex;justify-content:space-between;font:600 14px/.72 var(--bc);text-transform:uppercase}
-.brand b{font:800 40px/.7 var(--gt);color:var(--bone)}
-.lockup small span,.brand small span{display:block}
-.nav-links{display:flex;gap:clamp(10px,1.8vw,30px);margin-left:auto}
-.nav-links a{position:relative;isolation:isolate;padding:6px 8px 2px;font:700 21px/1 var(--bs);letter-spacing:.06em;text-transform:uppercase;text-decoration:none;white-space:nowrap;transition:color .12s}
-.nav-links a:hover{color:var(--acid)}
-.nav-links a[aria-current]{color:var(--ink)}
-.nav-links a[aria-current]::before{content:"";position:absolute;inset:-2px -8px;z-index:-1;background:var(--acid);-webkit-mask:var(--brush3) center/100% 100% no-repeat;mask:var(--brush3) center/100% 100% no-repeat}
-.nav-cta{position:relative;display:flex;align-items:center;gap:12px;flex:none;margin-left:auto}
-.nav-links+.nav-cta{margin-left:0}
-.nav-cta>.btn{min-height:42px;font-size:20px}
-.icon-btn{display:grid;place-items:center;width:42px;height:42px;border:1.5px solid rgba(241,233,220,.45);flex:none}
-.icon-btn svg{width:22px;height:22px;fill:currentColor}
-.icon-btn:hover{color:var(--acid);border-color:var(--acid)}
-.nav-su{position:absolute;top:calc(100% + 16px);right:0;width:420px;padding:18px 18px 14px;background:var(--ink);border-top:1px solid var(--bone);border-bottom:1px solid var(--bone);opacity:0;transform:translateY(-8px);transition:opacity .2s var(--out),transform .26s var(--out)}
-.nav-su.show{opacity:1;transform:none}
-.nav-su-t{margin:0 0 12px;font:italic 600 21px/1.2 var(--cg)}
-:root .tb-scope{--tb-bg:#0b0c24;--tb-ink:#f1e9dc;--tb-mute:#b9b2c9;--tb-line:rgba(241,233,220,.18);--tb-acc:#e8ff2a;--tb-acc-ink:#090a1e;--tb-fill:#e8ff2a;--tb-fill-ink:#090a1e;--tb-hover:rgba(241,233,220,.09);--tb-disp:var(--bs);--tb-body:var(--bc)}
-header.nav.tb-site .tb-sign{display:none!important} /* as on the live public pages: no "Sign in" button */
-header.nav.tb-site.tb-open{background:var(--ink)}
-@media (max-width:1000px){.nav-links{display:none!important}.nav-links+.nav-cta{margin-left:auto}}
-@media (max-width:720px){
-  .nav-su{position:fixed;top:calc(var(--nav) + 8px);left:16px;right:16px;width:auto}
-  .brand b{font-size:34px}.brand small{font-size:12px}.brand-t{gap:4px}.brand img{width:38px;height:38px}
-  header.nav .nav-cta{gap:8px}
-  header.nav .nav-cta>.btn-sm{min-height:36px;height:36px;padding:4px 14px 2px;font-size:17px}
-  header.nav.tb-site .tb-burger{width:38px;height:36px;border-radius:0}
-  header.nav.tb-site .tb-burger i{left:10px;right:10px}
-  header.nav.tb-site .tb-burger i:nth-child(1){top:11px}
-  header.nav.tb-site .tb-burger i:nth-child(2){top:17px}
-  header.nav.tb-site .tb-burger i:nth-child(3){top:23px}
-  header.nav.tb-site .tb-burger[aria-expanded=true] i:nth-child(1),header.nav.tb-site .tb-burger[aria-expanded=true] i:nth-child(3){top:17px}
-}
-@media (max-width:340px){.brand-t{display:none}}
 
 /* ---------- sign-up: her PLAY bar (acid brush slab) holding the field; the submit is the ink ENTER button ---------- */
 .rare{color:var(--acid);font-weight:700}
