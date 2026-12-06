@@ -494,3 +494,38 @@ html.lb-open{overflow:hidden}
   .js [data-r]:not(.in){opacity:1}
   html{scroll-behavior:auto}
 }
+
+/* ---------- owner 12-06 "view full art needs to be fixed too ... we lost a lot of the qol stuff on the previous page" and
+   "view full art on mobile on the top right is annoying ... maybe too intrusive" (site-trans-1206) ---------- */
+/* the viewer fades in and out (the pre-glass 220 ms) instead of popping; a new Hunter's art slides in from the side it came
+   from; the page under it keeps its place (gutter kept, so nothing shifts sideways); one finger never scrolls the page
+   behind it, two fingers still zoom the art */
+.lb{opacity:0;transition:opacity .22s var(--out);touch-action:pinch-zoom;overscroll-behavior:contain}
+.lb.show{opacity:1}
+.lb img{animation:none;-webkit-user-drag:none;user-select:none;-webkit-user-select:none}
+.lb img.in{animation:lbIn .32s var(--out) both}
+@keyframes lbIn{from{translate:var(--ld,48px) 0}}
+html.lb-open{scrollbar-gutter:stable}
+/* the corner button: light. Desktop: a small icon chip on a thin wash, the label slides out on hover or keyboard focus.
+   Phones: just the glyph (28 px, no text, low contrast) in the top-right corner, which is sky or background on all 13
+   splashes; a tap anywhere on the splash opens the art too, so the glyph is only the hint */
+.expand{gap:0;padding:7px;background:rgba(9,10,30,.5);border-color:rgba(241,233,220,.35);color:rgba(241,233,220,.85);font-size:13px;transition:color .12s,border-color .12s,background-color .12s}
+.expand span{max-width:0;overflow:hidden;white-space:nowrap;transition:max-width .22s var(--out),margin .22s var(--out)}
+.expand:hover,.expand:focus-visible{background:var(--ink);color:var(--acid);border-color:var(--acid)}
+.expand:hover span,.expand:focus-visible span{max-width:10em;margin-left:8px}
+.stage-art{cursor:zoom-in}
+@media (max-width:899px){
+  .expand{top:8px;right:8px;width:28px;height:28px;padding:0;justify-content:center;border:0;background:rgba(9,10,30,.32);color:rgba(241,233,220,.62)}
+  .expand svg{width:14px;height:14px}
+  .expand span{display:none}
+  .expand::after{content:"";position:absolute;inset:-10px} /* a 48 px tap target around the small glyph */
+}
+/* touch screens: a tap leaves no stuck hover (the diamond stayed pink, a card's slab stayed wiped on) */
+@media (hover:none){
+  .tile:hover .dia{background:rgba(241,233,220,.85);transform:none}
+  .tile.on:hover .dia{background:var(--acid)}
+  .card:hover .slab{color:var(--bone)}
+  .card:hover .slab .bd{clip-path:inset(0 100% 0 0)}
+  .rail-go:hover .cap{background:none;border-color:currentColor;color:var(--bone);transform:none}
+  .arrow:hover{color:var(--bone)}
+}

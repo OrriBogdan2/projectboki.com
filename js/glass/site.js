@@ -16,6 +16,22 @@
     }, { passive: true });
   };
 
+  // Back from the pre-glass page (site-trans-1206 QoL list): no dragging pictures out of the page (a ghost image
+  // under the finger or mouse instead of a swipe), and on touch screens whatever is tappable dips the moment a finger
+  // lands and springs back on release (the separate `scale` property, so it never fights an element's own transforms).
+  d.addEventListener("dragstart", function (e) { if (e.target && e.target.closest && e.target.closest("img, svg, picture, video, canvas")) e.preventDefault(); });
+  if (!calm && window.matchMedia && matchMedia("(hover: none)").matches && Element.prototype.animate) {
+    var held = null, DIP = ".tile, .arrow, .expand, .card, .btn, .qa summary, .lb-x";
+    var up = function () { if (!held) return; held.animate([{ scale: held.style.scale || 0.96 }, { scale: 1 }], { duration: 260, easing: "cubic-bezier(.2,1.4,.4,1)" }); held.style.scale = ""; held = null; };
+    addEventListener("pointerdown", function (e) {
+      if (e.pointerType !== "touch") return; var el = e.target.closest(DIP); if (!el) return;
+      held = el; el.style.scale = el.matches(".arrow, .expand, .lb-x") ? "0.9" : "0.96";
+      el.animate([{ scale: 1 }, { scale: el.style.scale }], { duration: 70, easing: "ease-out" });
+    }, { passive: true });
+    ["pointerup", "pointercancel"].forEach(function (t) { addEventListener(t, up, { passive: true }); });
+    addEventListener("scroll", function () { if (held) up(); }, { passive: true }); // a scroll, not a tap: let go at once
+  }
+
   // on the Hunter pages the shared top bar's "Hunters" link goes to the Hunter list
   if (d.body.getAttribute("data-sec") === "hunters") d.querySelectorAll('header a[href="/#hunters"]').forEach(function (a) { a.href = "/hunters/"; a.setAttribute("aria-current", "page"); });
 
@@ -33,46 +49,76 @@
   } else rs.forEach(function (el) { el.classList.add("in"); });
 
   // Roster stage: a diamond, the arrows or a swipe picks the Hunter; the button goes to the Hunter page
-  var stage = d.getElementById("stage"), data = window.BOKI_HUNTERS, step = null, railKey = null;
+  var stage = d.getElementById("stage"), data = window.BOKI_HUNTERS, step = null, railKey = null, stageNow = null;
   if (stage && data) {
     var img = d.getElementById("st-img"), box = stage.querySelector(".stage-art"), tiles = [].slice.call(d.querySelectorAll(".rail .tile")), cur = 0, tok = 0;
     tiles.forEach(function (t, n) { if (t.classList.contains("on")) cur = n; });
     var set = function (id, v) { d.getElementById(id).textContent = v; };
-    var show = function (i, move, dir) {
-      i = (i + data.length) % data.length;
-      if (i === cur) return;
-      dir = dir || (i > cur ? 1 : -1);
-      cur = i; var h = data[i], my = ++tok;
-      tiles.forEach(function (t, n) { t.classList.toggle("on", n === i); t.setAttribute("aria-pressed", n === i ? "true" : "false"); });
+    // Owner 12-06 "when doing the transitions it flashes and is bad - take the transition behavior from before": the switch
+    // works like the pre-glass slider again. The name slab no longer blinks off (its wipe restarted from empty on every
+    // switch: a 120 ms hole in the acid block); name, counter and kit change together with the art, the moment the new
+    // picture (already decoded, so it never paints blank) starts sliding in; a pick that comes in mid-slide never cuts the
+    // slide under way: it hurries to its end and the newest pick follows from there (in-between Hunters are skipped);
+    // the neighbours' pictures load ahead so the next press doesn't wait for the network.
+    // cur: the picked Hunter (diamonds, arrows, the viewer, the auto-advance read it). shown: the one on the stage.
+    var shown = cur, busy = false, chain = false, wantDir = 1, hurry = function () {}, idle = window.requestIdleCallback || function (f) { return setTimeout(f, 200); };
+    var paint = function (i) {
+      var h = data[i];
       stage.style.setProperty("--hc", h.color);
       set("st-name", h.name); set("st-style", h.style); set("st-no", two(i + 1));
       var tl = d.getElementById("st-title"), sp = d.createElement("span"), em = d.createElement("em");
-      tl.textContent = h.title + " "; sp.className = "h-role"; sp.textContent = "\u00b7 "; em.textContent = h.role; var rf = h.role.toLowerCase(); em.className = "r-" + (rf === "gunslinger" ? "marksman" : rf); sp.appendChild(em); tl.appendChild(sp);
+      tl.textContent = h.title + " "; sp.className = "h-role"; sp.textContent = "· "; em.textContent = h.role; var rf = h.role.toLowerCase(); em.className = "r-" + (rf === "gunslinger" ? "marksman" : rf); sp.appendChild(em); tl.appendChild(sp);
       d.getElementById("st-link").href = "hunters/" + h.id + "/";
-      // her rule: no cross-fades. The slab wipes on again and the new art slides in with a hard edge.
-      var bd = d.querySelector("#st-slab .bd"); bd.style.animation = "none"; void bd.offsetWidth; bd.style.animation = "";
-      var pre = new Image();
-      var swap = function () {
-        if (my !== tok) return;
-        // the old picture slides off one side while the new one slides in from the other (the old .h-track slide)
-        [].slice.call(box.querySelectorAll(".slide-out")).forEach(function (o) { o.remove(); });
+    };
+    var warm = {}, ahead = function (i) { // load a Hunter's stage picture (the size this window uses) before it is needed
+      i = (i + data.length) % data.length; if (warm[i]) return warm[i];
+      var p = new Image(); p.sizes = img.sizes; p.srcset = data[i].set; p.src = data[i].src;
+      return (warm[i] = (p.decode ? p.decode() : new Promise(function (r) { p.onload = p.onerror = r; })).catch(function () {}));
+    };
+    var land = function () { idle(function () { ahead(shown + 1); ahead(shown - 1); }); };
+    var run = function () {
+      if (busy || cur === shown) return;
+      var i = cur, dir = wantDir, h = data[i], my = ++tok;
+      ahead(i).then(function () {
+        if (my !== tok || busy) return;
+        if (cur !== i) return run(); // picked on while it loaded: go straight to the newest
+        busy = true; paint(i);
+        var old = null, quick = chain, done = function () {
+          if (!busy || my !== tok) return;
+          busy = false; shown = i; hurry = function () {};
+          if (old) old.remove();
+          chain = cur !== shown; if (chain) run(); else land();
+        };
         if (!calm) {
-          var old = img.cloneNode(false); old.removeAttribute("id"); old.className = "slide-out"; old.alt = ""; old.setAttribute("aria-hidden", "true");
+          old = img.cloneNode(false); old.removeAttribute("id"); old.className = "slide-out"; old.alt = ""; old.setAttribute("aria-hidden", "true");
+          old.loading = "eager"; old.decoding = "sync"; // the copy paints from the decoded picture at once, never a blank frame
           old.style.setProperty("--sd", dir > 0 ? "-100%" : "100%"); img.parentNode.insertBefore(old, img.nextSibling);
-          setTimeout(function () { old.remove(); }, 900);
         }
-        img.srcset = h.set; img.src = h.src; img.alt = h.alt; img.setAttribute("data-full", h.full); img.style.objectPosition = h.fx + "% 30%"; img.parentNode.style.cssText = h.bl || ""; // per-Hunter fade sizes (BLEND in build.py)
+        img.loading = "eager"; img.srcset = h.set; img.src = h.src; img.alt = h.alt; img.setAttribute("data-full", h.full); img.style.objectPosition = h.fx + "% 30%"; img.parentNode.style.cssText = h.bl || ""; // per-Hunter fade sizes (BLEND in build.py)
         img.style.setProperty("--sd", dir > 0 ? "100%" : "-100%");
         img.classList.remove("swap", "slide-in"); void img.offsetWidth; img.classList.add(calm ? "swap" : "slide-in");
-      };
-      pre.onload = pre.onerror = swap;
-      pre.sizes = img.sizes; pre.srcset = h.set; pre.src = h.src;
+        var anims = img.getAnimations ? img.getAnimations().concat(old && old.getAnimations ? old.getAnimations() : []) : [];
+        hurry = function () { anims.forEach(function (a) { try { a.updatePlaybackRate ? a.updatePlaybackRate(2.5) : (a.playbackRate = 2.5); } catch (e) {} }); };
+        if (quick) hurry();
+        if (anims[0]) anims[0].finished.then(done, done);
+        setTimeout(done, calm ? 480 : 760); // (no Web Animations: the slide's own length)
+      });
+    };
+    var show = function (i, move, dir) {
+      i = (i + data.length) % data.length;
+      if (i === cur) return;
+      wantDir = dir || (i > cur ? 1 : -1);
+      cur = i;
+      tiles.forEach(function (t, n) { t.classList.toggle("on", n === i); t.setAttribute("aria-pressed", n === i ? "true" : "false"); });
+      if (busy) hurry(); else run();
       // keep the picked diamond in view on the phone strip, without scrolling the page
       // the strip steps one diamond per press and lands on its start edge (the snap points)
       var rl = d.getElementById("h-pick");
       if (move && tiles[i] && rl.scrollWidth > rl.clientWidth) rl.scrollTo({ left: rl.scrollLeft + tiles[i].parentNode.getBoundingClientRect().left - rl.getBoundingClientRect().left - (parseFloat(getComputedStyle(rl).scrollPaddingLeft) || 0), behavior: calm ? "auto" : "smooth" });
     };
+    if (!calm) addEventListener("load", function () { idle(function () { ahead(cur + 1); ahead(cur - 1); }); });
     step = function (dir) { show(cur + dir, true, dir); return [data[cur].full, data[cur].alt]; };
+    stageNow = function () { return [data[cur].full, data[cur].alt]; };
     d.getElementById("h-prev").addEventListener("click", function () { show(cur - 1, true, -1); });
     d.getElementById("h-next").addEventListener("click", function () { show(cur + 1, true, 1); });
     swipe(box, function (n) { show(cur + n, true, n); });
@@ -308,36 +354,82 @@
       b.addEventListener("click", function () { var n = b.classList.contains("next") ? 1 : -1; show(cur + n, true, n); });
     });
     stage._cur = function () { return cur; }; // read by the browser checks
+    // the phone diamond strip shows a one-time nudge (a little way along and back) the first time it is fully on screen, so
+    // it reads as scrollable (pre-glass behaviour)
+    if (!calm && "IntersectionObserver" in window) {
+      var nIo = new IntersectionObserver(function (es) {
+        if (!es[0].isIntersecting || rEl.scrollWidth <= rEl.clientWidth + 4) return;
+        nIo.disconnect();
+        setTimeout(function () { if (rEl.scrollLeft > 4) return; rEl.scrollTo({ left: 90, behavior: "smooth" }); setTimeout(function () { rEl.scrollTo({ left: 0, behavior: "smooth" }); }, 650); }, 500);
+      }, { threshold: 0.9 });
+      nIo.observe(rEl);
+    }
     tiles.forEach(function (t, i) {
       t.setAttribute("role", "button"); t.setAttribute("aria-pressed", i === cur ? "true" : "false");
       t.addEventListener("click", function (e) { if (e.metaKey || e.ctrlKey) return; e.preventDefault(); show(i, false); });
     });
   }
 
-  // Full-art viewer: "View full art" or a click on the art; on the home page the arrows and swipes browse the Hunters
-  var lb = null, pic, last;
-  var go = function (n) { if (!step) return; var r = step(n); pic.src = r[0]; pic.alt = r[1]; };
-  var close = function () { lb.hidden = true; pic.removeAttribute("src"); root.classList.remove("lb-open"); if (last) last.focus({ preventScroll: true }); };
+  // Full-art viewer: "View full art", a click on the art, or (phones) a tap on the splash; on the home page the arrows,
+  // keys and swipes browse the Hunters. Owner 12-06 "view full art needs to be fixed too - we lost a lot of the qol stuff
+  // on the previous page": back to the pre-glass viewer's manners. It fades in and out (220 ms) instead of popping; it
+  // opens at once on the picture already on screen and sharpens to the full-size file when that has loaded, and a new
+  // Hunter's art replaces the old only once decoded (never a blank or a half-drawn frame); the page under it keeps its
+  // place (no scrollbar jump); the phone back button / browser Back closes it instead of leaving the page; the arrows never
+  // close it; Esc, the X and a click or tap anywhere else do.
+  var lb = null, pic, last, lbTok = 0, lbT = 0, lbHist = false;
+  var lbPut = function (src, alt, dir, low) { // show src once decoded; low: a sharper file follows (no slide for that one)
+    var my = ++lbTok, im = new Image(); im.src = src;
+    var put = function () {
+      if (my !== lbTok || !lb || lb.hidden) return;
+      pic.src = src; pic.alt = alt || "";
+      if (dir) { pic.style.setProperty("--ld", dir > 0 ? "48px" : "-48px"); pic.classList.remove("in"); void pic.offsetWidth; pic.classList.add("in"); }
+    };
+    (im.decode ? im.decode() : Promise.reject()).then(put, put);
+  };
+  var go = function (n) {
+    if (!step || !lb || lb.hidden || !lb.classList.contains("show")) return;
+    var r = step(n); lbPut(r[0], r[1], n);
+  };
+  var close = function (fromPop) {
+    if (!lb || lb.hidden || !lb.classList.contains("show")) return;
+    lbTok++; lb.classList.remove("show");
+    clearTimeout(lbT); lbT = setTimeout(function () { lb.hidden = true; pic.removeAttribute("src"); root.classList.remove("lb-open"); }, calm ? 0 : 220);
+    if (lbHist && !fromPop) { lbHist = false; history.back(); }
+    lbHist = false;
+    if (last) last.focus({ preventScroll: true });
+  };
   var open = function (art, from) {
     if (!lb) {
       lb = d.createElement("div"); lb.className = "lb"; lb.hidden = true;
       lb.setAttribute("role", "dialog"); lb.setAttribute("aria-modal", "true"); lb.setAttribute("aria-label", "Full-size art");
-      lb.innerHTML = '<img alt=""><button class="lb-x" type="button" aria-label="Close">&times;</button>' +
+      lb.innerHTML = '<img alt="" draggable="false"><button class="lb-x" type="button" aria-label="Close">&times;</button>' +
         (step ? '<button class="arrow lb-prev" type="button" aria-label="Previous Hunter"><span class="cap">&larr;</span></button><button class="arrow lb-next" type="button" aria-label="Next Hunter"><span class="cap">&rarr;</span></button>' : "");
       pic = lb.querySelector("img"); d.body.appendChild(lb);
       lb.addEventListener("click", function (e) {
         var a = e.target.closest(".arrow");
-        if (a) return go(a.classList.contains("lb-next") ? 1 : -1);
+        if (a) { e.stopPropagation(); return go(a.classList.contains("lb-next") ? 1 : -1); }
         if (!lb._swiped || Date.now() - lb._swiped > 500) close();
       });
       swipe(lb, go);
+      addEventListener("popstate", function () { if (lb && !lb.hidden && lb.classList.contains("show")) { lbHist = false; close(true); } });
     }
-    last = from; pic.src = art.getAttribute("data-full"); pic.alt = art.alt;
+    clearTimeout(lbT);
+    var r = art.id === "st-img" && stageNow ? stageNow() : [art.getAttribute("data-full"), art.alt];
+    last = from; lbTok++;
+    // the picture on screen first (already decoded: no blank), then the full-size file over it when it has loaded
+    pic.removeAttribute("src"); pic.classList.remove("in");
+    if (art.complete && art.naturalWidth && (art.currentSrc || art.src) && r[0] === art.getAttribute("data-full")) pic.src = art.currentSrc || art.src;
+    pic.alt = r[1] || "";
     lb.hidden = false; root.classList.add("lb-open");
+    if (!lbHist && history.pushState) { try { history.pushState({ bokiLb: 1 }, ""); lbHist = true; } catch (e) {} }
+    void lb.offsetWidth; lb.classList.add("show");
+    lbPut(r[0], r[1], 0);
     lb.querySelector(".lb-x").focus({ preventScroll: true });
   };
   d.addEventListener("click", function (e) {
     var b = e.target.closest(".expand"), art = b ? b.parentNode.querySelector("img[data-zoom]") : e.target.closest("img[data-zoom]");
+    if (!art) { var sa = e.target.closest(".stage-art"); if (sa && !e.target.closest("button, a")) art = sa.querySelector("img[data-zoom]"); } // a tap anywhere on the splash
     if (!art) return;
     var box = art.closest(".stage-art");
     if (box && box._swiped && Date.now() - box._swiped < 500) return;
