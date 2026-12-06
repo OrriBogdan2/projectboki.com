@@ -1182,10 +1182,34 @@ const tfiles = (a, n=3) => { a = a || []; return a.length ? `<div class="tfiles"
 const tprLink = pr => pr ? `<a href="https://github.com/OrriBogdan2/project-boki/pull/${Number(pr)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">#${Number(pr)}</a>` : '';
 const tside = a => ownerTag(ownerOf(a));
 const teamTyping = () => [...document.querySelectorAll('#view textarea, #view #o-files, #view .ask input:not([data-role])')].some(i => i.value.trim());
+// 12-06 owner: "easy to see in Team tab if Jeries or Glass pushed something, when, and if/when it is merged". Data: /api/admin/team .pushes (team-pushes cron, every 10 min).
+const PUSH_ST = {merged:['Merged','done'], closed:['Closed, not merged','skipped'], ci_red:['CI red','failed'], ci_green:['CI green','running'], ci_running:['CI running','warning'], open:['Open, no CI yet','waiting'], branch_only:['Branch only, no PR','skipped']};
+const PUSH_HELP = {merged:'The PR is merged into main (or the branch is already in main).', closed:'The PR was closed without merging.', ci_red:'PR is open and the checks on its newest commit failed.', ci_green:'PR is open and the checks passed; waiting to be merged.', ci_running:'PR is open and the checks are still running.', open:'PR is open; no checks reported yet.', branch_only:'Pushed to GitHub but no pull request yet.'};
+const pushesCard = P => {
+  P = P || {};
+  const rows = P.rows || [], by = {};
+  rows.forEach(r => { by[r.who] = by[r.who] || {n:0, last:0, merged:0, open:0}; const b = by[r.who]; b.n++; b.last = Math.max(b.last, r.pushed_at || 0); if (r.status === 'merged') b.merged++; else if (r.status !== 'closed') b.open++; });
+  const sum = Object.keys(by).length ? Object.keys(by).map(k => `<b>${esc(ownerCap(k))}</b> last push ${esc(ago(by[k].last))} · ${by[k].merged} merged · ${by[k].open} not merged yet`).join('<br>') : 'No pushes from Glass or Jeries in the last ' + (P.days || 14) + ' days.';
+  const how = P.how || {};
+  const tip = `Pushed: ${how.pushed || ''}\nStatus: ${how.status || ''}\nMerged: ${how.merged || ''}\nRefresh: ${how.refresh || ''}`;
+  const head = `<div class="small" style="margin-bottom:8px">${sum}</div>`;
+  const body = rows.length ? `<div class="tw"><table class="plain"><thead><tr><th>Who</th><th>What</th><th>Pushed (ET)</th><th>Status</th><th>Merged (ET)</th></tr></thead><tbody>${rows.map(r => {
+    const st = PUSH_ST[r.status] || [r.status, 'other'];
+    const lnk = r.pr ? `<a href="${esc(r.pr_url || ('https://github.com/OrriBogdan2/project-boki/pull/' + Number(r.pr)))}" target="_blank" rel="noopener">PR #${Number(r.pr)}</a> ` : '';
+    return `<tr><td data-l="Who"><span class="cell">${ownerTag(ownerCap(r.who))}</span></td><td class="lead full" data-l="What"><span class="cell"><div class="ell" title="${esc(r.title)}">${lnk}${esc(r.title)}</div><div class="small muted mono ell" title="${esc(r.branch)}">${esc(r.branch)}</div></span></td>`
+      + `<td data-l="Pushed"><span class="cell">${esc(tShort(r.pushed_at))} · <span class="muted">${esc(ago(r.pushed_at))}</span></span></td>`
+      + `<td data-l="Status"><span class="badge s-${st[1]}" title="${esc(PUSH_HELP[r.status] || '')}">${esc(st[0])}</span></td>`
+      + `<td data-l="Merged"><span class="cell">${r.merged_at ? esc(tShort(r.merged_at)) + ` <span class="muted">· ${esc(ago(r.merged_at))}${r.merged_by ? ' · by ' + esc(r.merged_by) : ''}</span>` : (r.status === 'merged' ? 'already in main' : '<span class="muted">not yet</span>')}</span></td></tr>`;
+  }).join('')}</tbody></table></div>` : '';
+  const err = (P.errors || []).length ? `<div class="small vc v-watch" style="margin-top:6px">${esc(P.errors.join(' · '))}</div>` : '';
+  const upd = P.age_s != null ? `updated ${esc(dur(P.age_s))} ago · every 10 min` : 'not collected yet';
+  return `${sectionH('Pushes', `Glass and Jeries · last ${P.days || 14} days · newest first · ${upd}`)}<div class="card" style="margin-bottom:16px" title="${esc(tip)}">${head}${body}${err}<div class="small muted" style="margin-top:8px">How it is worked out: Pushed = time of their newest commit on the branch. Status = the pull request and its newest commit's checks. Merged = GitHub merge time and who merged. Hover the card for details.</div></div>`;
+};
 VIEWS.team = (t, el) => {
   const c = t.counts || {}, asks = (t.asks || []).slice().reverse(), open = asks.filter(a => a.status === 'open');
   const members = t.members || [];
   el.innerHTML = `
+  ${pushesCard(t.pushes)}
   <div class="grid tiles t4">
     ${stat({label:'Fleet agents', value: c.running_fleet ?? 0, unit:'running', sub:'owner jobs on the fleet'})}
     ${stat({label:'Team agents', value: c.running_member ?? 0, unit:'running', sub: members.map(m => esc(m.member)).join(' · ') || 'no members'})}
