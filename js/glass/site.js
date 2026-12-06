@@ -382,7 +382,7 @@
     });
   }
 
-  // Full-art viewer: "View full art", a click on the art, or (phones) a tap on the splash; on the home page the arrows,
+  // Full-art viewer: "View full art", or (mouse only) a click on the art; on the home page the arrows,
   // keys and swipes browse the Hunters. Owner 12-06 "view full art needs to be fixed too - we lost a lot of the qol stuff
   // on the previous page": back to the pre-glass viewer's manners. It fades in and out (220 ms) instead of popping; it
   // opens at once on the picture already on screen and sharpens to the full-size file when that has loaded, and a new
@@ -439,9 +439,16 @@
     lbPut(r[0], r[1], 0);
     lb.querySelector(".lb-x").focus({ preventScroll: true });
   };
+  // Owner 12-06 "i sometimes press on the full image instead of dragging by accident on mobile. make it contained to that one
+  // box top right": on touch / pen only the "View full art" chip opens the viewer; a tap on the art does nothing. A mouse
+  // click on the art still opens it (deliberate on desktop).
+  var lastPt = "mouse";
+  d.addEventListener("pointerdown", function (e) { lastPt = e.pointerType || "mouse"; }, { passive: true, capture: true });
   d.addEventListener("click", function (e) {
-    var b = e.target.closest(".expand"), art = b ? b.parentNode.querySelector("img[data-zoom]") : e.target.closest("img[data-zoom]");
-    if (!art) { var sa = e.target.closest(".stage-art"); if (sa && !e.target.closest("button, a")) art = sa.querySelector("img[data-zoom]"); } // a tap anywhere on the splash
+    var b = e.target.closest(".expand");
+    if (!b && lastPt !== "mouse") return;
+    var art = b ? b.parentNode.querySelector("img[data-zoom]") : e.target.closest("img[data-zoom]");
+    if (!art) { var sa = e.target.closest(".stage-art"); if (sa && !e.target.closest("button, a")) art = sa.querySelector("img[data-zoom]"); } // a click anywhere on the splash (mouse)
     if (!art) return;
     var box = art.closest(".stage-art");
     if (box && box._swiped && Date.now() - box._swiped < 500) return;
