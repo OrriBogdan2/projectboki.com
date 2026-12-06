@@ -32,7 +32,7 @@ a{color:inherit}
    its vertical flip, so repeat-y has no seam): section height never touches them. */
 .ground::before{content:"";position:absolute;inset:0;z-index:-2;background:url(ui/paint_vm.webp) center top/max(100%,2200px) auto repeat-y;opacity:.42;pointer-events:none}
 .ground-b::before{filter:hue-rotate(-34deg) brightness(.7);opacity:.6}
-.ground::after{content:"";position:absolute;inset:0;z-index:-2;background:url(ui/dust_m.webp) center top/max(100%,2200px) auto repeat-y;mix-blend-mode:screen;opacity:.18;pointer-events:none}
+.ground::after{content:"";position:absolute;inset:0;z-index:-2;background:url(ui/dust_m2.webp) center top/max(100%,2200px) auto repeat-y;mix-blend-mode:screen;opacity:.18;pointer-events:none}
 
 /* ---------- her type kit ---------- */
 .pre{margin:0;font:500 clamp(13px,1vw,17px)/1.2 var(--bc);letter-spacing:.6em;text-transform:uppercase}
