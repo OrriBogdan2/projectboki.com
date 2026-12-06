@@ -167,6 +167,7 @@
       if (d.fonts) d.fonts.ready.then(pinFit);
     }
     stage._pin = { hold: PIN_HOLD, on: function () { return pinOn; }, top: function () { return pinTop; }, len: function () { return pinLen; }, start: function () { return pinStart; } }; // read by the browser checks
+    // Owner 12-06: "the hold on the scroll is like 0.5s too long": STOP_MS 1000 -> 500.
     // Owner 12-05 round 3: "it doesnt do the scroll down with the hunters like before, bring it back - and keep the stop. it
     // was cool because it made sense with vex being fired on the rope". The ride above stays plain sticky; at its end (the
     // stage still pinned) the first scroll down stops for STOP_MS, without the old shake: nothing ever scrolls back, nothing
@@ -176,7 +177,7 @@
     // notches and keys glide toward their target each frame; a touch drag follows the finger (times the gain) and a flick
     // coasts on. Once per page load; up input always works (before the stop it re-arms, after it ends it). Off with the pin.
     // States: 0 armed, 1 gliding in, 2 holding, 3 ramping out, 4 done (an owned touch gesture/flick still finishes).
-    var STOP_MS = 1000, RAMP = 550, GMIN = 0.18, TAU = 190, sSt = 0, sZ = 200, sT = 0, sTau = 0, sPos = -1, sSet = -1, sPrev = 0, sRaf = 0, sHold = 0, sIn = -1e9, sLastY = scrollY;
+    var STOP_MS = 500, RAMP = 550, GMIN = 0.18, TAU = 190, sSt = 0, sZ = 200, sT = 0, sTau = 0, sPos = -1, sSet = -1, sPrev = 0, sRaf = 0, sHold = 0, sIn = -1e9, sLastY = scrollY;
     var sDn = true, sTo = 0, sTy = 0, sTx = 0, sTt = 0, sTv = 0, sMom = 0, sMomT = 0;
     var sStop = function () { return Math.min(Math.round(pinStopAt), root.scrollHeight - innerHeight); };
     var sGo = function () { if (!sRaf) sRaf = requestAnimationFrame(sFrame); };
