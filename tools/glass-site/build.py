@@ -21,7 +21,7 @@ def live(name):
 
 
 # splash focal x (%) for the 16:9 splashes (design choice of the glass pages)
-FOCAL = {"vex": 85, "tarek": 50, "ryzz": 55, "kael": 62, "lisette": 55, "breaker": 66, "pip": 58, "claire": 38,
+FOCAL = {"vex": 50, "tarek": 50, "ryzz": 55, "kael": 62, "lisette": 55, "breaker": 66, "pip": 58, "claire": 38,
          "grimble": 55, "cinder": 50, "motley": 56, "gill": 46, "sable": 46}
 # per-Hunter splash fade sizes (css .blend vars; default: bottom 20% desktop / 24% phone, left 8-18-30%).
 # Art-gate 12-05: feet that reach the bottom edge of the splash keep a short bottom fade so the boots stay visible;
