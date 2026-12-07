@@ -114,19 +114,21 @@
       var L = lookOf(data[i]), p = new Image(); p.sizes = img.sizes; p.srcset = L.set; p.src = L.src;
       return (warm[artMode + i] = (p.decode ? p.decode() : new Promise(function (r) { p.onload = p.onerror = r; })).catch(function () {}));
     };
-    // Owner 12-06 "photos centred and the right size for each hunter on mobile": on the tall phone box every splash is a 16:9
-    // crop, so the figure sat off-centre or small. FIG = each Hunter's head+torso box in the splash [centre x, top, bottom] (% of
-    // the splash). frame() scales the picture (never below cover, at most MAXS) until that box fills FILL of the box height,
-    // centres it across, and puts its middle FY of the way down (above the name block). Desktop keeps the plain focal point.
-    var FIG = { vex: [53, 3, 52], tarek: [50, 12, 70], ryzz: [38, 4, 52], kael: [64, 20, 68], lisette: [46, 10, 56], breaker: [62, 14, 68], pip: [46, 6, 66],
-      claire: [46, 5, 66], grimble: [55, 18, 78], cinder: [48, 5, 64], motley: [56, 0, 62], gill: [40, 6, 68], sable: [58, 3, 64] };
-    var FILL = 0.60, FY = 0.36, MAXS = 1.15, phone = matchMedia("(max-width:760px)");
+    // Phone framing (owner 12-06 "photos centred and the right size for each hunter on mobile"). The tall phone box shows only
+    // ~48% of a 16:9 splash's width, which cuts some Hunters' signature pose (Sparkle's raised hand and legs, Kael's sword). FIG
+    // lists those (measured 12-07 on the -1600 splash: the whole figure and its prop fit): [centre x % of the splash, height share k]. The picture shrinks to k of the box height (so the box shows 48%/k of
+    // the width), sits just above the name plate and its edges fade into the dark stage. Zooming in was tried 12-06 and
+    // cut props, so the others keep the live full-height crop. Splash look only (FIG is measured on the splash); desktop unchanged.
+    var FIG = { vex: [51, 0.65], tarek: [51, 0.75], ryzz: [59, 0.62], kael: [50, 0.55], breaker: [62, 0.67], cinder: [52, 0.8], sable: [50, 0.67] }, phone = matchMedia("(max-width:899px)");
     var frame = function (el, i) {
-      var L = lookOf(data[i]), f = L === data[i] && FIG[data[i].id], W = box.clientWidth, H = box.clientHeight; // FIG is measured on the splash; the spotlight look keeps its focal point
-      if (!f || !phone.matches || !W || H < W) { el.style.cssText = "object-position:" + L.fx + "% 30%"; return; }
-      var k = Math.min(MAXS, Math.max(1, FILL / ((f[2] - f[1]) / 100))), wi = k * H * 16 / 9, L = W * (1 - k) / 2, slack = wi - k * W;
-      var px = Math.max(0, Math.min(1, (L + wi * f[0] / 100 - W / 2) / slack)), T = Math.max(H * (1 - k), Math.min(0, FY * H - k * H * (f[1] + f[2]) / 200));
-      el.style.cssText = "inset:auto;max-width:none;width:" + k * 100 + "%;height:" + k * 100 + "%;left:" + L / W * 100 + "%;top:" + T / H * 100 + "%;object-position:" + px * 100 + "% 50%";
+      var L = lookOf(data[i]), f = L === data[i] && FIG[data[i].id], W = box.clientWidth, H = box.clientHeight, st = el.style;
+      if (!f || !phone.matches || !W || H < W) {
+        st.top = st.bottom = st.height = st.maskImage = st.webkitMaskImage = ""; st.objectPosition = L.fx + "% 30%"; return;
+      }
+      var wi = f[1] * H * 16 / 9, px = wi > W ? Math.max(0, Math.min(1, (wi * f[0] / 100 - W / 2) / (wi - W))) : 0.5;
+      // bottom of the picture at 92% (its faded foot runs under the name plate), both edges fade into the dark stage
+      st.top = Math.max(0, 0.92 - f[1]) * 100 + "%"; st.bottom = "auto"; st.height = f[1] * 100 + "%"; st.objectPosition = px * 100 + "% 50%";
+      st.maskImage = st.webkitMaskImage = "linear-gradient(to bottom,transparent 0,#000 9%,#000 72%,transparent 100%)";
     };
     var land = function () { idle(function () { ahead(shown + 1); ahead(shown - 1); }); };
     var setImg = function (h, i) {
@@ -148,8 +150,8 @@
         if (dragged) { // the finger already slid it in: once the settle ends, put the picture under the neighbour copy, then drop the copies
           var gd = dragged; dragged = null;
           return setTimeout(function () {
-            setImg(h, i);
-            var fin = function () { peers.forEach(function (p) { p.remove(); }); peers = []; done(); };
+            setImg(h, i); img.style.transition = "none"; img.style.transform = ""; // back to rest (under the neighbour copy, which shows the same picture)
+            var fin = function () { peers.forEach(function (p) { p.remove(); }); peers = []; img.style.transition = ""; done(); };
             (img.decode ? img.decode() : Promise.reject()).then(fin, fin);
           }, gd);
         }
