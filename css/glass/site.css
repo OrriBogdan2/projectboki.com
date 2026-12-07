@@ -133,8 +133,9 @@ html.su-signed .su-perk,html.su-signed .faq-join{display:none}
   -webkit-mask:var(--fl),var(--fb),var(--ft);-webkit-mask-composite:source-in;mask:var(--fl),var(--fb),var(--ft);mask-composite:intersect}
 .blend img{width:100%;height:100%;object-fit:cover}
 .h-art .blend{--ft:linear-gradient(#000,#000)}
-/* spotlight scene (owner 12-07): the figure reaches the bottom edge whole, no bottom fade over it */
-html.art-spot .blend{--fbh:0% !important}
+/* spotlight scene (owner 12-07): the figure reaches the bottom edge whole, no bottom fade over it. Every Hunter shares one scene,
+   so a Hunter's own splash left edge (Kael's narrow straight one) is off too: it left a black block behind him only */
+html.art-spot .blend{--fbh:0% !important;--fla:100deg !important;--fl0:8% !important;--fl1:18% !important;--fl2:30% !important}
 @media (max-width:899px){.blend{--fl:linear-gradient(#000,#000);--fb:linear-gradient(to top,transparent 0,#000 var(--fbh,24%));--ft:linear-gradient(to bottom,transparent 0,#000 10%)}.h-art .blend{--ft:linear-gradient(#000,#000)}}
 .hero{display:flex;align-items:center;min-height:min(calc(100svh - var(--nav)),860px);overflow:hidden}
 .hero-media{position:absolute;top:0;right:0;bottom:0;width:66%;--wa:12%;--wb:0%}
