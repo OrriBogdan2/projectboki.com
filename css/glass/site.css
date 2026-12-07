@@ -127,8 +127,8 @@ html.su-signed .su-perk,html.su-signed .faq-join{display:none}
 /* the mask sits on an inner layer so the View-full-art button over it stays solid */
 /* owner 12-05 "make the splashes blend into the background": no box edge, the splash fades into the page on every side that meets it.
    A slanted soft left edge keeps the wedge's diagonal; the art itself is never darkened, only faded out at the rim.
-   Per-Hunter fade sizes (--fbh bottom, --fla angle + --fl0/1/2 left) come from BLEND in tools/glass-site/build.py: feet that touch the
-   bottom edge (Vex, Claire, Tarek, Kael, Gill) get a short bottom fade so the boots stay visible. */
+   Every Hunter has the same bottom fade (owner 12-07). A per-Hunter left edge (--fla angle + --fl0/1/2) comes from BLEND in
+   tools/glass-site/build.py. */
 .blend{position:absolute;inset:0;overflow:hidden;--fl:linear-gradient(var(--fla,100deg),transparent var(--fl0,8%),rgba(0,0,0,.6) var(--fl1,18%),#000 var(--fl2,30%));--fb:linear-gradient(to top,transparent 0,#000 var(--fbh,20%));--ft:linear-gradient(to bottom,transparent 0,#000 12%);
   -webkit-mask:var(--fl),var(--fb),var(--ft);-webkit-mask-composite:source-in;mask:var(--fl),var(--fb),var(--ft);mask-composite:intersect}
 .blend img{width:100%;height:100%;object-fit:cover}
