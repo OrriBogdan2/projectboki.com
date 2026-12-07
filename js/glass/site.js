@@ -81,7 +81,8 @@
   // a Hunter page: its own splash has the spotlight twin in data-sp-*
   var hArt = d.querySelector(".h-art img[data-sp-set]");
   if (hArt) {
-    var hBase = { set: hArt.getAttribute("srcset"), src: hArt.getAttribute("src"), full: hArt.getAttribute("data-full"), fx: parseFloat(hArt.style.objectPosition) || 50,
+    // (an inline script after the image already swapped it to the spotlight look before first paint when that is the saved choice: data-b-* keep the splash values)
+    var hBase = { set: hArt.getAttribute("data-b-set") || hArt.getAttribute("srcset"), src: hArt.getAttribute("data-b-src") || hArt.getAttribute("src"), full: hArt.getAttribute("data-b-full") || hArt.getAttribute("data-full"), fx: parseFloat(hArt.getAttribute("data-b-fx") || hArt.style.objectPosition) || 50,
       sset: hArt.getAttribute("data-sp-set"), ssrc: hArt.getAttribute("data-sp-src"), sfull: hArt.getAttribute("data-sp-full"), sfx: 80 };
     var hSync = function () { fadeArt(hArt, lookOf(hBase)); };
     artHooks.push(hSync); if (artMode === "spot") hSync();

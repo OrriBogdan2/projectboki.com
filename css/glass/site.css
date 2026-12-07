@@ -435,6 +435,37 @@ html.lb-open{overflow:hidden}
   .h-art{position:relative;width:100%;aspect-ratio:16/9;max-height:none}
   .dos{width:100%;padding-block:20px 40px}
 }
+/* owner 12-07: the whole ability list fits one screen (1366x768, 1920x1080, phone 390x844) with the text unchanged: the Hunter block
+   is sized from the window height as well as its width, so a short window shrinks spacing and type a little instead of scrolling. */
+@media (min-width:900px){
+  .dos{width:min(44%,620px);padding-block:clamp(12px,2.4vh,56px)}
+  .dos .slab{font-size:clamp(44px,min(6vw,9.5vh),112px)}
+  .dos .h-title{margin-top:.1em}
+  .dos .h-style{margin-block:clamp(6px,1.2vh,16px);font-size:clamp(15px,min(1.2vw,2.3vh),21px)}
+  .kit-pre{margin-top:clamp(8px,1.8vh,32px)}
+  .kit-list{margin-top:clamp(4px,.9vh,14px)}
+  .ab{padding-block:clamp(2px,.5vh,6px);gap:12px}
+  .ab h3{font-size:clamp(19px,min(1.8vw,3.1vh),31px)}
+  .ab p{margin-top:2px;font-size:clamp(15px,min(1.3vw,2.25vh),22px);line-height:1.2}
+  .pn{margin-top:clamp(10px,2.2vh,40px)}
+}
+@media (max-width:899px){
+  .dos{padding-block:10px 16px}
+  .dos .pre{font-size:14px}
+  .dos .slab{font-size:42px}
+  .dos .h-title{margin-top:2px;font-size:19px}
+  .dos .h-style{margin-block:4px 0;font-size:15px;line-height:1.3}
+  .kit-pre{margin-top:8px}
+  .kit-list{margin-top:4px}
+  .ab{grid-template-columns:50px 1fr;gap:10px;padding-block:1px}
+  .ab .cap{margin-top:0;font-size:11px}
+  .ab h3{font-size:19px}
+  .ab h3 small{margin-left:8px;font-size:10px}
+  .ab p{margin-top:1px;font-size:15px;line-height:1.16}
+  .pn{margin-top:8px;gap:6px 16px;flex-wrap:nowrap;justify-content:space-between}
+  .pn a{font-size:13px;letter-spacing:.16em;gap:6px}
+}
+}
 
 /* ---------- footer and consent ---------- */
 .foot{position:relative;isolation:isolate;padding:56px 0 calc(28px + var(--ch,0px))}
@@ -463,7 +494,6 @@ html.lb-open{overflow:hidden}
 .js .card .slab .bd{animation:none}
 .js .dos>*{animation:fxRow .46s var(--out) both}
 .js .dos>:nth-child(2){animation-delay:34ms}.js .dos>:nth-child(3){animation-delay:68ms}.js .dos>:nth-child(4){animation-delay:102ms}
-.js .ab{animation:fxRow .46s var(--out) both;animation-delay:calc(var(--fi,0) * 34ms + 160ms)}
 .js .h-art img,.js .hero-media img{animation:fxArt .52s var(--out) both}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
@@ -546,3 +576,11 @@ html.lb-open{scrollbar-gutter:stable}
 /* owner 12-07: tapping the arrows on a phone often zoomed the page (a quick second tap = double-tap zoom). manipulation keeps
    pan + pinch-zoom but drops double-tap zoom on every control. */
 button,a,[role="button"],.arrow,.arrows,.rail-go,.artsw{touch-action:manipulation}
+
+/* owner 12-07 "pressing an ability shows a bad transition before the right page appears": moving between Hunter pages (the Enter button, the
+   arrows, Esc) was a blank gap, then the splash, then a cross-fade to the saved Spotlight, with the text popping in piece by piece. Now the old page
+   stays until the new one can paint (cross-document view transition, short fade, the top bar holds still), the saved Spotlight/Splash look is
+   in place before first paint (inline script after the Hunter image), and the ability rows ride in with their block (no second stagger). */
+@view-transition{navigation:auto}
+.nav{view-transition-name:topnav}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.16s}
