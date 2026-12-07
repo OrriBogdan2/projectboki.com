@@ -54,7 +54,7 @@
   var artMode = "splash", artHooks = [];
   try { if (localStorage.getItem("boki-art") === "spot") artMode = "spot"; } catch (e) {}
   var lookOf = function (h) { return artMode === "spot" && h.sset ? { set: h.sset, src: h.ssrc, full: h.sfull, fx: h.sfx } : h; }; // {set, src, full, fx}
-  var artSync = function () { [].forEach.call(d.querySelectorAll(".artsw button"), function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-m") === artMode ? "true" : "false"); }); };
+  var artSync = function () { d.documentElement.classList.toggle("art-spot", artMode === "spot"); [].forEach.call(d.querySelectorAll(".artsw button"), function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-m") === artMode ? "true" : "false"); }); };
   var fadeArt = function (img, to) {
     if (img.getAttribute("srcset") === to.set) return;
     var p = new Image(); p.sizes = img.sizes; p.srcset = to.set; p.src = to.src;
