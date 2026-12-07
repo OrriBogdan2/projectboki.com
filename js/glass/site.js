@@ -55,7 +55,7 @@
   try { if (localStorage.getItem("boki-art") === "spot") artMode = "spot"; } catch (e) {}
   var lookOf = function (h) { return artMode === "spot" && h.sset ? { set: h.sset, src: h.ssrc, full: h.sfull, fx: h.sfx } : h; }; // {set, src, full, fx}
   var artSync = function () { [].forEach.call(d.querySelectorAll(".artsw button"), function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-m") === artMode ? "true" : "false"); }); };
-  var fadeArt = function (img, to, fit) { // fit(img): place the new picture (the phone stage framing); else the focal point
+  var fadeArt = function (img, to) {
     if (img.getAttribute("srcset") === to.set) return;
     var p = new Image(); p.sizes = img.sizes; p.srcset = to.set; p.src = to.src;
     var go = function () {
@@ -63,7 +63,7 @@
       var old = img.cloneNode(false); old.removeAttribute("id"); old.removeAttribute("data-zoom"); old.className = ""; old.alt = ""; old.setAttribute("aria-hidden", "true");
       old.loading = "eager"; old.decoding = "sync"; old.style.animation = "none"; // the copy holds the old picture (already decoded) while the new one fades in on top
       img.parentNode.insertBefore(old, img);
-      img.loading = "eager"; img.srcset = to.set; img.src = to.src; img.setAttribute("data-full", to.full); if (fit) fit(img); else img.style.objectPosition = to.fx + "% 30%";
+      img.loading = "eager"; img.srcset = to.set; img.src = to.src; img.setAttribute("data-full", to.full); img.style.objectPosition = to.fx + "% 30%";
       img.classList.remove("swap", "slide-in", "xf"); void img.offsetWidth;
       if (calm) return old.remove();
       img.classList.add("xf"); setTimeout(function () { old.remove(); }, 460);
@@ -114,28 +114,9 @@
       var L = lookOf(data[i]), p = new Image(); p.sizes = img.sizes; p.srcset = L.set; p.src = L.src;
       return (warm[artMode + i] = (p.decode ? p.decode() : new Promise(function (r) { p.onload = p.onerror = r; })).catch(function () {}));
     };
-    // Phone framing (owner 12-06 "photos centred and the right size for each hunter on mobile"). The tall phone box shows only
-    // ~48% of a 16:9 splash's width, which cuts some Hunters' signature pose (Sparkle's raised hand and legs, Kael's sword). FIG
-    // lists those (measured 12-07 on the live -1600 splash: the whole figure and its prop fit): [centre x % of the splash, height share k, optional % where the foot fade starts (Sparkle: her knee sits low)]. The picture shrinks to k of the box height (so the box shows 48%/k of
-    // the width), sits just above the name plate and its edges fade into the dark stage. Zooming in was tried 12-06 and
-    // cut props, so the others keep the live full-height crop. Splash look only (FIG is measured on the splash); desktop unchanged.
-    var FIG = { tarek: [55, 0.66], ryzz: [56, 0.57, 95], kael: [47, 0.6], breaker: [62, 0.67], cinder: [52, 0.8], sable: [57, 0.6] }, phone = matchMedia("(max-width:899px)");
-    var frame = function (el, i) {
-      var L = lookOf(data[i]), f = L === data[i] && FIG[data[i].id], W = box.clientWidth, H = box.clientHeight, st = el.style;
-      if (!f || !phone.matches || !W || H < W) {
-        st.top = st.bottom = st.height = st.maskImage = st.webkitMaskImage = ""; st.objectPosition = L.fx + "% 30%"; return;
-      }
-      var wi = f[1] * H * 16 / 9, px = wi > W ? Math.max(0, Math.min(1, (wi * f[0] / 100 - W / 2) / (wi - W))) : 0.5;
-      // its foot fades out just under the top of the name plate (.stage-info overlaps the art by its negative margin), so no
-      // dead band opens between picture and name; the room left on top holds the chips and fades into the Hunter-colour
-      // glow behind it (site.css)
-      var inf = stage.querySelector(".stage-info"), ov = inf ? Math.max(0, -parseFloat(getComputedStyle(inf).marginTop) || 0) : 0, fr = Math.max(f[1], 1 - ov / H);
-      st.top = Math.max(0, fr + 0.04 - f[1]) * 100 + "%"; st.bottom = "auto"; st.height = f[1] * 100 + "%"; st.objectPosition = px * 100 + "% 50%";
-      st.maskImage = st.webkitMaskImage = "linear-gradient(to bottom,transparent 0,#000 14%,#000 " + (f[2] || 84) + "%,transparent 100%)";
-    };
     var land = function () { idle(function () { ahead(shown + 1); ahead(shown - 1); }); };
     var setImg = function (h, i) {
-      img.loading = "eager"; img.srcset = h.set; img.src = h.src; img.alt = data[i].alt; img.setAttribute("data-full", h.full); frame(img, i); img.parentNode.style.cssText = data[i].bl || ""; // per-Hunter fade sizes (BLEND in build.py)
+      img.loading = "eager"; img.srcset = h.set; img.src = h.src; img.alt = data[i].alt; img.setAttribute("data-full", h.full); img.style.objectPosition = h.fx + "% 30%"; img.parentNode.style.cssText = data[i].bl || ""; // per-Hunter fade sizes (BLEND in build.py)
     };
     var run = function () {
       if (busy || cur === shown) return;
@@ -151,7 +132,7 @@
           chain = cur !== shown; if (chain) run(); else land();
         };
         if (dragged) { // the finger already slid it in: once the settle ends, put the picture under the neighbour copy, then drop the copies
-          var gd = dragged; dragged = null;
+          var gd = dragged; dragged = null; img.parentNode.style.cssText = data[i].bl || "";
           return setTimeout(function () {
             setImg(h, i); img.style.transition = "none"; img.style.transform = ""; // back to rest (under the neighbour copy, which shows the same picture)
             var fin = function () { peers.forEach(function (p) { p.remove(); }); peers = []; img.style.transition = ""; done(); };
@@ -190,7 +171,7 @@
     stageNow = function () { return [lookOf(data[cur]).full, data[cur].alt]; };
     var artSwap = function () { // the switch was pressed: the Hunter on the stage changes look (after a slide in progress lands)
       if (busy) return void setTimeout(artSwap, 300);
-      warm = {}; fadeArt(img, lookOf(data[shown]), function (el) { frame(el, shown); }); land();
+      warm = {}; fadeArt(img, lookOf(data[shown])); land();
     };
     artHooks.push(artSwap); if (artMode === "spot") artSwap();
     d.getElementById("h-prev").addEventListener("click", function () { show(cur - 1, true, -1); });
@@ -203,7 +184,7 @@
     var DUR = calm ? 0 : 240, drag = null, springT = 0;
     var peer = function (i) {
       var p = new Image(); p.alt = ""; p.setAttribute("aria-hidden", "true"); p.loading = "eager"; p.decoding = "sync";
-      var L = lookOf(data[i]); p.sizes = img.sizes; p.srcset = L.set; p.src = L.src; frame(p, i); img.parentNode.appendChild(p); return p;
+      var L = lookOf(data[i]); p.sizes = img.sizes; p.srcset = L.set; p.src = L.src; p.style.objectPosition = L.fx + "% 30%"; p.style.pointerEvents = "none"; /* a finger must never land on a copy: removed mid-touch, its events stop reaching the box */ img.parentNode.appendChild(p); return p;
     };
     var put = function (x, ms, w) { // x px from rest for the stage picture; the neighbours follow a width either side
       var els = [img].concat(peers), off = [0, -w, w];
@@ -213,6 +194,10 @@
     var lift = function (cancel) {
       var g = drag; drag = null;
       if (!g || g.ax !== 1) return;
+      if (g.late) { // started during a slide: no drag, the pick queues behind it (show hurries the slide), as the old swipe did
+        if (!cancel && Math.abs(g.dx) > 48) { var m = g.dx < 0 ? 1 : -1; box._swiped = Date.now(); show(cur + m, true, m); }
+        return;
+      }
       cancelAnimationFrame(g.f);
       var s = g.s, a = s[s.length - 1], b = s[0], n;
       for (n = 0; n < s.length; n++) if (a[0] - s[n][0] < 120) { b = s[n]; break; }
@@ -225,8 +210,8 @@
     };
     box.addEventListener("touchstart", function (e) {
       drag = null;
-      if (e.touches.length !== 1 || busy || cur !== shown || (window.visualViewport && visualViewport.scale > 1.01)) return;
-      var p = e.touches[0]; drag = { x: p.clientX, y: p.clientY, w: box.clientWidth, ax: 0, dx: 0, f: 0, s: [[performance.now(), 0]] };
+      if (e.touches.length !== 1 || (window.visualViewport && visualViewport.scale > 1.01)) return;
+      var p = e.touches[0]; drag = { x: p.clientX, y: p.clientY, w: box.clientWidth, ax: 0, dx: 0, f: 0, s: [[performance.now(), 0]], late: busy || cur !== shown };
     }, { passive: true });
     box.addEventListener("touchmove", function (e) {
       var g = drag; if (!g) return;
@@ -235,15 +220,16 @@
       if (!g.ax) {
         if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
         if (Math.abs(dy) >= Math.abs(dx)) { g.ax = 2; return; }
-        g.ax = 1; clearTimeout(springT); rest(); peers = [peer(cur - 1 < 0 ? data.length - 1 : cur - 1), peer((cur + 1) % data.length)];
+        g.ax = 1; if (g.late) { g.dx = dx; return; }
+        clearTimeout(springT); rest(); peers = [peer(cur - 1 < 0 ? data.length - 1 : cur - 1), peer((cur + 1) % data.length)];
       }
       if (g.ax !== 1) return;
+      if (g.late) { g.dx = dx; return; }
       g.dx = dx; g.s.push([performance.now(), dx]); if (g.s.length > 8) g.s.shift();
       if (!g.f) g.f = requestAnimationFrame(function () { g.f = 0; if (drag === g) put(g.dx, 0, g.w); });
     }, { passive: true });
     box.addEventListener("touchend", function () { lift(false); }, { passive: true });
     box.addEventListener("touchcancel", function () { lift(true); }, { passive: true });
-    frame(img, cur); addEventListener("resize", function () { if (!busy && !drag) frame(img, shown); });
     // Owner 12-05 round 2: "the stop on the scroll shakes a bit, needs to be more smooth. i also liked the earlier affect of
     // it scrolling with you, want that back too". The 1 s stop (wheel/keys/touch swallowed + scrollTo snaps: the shake) is
     // gone; the sticky hold is back, on phones too. The stage sticks, centred under the nav, while .pin-run (PIN_HOLD of a
