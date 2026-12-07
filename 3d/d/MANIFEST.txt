@@ -1,7 +1,7 @@
 # Model Room source manifest (not secret). Stale check: build3d.py WORK --check
 ref origin/main
-commit cafef4f4e4af910c4cb305754c95c2c0a10b3ec3
-built 2026-12-07T04:41Z
+commit 32ae9067bb5785e13dfc47625ae97581b2833184
+built 2026-12-07T10:41Z
 h_vex 76f704d89c48cd90c0fd7e44489dc46e0f0e8bfc art/wardens/vex/vex_meshy.glb 1660ef9d7ba1 2026-12-06
 c_vex_0 bb31f8bd56d7e1750a5cd3bd5616b6e35c5667ee art/wardens/vex/vex_clips.glb clips=3
 c_vex_1 78c5fda8529a2dea5728328161b4a6b9f37f0d25 art/wardens/vex/vex_fidget_clips.glb clips=1
@@ -84,7 +84,7 @@ b_dreadnoyak 52d814f8099e5324b0f37891bbf8aa4c230d5157 art/kin/dreadnoyak/dreadno
 b_glintmole 1207fdcfe0fb9e5e57e589f9b918717cfe482f27 art/kin/glintmole/glintmole.glb a68a9816aec5 2026-12-01
 b_geodemole 3a5496f1b1c99b4267f577f01a7f1a9c08ff2923 art/kin/geodemole/geodemole.glb 834f37ba1d3c 2026-12-03
 b_gloamspire b1e764df836641589d963d78a687b0c375ec5dee art/kin/gloamspire/gloamspire.glb bda76ab8302e 2026-12-03
-b_glomwort 54e7afd0ef1f0b54305bf2c025559e4ba56f811a art/kin/glomwort/glomwort.glb bda76ab8302e 2026-12-03
+b_glomwort 937320dd10a7293bad9a5667f1bc897077272dcb art/kin/glomwort/glomwort.glb 5cd21c63addc 2026-12-06
 b_glomworth 31940f132fc87645c4ad0fc7e6e7ebc4b3889686 art/kin/glomworth/glomworth.glb bda76ab8302e 2026-12-03
 b_effigoon 1e5cc54a84ec4cef59002e60059a7262534b8446 art/kin/effigoon/effigoon.glb bda76ab8302e 2026-12-03
 b_heatherhorn 350dba1ba7b42541e42333b093cdc9fca39d1258 art/kin/heatherhorn/heatherhorn.glb abdf4b97a1c6 2026-12-03
