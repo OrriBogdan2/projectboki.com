@@ -195,7 +195,7 @@ html.su-signed .su-perk,html.su-signed .faq-join{display:none}
 .stage-art{position:relative;aspect-ratio:16/9;width:100%}
 .stage-art img{position:absolute;inset:0}
 .stage-art img.swap{animation:fxArt .42s var(--out) both}
-.stage-art{overflow:hidden}
+.stage-art{overflow:hidden;touch-action:pan-y pinch-zoom} /* the drag follows the finger (site.js); vertical scroll and pinch stay the browser's */
 /* the roster slide (site.js): the old picture leaves one side as the new one comes in from the other */
 .stage-art img.slide-in{animation:stSlide .7s cubic-bezier(.65,0,.35,1) both}
 .stage-art img.slide-out{z-index:1;pointer-events:none;animation:stSlide .7s cubic-bezier(.65,0,.35,1) reverse both}

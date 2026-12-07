@@ -99,7 +99,7 @@
     // slide under way: it hurries to its end and the newest pick follows from there (in-between Hunters are skipped);
     // the neighbours' pictures load ahead so the next press doesn't wait for the network.
     // cur: the picked Hunter (diamonds, arrows, the viewer, the auto-advance read it). shown: the one on the stage.
-    var shown = cur, busy = false, chain = false, wantDir = 1, hurry = function () {}, idle = window.requestIdleCallback || function (f) { return setTimeout(f, 200); };
+    var shown = cur, busy = false, dragged = 0, peers = [], chain = false, wantDir = 1, hurry = function () {}, idle = window.requestIdleCallback || function (f) { return setTimeout(f, 200); };
     var paint = function (i) {
       var h = data[i];
       stage.style.setProperty("--hc", h.color);
@@ -115,6 +115,9 @@
       return (warm[artMode + i] = (p.decode ? p.decode() : new Promise(function (r) { p.onload = p.onerror = r; })).catch(function () {}));
     };
     var land = function () { idle(function () { ahead(shown + 1); ahead(shown - 1); }); };
+    var setImg = function (h, i) {
+      img.loading = "eager"; img.srcset = h.set; img.src = h.src; img.alt = data[i].alt; img.setAttribute("data-full", h.full); img.style.objectPosition = h.fx + "% 30%"; img.parentNode.style.cssText = data[i].bl || ""; // per-Hunter fade sizes (BLEND in build.py)
+    };
     var run = function () {
       if (busy || cur === shown) return;
       var i = cur, dir = wantDir, h = lookOf(data[i]), my = ++tok;
@@ -128,12 +131,20 @@
           if (old) old.remove();
           chain = cur !== shown; if (chain) run(); else land();
         };
+        if (dragged) { // the finger already slid it in: once the settle ends, put the picture under the neighbour copy, then drop the copies
+          var gd = dragged; dragged = null; img.parentNode.style.cssText = data[i].bl || "";
+          return setTimeout(function () {
+            setImg(h, i); img.style.transition = "none"; img.style.transform = ""; // back to rest (under the neighbour copy, which shows the same picture)
+            var fin = function () { peers.forEach(function (p) { p.remove(); }); peers = []; img.style.transition = ""; done(); };
+            (img.decode ? img.decode() : Promise.reject()).then(fin, fin);
+          }, gd);
+        }
         if (!calm) {
           old = img.cloneNode(false); old.removeAttribute("id"); old.className = "slide-out"; old.alt = ""; old.setAttribute("aria-hidden", "true");
           old.loading = "eager"; old.decoding = "sync"; // the copy paints from the decoded picture at once, never a blank frame
           old.style.setProperty("--sd", dir > 0 ? "-100%" : "100%"); img.parentNode.insertBefore(old, img.nextSibling);
         }
-        img.loading = "eager"; img.srcset = h.set; img.src = h.src; img.alt = data[i].alt; img.setAttribute("data-full", h.full); img.style.objectPosition = h.fx + "% 30%"; img.parentNode.style.cssText = data[i].bl || ""; // per-Hunter fade sizes (BLEND in build.py)
+        setImg(h, i);
         img.style.setProperty("--sd", dir > 0 ? "100%" : "-100%");
         img.classList.remove("swap", "slide-in"); void img.offsetWidth; img.classList.add(calm ? "swap" : "slide-in");
         var anims = img.getAnimations ? img.getAnimations().concat(old && old.getAnimations ? old.getAnimations() : []) : [];
@@ -165,7 +176,60 @@
     artHooks.push(artSwap); if (artMode === "spot") artSwap();
     d.getElementById("h-prev").addEventListener("click", function () { show(cur - 1, true, -1); });
     d.getElementById("h-next").addEventListener("click", function () { show(cur + 1, true, 1); });
-    swipe(box, function (n) { show(cur + n, true, n); });
+    // Owner 12-06 "the swipe on phone is laggy": a sideways drag on the stage moves the picture with the finger (transform only, one
+    // rAF write per frame, passive listeners; touch-action: pan-y in site.css leaves vertical scroll to the browser, which also
+    // means no cancel mid-drag). The axis is decided after 8 px; a vertical one is never touched. The neighbours sit beside it
+    // (their phone-size files are already warm, see ahead). On release, past 25% of the width or a flick: ease the rest of the way
+    // (DUR) from where the finger left it and step the Hunter; else spring back. Not with two fingers or a pinch-zoomed page.
+    var DUR = calm ? 0 : 240, drag = null, springT = 0;
+    var peer = function (i) {
+      var p = new Image(); p.alt = ""; p.setAttribute("aria-hidden", "true"); p.loading = "eager"; p.decoding = "sync";
+      var L = lookOf(data[i]); p.sizes = img.sizes; p.srcset = L.set; p.src = L.src; p.style.objectPosition = L.fx + "% 30%"; p.style.pointerEvents = "none"; /* a finger must never land on a copy: removed mid-touch, its events stop reaching the box */ img.parentNode.appendChild(p); return p;
+    };
+    var put = function (x, ms, w) { // x px from rest for the stage picture; the neighbours follow a width either side
+      var els = [img].concat(peers), off = [0, -w, w];
+      els.forEach(function (el, n) { el.style.transition = ms ? "transform " + ms + "ms cubic-bezier(.22,.8,.25,1)" : "none"; el.style.transform = "translate3d(" + (x + off[n]) + "px,0,0)"; });
+    };
+    var rest = function () { peers.forEach(function (p) { p.remove(); }); peers = []; img.style.transition = img.style.transform = ""; };
+    var lift = function (cancel) {
+      var g = drag; drag = null;
+      if (!g || g.ax !== 1) return;
+      if (g.late) { // started during a slide: no drag, the pick queues behind it (show hurries the slide), as the old swipe did
+        if (!cancel && Math.abs(g.dx) > 48) { var m = g.dx < 0 ? 1 : -1; box._swiped = Date.now(); show(cur + m, true, m); }
+        return;
+      }
+      cancelAnimationFrame(g.f);
+      var s = g.s, a = s[s.length - 1], b = s[0], n;
+      for (n = 0; n < s.length; n++) if (a[0] - s[n][0] < 120) { b = s[n]; break; }
+      var v = a[0] > b[0] ? (a[1] - b[1]) / (a[0] - b[0]) : 0, dx = g.dx;
+      if (!cancel && (Math.abs(dx) > g.w * 0.25 || (Math.abs(v) > 0.45 && Math.abs(dx) > 24 && v * dx > 0))) {
+        var dir = dx < 0 ? 1 : -1; box._swiped = Date.now(); dragged = DUR + 20; put(dir > 0 ? -g.w : g.w, DUR, g.w);
+        if (typeof poke === "function") poke();
+        show(cur + dir, true, dir);
+      } else { put(0, calm ? 0 : 200, g.w); springT = setTimeout(rest, 220); }
+    };
+    box.addEventListener("touchstart", function (e) {
+      drag = null;
+      if (e.touches.length !== 1 || (window.visualViewport && visualViewport.scale > 1.01)) return;
+      var p = e.touches[0]; drag = { x: p.clientX, y: p.clientY, w: box.clientWidth, ax: 0, dx: 0, f: 0, s: [[performance.now(), 0]], late: busy || cur !== shown };
+    }, { passive: true });
+    box.addEventListener("touchmove", function (e) {
+      var g = drag; if (!g) return;
+      if (e.touches.length !== 1) return lift(true);
+      var p = e.touches[0], dx = p.clientX - g.x, dy = p.clientY - g.y;
+      if (!g.ax) {
+        if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+        if (Math.abs(dy) >= Math.abs(dx)) { g.ax = 2; return; }
+        g.ax = 1; if (g.late) { g.dx = dx; return; }
+        clearTimeout(springT); rest(); peers = [peer(cur - 1 < 0 ? data.length - 1 : cur - 1), peer((cur + 1) % data.length)];
+      }
+      if (g.ax !== 1) return;
+      if (g.late) { g.dx = dx; return; }
+      g.dx = dx; g.s.push([performance.now(), dx]); if (g.s.length > 8) g.s.shift();
+      if (!g.f) g.f = requestAnimationFrame(function () { g.f = 0; if (drag === g) put(g.dx, 0, g.w); });
+    }, { passive: true });
+    box.addEventListener("touchend", function () { lift(false); }, { passive: true });
+    box.addEventListener("touchcancel", function () { lift(true); }, { passive: true });
     // Owner 12-05 round 2: "the stop on the scroll shakes a bit, needs to be more smooth. i also liked the earlier affect of
     // it scrolling with you, want that back too". The 1 s stop (wheel/keys/touch swallowed + scrollTo snaps: the shake) is
     // gone; the sticky hold is back, on phones too. The stage sticks, centred under the nav, while .pin-run (PIN_HOLD of a
