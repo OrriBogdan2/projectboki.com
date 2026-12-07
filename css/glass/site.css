@@ -542,3 +542,7 @@ html.lb-open{scrollbar-gutter:stable}
 @media (max-width:899px){.artsw{top:8px;right:44px;font-size:12px}.artsw button{padding:8px 11px 6px}}
 @keyframes artXf{from{opacity:0}}
 .js img.xf.xf{animation:artXf .38s var(--out) both}
+
+/* owner 12-07: tapping the arrows on a phone often zoomed the page (a quick second tap = double-tap zoom). manipulation keeps
+   pan + pinch-zoom but drops double-tap zoom on every control. */
+button,a,[role="button"],.arrow,.arrows,.rail-go,.artsw{touch-action:manipulation}

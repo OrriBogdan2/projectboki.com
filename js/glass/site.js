@@ -50,9 +50,10 @@
 
   // Spotlight | Splash (owner 12-07): every Hunter's art has a second look, the dark spotlight scene (<id>sp files; Albert and
   // Kael have none yet, so their switch is hidden). Splash is the default. One choice for the whole site, kept in
-  // localStorage (the page works without it). A change cross-fades: the new picture is decoded first, then fades in over the old.
+  // localStorage key boki-art2 (owner 12-07 "default to splash ... as the first option": Splash button first, and the key
+  // was renamed so a Spotlight choice saved earlier no longer overrides the default; the page works without it). A change cross-fades: the new picture is decoded first, then fades in over the old.
   var artMode = "splash", artHooks = [];
-  try { if (localStorage.getItem("boki-art") === "spot") artMode = "spot"; } catch (e) {}
+  try { if (localStorage.getItem("boki-art2") === "spot") artMode = "spot"; } catch (e) {}
   var lookOf = function (h) { return artMode === "spot" && h.sset ? { set: h.sset, src: h.ssrc, full: h.sfull, fx: h.sfx } : h; }; // {set, src, full, fx}
   var artSync = function () { d.documentElement.classList.toggle("art-spot", artMode === "spot"); [].forEach.call(d.querySelectorAll(".artsw button"), function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-m") === artMode ? "true" : "false"); }); };
   var fadeArt = function (img, to) {
@@ -73,7 +74,7 @@
   d.addEventListener("click", function (e) {
     var b = e.target.closest && e.target.closest(".artsw button"); if (!b) return;
     var m = b.getAttribute("data-m"); if (m === artMode) return;
-    artMode = m; try { localStorage.setItem("boki-art", m); } catch (x) {}
+    artMode = m; try { localStorage.setItem("boki-art2", m); } catch (x) {}
     artSync(); artHooks.forEach(function (f) { f(); });
   });
   artSync();
