@@ -116,19 +116,22 @@
     };
     // Phone framing (owner 12-06 "photos centred and the right size for each hunter on mobile"). The tall phone box shows only
     // ~48% of a 16:9 splash's width, which cuts some Hunters' signature pose (Sparkle's raised hand and legs, Kael's sword). FIG
-    // lists those (measured 12-07 on the -1600 splash: the whole figure and its prop fit): [centre x % of the splash, height share k]. The picture shrinks to k of the box height (so the box shows 48%/k of
+    // lists those (measured 12-07 on the live -1600 splash: the whole figure and its prop fit): [centre x % of the splash, height share k]. The picture shrinks to k of the box height (so the box shows 48%/k of
     // the width), sits just above the name plate and its edges fade into the dark stage. Zooming in was tried 12-06 and
     // cut props, so the others keep the live full-height crop. Splash look only (FIG is measured on the splash); desktop unchanged.
-    var FIG = { vex: [51, 0.65], tarek: [51, 0.75], ryzz: [59, 0.62], kael: [50, 0.55], breaker: [62, 0.67], cinder: [52, 0.8], sable: [50, 0.67] }, phone = matchMedia("(max-width:899px)");
+    var FIG = { vex: [45, 0.75], tarek: [55, 0.66], ryzz: [59, 0.62], kael: [47, 0.6], breaker: [62, 0.67], cinder: [52, 0.8], sable: [56, 0.65] }, phone = matchMedia("(max-width:899px)");
     var frame = function (el, i) {
       var L = lookOf(data[i]), f = L === data[i] && FIG[data[i].id], W = box.clientWidth, H = box.clientHeight, st = el.style;
       if (!f || !phone.matches || !W || H < W) {
         st.top = st.bottom = st.height = st.maskImage = st.webkitMaskImage = ""; st.objectPosition = L.fx + "% 30%"; return;
       }
       var wi = f[1] * H * 16 / 9, px = wi > W ? Math.max(0, Math.min(1, (wi * f[0] / 100 - W / 2) / (wi - W))) : 0.5;
-      // bottom of the picture at 92% (its faded foot runs under the name plate), both edges fade into the dark stage
-      st.top = Math.max(0, 0.92 - f[1]) * 100 + "%"; st.bottom = "auto"; st.height = f[1] * 100 + "%"; st.objectPosition = px * 100 + "% 50%";
-      st.maskImage = st.webkitMaskImage = "linear-gradient(to bottom,transparent 0,#000 9%,#000 72%,transparent 100%)";
+      // its foot fades out just under the top of the name plate (.stage-info overlaps the art by its negative margin), so no
+      // dead band opens between picture and name; the room left on top holds the chips and fades into the Hunter-colour
+      // glow behind it (site.css)
+      var inf = stage.querySelector(".stage-info"), ov = inf ? Math.max(0, -parseFloat(getComputedStyle(inf).marginTop) || 0) : 0, fr = Math.max(f[1], 1 - ov / H);
+      st.top = Math.max(0, fr + 0.04 - f[1]) * 100 + "%"; st.bottom = "auto"; st.height = f[1] * 100 + "%"; st.objectPosition = px * 100 + "% 50%";
+      st.maskImage = st.webkitMaskImage = "linear-gradient(to bottom,transparent 0,#000 14%,#000 84%,transparent 100%)";
     };
     var land = function () { idle(function () { ahead(shown + 1); ahead(shown - 1); }); };
     var setImg = function (h, i) {
