@@ -530,3 +530,12 @@ html.lb-open{scrollbar-gutter:stable}
   .rail{margin-top:2px}
   .all-h{margin-top:8px}
 }
+/* Spotlight | Splash switch (owner 12-07): one global choice for the Hunter art. Desktop: beside the full-art chip under the art; phones: top-right, left of the chip glyph */
+.artsw{position:absolute;z-index:2;top:calc(100% + 8px);right:152px;display:inline-flex;border:1.5px solid rgba(241,233,220,.7);background:var(--ink);font:700 12px/1 var(--bs);letter-spacing:.08em;text-transform:uppercase}
+.artsw[hidden]{display:none}
+.artsw button{margin:0;padding:7px 10px 5px;border:0;background:none;color:rgba(241,233,220,.72);font:inherit;letter-spacing:inherit;text-transform:inherit;cursor:pointer;transition:color .12s,background-color .12s}
+.artsw button:hover{color:var(--acid)}
+.artsw button[aria-pressed="true"]{background:var(--bone);color:var(--ink);cursor:default}
+@media (max-width:899px){.artsw{top:8px;right:44px;font-size:12px}.artsw button{padding:8px 11px 6px}}
+@keyframes artXf{from{opacity:0}}
+.js img.xf.xf{animation:artXf .38s var(--out) both}
