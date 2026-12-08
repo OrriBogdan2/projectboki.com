@@ -875,6 +875,8 @@ VIEWS.home = (o, el) => {
       extra: series.length ? `<div class="sparkrow">${sparkline(series, 'var(--line2)', 120, 26)}<span>${series.length} days: ${series[0]} → ${series[series.length-1]}</span></div>` : '',
       sub: `Merge run: ${gw.unit ? gw.unit+' '+gw.head : gw.head}${o.gate && o.gate.so_far ? `, ${o.gate.so_far.merged} merged so far` : ''}`})
       : stat({href:'#backlog', label:'Waiting to merge', value:'—', line: o.merge && o.merge.unmerged ? `${o.merge.unmerged.n} finished branches not merged yet` : 'not available yet'}),
+    (o.merge && o.merge.pr_days) ? stat({href:'#backlog', label:'PRs merged per day', value: o.merge.pr_days.avg3, unit:'a day, 3-day average',
+      line: 'GitHub merged PRs, EST days', sub: `7-day average <b>${o.merge.pr_days.avg7}</b> · yesterday <b>${o.merge.pr_days.yesterday}</b> · today so far ${o.merge.pr_days.today}<br><span class="muted">Calculated: merged PRs of the last 3 finished EST days / 3. Why it matters: how fast work really reaches main. Tap for the day-by-day table.</span>`}) : '',
     stat({href:'#agents', label:'Agents', value: r.count ?? '—', unit:'running now', v: a24 ? (a24.stalled ? 'bad' : a24.fail_pct > 10 ? 'watch' : 'good') : '',
       word: a24 ? (a24.stalled ? `${a24.stalled} stalled` : a24.fail_pct != null ? `${a24.fail_pct}% failed` : 'Idle') : '',
       line: a24 ? `${a24.done} done, ${a24.partial} partly done${a24.blocked?', '+a24.blocked+' blocked':''} in 24 h` : `${o.done_24h ?? 0} done in 24 h`,
@@ -1746,6 +1748,21 @@ async function mtData(b){
   if (!m) throw new Error('tracker not found'); return JSON.parse(m[1]);
 }
 const tWk = e => e ? fmtWd.format(new Date(e*1000)) + ' ' + tEST(e) : '—';
+// Owner 12-08: "Day by day" next to the hour table: GitHub merged PRs per EST day (merge_tracker pr_days, cached, no gh call per page load).
+function mtDayHTML(t){
+  const d = t.pr_days; if (!d || !d.days) return '';
+  const fmtD = x => { const [y, m, dd] = x.day.split('-'); return `${x.wd} ${m}-${dd}`; };
+  const mx = Math.max(1, ...d.days.map(x => x.n));
+  const row = x => `<tr><td class="lead">${esc(fmtD(x))}${x.partial ? ' <span class="muted">(today so far)</span>' : ''}</td><td class="num right" data-l="PRs merged"><b>${x.n}</b></td><td data-l="" style="width:40%"><div style="height:8px;border-radius:4px;background:var(--accent);opacity:${x.partial ? .45 : .9};width:${Math.round(x.n / mx * 100)}%"></div></td></tr>`;
+  const tiles = [
+    stat({label:'3-day average', value: d.avg3, unit:'PRs merged a day', line:'last 3 full days', sub:'Calculated: GitHub merged PRs of the last 3 finished EST days, divided by 3. Why it matters: the speed you are really shipping at right now.'}),
+    stat({label:'7-day average', value: d.avg7, unit:'PRs merged a day', line:'last 7 full days', sub:'Calculated: the same count over the last 7 finished EST days, divided by 7. Why it matters: smooths out a slow or busy day, so you can see whether the 3-day number is a blip or a trend.'}),
+  ];
+  return fold('bl-days', 'Day by day, last 14 days', `merged PRs per EST day · ${d.avg3} (3-day avg) · ${d.avg7} (7-day avg)`, `<div class="grid tiles t2">${tiles.join('')}</div>
+    <div class="tw" style="margin-top:var(--s3)"><table class="plain"><thead><tr><th>Day (midnight to midnight ET)</th><th class="right">PRs merged</th><th></th></tr></thead>
+    <tbody>${d.days.map(row).join('')}</tbody></table></div>
+    <div class="note" style="margin-top:8px">How it is calculated: every pull request GitHub shows as merged into main, grouped by the EST day it was merged (midnight to midnight Eastern), newest first. It is the GitHub count only, not the tracker's "merged" number (a bundle PR is one PR). Today is still running, so it is shown faint and left out of both averages. Why it matters: this is the per-day version of the hour table, the number to watch to see whether merging is speeding up or slowing down.${d.ok ? '' : ' <b class="vc v-bad">GitHub could not be read on the last refresh: the newest numbers may be a little low.</b>'}</div>`, {open: true});
+}
 // Owner 11-22: "last hour" gain/loss for waiting-to-merge + one waiting-to-merge number per hour (merge_tracker hourly_info).
 // Up = gain (worse, red), down = loss (better, green).
 function mtHourHTML(t){
@@ -1915,6 +1932,7 @@ function mtRender(t, el){
     <div class="card"><h3>New finished vs merged, per day</h3><div class="chart" id="mt-io"></div><div class="note">How it is calculated: yellow = branches that posted READY (finished) that day; green = pull requests GitHub shows as merged into main that day (every merged PR); blue = READY branches whose work reached main that day (a bundle PR counts each branch inside it). Blue can be LOWER than green: many merged PRs never posted READY (CI fixes, regate fixes, release and data PRs), so they add to green but not blue. Days are US Eastern. Why it matters: when green stays under yellow the waiting pile grows. <span id="mt-io-note"></span></div></div>
   </div>
   ${sectionH('Details')}
+  ${mtDayHTML(t)}
   ${mtHourHTML(t)}
   ${mtFlowHTML(t)}
   ${fold('bl-lanes', 'Waiting by lane, and the oldest branches', `${(u.lanes||[]).length} lanes`, `<div class="grid cols2">
