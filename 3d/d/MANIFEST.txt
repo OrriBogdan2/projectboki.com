@@ -1,7 +1,7 @@
 # Model Room source manifest (not secret). Stale check: build3d.py WORK --check
 ref origin/main
-commit 418edb597f4aeed47621e6c4cbde96ce90327aa4
-built 2026-12-08T20:31Z
+commit 625c593c8aef41f1b923dc8e666148720e59fc7b
+built 2026-12-08T22:31Z
 h_vex 76f704d89c48cd90c0fd7e44489dc46e0f0e8bfc art/wardens/vex/vex_meshy.glb 1660ef9d7ba1 2026-12-06
 c_vex_0 bb31f8bd56d7e1750a5cd3bd5616b6e35c5667ee art/wardens/vex/vex_clips.glb clips=3
 c_vex_1 78c5fda8529a2dea5728328161b4a6b9f37f0d25 art/wardens/vex/vex_fidget_clips.glb clips=1
@@ -61,6 +61,7 @@ c_ostra_2 893f18c613ae043427660bdeea68212acaf9476e art/wardens/ostra/ostra_moves
 h_gil a1b4a19e2921ae819023d06bf4dafde50c2d2497 art/wardens/gil/gil_meshy.glb b780c5d903a9 2026-12-07
 c_gil_0 557404c18ec7431f9697059acd358a16e7eea8f0 art/wardens/gil/gil_clips.glb clips=9
 c_gil_1 006af2f417114f618fb6e8a0829fc0999e953cc3 art/wardens/gil/gil_fidget_clips.glb clips=1
+c_gil_2 856b2d41ab45e400604584f9bcd6dc1293c9c367 art/wardens/gil/gil_moves_clips.glb clips=1
 b_cindle cd2e1de26324f2c90f264126b79c16364ac755c3 art/kin/cindle/cindle.glb 24e0f7853cbf 2026-12-04
 b_vespox b0f038a69219d06f1c81682f3731d24aaa6df1fc art/kin/vespox/vespox.glb ef76b840437b 2026-12-04
 b_puddlet bb569918eb5255cc834f7d675e5550535229728f art/kin/puddlet/puddlet.glb 7bd96a8381ba 2026-12-05
@@ -151,7 +152,7 @@ b_duskapi e031a6ac34d046a9d9292e440654f5b1fe74d2b9 art/kin/duskapi/duskapi.glb b
 b_orchisloth 4ce76d871183cb79eac59ddd3ebdf09cd1e53d49 art/kin/orchisloth/orchisloth.glb abdf4b97a1c6 2026-12-03
 b_umbrathere 0df740d3984e6d0e071829a6bbf67f2949d4ad1c art/kin/umbrathere/umbrathere.glb a68a9816aec5 2026-12-01
 b_caecilith 98a118a18897c23e45c7d62e803033bf9ce3c266 art/kin/caecilith/caecilith.glb a68a9816aec5 2026-12-01
-spec_warden_native.json 42e3dc34a3e2eeebe946106892f38fb7b23d6e07 content/rules/warden_native.json
+spec_warden_native.json 8d2c209640bb71c1c2b168de95f5a1d558f9fbeb content/rules/warden_native.json
 spec_breaker.json e0302e37c393949af344866eccdf88a2724e2c05 content/rules/warden_anim/breaker.json
 spec_pip.json f585f5a63acbe7dff3c54298214ab6850cf55999 content/rules/warden_anim/pip.json
 clips_vex 31 slots=17/24 moves=7
@@ -166,4 +167,4 @@ clips_pip 27 slots=15/24 moves=12
 clips_sable 48 slots=22/24 moves=12
 clips_hem 30 slots=16/24 moves=15
 clips_ostra 32 slots=18/24 moves=12
-clips_gil 18 slots=16/24 moves=9
+clips_gil 19 slots=16/24 moves=10
