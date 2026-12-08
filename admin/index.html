@@ -142,7 +142,7 @@ nav.bottom{display:none}
 .badge.s-serious{color:var(--serious);background:color-mix(in srgb,var(--serious) 12%,transparent)}
 .badge.s-skipped,.badge.s-other,.badge.s-redo{color:var(--muted)}
 .badge.s-waiting,.badge.s-open{color:var(--serious);background:color-mix(in srgb,var(--serious) 13%,transparent)}.badge.s-answered,.badge.s-approved{color:var(--good);background:color-mix(in srgb,var(--good) 12%,transparent)}.badge.s-rejected{color:var(--muted)}
-.tside{display:inline-block;padding:0 7px;border-radius:999px;font-size:var(--t-xs);font-weight:650;line-height:18px;color:var(--ink2);background:var(--surface2)}.tside.m{color:var(--c-coord);background:color-mix(in srgb,var(--c-coord) 13%,transparent)}
+.tside{display:inline-block;padding:0 7px;border-radius:999px;font-size:var(--t-xs);font-weight:650;line-height:18px;color:var(--ink2);background:var(--surface2)}.tside.m{color:var(--c-coord);background:color-mix(in srgb,var(--c-coord) 13%,transparent)}.tside.m-glass{color:var(--c-magenta);background:color-mix(in srgb,var(--c-magenta) 13%,transparent)}
 .tfiles{display:flex;flex-wrap:wrap;gap:4px}.tfiles code{font-size:var(--t-xs);background:var(--surface2);border-radius:6px;padding:0 6px;overflow-wrap:anywhere}
 .ask{padding:var(--s3) 0;border-top:1px solid var(--line)}.ask:first-child{border-top:0}.ask .acts{display:flex;flex-wrap:wrap;gap:var(--s2);align-items:center;margin-top:var(--s2)}.ask .acts input{flex:1 1 180px;width:auto}
 .badge.plain::before{display:none}
@@ -1109,7 +1109,7 @@ function openRelease(r, p){
 // ---------- owner tags + chips (Agents and Team tabs): fleet agents are Orri's, member agents carry the member's name
 const ownerCap = s => s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
 const ownerOf = a => a.side === 'member' ? ownerCap(a.member || 'member') : 'Orri';
-const ownerTag = n => `<span class="tside${n === 'Orri' ? '' : ' m'}">${esc(n)}</span>`;
+const ownerTag = n => `<span class="tside${n === 'Orri' ? '' : ' m'}${n === 'Glass' ? ' m-glass' : ''}">${esc(n)}</span>`;   // 12-08 owner: Glass a different colour than Jeries
 // chips: All · Orri · each member present in the data; the pick is kept per viewer in the saved section state (fs.own)
 function ownerChips(box, fs, names, counts, redraw){
   const sel = names.includes(fs.own) ? fs.own : '';
