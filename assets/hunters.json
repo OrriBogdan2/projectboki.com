@@ -1,5 +1,5 @@
 {
- "lisette": {
+ "lace": {
   "color": "#e8483e",
   "style": "Time your draws and pin enemies to walls from range.",
   "kit": [
@@ -83,7 +83,7 @@
    }
   ]
  },
- "breaker": {
+ "albert": {
   "color": "#8fd0ff",
   "style": "Block with your shield and knock enemies into walls.",
   "kit": [
@@ -125,7 +125,7 @@
    }
   ]
  },
- "tarek": {
+ "tenzo": {
   "color": "#d9a35b",
   "style": "Raise rocks for cover, then punch them at enemies.",
   "kit": [
@@ -293,7 +293,7 @@
    }
   ]
  },
- "ryzz": {
+ "sparkle": {
   "color": "#5fe3c8",
   "style": "Stack 4 Static on one enemy, then Wirerun through them.",
   "kit": [
@@ -377,7 +377,7 @@
    }
   ]
  },
- "claire": {
+ "neve": {
   "color": "#5fd6c4",
   "style": "Slow enemies with ice and block them off with your wall.",
   "kit": [
@@ -419,7 +419,7 @@
    }
   ]
  },
- "pip": {
+ "meeko": {
   "color": "#ffc46a",
   "style": "Heal your team and carry downed teammates to safety.",
   "kit": [
@@ -503,7 +503,7 @@
    }
   ]
  },
- "gill": {
+ "gil": {
   "color": "#3f8fe0",
   "style": "Fence up close and throw vials to stun enemies.",
   "kit": [

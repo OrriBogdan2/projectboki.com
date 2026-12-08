@@ -11,8 +11,8 @@ so a rebuild before then would put the old names back. Hunters are matched to th
 import argparse, json, os, re, subprocess
 
 SITE = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-SITE_ID = {"Vex": "vex", "Albert": "breaker", "Neve": "claire", "Kael": "kael", "Cinder": "cinder", "Tenzo": "tarek",
-           "Sparkle": "ryzz", "Grimble": "grimble", "Meeko": "pip", "Sable": "sable", "Lace": "lisette", "Motley": "motley"}
+SITE_ID = {"Vex": "vex", "Albert": "albert", "Neve": "neve", "Kael": "kael", "Cinder": "cinder", "Tenzo": "tenzo",
+           "Sparkle": "sparkle", "Grimble": "grimble", "Meeko": "meeko", "Sable": "sable", "Lace": "lace", "Motley": "motley"}
 ap = argparse.ArgumentParser(); ap.add_argument("--game", required=True); ap.add_argument("--ref", default="origin/main")
 a = ap.parse_args()
 git = lambda *x: subprocess.run(["git", "-C", a.game, *x], check=True, capture_output=True, text=True).stdout
@@ -50,7 +50,7 @@ for f in git("ls-tree", "--name-only", a.ref, "content/archetypes/").split():
     loop = card.get("loop", "")
     out[sid] = {"color": d.get("color", "#9a7dff"), "style": mine.get("style") or (short(loop.split(":", 1)[1]) if ":" in loop else loop), "kit": kit}
 # Hunters on the site that aren't in the game yet: their proposed kits, kept until the game has them.
-EXTRA = {"gill": {"color": "#3f8fe0", "style": "Fence up close and throw vials to stun enemies.", "kit": [{"key": "LMB", "kind": "Weapon", "name": "Swordfish", "line": "Thrust twice, then lunge. The lunge slows."}, {"key": "", "kind": "Passive", "name": "Fish Out of Water", "line": "Hit an enemy with 3 different vial effects in 5s to stun them."}, {"key": "Shift", "kind": "Dash", "name": "Deep End", "line": "Swim 6m underground. Surface near enemies to knock them up."}, {"key": "RMB", "kind": "Ability", "name": "Grab Bag", "line": "Throw the next vial from your bag. Each vial has a different effect."}, {"key": "E", "kind": "Ability", "name": "Spin Cycle", "line": "Spin to hit nearby enemies, then send a waterspout that knocks them up."}, {"key": "R", "kind": "Ultimate", "name": "Surf's Up", "line": "Surf a wave 14m. It knocks up and slows enemies it hits."}]}}
+EXTRA = {"gil": {"color": "#3f8fe0", "style": "Fence up close and throw vials to stun enemies.", "kit": [{"key": "LMB", "kind": "Weapon", "name": "Swordfish", "line": "Thrust twice, then lunge. The lunge slows."}, {"key": "", "kind": "Passive", "name": "Fish Out of Water", "line": "Hit an enemy with 3 different vial effects in 5s to stun them."}, {"key": "Shift", "kind": "Dash", "name": "Deep End", "line": "Swim 6m underground. Surface near enemies to knock them up."}, {"key": "RMB", "kind": "Ability", "name": "Grab Bag", "line": "Throw the next vial from your bag. Each vial has a different effect."}, {"key": "E", "kind": "Ability", "name": "Spin Cycle", "line": "Spin to hit nearby enemies, then send a waterspout that knocks them up."}, {"key": "R", "kind": "Ultimate", "name": "Surf's Up", "line": "Surf a wave 14m. It knocks up and slows enemies it hits."}]}}
 for k, v in EXTRA.items(): out.setdefault(k, v)
 json.dump(out, open(f"{SITE}/assets/hunters.json", "w"), indent=1, ensure_ascii=False)
 print(f"{a.ref}: {len(out)} Hunters")

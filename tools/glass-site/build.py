@@ -23,14 +23,14 @@ def live(name):
 
 
 # splash focal x (%) for the 16:9 splashes (design choice of the glass pages)
-FOCAL = {"vex": 50, "tarek": 50, "ryzz": 55, "kael": 62, "lisette": 55, "breaker": 66, "pip": 58, "claire": 38,
-         "grimble": 55, "cinder": 50, "motley": 56, "gill": 46, "sable": 46}
+FOCAL = {"vex": 50, "tenzo": 50, "sparkle": 55, "kael": 62, "lace": 55, "albert": 66, "meeko": 58, "neve": 38,
+         "grimble": 55, "cinder": 50, "motley": 56, "gil": 46, "sable": 46}
 # per-Hunter splash fade sizes (css .blend vars; default: bottom 20% desktop / 24% phone, left 8-18-30%).
 # Owner 12-07: every splash fades the same at the bottom (the short 3-5% fade on boots-at-the-edge splashes read as a hard
 # edge on Neve), so no Hunter overrides --fbh. Kael's sword tip reaches the far left, so his left fade is narrower and straight (a slanted
 # fade that starts at 0% leaves a hard seam on the box edge; it vanished at 1366) and his hunter page
 # frames the splash from its left edge (H_FOCAL; the 16:10 box crops ~10% of the width, the cards keep FOCAL).
-CARD_POS = {"breaker": (60, 25)}  # hunters list card crop (object-position x%, y%) where it differs from FOCAL / 30 (Albert sits higher and left on the cards)
+CARD_POS = {"albert": (60, 25)}  # hunters list card crop (object-position x%, y%) where it differs from FOCAL / 30 (Albert sits higher and left on the cards)
 BLEND = {"kael": "--fla:90deg;--fl0:0%;--fl1:7%;--fl2:18%"}
 H_FOCAL = {"kael": 0}
 
@@ -45,9 +45,13 @@ HUNTERS = [(i, n, t, r, FOCAL[i]) for i, n, t, r in re.findall(r'\["(\w+)", "([^
 assert len(HUNTERS) == len(FOCAL), "roster changed: add a focal point for the new Hunter"
 
 
+ART_ID = {"tenzo": "tarek", "sparkle": "ryzz", "meeko": "pip", "albert": "breaker", "neve": "claire", "lace": "lisette", "gil": "gill"}
+
+
 def art(hid, w):
     """content-hash file name (tools/hunters/hashart.py): GitHub's CDN ignores ?v=, so art URLs carry the hash of their bytes"""
-    stem = f"{hid}-{w}"
+    base, sp = re.match(r"^([a-z]+?)(spw?)?$", hid).groups()
+    stem = f"{ART_ID.get(base, base)}{sp or ''}-{w}"  # art files keep their pre-rename names (12-08 URL rename)
     h = hashlib.md5(open(os.path.join(ROOT, "assets", "img", "hunters", stem + ".webp"), "rb").read()).hexdigest()[:10]
     rel = f"assets/img/hunters/h/{stem}.{h}.webp"
     assert os.path.exists(os.path.join(ROOT, rel)), rel + " missing: run tools/hunters/hashart.py"

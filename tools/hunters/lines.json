@@ -1,6 +1,6 @@
 {
  "_": "Our kit lines and style line per Hunter (website copy, owner 11-18). build.py uses these first; the game's clip line or card text only fills a gap.",
- "lisette": {
+ "lace": {
   "style": "Time your draws and pin enemies to walls from range.",
   "lmb": "Hold to draw, release to shoot. Release on the flash to draw faster.",
   "passive": "See enemies under half health through cover.",
@@ -9,7 +9,7 @@
   "e": "Rain arrows in an arc. They slow and cut healing.",
   "x": "Fire 3 piercing arrows with no draw."
  },
- "breaker": {
+ "albert": {
   "style": "Block with your shield and knock enemies into walls.",
   "lmb": "Tap to throw your hammer, tap again to call it back. Hold to charge a slam.",
   "passive": "Knock an enemy into a wall or another enemy to stun them.",
@@ -18,7 +18,7 @@
   "e": "Heal allies around your hammer for 4s.",
   "x": "Slam the ground and launch enemies in a 16m lane."
  },
- "tarek": {
+ "tenzo": {
   "style": "Raise rocks for cover, then punch them at enemies.",
   "lmb": "Tap to throw a boulder. Hold to punch enemies back and launch your rocks.",
   "passive": "Punch your rocks to gain a shield. Stacks 4 times.",
@@ -45,7 +45,7 @@
   "e": "Hook an enemy or wall. Press again to pull yourself in.",
   "x": "Block all damage for 0.65s, then cleave and heal from the hit."
  },
- "ryzz": {
+ "sparkle": {
   "style": "Stack 4 Static on one enemy, then Wirerun through them.",
   "lmb": "Shoot bolts from your fingers. Each hit adds 1 Static.",
   "passive": "Wirerun through an enemy with 4 Static for a big hit and a reset.",
@@ -63,7 +63,7 @@
   "e": "Drop a bomb that grows for 6.5s. Press again to pop it.",
   "x": "Open a well that stuns enemies and pulls them in for 3.5s."
  },
- "claire": {
+ "neve": {
   "style": "Slow enemies with ice and block them off with your wall.",
   "lmb": "Hold to fire darts that curve toward the enemy nearest your cursor.",
   "passive": "Hit an enemy with 8 darts to Shatter them for area damage.",
@@ -72,7 +72,7 @@
   "e": "Slide an ice wall that blocks shots. Press again to stop it.",
   "x": "Freeze yourself and take no damage. After 3.3s, stun enemies around you."
  },
- "pip": {
+ "meeko": {
   "style": "Heal your team and carry downed teammates to safety.",
   "lmb": "Throw embers. Each hit stacks Kindle for more ember damage, up to 5.",
   "passive": "Run into a downed teammate to carry them. Carry up to 2.",
