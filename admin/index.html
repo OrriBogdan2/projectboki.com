@@ -327,6 +327,11 @@ ul.bul,ol.bul{margin:2px 0 0;padding-left:18px;font-size:var(--t-sm);line-height
 .hform .hin{width:110px}.hform .hnote{flex:1 1 180px;width:auto}.hform input{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-sm);padding:7px 10px}.hmsg{min-height:1em;margin-top:4px}
 .h3d{margin-top:12px;border-top:1px solid var(--line);padding-top:8px}.hsec{font-weight:650;font-size:14px;margin-bottom:4px}
 .hzoom{display:block;width:100%;height:100%;padding:0;margin:0;border:0;border-radius:0;background:none;cursor:zoom-in}.hzoom:hover{background:none;filter:brightness(1.06)}.hzoom img{display:block}
+.hart{grid-column:1/-1;margin-top:12px;border-top:1px solid var(--line);padding-top:8px}.hart-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}
+.hart-bar button{min-height:36px;padding:4px 12px;border-radius:999px;font-size:14px}.hart-bar button.on{background:var(--accent);color:#fff;border-color:var(--accent)}.hart-bar .sp{flex:1 1 0}.hart-bar .srt{border-radius:var(--r-sm)}
+.hart-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-top:8px}.hart-t{margin:0;min-width:0}.hart-t .hbox{aspect-ratio:1/1.15;position:relative}.hart-t.old img{opacity:.45;filter:grayscale(1)}
+.hart-t figcaption{margin-top:4px;line-height:1.3;overflow-wrap:anywhere}.hart-t .hd{font-weight:650;color:var(--ink)}.hart-bd{position:absolute;left:4px;top:4px;z-index:1;font-size:11px;font-weight:700;padding:1px 6px;border-radius:999px;background:var(--surface);border:1px solid currentColor;pointer-events:none}
+.hart-leg{margin:4px 0 0}.hart-leg b{font-weight:700}
 .hspark{margin:4px 0 8px}.hfacts{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:2px}.hts b{font-size:17px}.hsvg{display:block;width:100%;max-width:520px;height:auto}.hax{font-size:13px;fill:var(--muted)}
 .hleg{margin-top:2px}.hsq,.hci{display:inline-block;width:9px;height:9px;background:var(--muted);vertical-align:baseline;margin:0 2px 0 6px}.hsq{border-radius:2px}.hci{border-radius:50%}
 .hr{display:flex;gap:10px;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--line)}.hr.live{background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 9%,transparent),transparent)}
@@ -1976,17 +1981,18 @@ VIEWS.hunters = (c, el) => {
       .hlb-img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain;transform-origin:50% 50%;will-change:transform;-webkit-user-drag:none;pointer-events:none}
       .hlb-bar{display:flex;align-items:center;gap:10px;padding:8px 10px;padding-top:max(8px,env(safe-area-inset-top))}.hlb-cnt{font-size:13px;opacity:.8;margin-right:auto}
       .hlb button{background:rgba(255,255,255,.12);color:#fff;border:0;border-radius:10px;min-width:44px;min-height:44px;font-size:22px;line-height:1;cursor:pointer}.hlb button:hover{background:rgba(255,255,255,.22)}.hlb button:focus-visible{outline:2px solid #fff}
+      .hlb-dl{background:rgba(255,255,255,.12);color:#fff;border-radius:10px;min-height:44px;padding:0 14px;display:inline-flex;align-items:center;font-size:14px;text-decoration:none}.hlb-dl:hover{background:rgba(255,255,255,.22)}.hlb-dl:focus-visible{outline:2px solid #fff}
       .hlb-nav{position:absolute;top:50%;margin-top:-26px;z-index:2}.hlb-nav.p{left:8px}.hlb-nav.n{right:8px}
       .hlb-cap{padding:8px 14px;padding-bottom:max(10px,env(safe-area-inset-bottom));font-size:13px;line-height:1.4;text-align:center;max-height:22vh;overflow:auto}.hlb-cap small{display:block;opacity:.7;margin-top:2px}
       .hlb-load{position:absolute;left:0;right:0;top:50%;text-align:center;font-size:13px;opacity:.7;pointer-events:none}`;
     document.head.appendChild(css);
     const root = document.createElement('div');
     root.className = 'hlb'; root.tabIndex = -1; root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-label', 'Picture viewer');
-    root.innerHTML = `<div class="hlb-bar"><span class="hlb-cnt"></span><button type="button" data-a="reset" aria-label="Reset zoom" title="Reset zoom" style="font-size:14px">1:1</button><button type="button" data-a="close" aria-label="Close" title="Close (Esc)">×</button></div>
+    root.innerHTML = `<div class="hlb-bar"><span class="hlb-cnt"></span><a class="hlb-dl" download hidden aria-label="Download this picture" title="Download the full-size picture">Download</a><button type="button" data-a="reset" aria-label="Reset zoom" title="Reset zoom" style="font-size:14px">1:1</button><button type="button" data-a="close" aria-label="Close" title="Close (Esc)">×</button></div>
       <div class="hlb-stage"><img class="hlb-img" alt=""><div class="hlb-load"></div><button type="button" class="hlb-nav p" data-a="prev" aria-label="Previous picture">‹</button><button type="button" class="hlb-nav n" data-a="next" aria-label="Next picture">›</button></div>
       <div class="hlb-cap"></div>`;
     document.body.appendChild(root);
-    const stage = root.querySelector('.hlb-stage'), img = root.querySelector('.hlb-img'), cnt = root.querySelector('.hlb-cnt'), cap = root.querySelector('.hlb-cap'), load = root.querySelector('.hlb-load');
+    const stage = root.querySelector('.hlb-stage'), img = root.querySelector('.hlb-img'), cnt = root.querySelector('.hlb-cnt'), cap = root.querySelector('.hlb-cap'), load = root.querySelector('.hlb-load'), dl = root.querySelector('.hlb-dl');
     let list = [], idx = 0, seq = 0, scale = 1, tx = 0, ty = 0, back = null;
     const ptrs = new Map(); let g = null;   // g: gesture in progress
     const MAXZ = 6;
@@ -2012,11 +2018,11 @@ VIEWS.hunters = (c, el) => {
       cap.innerHTML = `<b>${esc(it.cap || '')}</b>${it.sub ? `<small>${esc(it.sub)}</small>` : ''}`;
       img.alt = it.cap || '';
       root.querySelectorAll('.hlb-nav').forEach(b => b.style.display = list.length > 1 ? '' : 'none');
-      load.textContent = '';
+      load.textContent = ''; dl.hidden = true;
       if (it.t && imgs[it.t]) img.src = imgs[it.t]; else img.removeAttribute('src');
       try {
         if (!imgs[it.full]) load.textContent = 'Loading full size…';
-        const u = await blob(it.full); if (my !== seq) return; img.src = u; load.textContent = '';
+        const u = await blob(it.full); if (my !== seq) return; img.src = u; load.textContent = ''; dl.href = u; dl.download = it.dl || 'picture'; dl.hidden = false;
       } catch (e) { if (my === seq) load.textContent = 'Could not load the full-size picture'; }
       const nx = list[(idx + 1) % list.length]; if (nx && !imgs[nx.full]) blob(nx.full).catch(() => {});   // warm the next one
     };
@@ -2154,6 +2160,32 @@ VIEWS.hunters = (c, el) => {
   const rows = (h, rs) => rs.length ? rs.map(r => roundRow(h, r)).join('') : '<div class="small muted">No 3D rounds recorded yet.</div>';
   const sV = x => x == null ? 'none' : x < 6 ? 'bad' : x < S.ship_bar ? 'watch' : 'good', pV = x => x == null ? 'none' : x < S.ship_bar ? 'bad' : x < (S.goal_bar || 9) ? 'watch' : 'good';
   const cell = (val, v, lab, title) => `<div title="${esc(title || lab)}"><b class="vc v-${v}">${val == null ? '—' : val}</b><span>${esc(lab)}</span></div>`;
+  // Art library (owner 12-08): every hunter's ref sheets, weapons, splash, 3D renders and rounds, grouped, dated and marked current / picked / old. hunter-tracker builds the small + full webps.
+  const AGRP = [['cur', 'Current picks'], ['ref', 'Ref sheets'], ['weapon', 'Weapons'], ['splash', 'Splash + spotlight'], ['r3d', '3D renders'], ['wip', 'Rounds / WIP']];
+  const AWORD = {ref: 'Ref sheet', weapon: 'Weapon', splash: 'Splash / spotlight', r3d: '3D render', wip: 'Round / WIP'};
+  const ASTAT = {cur: ['CURRENT', 'var(--good)', 'used by the game or the site now'], pick: ['PICKED', 'var(--accent)', 'your pick, not replaced yet'], old: ['OLD', 'var(--muted)', 'replaced or rejected: do not use as a ref']};
+  const aDate = e => { if (!e) return ''; const p = {}; new Intl.DateTimeFormat('en-US', {timeZone: 'America/New_York', month: '2-digit', day: '2-digit'}).formatToParts(new Date(e * 1000)).forEach(x => p[x.type] = x.value); return `${p.month}-${p.day}`; };
+  const aIn = (it, f) => f === 'all' ? true : f === 'cur' ? (it.st === 'cur' || it.st === 'pick') : it.g === f;
+  const artView = h => {
+    const all = h.art || [], f = open['a:' + h.key] || (all.some(x => x.g === 'ref') ? 'ref' : 'all'), asc = open['s:' + h.key] === 'old';
+    const list = all.filter(x => aIn(x, f)).sort((a, b) => asc ? a.d - b.d : b.d - a.d);
+    return {all, f, asc, list};
+  };
+  const artItem = (h, it) => ({t: `${h.key}/art/${it.i}-t.webp`, full: `${h.key}/art/${it.i}-f.webp`, cap: `${h.name} · ${it.l}`,
+    sub: [aDate(it.d), AWORD[it.g], it.st && ASTAT[it.st] ? ASTAT[it.st][0] + ': ' + ASTAT[it.st][2] : '', it.s].filter(Boolean).join(' · '), dl: `${h.key}-${it.g}-${aDate(it.d)}-${String(it.l).replace(/[^A-Za-z0-9]+/g, '-').slice(0, 30)}.webp`, st: it.st, date: aDate(it.d), label: it.l});
+  const artBox = h => {
+    const A = artView(h); if (!A.all.length) return `<div class="hart"><div class="hsec">Ref sheets and art</div><div class="small muted">No art found for ${esc(h.name)} yet.</div></div>`;
+    const cnt = k => A.all.filter(x => aIn(x, k)).length, shown = open['n:' + h.key] || 24, vis = A.list.slice(0, shown);
+    const chips = [['all', 'All']].concat(AGRP).filter(([k]) => k === 'all' || cnt(k)).map(([k, w]) => `<button type="button" class="hach${A.f === k ? ' on' : ''}" data-hk="${esc(h.key)}" data-f="${k}" aria-pressed="${A.f === k}">${w} <span class="small">${cnt(k)}</span></button>`).join('');
+    const tiles = vis.map(it => { const a = artItem(h, it), S2 = it.st && ASTAT[it.st];
+      return `<figure class="hart-t${it.st === 'old' ? ' old' : ''}"><div class="hbox">${S2 ? `<span class="hart-bd" style="color:${S2[1]}">${S2[0]}</span>` : ''}<button type="button" class="hzoom" data-art="1" data-hk="${esc(h.key)}" data-full="${esc(a.full)}" aria-label="Enlarge: ${esc(a.cap)}"><img alt="${esc(a.cap)}" ${src(a.t)}></button></div>
+        <figcaption class="small"><span class="hd">${esc(a.date)}</span> <span class="muted">${esc(AWORD[it.g])}</span><br>${esc(it.l)}${it.st === 'old' ? '<br><span class="muted">old: not a ref</span>' : ''}</figcaption></figure>`; }).join('');
+    return `<div class="hart"><div class="hsec">Ref sheets and art <span class="small muted">· ${A.all.length} pictures · tap one for full size and a download link</span></div>
+      <div class="hart-bar" role="group" aria-label="Filter ${esc(h.name)} art">${chips}<span class="sp"></span><button type="button" class="srt hasort" data-hk="${esc(h.key)}" aria-label="Sort order, now ${A.asc ? 'oldest' : 'newest'} first">${A.asc ? 'Oldest first' : 'Newest first'} ⇅</button></div>
+      <div class="small muted hart-leg"><b style="color:var(--good)">CURRENT</b> game or site uses it now · <b style="color:var(--accent)">PICKED</b> your pick, not replaced yet · <b>OLD</b> greyed: replaced or rejected, do not use as a ref · no badge: a round or candidate, not confirmed</div>
+      ${vis.length ? `<div class="hart-grid">${tiles}</div>` : '<div class="small muted" style="margin-top:8px">Nothing in this group yet.</div>'}
+      ${A.list.length > shown ? `<button type="button" class="more hamore" data-hk="${esc(h.key)}">Show ${Math.min(48, A.list.length - shown)} more (${A.list.length - shown} left)</button>` : ''}</div>`;
+  };
   const card = h => {
     const v = h.verdict, lj = h.latest_job, p = h.pics, pf = h.pics_full || {}, ar = h.rounds.find(r => r.attempt), rn = h.running_now || [], isOpen = !!open['c:' + h.key], P = h.parts || {};
     const attCap = ['Latest attempt', ar ? `${rTitle(ar).toLowerCase()}, ${vWord(ar.verdict)}` : 'no frame saved'];
@@ -2178,7 +2210,7 @@ VIEWS.hunters = (c, el) => {
       <div class="h3d"><div class="hsec">3D progress${rn.length ? ` <span class="small muted">· running: ${esc(rn.join(', '))}</span>` : ''}</div>${spark(h)}
         <div class="hline">${rows(h, open[h.key] ? h.rounds : h.rounds.slice(0, 3))}</div>
         ${h.rounds.length > 3 ? `<button type="button" class="more hmore" data-hk="${esc(h.key)}" aria-expanded="${open[h.key] ? 'true' : 'false'}">${open[h.key] ? 'Show fewer rounds' : `Show all ${h.rounds.length} recent rounds`}</button>` : ''}</div>
-      ${hist}</div>${partsBox(h)}</div></div>`;
+      ${hist}</div>${artBox(h)}${partsBox(h)}</div></div>`;
   };
   const hv = S.at_bar >= S.total ? 'good' : S.at_bar > 0 ? 'watch' : 'bad', anyOpen = c.hunters.some(h => open['c:' + h.key]);
   const avgT = (label, x, sub) => stat({label, value: x != null ? f1(x) : '<span class="hnone">not scored yet</span>', unit: x != null ? 'of 10' : '', v: sV(x) === 'none' ? '' : sV(x), word: {bad:'Far from the bar', watch:'Close to the bar', good:'At the bar'}[sV(x)], line: `ship bar ${f1(S.ship_bar)}`, sub});
@@ -2193,7 +2225,7 @@ VIEWS.hunters = (c, el) => {
     ${stat({label:'In the itch build', value: S.in_game, unit:`of ${S.total}`, extra: meter(S.in_game, 'var(--good)', S.total), sub:'fixed models in the public build'})}
     ${stat({label:'Art checks since midnight EST', value: S.passes_today, unit:'passed', v: S.passes_today ? 'good' : S.fails_today ? 'bad' : '', word: S.passes_today ? 'Passing' : 'No pass yet', line:`${S.fails_today} failed`, sub:`${S.rounds_today} fix attempts since midnight EST, ${S.running} running now · ${S.avg_rounds_per_pass != null ? 'average ' + S.avg_rounds_per_pass + ' rounds to get a pass' : 'no pass yet: each attempt is scored and retried until one passes'}`})}
   </div>
-  <div class="section-h"><h2>Hunters</h2><span class="small muted">tap one for parts, pictures, rounds and your rating · red under 6, amber to ${f1(S.ship_bar - 0.1)}, green ${f1(S.ship_bar)}+</span><span class="grow"></span><button type="button" id="hall">${anyOpen ? 'Close all' : 'Open all'}</button></div>
+  <div class="section-h"><h2>Hunters</h2><span class="small muted">tap one for ref sheets, art, parts, rounds and your rating · red under 6, amber to ${f1(S.ship_bar - 0.1)}, green ${f1(S.ship_bar)}+</span><span class="grow"></span><button type="button" id="hall">${anyOpen ? 'Close all' : 'Open all'}</button></div>
   <div class="hlist">${c.hunters.map(card).join('')}</div>
   ${c.not_found && c.not_found.length ? `<div class="note" style="margin-top:12px">No attempt picture yet for ${esc(c.not_found.map(x => String(x).split(':')[0]).join(', '))}: the reviewer saved none with the latest round. They appear after the next round.</div>` : ''}
   ${fold('h-how', 'About the pictures and scores', '', `<div class="note">Pictures: master and in-game are the front view of the render sheets in the 3D page folder. The latest attempt is a frame the reviewer saved with that round, so it is a game-camera check frame rather than a clean render.${c.how ? ' ' + esc(c.how[0].toUpperCase() + c.how.slice(1)) + '.' : ''}</div>`, {plain: true})}`;
@@ -2215,19 +2247,25 @@ VIEWS.hunters = (c, el) => {
   });
   el.querySelectorAll('.hpmore').forEach(b => b.onclick = () => { open['p:' + b.dataset.hk] = !open['p:' + b.dataset.hk]; render(); });
   el.querySelectorAll('.hmore').forEach(b => b.onclick = () => { open[b.dataset.hk] = !open[b.dataset.hk]; render(); });
+  el.querySelectorAll('.hach').forEach(b => b.onclick = () => { open['a:' + b.dataset.hk] = b.dataset.f; open['n:' + b.dataset.hk] = 0; render(); });
+  el.querySelectorAll('.hasort').forEach(b => b.onclick = () => { open['s:' + b.dataset.hk] = open['s:' + b.dataset.hk] === 'old' ? 'new' : 'old'; render(); });
+  el.querySelectorAll('.hamore').forEach(b => b.onclick = () => { open['n:' + b.dataset.hk] = (open['n:' + b.dataset.hk] || 24) + 48; render(); });
   el.querySelectorAll('.hzoom').forEach(b => b.onclick = () => {
     const h = c.hunters.find(x => x.key === b.dataset.hk); if (!h) return;
-    const g = gallery(h), k = g.findIndex(x => x.full === b.dataset.full);
+    const g = b.dataset.art ? artView(h).list.map(it => artItem(h, it)) : gallery(h), k = g.findIndex(x => x.full === b.dataset.full);
     LB.open(k >= 0 ? g : [{t: null, full: b.dataset.full, cap: h.name}], Math.max(0, k));
   });
   clearInterval(window._hTick); window._hTick = setInterval(() => { const u = document.getElementById('hupd'); if (!u) return clearInterval(window._hTick); u.textContent = ago(Number(u.dataset.ts)); }, 20000);
-  el.querySelectorAll('img[data-hp]').forEach(async im => {
+  if (window._hIO) window._hIO.disconnect();
+  const io = window._hIO = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { io.unobserve(e.target); loadImg(e.target); } }), {rootMargin: '400px'}) : null;   // art tiles load as they scroll near
+  const loadImg = async im => {
     const p = im.dataset.hp;
     try {
       if (!imgs[p]) { const r = await fetch(API + '/admin/hunter-img?p=' + encodeURIComponent(p), {headers: token ? {Authorization: 'Bearer ' + token} : {}}); if (!r.ok) throw 0; imgs[p] = URL.createObjectURL(await r.blob()); }
       im.src = imgs[p];
     } catch(e) { im.replaceWith(Object.assign(document.createElement('span'), {className: 'small muted', textContent: 'picture failed to load'})); }
-  });
+  };
+  el.querySelectorAll('img[data-hp]').forEach(im => { if (io && im.closest('.hart-grid')) io.observe(im); else loadImg(im); });
 };
 // Work flow: see wfRender (above, next to the finished-work helpers). Refreshes with the 60 s view reload.
 VIEWS.backlog = (b, el) => {
