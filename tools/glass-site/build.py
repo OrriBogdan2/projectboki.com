@@ -9,7 +9,9 @@ import hashlib, html, json, os, re
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))  # site root: pages are written here
 KITS = json.load(open(os.path.join(ROOT, "assets", "hunters.json")))
-V = "38"  # bump to bust the glass css/js caches
+V = "41"  # glass css cache version (bump when css/glass/site.css changes)
+JV = "40"  # glass js cache version (js/glass/site.js)
+TV = "10"  # assets/topbar.js cache version
 
 
 def read(*p):
@@ -28,6 +30,7 @@ FOCAL = {"vex": 50, "tarek": 50, "ryzz": 55, "kael": 62, "lisette": 55, "breaker
 # edge on Neve), so no Hunter overrides --fbh. Kael's sword tip reaches the far left, so his left fade is narrower and straight (a slanted
 # fade that starts at 0% leaves a hard seam on the box edge; it vanished at 1366) and his hunter page
 # frames the splash from its left edge (H_FOCAL; the 16:10 box crops ~10% of the width, the cards keep FOCAL).
+CARD_POS = {"breaker": (60, 25)}  # hunters list card crop (object-position x%, y%) where it differs from FOCAL / 30 (Albert sits higher and left on the cards)
 BLEND = {"kael": "--fla:90deg;--fl0:0%;--fl1:7%;--fl2:18%"}
 H_FOCAL = {"kael": 0}
 
@@ -60,7 +63,7 @@ def signup_ref():
 e = html.escape
 PROJECT = "".join(f"<span>{c}</span>" for c in "Project")  # one box per letter: the lockup spreads them to Boki's width
 
-FONTS = "https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;700;900&family=Grenze+Gotisch:wght@800&family=Barlow+Condensed:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@1,500;1,600&display=swap"
+FONTS = "https://fonts.googleapis.com/css2?family=Pirata+One&family=Bebas+Neue&family=Barlow+Condensed:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@1,500;1,600&display=swap"
 
 DISCORD = '<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-discord"/></svg>'
 
@@ -182,7 +185,6 @@ def mark(pre, title, sub="", tag="h2", cls=""):
 def join(no=""):
     pre = f"{no} · Closed beta" if no else "Closed beta"
     return f'''<section id="join" class="sec join ground">
-{rooted(live("join-bg"))}
 <div class="wrap join-in">
 <div>{mark(pre, "Join the closed beta.")}
 <p class="join-alt" data-r><a class="btn btn-ghost js-discord" href="#" target="_blank" rel="noopener" hidden>{DISCORD}<span>Join our Discord</span></a></p></div>
@@ -204,7 +206,6 @@ def foot(home=False):
 <a href="/hunters/">Hunters</a>
 <a href="/bokidex/">Bokidex</a>
 <a class="js-discord" href="#" target="_blank" rel="noopener" hidden>Discord</a>
-<a href="https://github.com/OrriBogdan2/project-boki" target="_blank" rel="noopener">GitHub</a>
 <a href="/presskit.html">Press kit</a>
 <a href="/devlog.html">Devlog</a>
 <a href="mailto:hello@projectboki.com">Contact</a>
@@ -224,8 +225,8 @@ def foot(home=False):
 def tail(extra=""):
     return f'''{live("symbols")}
 {extra}<script src="{signup_ref()}"></script>
-<script src="/assets/topbar.js?v=9" defer></script>
-<script src="/js/glass/site.js?v={V}" defer></script>
+<script src="/assets/topbar.js?v={TV}" defer></script>
+<script src="/js/glass/site.js?v={JV}" defer></script>
 </body>
 </html>
 '''
@@ -255,11 +256,37 @@ def srcset(hid):
     return f"{art(hid, 960)} 960w, {art(hid, 1600)} 1600w, {art(hid, 2400)} 2400w"
 
 
-def splash(hid, alt, sizes, fx, lazy=True, ident="", zoom=False):
+SPOT_FX = 80  # spotlight art focal x (%), the same for every Hunter (heads measured to one size and centre, 12-08)
+
+
+def sp_srcset(hid):
+    return f"{art(hid + 'sp', 960)} 960w, {art(hid + 'sp', 1600)} 1600w, {art(hid + 'sp', 2400)} 2400w"
+
+
+def spot_attrs(hid):
+    """a Hunter page's splash <img> also carries the spotlight art (assets/img/hunters/<id>sp-*), swapped in by SPOT_JS / site.js"""
+    return f' data-sp-set="{sp_srcset(hid)}" data-sp-src="{art(hid + "sp", 1600)}" data-sp-full="{art(hid + "sp", 2400)}"'
+
+
+# runs right after the page's first splash: a saved "Spotlight" choice shows the spotlight art at first paint (no flash of the splash)
+SPOT_JS = ('<script>(function(i){try{if(localStorage.getItem("boki-art2")!=="spot"||!i.getAttribute("data-sp-set"))return;'
+           'i.setAttribute("data-b-set",i.getAttribute("srcset"));i.setAttribute("data-b-src",i.getAttribute("src"));'
+           'i.setAttribute("data-b-full",i.getAttribute("data-full"));i.setAttribute("data-b-fx",i.style.objectPosition);'
+           'i.srcset=i.getAttribute("data-sp-set");i.src=i.getAttribute("data-sp-src");i.setAttribute("data-full",i.getAttribute("data-sp-full"));'
+           'i.style.objectPosition="' + str(SPOT_FX) + '% 30%";document.documentElement.classList.add("art-spot")}catch(e){}})(document.currentScript.previousElementSibling);</script>')
+
+
+def artsw():
+    return ('<div class="artsw" role="group" aria-label="Hunter art"><button type="button" data-m="splash" aria-pressed="true">Splash</button>'
+            '<button type="button" data-m="spot" aria-pressed="false">Spotlight</button></div>')
+
+
+def splash(hid, alt, sizes, fx, lazy=True, ident="", zoom=False, spot=False, y=30):
     l = ' loading="lazy" decoding="async"' if lazy else ' fetchpriority="high"'
     i = f' id="{ident}"' if ident else ""
     z = f' data-zoom data-full="{art(hid, 2400)}"' if zoom else ""
-    return f'<img{i}{z} src="{art(hid, 1600)}" srcset="{srcset(hid)}" sizes="{sizes}" width="1600" height="893" alt="{e(alt)}" style="object-position:{fx}% 30%"{l}>'
+    sp = spot_attrs(hid) if spot else ""
+    return f'<img{sp}{i}{z} src="{art(hid, 1600)}" srcset="{srcset(hid)}" sizes="{sizes}" width="1600" height="893" alt="{e(alt)}" style="object-position:{fx}% {y}%"{l}>'
 
 
 def preload(hid, sizes):
@@ -299,7 +326,8 @@ def home():
     vex = HUNTERS[0]
     k0 = KITS[vex[0]]
     data = [dict(id=h[0], name=h[1], title=h[2], role=h[3], fx=h[4], color=KITS[h[0]]["color"], style=KITS[h[0]]["style"],
-                 alt=f"{h[1]}, {h[2]}", set=srcset(h[0]), src=art(h[0], 1600), full=art(h[0], 2400), bl=BLEND.get(h[0], "")) for h in HUNTERS]
+                 alt=f"{h[1]}, {h[2]}", set=srcset(h[0]), src=art(h[0], 1600), full=art(h[0], 2400), bl=BLEND.get(h[0], ""),
+                 sset=sp_srcset(h[0]), ssrc=art(h[0] + "sp", 1600), sfull=art(h[0] + "sp", 2400), sfx=SPOT_FX) for h in HUNTERS]
     picture = live("hero-picture").replace('class="hero-art"', 'class="hero-img"')
     s = top(home_head(), "#how", ' class="home"')
     s += nav(True)
@@ -316,7 +344,6 @@ def home():
 </div>
 </div></div>
 </section>
-<div class="band-tick" aria-hidden="true"><span class="bd"></span><p><span>Drop in.</span><u></u><span>Claim the heart.</span><u></u><span>Get out.</span></p></div>
 
 <section id="hunters" class="sec roster ground ground-b">
 <div class="wrap">
@@ -331,7 +358,7 @@ def home():
 <a class="btn" id="st-link" href="hunters/{vex[0]}/">{cap("Enter")}<span>Abilities</span></a>
 <div class="arrows"><button class="arrow" type="button" id="h-prev" aria-label="Previous Hunter">{cap("←")}</button><button class="arrow" type="button" id="h-next" aria-label="Next Hunter">{cap("→")}</button></div>
 </div>
-<div class="stage-art">{blend(vex[0])}{splash(vex[0], f"{vex[1]}, {vex[2]}", ART_SIZES, vex[4], True, "st-img", True)}</div>{expand()}</div>
+<div class="stage-art">{blend(vex[0])}{splash(vex[0], f"{vex[1]}, {vex[2]}", ART_SIZES, vex[4], True, "st-img", True)}</div>{expand()}{artsw()}</div>
 </div>
 <div class="pin-run" aria-hidden="true"></div>
 </div>
@@ -397,8 +424,9 @@ def hunters_index():
     cards = []
     for n, (hid, name, title, role, fx) in enumerate(HUNTERS):
         col = KITS[hid]["color"]
+        cx, cy = CARD_POS.get(hid, (fx, 30))
         cards.append(f'''<a class="card" href="{hid}/" style="--hc:{col};--fi:{n % 3}" data-r>
-<div class="card-art">{splash(hid, f"{name}, {title}", "(min-width:1100px) 33vw, (min-width:700px) 50vw, 100vw", fx, n > 2)}</div>
+<div class="card-art">{splash(hid, f"{name}, {title}", "(min-width:1100px) 33vw, (min-width:700px) 50vw, 100vw", cx, n > 2, y=cy)}</div>
 <div class="card-t"><span class="dia">{face(hid)}</span><div><h2 class="slab"><span class="bd" aria-hidden="true"></span><span>{e(name)}</span></h2><p class="h-title">{role_line(role, title)}</p></div></div>
 </a>''')
     s += f'''<main id="main">
@@ -431,7 +459,7 @@ def hunter(i):
     s += nav()
     s += f'''<main id="main" style="--hc:{col}">
 <section class="h-roster ground ground-b">
-<div class="h-art">{blend(hid)}{splash(hid, f"{name}, {title}", ART_SIZES, H_FOCAL.get(hid, fx), False, "", True)}</div>{expand()}</div>
+<div class="h-art">{blend(hid)}{splash(hid, f"{name}, {title}", ART_SIZES, H_FOCAL.get(hid, fx), False, "", True, True)}{SPOT_JS}</div>{expand()}{artsw()}</div>
 <div class="wrap h-in">
 <div class="dos">
 <p class="pre">Roster · {i + 1:02d} / {len(HUNTERS)}</p>
