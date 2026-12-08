@@ -1849,7 +1849,7 @@ function flPrAges(t){
   const rows = a.oldest.map(o => `<a class="pra-row" href="https://github.com/OrriBogdan2/project-boki/pull/${Number(o.n)}" target="_blank" rel="noopener"><span class="pra-n">#${Number(o.n)}</span><span class="pra-t">${esc(o.title)}</span><span class="pra-a"><b${o.age_d > 2 ? ' class="vc v-bad"' : ''}>${Number(o.age_d).toFixed(1)} days</b> · ${esc(o.state)}</span></a>`).join('');
   return card(`${a.total}${a.capped ? '+' : ''}<small>open PRs</small>`, `<div class="note" style="margin-top:6px">${esc(rel)}</div>
     <div class="fl-3 pra-4">${part(a.over2d, 'older than 2 days', a.over2d > 0 ? 'bad' : 'good')}${part(a.ready, 'ready')}${part(a.draft, 'draft')}${part(a.conflict, 'conflict')}</div>
-    <div class="note">Ready + draft + conflict = ${a.total}. Ready: not a draft and no clash with main (its tests may still be pending or failing). Draft: not offered for merging yet. Conflict: clashes with main. The state is GitHub’s, even if a title says “draft”.${a.unchecked ? ` GitHub has not checked ${a.unchecked} of the ready ones for clashes yet.` : ''}</div>
+    <div class="note" style="margin-top:8px">Ready + draft + conflict = ${a.total}. Ready: not a draft and no clash with main (its tests may still be pending or failing). Draft: not offered for merging yet. Conflict: clashes with main. The state is GitHub’s, even if a title says “draft”.${a.unchecked ? ` GitHub has not checked ${a.unchecked} of the ready ones for clashes yet.` : ''}</div>
     ${rows ? `<div class="lbl" style="margin-top:12px">The ${a.oldest.length} oldest (tap to open on GitHub)</div>${rows}` : ''}
     <div class="note" style="margin-top:8px">Age counts from when the PR was opened. Updated ${esc(ago(a.at))}.</div>`);
 }
