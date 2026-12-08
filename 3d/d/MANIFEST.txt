@@ -1,7 +1,7 @@
 # Model Room source manifest (not secret). Stale check: build3d.py WORK --check
 ref origin/main
-commit e970c08e2502b6542c53b109c641b825ba37f74a
-built 2026-12-08T18:01Z
+commit 418edb597f4aeed47621e6c4cbde96ce90327aa4
+built 2026-12-08T20:31Z
 h_vex 76f704d89c48cd90c0fd7e44489dc46e0f0e8bfc art/wardens/vex/vex_meshy.glb 1660ef9d7ba1 2026-12-06
 c_vex_0 bb31f8bd56d7e1750a5cd3bd5616b6e35c5667ee art/wardens/vex/vex_clips.glb clips=3
 c_vex_1 78c5fda8529a2dea5728328161b4a6b9f37f0d25 art/wardens/vex/vex_fidget_clips.glb clips=1
@@ -119,7 +119,7 @@ b_nettlynx 3f2237f032df874079edaaa5851387314523a6d7 art/kin/nettlynx/nettlynx.gl
 b_thistlynx f33b0cb31dcd222cee76c19b375c66b16426c095 art/kin/thistlynx/thistlynx.glb bda76ab8302e 2026-12-03
 b_nimbostrich 09a0dcbae842d411e7a4b9cae93f65b6cfa7ba63 art/kin/nimbostrich/nimbostrich.glb abdf4b97a1c6 2026-12-03
 b_thunderstrich 755b6490a577f6d6154bd06c5cb4f41de098a7c4 art/kin/thunderstrich/thunderstrich.glb abdf4b97a1c6 2026-12-03
-b_opalisk 6b10b23327f10ccd25684212705d865b10a5e6f7 art/kin/opalisk/opalisk.glb bda76ab8302e 2026-12-03
+b_opalisk ecd7313448abe7b25fd8b9c600817db208bdc68d art/kin/opalisk/opalisk.glb 1356ab14d15a 2026-12-08
 b_tidalisk 8af7bf5fbcddae3723c7e62ffbf47de25f9ed370 art/kin/tidalisk/tidalisk.glb abdf4b97a1c6 2026-12-03
 b_rimeshrew 93c47f2f4f039de73b8c61d3a3f36980fcc726e9 art/kin/rimeshrew/rimeshrew.glb a68a9816aec5 2026-12-01
 b_rimefang d339375f55740da14255052a65a0da16d94c9240 art/kin/rimefang/rimefang.glb a68a9816aec5 2026-12-01
