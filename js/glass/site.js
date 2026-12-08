@@ -53,9 +53,9 @@
   // localStorage key boki-art2 (owner 12-07 "default to splash ... as the first option": Splash button first, and the key
   // was renamed so a Spotlight choice saved earlier no longer overrides the default; the page works without it). A change cross-fades: the new picture is decoded first, then fades in over the old.
   var artMode = "splash", artHooks = [];
-  try { if (localStorage.getItem("boki-art2") === "spot") artMode = "spot"; } catch (e) {}
-  var lookOf = function (h) { return artMode === "spot" && h.sset ? { set: h.sset, src: h.ssrc, full: h.sfull, fx: h.sfx } : h; }; // {set, src, full, fx}
-  var artSync = function () { d.documentElement.classList.toggle("art-spot", artMode === "spot"); [].forEach.call(d.querySelectorAll(".artsw button"), function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-m") === artMode ? "true" : "false"); }); };
+  try { var sv = localStorage.getItem("boki-art2"); if (sv === "spot" || sv === "close") artMode = sv; } catch (e) {}
+  var lookOf = function (h) { return artMode === "spot" && h.sset ? { set: h.sset, src: h.ssrc, full: h.sfull, fx: h.sfx } : artMode === "close" && h.cset ? { set: h.cset, src: h.csrc, full: h.cfull, fx: h.cfx } : h; }; // spot = the wide standing spotlight (12-08), close = the earlier close-up spotlight // {set, src, full, fx}
+  var artSync = function () { d.documentElement.classList.toggle("art-spot", artMode !== "splash"); [].forEach.call(d.querySelectorAll(".artsw button"), function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-m") === artMode ? "true" : "false"); }); };
   var fadeArt = function (img, to) {
     if (img.getAttribute("srcset") === to.set) return;
     var p = new Image(); p.sizes = img.sizes; p.srcset = to.set; p.src = to.src;
@@ -83,9 +83,10 @@
   if (hArt) {
     // (an inline script after the image already swapped it to the spotlight look before first paint when that is the saved choice: data-b-* keep the splash values)
     var hBase = { set: hArt.getAttribute("data-b-set") || hArt.getAttribute("srcset"), src: hArt.getAttribute("data-b-src") || hArt.getAttribute("src"), full: hArt.getAttribute("data-b-full") || hArt.getAttribute("data-full"), fx: parseFloat(hArt.getAttribute("data-b-fx") || hArt.style.objectPosition) || 50,
-      sset: hArt.getAttribute("data-sp-set"), ssrc: hArt.getAttribute("data-sp-src"), sfull: hArt.getAttribute("data-sp-full"), sfx: 80 };
+      sset: hArt.getAttribute("data-sp-set"), ssrc: hArt.getAttribute("data-sp-src"), sfull: hArt.getAttribute("data-sp-full"), sfx: 80,
+      cset: hArt.getAttribute("data-cl-set"), csrc: hArt.getAttribute("data-cl-src"), cfull: hArt.getAttribute("data-cl-full"), cfx: 80 };
     var hSync = function () { fadeArt(hArt, lookOf(hBase)); };
-    artHooks.push(hSync); if (artMode === "spot") hSync();
+    artHooks.push(hSync); if (artMode !== "splash") hSync();
   }
 
   // Roster stage: a diamond, the arrows or a swipe picks the Hunter; the button goes to the Hunter page
@@ -175,7 +176,7 @@
       if (busy) return void setTimeout(artSwap, 300);
       warm = {}; fadeArt(img, lookOf(data[shown])); land();
     };
-    artHooks.push(artSwap); if (artMode === "spot") artSwap();
+    artHooks.push(artSwap); if (artMode !== "splash") artSwap();
     d.getElementById("h-prev").addEventListener("click", function () { show(cur - 1, true, -1); });
     d.getElementById("h-next").addEventListener("click", function () { show(cur + 1, true, 1); });
     // Owner 12-06 "the swipe on phone is laggy": a sideways drag on the stage moves the picture with the finger (transform only, one
