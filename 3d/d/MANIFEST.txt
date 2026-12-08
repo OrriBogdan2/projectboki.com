@@ -1,7 +1,7 @@
 # Model Room source manifest (not secret). Stale check: build3d.py WORK --check
 ref origin/main
-commit d4867c9f18f75f6fe470fa21ac367d3d90b7276c
-built 2026-12-08T17:01Z
+commit e970c08e2502b6542c53b109c641b825ba37f74a
+built 2026-12-08T18:01Z
 h_vex 76f704d89c48cd90c0fd7e44489dc46e0f0e8bfc art/wardens/vex/vex_meshy.glb 1660ef9d7ba1 2026-12-06
 c_vex_0 bb31f8bd56d7e1750a5cd3bd5616b6e35c5667ee art/wardens/vex/vex_clips.glb clips=3
 c_vex_1 78c5fda8529a2dea5728328161b4a6b9f37f0d25 art/wardens/vex/vex_fidget_clips.glb clips=1
@@ -45,10 +45,10 @@ h_pip f95e799eec94ceccf7eab3d10245ac10e4fe5df4 art/wardens/pip/pip_meshy.glb 73b
 c_pip_0 26ab1ab452ebba9b8c098a85f134a8f0ea2c173e art/wardens/pip/pip_clips.glb clips=8
 c_pip_1 560ece4f7d09ba98e88f0b12f5c729fa3a4d17d5 art/wardens/pip/pip_fidget_clips.glb clips=1
 c_pip_2 183f7ce629381f91eff156748d9466bfc6d95aee art/wardens/pip/pip_moves_clips.glb clips=12
-h_sable be30bc4961e68edd5a894ee117fccb25cbe03068 art/wardens/sable/sable_meshy.glb 282dd89dc058 2026-11-28
-c_sable_0 a40ab31494f54d1ae8244a8c251f39b58f0736c2 art/wardens/sable/sable_clips.glb clips=13
-c_sable_1 8caf66141178204ee5bc95e19ec5daba80e6c63f art/wardens/sable/sable_fidget_clips.glb clips=1
-c_sable_2 1fc10dcd9d42e11623540ac4e851002879337705 art/wardens/sable/sable_moves_clips.glb clips=12
+h_sable e69d4bfbe7cb3577923249859e56477b55e191ac art/wardens/sable/sable_meshy.glb 94d3a054b0ab 2026-12-06
+c_sable_0 3d1e3a46b1624e5dcb0edd65d290ae31ceb0cc8e art/wardens/sable/sable_clips.glb clips=13
+c_sable_1 1c3cccd967d62c4f0228fcc1b3eeaec605d75230 art/wardens/sable/sable_fidget_clips.glb clips=1
+c_sable_2 df8d559dc416079769bfb89572de64b9e1073b72 art/wardens/sable/sable_moves_clips.glb clips=12
 c_sable_3 224c01965350b636d148f77edcca17040621b243 art/wardens/sable/sable_loco_clips.glb clips=16
 h_hem b5f7178113ddcf396d2f9267de32fba7fdefd696 art/wardens/hem/hem_meshy.glb 2da2f2be38f6 2026-12-01
 c_hem_0 5d53715809cad313625872533cdb205b4b3be371 art/wardens/hem/hem_clips.glb clips=20
@@ -151,7 +151,7 @@ b_duskapi e031a6ac34d046a9d9292e440654f5b1fe74d2b9 art/kin/duskapi/duskapi.glb b
 b_orchisloth 4ce76d871183cb79eac59ddd3ebdf09cd1e53d49 art/kin/orchisloth/orchisloth.glb abdf4b97a1c6 2026-12-03
 b_umbrathere 0df740d3984e6d0e071829a6bbf67f2949d4ad1c art/kin/umbrathere/umbrathere.glb a68a9816aec5 2026-12-01
 b_caecilith 98a118a18897c23e45c7d62e803033bf9ce3c266 art/kin/caecilith/caecilith.glb a68a9816aec5 2026-12-01
-spec_warden_native.json 1747f9b8c94aec378b73a7eed6e8c05d30ba724d content/rules/warden_native.json
+spec_warden_native.json 42e3dc34a3e2eeebe946106892f38fb7b23d6e07 content/rules/warden_native.json
 spec_breaker.json e0302e37c393949af344866eccdf88a2724e2c05 content/rules/warden_anim/breaker.json
 spec_pip.json f585f5a63acbe7dff3c54298214ab6850cf55999 content/rules/warden_anim/pip.json
 clips_vex 31 slots=17/24 moves=7
