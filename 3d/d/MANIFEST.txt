@@ -1,7 +1,7 @@
 # Model Room source manifest (not secret). Stale check: build3d.py WORK --check
 ref origin/main
-commit da39762712a7c77a45101a1a8567623dd2028391
-built 2026-12-07T20:51Z
+commit 2fd0e637287688f8e39d672f0fc631833e537e6d
+built 2026-12-08T02:31Z
 h_vex 76f704d89c48cd90c0fd7e44489dc46e0f0e8bfc art/wardens/vex/vex_meshy.glb 1660ef9d7ba1 2026-12-06
 c_vex_0 bb31f8bd56d7e1750a5cd3bd5616b6e35c5667ee art/wardens/vex/vex_clips.glb clips=3
 c_vex_1 78c5fda8529a2dea5728328161b4a6b9f37f0d25 art/wardens/vex/vex_fidget_clips.glb clips=1
@@ -100,7 +100,7 @@ b_kindlewren 979d5c55f97070c3372d8d740030a1311b2322b8 art/kin/kindlewren/kindlew
 b_embrook 81f4b08aa4dedeeddb5ff323ce7e4a0e9e454493 art/kin/embrook/embrook.glb 834f37ba1d3c 2026-12-03
 b_lilybara a3bb4399f4e9550b4fbea6e06dded7da1cfacca4 art/kin/lilybara/lilybara.glb a68a9816aec5 2026-12-01
 b_geysirbara 199e1d7683351d832c05a1ea7421aa0f6561f3bc art/kin/geysirbara/geysirbara.glb a68a9816aec5 2026-12-01
-b_limpetor 047e8ce0c3d8aa6e1bf1b39fb39ead881c3e759e art/kin/limpetor/limpetor.glb a68a9816aec5 2026-12-01
+b_limpetor 1444b36aa04e92557a38fb4acc37d2054660e4e0 art/kin/limpetor/limpetor.glb 8b3d8beb59be 2026-12-06
 b_citadoad bb4c64656a95ae32f2c1a8d0588e75476bc4b5c5 art/kin/citadoad/citadoad.glb a68a9816aec5 2026-12-01
 b_lodestaff 81b23f1dbe36b1e2b0ee9c753ae1ede946cd8ec4 art/kin/lodestaff/lodestaff.glb bceeac31cfce 2026-12-04
 b_marchleaf add60da3d2e4c065fcc0745a2f47eb85bf8f63fd art/kin/marchleaf/marchleaf.glb a68a9816aec5 2026-12-01
@@ -151,7 +151,7 @@ b_duskapi e031a6ac34d046a9d9292e440654f5b1fe74d2b9 art/kin/duskapi/duskapi.glb b
 b_orchisloth 4ce76d871183cb79eac59ddd3ebdf09cd1e53d49 art/kin/orchisloth/orchisloth.glb abdf4b97a1c6 2026-12-03
 b_umbrathere 0df740d3984e6d0e071829a6bbf67f2949d4ad1c art/kin/umbrathere/umbrathere.glb a68a9816aec5 2026-12-01
 b_caecilith 98a118a18897c23e45c7d62e803033bf9ce3c266 art/kin/caecilith/caecilith.glb a68a9816aec5 2026-12-01
-spec_warden_native.json 9988a344aed81586c81ef460178295ecafff20e6 content/rules/warden_native.json
+spec_warden_native.json 154cbbcfb848a406ea55a6e42983695037a2181a content/rules/warden_native.json
 spec_breaker.json e0302e37c393949af344866eccdf88a2724e2c05 content/rules/warden_anim/breaker.json
 spec_pip.json f585f5a63acbe7dff3c54298214ab6850cf55999 content/rules/warden_anim/pip.json
 clips_vex 31 slots=17/24 moves=7
