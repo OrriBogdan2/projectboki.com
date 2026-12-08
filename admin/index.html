@@ -170,7 +170,7 @@ pre{background:var(--surface2);border:1px solid var(--line);border-radius:var(--
 /* needs-you panel (Home, Alerts): the first thing the owner reads */
 .hero{border:1px solid color-mix(in srgb,var(--v,var(--line2)) 28%,var(--line));border-radius:var(--r);background:color-mix(in srgb,var(--v,var(--surface)) 5%,var(--surface));padding:var(--s4) var(--s5) var(--s3);box-shadow:var(--shadow-card)}
 .hero .hh{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:var(--s2)}.hero .hh b{font-size:var(--t-lg);letter-spacing:-.01em}
-.fl{display:flex;flex-direction:column;gap:0;max-width:880px}.fl-st{padding:var(--s4) var(--s4) var(--s3)}.fl-h{display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap}.fl-h>div:nth-child(2){flex:1 1 220px;min-width:0}.fl-h h3{margin:0 0 2px}.fl-no{flex:none;width:26px;height:26px;border-radius:50%;background:var(--surface2,var(--line));display:flex;align-items:center;justify-content:center;font-size:var(--t-sm);font-weight:600}.fl-h .kpi{margin:0;flex:none;margin-left:auto}.fl-row{display:grid;grid-template-columns:3.6em minmax(0,1fr);gap:0 12px;padding:8px 0;border-top:1px solid var(--line)}.fl-row .n{text-align:right;font-variant-numeric:tabular-nums;font-size:var(--t-lg)}.fl-row .l{font-weight:600}.fl-row.zero .n,.fl-row.zero .l{color:var(--muted)}.fl-sum{border-top:2px solid var(--line2);padding:8px 0 0;font-size:var(--t-sm)}.fl-sum.bad{color:var(--crit)}.fl-arr{text-align:center;color:var(--muted);line-height:1.6;font-size:var(--t-lg)}.fl-sep{border-top:2px dashed var(--line2);margin-top:6px;padding-top:6px}.fl-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:var(--s2)}.fl-3 b{display:block;font-size:var(--t-xl,24px);font-variant-numeric:tabular-nums}.fl-3 span{font-size:var(--t-sm);color:var(--muted)}
+.fl{display:flex;flex-direction:column;gap:0;max-width:880px}.fl-st{padding:var(--s4) var(--s4) var(--s3)}.fl-h{display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap}.fl-h>div:nth-child(2){flex:1 1 220px;min-width:0}.fl-h h3{margin:0 0 2px}.fl-pra{margin-top:var(--s3)}.fl-pra .fl-h>div:first-child{flex:1 1 220px;min-width:0}.fl-pra .fl-h>.kpi{flex:0 0 auto}.fl-3.pra-4{grid-template-columns:repeat(4,minmax(0,1fr))}.pra-row{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:2px 10px;align-items:baseline;padding:9px 0;min-height:44px;border-top:1px solid var(--line);color:inherit;text-decoration:none}.pra-row:hover .pra-t,.pra-row:focus-visible .pra-t{text-decoration:underline}.pra-n{color:var(--accent);font-variant-numeric:tabular-nums}.pra-t{overflow-wrap:anywhere}.pra-a{font-size:12px;color:var(--muted);white-space:nowrap;text-align:right}@media (max-width:560px){.pra-row{grid-template-columns:52px minmax(0,1fr)}.pra-a{grid-column:2;text-align:left}}.fl-no{flex:none;width:26px;height:26px;border-radius:50%;background:var(--surface2,var(--line));display:flex;align-items:center;justify-content:center;font-size:var(--t-sm);font-weight:600}.fl-h .kpi{margin:0;flex:none;margin-left:auto}.fl-row{display:grid;grid-template-columns:3.6em minmax(0,1fr);gap:0 12px;padding:8px 0;border-top:1px solid var(--line)}.fl-row .n{text-align:right;font-variant-numeric:tabular-nums;font-size:var(--t-lg)}.fl-row .l{font-weight:600}.fl-row.zero .n,.fl-row.zero .l{color:var(--muted)}.fl-sum{border-top:2px solid var(--line2);padding:8px 0 0;font-size:var(--t-sm)}.fl-sum.bad{color:var(--crit)}.fl-arr{text-align:center;color:var(--muted);line-height:1.6;font-size:var(--t-lg)}.fl-sep{border-top:2px dashed var(--line2);margin-top:6px;padding-top:6px}.fl-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:var(--s2)}.fl-3 b{display:block;font-size:var(--t-xl,24px);font-variant-numeric:tabular-nums}.fl-3 span{font-size:var(--t-sm);color:var(--muted)}
 .todo{counter-reset:todo;margin:0;padding:0;list-style:none}
 .todo li{counter-increment:todo;position:relative;padding:9px 0 9px 32px;border-top:1px solid var(--line);line-height:1.45}.todo li:first-child{border-top:0}
 .todo li::before{content:counter(todo);position:absolute;left:0;top:8px;width:22px;height:22px;border-radius:50%;background:color-mix(in srgb,var(--v,var(--muted)) 15%,transparent);color:var(--v,var(--muted));font-size:13px;font-weight:650;display:grid;place-items:center}
@@ -1838,6 +1838,21 @@ function flFinished(t){
   const bad = t.verdict.red_flag ? `<div class="verdict" style="margin-top:8px">${vd('bad', 'No merges')}<span><b>Nothing merged into main in the last 24 hours.</b> Last merge ${esc(tWk(t.last_merge ? t.last_merge.t : t.last_merge_t))}.</span></div>` : '';
   return flStage(3, 'Finished work not in main yet', `Branches marked finished that have not landed on main. ${vd(lv, trendW)} This is the number to bring down. Updated ${esc(ago(t.at))}.`, u.n, 'branches', body + bad, 'hero v-' + (lv || 'none'));
 }
+// Owner 12-08 "what is an open PR": open pull requests by age (merge_tracker pr_ages: the tracker's one open-PR list per build, no gh call on page load).
+function flPrAges(t){
+  const a = t && t.pr_ages, why = 'An open PR is a finished change waiting to be merged into main. Goal: none older than 2 days.';
+  const rel = '“Finished work not in main yet” counts branches marked finished (READY). Open PRs also include drafts waiting on a check, so the two numbers differ.';
+  const card = (big, body, cls) => `<div class="card fl-st fl-pra ${cls || ''}"><div class="fl-h"><div><h3>Waiting PRs by age</h3><div class="note">${why}</div></div><div class="kpi">${big}</div></div>${body}</div>`;
+  if (t === null) return card('…', '<div class="empty">Loading…</div>');
+  if (!a) return card('?', '<div class="empty">The open-PR list is not available right now.</div>');
+  const part = (v, l, c) => `<div><b${c ? ` class="vc v-${c}"` : ''}>${v}</b><span>${l}</span></div>`;
+  const rows = a.oldest.map(o => `<a class="pra-row" href="https://github.com/OrriBogdan2/project-boki/pull/${Number(o.n)}" target="_blank" rel="noopener"><span class="pra-n">#${Number(o.n)}</span><span class="pra-t">${esc(o.title)}</span><span class="pra-a"><b${o.age_d > 2 ? ' class="vc v-bad"' : ''}>${Number(o.age_d).toFixed(1)} days</b> · ${esc(o.state)}</span></a>`).join('');
+  return card(`${a.total}${a.capped ? '+' : ''}<small>open PRs</small>`, `<div class="note" style="margin-top:6px">${esc(rel)}</div>
+    <div class="fl-3 pra-4">${part(a.over2d, 'older than 2 days', a.over2d > 0 ? 'bad' : 'good')}${part(a.ready, 'ready')}${part(a.draft, 'draft')}${part(a.conflict, 'conflict')}</div>
+    <div class="note">Ready + draft + conflict = ${a.total}. Ready: not a draft and no clash with main (its tests may still be pending or failing). Draft: not offered for merging yet. Conflict: clashes with main. The state is GitHub’s, even if a title says “draft”.${a.unchecked ? ` GitHub has not checked ${a.unchecked} of the ready ones for clashes yet.` : ''}</div>
+    ${rows ? `<div class="lbl" style="margin-top:12px">The ${a.oldest.length} oldest (tap to open on GitHub)</div>${rows}` : ''}
+    <div class="note" style="margin-top:8px">Age counts from when the PR was opened. Updated ${esc(ago(a.at))}.</div>`);
+}
 function flMerged(f, t){
   const mg = f && f.merged, n = v => v == null ? '?' : v;
   const cell = (v, l) => `<div><b>${n(v)}</b><span>${esc(l)}</span></div>`;
@@ -1845,7 +1860,7 @@ function flMerged(f, t){
 }
 function wfRender(f, t){
   const n = v => v == null ? '?' : v;
-  if (!f || f.ok === false || !f.queued) return sectionH('Work flow', '') + `<div class="empty">The work-flow numbers are not available yet: ${esc((f && f.err) || 'no data yet')}</div><div class="fl">${flFinished(t)}${FL_ARR}${flMerged(null, t)}</div>`;
+  if (!f || f.ok === false || !f.queued) return sectionH('Work flow', '') + `<div class="empty">The work-flow numbers are not available yet: ${esc((f && f.err) || 'no data yet')}</div><div class="fl">${flFinished(t)}${flPrAges(t)}${FL_ARR}${flMerged(null, t)}</div>`;
   const q = f.queued, pk = f.parked, why = (pk.same_system_top || []).map(x => `${esc(x.why.replace('same system: ', ''))} ${x.n}`).join(' · ');
   const split = q.held != null;
   const parts = split ? [q.freeze_active ? q.can_start : q.total, q.freeze_active ? q.held : 0, pk.same_system, pk.rebase] : [q.total, pk.same_system, pk.rebase];
@@ -1859,7 +1874,7 @@ function wfRender(f, t){
   return sectionH('Work flow', `top to bottom · updated ${esc(ago(f.at))}`) + `<div class="fl">` +
     flStage(1, 'Tasks not started', 'Everything waiting for a worker. Split by why it is waiting.', n(total), 'tasks', rows) + FL_ARR +
     flStage(2, 'Agents running now', 'Worker sessions with a job open right now.', n(f.running.n), 'jobs', '') + FL_ARR +
-    flFinished(t) + FL_ARR + flMerged(f, t) + `</div>` +
+    flFinished(t) + flPrAges(t) + FL_ARR + flMerged(f, t) + `</div>` +
     ((f.notes || []).length ? `<div class="note" style="margin-top:6px">${f.notes.map(esc).join(' · ')}</div>` : '');
 }
 // Owner 11-30: pick how far back the two day charts go (3 / 7 / 14 / 30 / all). 14 = the default payload; the others come from
