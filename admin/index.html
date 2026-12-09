@@ -953,7 +953,11 @@ VIEWS.focus = (f, el) => {
        `<tr><td class="lead" data-l="Number">${esc(s.label)}</td><td class="num right" data-l="At start">${fmtV(s.start,s.unit)}</td><td class="num right" data-l="At the end">${fmtV(s.final,s.unit)}</td><td class="num right" data-l="Target">${fmtV(s.target,s.unit)}</td>
         <td data-l="Result">${vd(/hit/.test(s.verdict)?'good':/^better/.test(s.verdict)?'watch':/worse/.test(s.verdict)?'bad':'', s.verdict)}</td></tr>`).join('')}</tbody></table></div>`, {plain:true})).join('');
   const ups = (f.updates||[]).map(u => `<div><span class="t">${esc(tEST(u.t))}</span><span>${esc(u.text)}</span></div>`);
-  el.innerHTML = head + `<div class="grid cols2" style="margin-top:var(--s3);align-items:start">${cards || '<div class="card">No goals set.</div>'}</div>
+  // 12-09 owner rule: his asks with the stage each has really reached (ingame-ledger); only IN THE GAME means done
+  const A = f.asks || {}, aItems = (A.rows || []).map(r => `<div style="padding:7px 0;border-bottom:1px solid var(--line)"><b class="vc v-${r.stage==='IN THE GAME'?'good':r.stage==='FAILED'||r.late?'bad':'watch'}">${esc(r.stage)}${r.late?' · over 24h':''}</b> ${r.exact?`“${esc(r.words)}”`:esc(r.words)+' (paraphrase)'}
+    <div class="note" style="overflow-wrap:anywhere">asked ${esc(tEST(r.asked))} · ${esc(r.note||'')} · ETA ${esc(r.eta||'not set')}${r.proof?' · proof '+esc(r.proof):''}</div></div>`);
+  const asks = aItems.length ? `${sectionH('Your asks', `only IN THE GAME means done${A.live?' · live release v'+esc(A.live):''}`)}<div class="card">${capped('focus-asks', aItems, 12, x => x)}</div>` : '';
+  el.innerHTML = head + asks + `<div class="grid cols2" style="margin-top:var(--s3);align-items:start">${cards || '<div class="card">No goals set.</div>'}</div>
     ${sectionH('Earlier goals', 'final numbers when each was retired')}<div class="card">${arch || '<div class="empty">Nothing yet</div>'}</div>
     ${sectionH('Notes', 'newest first')}<div class="card">${ups.length ? capped('focus-ups', ups, 4, x => `<div class="list feed wide">${x}</div>`) : '<div class="empty">Nothing yet</div>'}</div>
     <div class="note" style="margin-top:var(--s3)">How to read this: “At start” is the number when the goal was set, “Now” is the latest measurement, and the small line under each number compares with 3 days ago. Merged = changes that reached the game (GitHub count). Goals are changed by the coordinator when your focus changes; old ones move to Earlier goals with their final numbers.</div>`;
