@@ -265,7 +265,7 @@ table.plain th{cursor:default}
   tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 12px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;margin-bottom:8px}
   td{display:flex;gap:6px;align-items:baseline;padding:1px 0;border:0;max-width:none;min-width:0;font-size:var(--t-sm)}
   td::before{content:attr(data-l);color:var(--muted);font-size:13px;flex:none}
-  td.right{text-align:left}
+  td.right{text-align:left}td.full{width:auto!important}
   td.lead,td.full{grid-column:1/-1}td.lead{display:block;font-weight:600;font-size:var(--t-md);margin-bottom:2px}td.lead::before{display:none}
   td.nil,td.hm{display:none}
   td .cell{display:inline;min-width:0;overflow-wrap:anywhere}td.lead .cell{display:block}
@@ -878,7 +878,7 @@ VIEWS.home = (o, el) => {
     ny.length ? capped('home-ny', ny.map(i => `<li>${prioLi(i)}</li>`), 4, x => `<ol class="todo">${x}</ol>`) : '<div class="note">The coordinator has no open questions for you.</div>'}</div>`;
   const tr = mgp ? (mgp.change_day < -1 ? 'good' : mgp.change_day > 1 ? 'bad' : 'watch') : '';
   const rp = sp.runway && sp.runway.runpod, series = mgp ? (mgp.series||[]).map(x => x.n) : [];
-  const by = Object.entries(r.by_account||{}).filter(([k,v]) => v).map(([k,v]) => `${acct(k)} ${v}`).join(' &nbsp; ');
+  const by = Object.entries(r.by_account||{}).filter(([k,v]) => v).map(([k,v]) => `<span style="white-space:nowrap">${acct(k)} <b>×${v}</b></span>`).join(' &nbsp; ');
   const tiles = [
     stat({href:'#alerts', label:'Fleet health', value: esc({good:'Good',warning:'Watch',serious:'Needs attention',critical:'Urgent'}[lvl]||lvl), v:hv,
       word: h.alerts ? `${h.alerts} open` : 'Clear', line: (lvl!=='good' && h.top && h.top[0]) ? `<span class="clamp3">${esc(plain(h.top[0]))}</span>` : 'No open problems',
@@ -1794,13 +1794,13 @@ function mtDayHTML(t){
   const d = t.pr_days; if (!d || !d.days) return '';
   const fmtD = x => { const [y, m, dd] = x.day.split('-'); return `${x.wd} ${m}-${dd}`; };
   const mx = Math.max(1, ...d.days.map(x => x.n));
-  const row = x => `<tr><td class="lead">${esc(fmtD(x))}${x.partial ? ' <span class="muted">(today so far)</span>' : ''}</td><td class="num right" data-l="PRs merged"><b>${x.n}</b><div style="height:6px;border-radius:3px;background:var(--accent);opacity:${x.partial ? .4 : .85};width:${Math.max(2, Math.round(x.n / mx * 100))}%;margin:4px 0 0 auto;min-width:3px"></div></td></tr>`;
+  const row = x => `<tr><td class="lead">${esc(fmtD(x))}${x.partial ? ' <span class="muted">(today so far)</span>' : ''}</td><td class="num right" data-l="PRs merged"><b>${x.n}</b></td><td class="full" data-l="" style="width:60%"><div style="height:8px;border-radius:4px;background:var(--surface2);overflow:hidden;flex:1 1 100%;width:100%"><div style="height:100%;border-radius:4px;background:var(--accent);opacity:${x.partial ? .4 : .85};width:${Math.max(1, x.n / mx * 100).toFixed(1)}%"></div></div></td></tr>`;
   const tiles = [
     stat({label:'3-day average', value: d.avg3, unit:'PRs a day', line:'last 3 full days', sub:'Calculated: GitHub merged PRs of the last 3 finished EST days, divided by 3. Why it matters: the speed you are really shipping at right now.'}),
     stat({label:'7-day average', value: d.avg7, unit:'PRs a day', line:'last 7 full days', sub:'Calculated: the same count over the last 7 finished EST days, divided by 7. Why it matters: smooths out a slow or busy day, so you can see whether the 3-day number is a blip or a trend.'}),
   ];
   return fold('bl-days', 'Day by day, last 14 days', `merged PRs per EST day · ${d.avg3} (3-day avg) · ${d.avg7} (7-day avg)`, `<div class="grid tiles t2">${tiles.join('')}</div>
-    <div class="tw" style="margin-top:var(--s3)"><table class="plain"><thead><tr><th>Day (midnight to midnight ET)</th><th class="right">PRs merged</th></tr></thead>
+    <div class="tw" style="margin:var(--s3) 0 0"><table class="plain"><thead><tr><th>Day (midnight to midnight ET)</th><th class="right">PRs merged</th><th>Compared with the busiest day</th></tr></thead>
     <tbody>${d.days.map(row).join('')}</tbody></table></div>
     <div class="note" style="margin-top:8px">How it is calculated: every pull request GitHub shows as merged into main, grouped by the EST day it was merged (midnight to midnight Eastern), newest first. It is the GitHub count only, not the tracker's "merged" number (a bundle PR is one PR). Today is still running, so it is shown faint and left out of both averages. Why it matters: this is the per-day version of the hour table, the number to watch to see whether merging is speeding up or slowing down.${d.ok ? '' : ' <b class="vc v-bad">GitHub could not be read on the last refresh: the newest numbers may be a little low.</b>'}</div>`, {open: true});
 }
