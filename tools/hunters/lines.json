@@ -50,7 +50,7 @@
   "lmb": "Shoot bolts from your fingers. Each hit adds 1 Static.",
   "passive": "Wirerun through an enemy with 4 Static for a big hit and a reset.",
   "dash": "Hold to aim a lane, release to dash down it as lightning.",
-  "rmb": "Throw a rod that knocks enemies back. Stuns them against walls.",
+  "rmb": "Cast a lightning ball that knocks foes back. Stuns them on walls.",
   "e": "Mark a circle. Lightning strikes it and drags enemies toward or away from you.",
   "x": "Jump up, then strike down at the cursor and knock enemies back."
  },

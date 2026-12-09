@@ -319,7 +319,7 @@
     "key": "RMB",
     "kind": "Ability",
     "name": "Pink Spear",
-    "line": "Throw a rod that knocks enemies back. Stuns them against walls."
+    "line": "Cast a lightning ball that knocks foes back. Stuns them on walls."
    },
    {
     "key": "E",

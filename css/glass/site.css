@@ -564,7 +564,7 @@ html.lb-open{scrollbar-gutter:stable}
   .all-h{margin-top:8px}
 }
 /* Spotlight | Splash switch (owner 12-07): one global choice for the Hunter art. Desktop: beside the full-art chip under the art; phones: top-right, left of the chip glyph */
-.artsw{position:absolute;z-index:2;top:calc(100% + 8px);right:152px;display:inline-flex;border:1.5px solid rgba(241,233,220,.7);background:var(--ink);font:700 12px/1 var(--bs);letter-spacing:.08em;text-transform:uppercase}
+.artsw{position:absolute;z-index:3;top:calc(100% + 8px);right:152px;display:inline-flex;border:1.5px solid rgba(241,233,220,.7);background:var(--ink);font:700 12px/1 var(--bs);letter-spacing:.08em;text-transform:uppercase}
 .artsw[hidden]{display:none}
 .artsw button{margin:0;padding:7px 10px 5px;border:0;background:none;color:rgba(241,233,220,.72);font:inherit;letter-spacing:inherit;text-transform:inherit;cursor:pointer;transition:color .12s,background-color .12s}
 .artsw button:hover{color:var(--acid)}
@@ -584,11 +584,23 @@ button,a,[role="button"],.arrow,.arrows,.rail-go,.artsw{touch-action:manipulatio
 @view-transition{navigation:auto}
 .nav{view-transition-name:topnav}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.16s}
+/* 12-09 desktop Hunter page: the Splash | Spotlight switch and the full-art chip sat just under the art, so on a short page (Kael at 1920x1080)
+   the roster band clipped them and the next section took the click, and on the others the text column covered them. Now they sit on the
+   art's bottom edge, inside the band, above the text layer (the art fades out there, so nothing is hidden). */
+@media (min-width:900px){
+  .h-art .artsw,.h-art .expand{top:auto;bottom:12px}
+  .h-art .artsw{bottom:14px}
+}
 /* 12-08 phone Hunter page: the Splash | Spotlight switch covered Tenzo's top eye-stone and Motley's hat. Their wide spotlight
    sits lower in the same box (the buttons stay put; the bottom edge crops by the same amount) and the strip above takes the
    picture's own top colour. Only these two pictures: a new one needs its offset rechecked. */
 @media (max-width:599px){
   .h-art .blend:has(img[src*="/tarekspw-"],img[src*="/motleyspw-"]){background:#060b27}
   .h-art img[src*="/tarekspw-"]{top:34px;-webkit-mask-image:linear-gradient(transparent,#000 7px);mask-image:linear-gradient(transparent,#000 7px)}
-  .h-art img[src*="/motleyspw-"]{top:30px;-webkit-mask-image:linear-gradient(transparent,#000 12px);mask-image:linear-gradient(transparent,#000 12px)}
+  .h-art .blend:has(img[src*="/motleyspw-"]){background:linear-gradient(#05060f,#05060f) right bottom/23% 40px no-repeat,#060b27}
+  .h-art img[src*="/motleyspw-"]{top:30px;
+    -webkit-mask-image:linear-gradient(transparent,#000 12px),linear-gradient(#000,#000),linear-gradient(#000,#000);mask-image:linear-gradient(transparent,#000 12px),linear-gradient(#000,#000),linear-gradient(#000,#000);
+    -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:0 0;mask-position:0 0;
+    -webkit-mask-size:100% 100%,100% calc(100% - 35px),77% 100%;mask-size:100% 100%,100% calc(100% - 35px),77% 100%;
+    -webkit-mask-composite:source-in,source-over,source-over;mask-composite:intersect,add,add}
 }
