@@ -1,7 +1,7 @@
 # Model Room source manifest (not secret). Stale check: build3d.py WORK --check
 ref origin/main
-commit f88eac391c08cb310b64de10f13cdb842f5a54c0
-built 2026-12-09T06:41Z
+commit 8f15029d9fd531045bd9709daaa9694dc9620dd8
+built 2026-12-09T08:31Z
 h_vex 76f704d89c48cd90c0fd7e44489dc46e0f0e8bfc art/wardens/vex/vex_meshy.glb 1660ef9d7ba1 2026-12-06
 c_vex_0 bb31f8bd56d7e1750a5cd3bd5616b6e35c5667ee art/wardens/vex/vex_clips.glb clips=3
 c_vex_1 78c5fda8529a2dea5728328161b4a6b9f37f0d25 art/wardens/vex/vex_fidget_clips.glb clips=1
@@ -28,10 +28,10 @@ c_cinder_1 9cb06fbcbaf37b7326cbf880a2e54fe47b16f9f6 art/wardens/cinder/cinder_fi
 c_cinder_2 48a429a2f74cb53053cdf15f9f46ef024f1dd5c7 art/wardens/cinder/cinder_state_clips.glb clips=8
 c_cinder_3 f2394c2ab09dc910a4f29e5f3ead8d3f5e1ee6dc art/wardens/cinder/cinder_move_clips.glb clips=10
 c_cinder_4 a96dc543ca8d794925cf99b57cf5a04f1b599c25 art/wardens/cinder/cinder_moves_clips.glb clips=4
-h_tarek 680d69cee3155670ba79e9b5bed8df20aeece0c7 art/wardens/tarek/tarek_meshy.glb 698ebd66edaf 2026-12-01
-c_tarek_0 5db7ff7dcdc158f9b3f05e6ba1c7d30732069323 art/wardens/tarek/tarek_clips.glb clips=13
-c_tarek_1 86b79e142d36cf857906451f916575227238a11f art/wardens/tarek/tarek_fidget_clips.glb clips=1
-c_tarek_2 111099a3de846c75ec8b032b501ceab35fcc003a art/wardens/tarek/tarek_moves_clips.glb clips=11
+h_tarek ff5f1ecabe1c45375269582466c1561639b8a405 art/wardens/tarek/tarek_meshy.glb 9fffc1321519 2026-12-08
+c_tarek_0 5bd56a42d66a5ebb4389cee14f0fcbda2477afb1 art/wardens/tarek/tarek_clips.glb clips=14
+c_tarek_1 b47082f3aa0a28bae4d35abf8adeafa55dda8ec3 art/wardens/tarek/tarek_fidget_clips.glb clips=1
+c_tarek_2 12cc81ff3fd80ac28b99bbd60f1bcd8fbc5d111f art/wardens/tarek/tarek_moves_clips.glb clips=18
 h_ryzz daf8dd048cfd542ab16eb6f3687152c97d7efd83 art/wardens/ryzz/ryzz_meshy.glb 4f9b90221a4b 2026-12-01
 c_ryzz_0 dfb4e74c01b88b335a3bd6d10cb2ad3e7f2c3267 art/wardens/ryzz/ryzz_clips.glb clips=11
 c_ryzz_1 c0e06f5ad892edc32a9a71166c88e1dbec02ffcb art/wardens/ryzz/ryzz_fidget_clips.glb clips=1
@@ -152,7 +152,7 @@ b_duskapi e031a6ac34d046a9d9292e440654f5b1fe74d2b9 art/kin/duskapi/duskapi.glb b
 b_orchisloth 4ce76d871183cb79eac59ddd3ebdf09cd1e53d49 art/kin/orchisloth/orchisloth.glb abdf4b97a1c6 2026-12-03
 b_umbrathere 0df740d3984e6d0e071829a6bbf67f2949d4ad1c art/kin/umbrathere/umbrathere.glb a68a9816aec5 2026-12-01
 b_caecilith 98a118a18897c23e45c7d62e803033bf9ce3c266 art/kin/caecilith/caecilith.glb a68a9816aec5 2026-12-01
-spec_warden_native.json bd640cc23726b69d8126ef6cc877d210adc9d377 content/rules/warden_native.json
+spec_warden_native.json 6c784d2d9aa5bd3d74e95ce953fd847a2a376b10 content/rules/warden_native.json
 spec_breaker.json e0302e37c393949af344866eccdf88a2724e2c05 content/rules/warden_anim/breaker.json
 spec_pip.json f585f5a63acbe7dff3c54298214ab6850cf55999 content/rules/warden_anim/pip.json
 clips_vex 31 slots=17/24 moves=7
@@ -160,7 +160,7 @@ clips_breaker 34 slots=16/24 moves=16
 clips_claire 34 slots=15/24 moves=19
 clips_kael 46 slots=16/24 moves=23
 clips_cinder 39 slots=16/24 moves=13
-clips_tarek 31 slots=18/24 moves=12
+clips_tarek 40 slots=19/24 moves=12
 clips_ryzz 30 slots=15/24 moves=15
 clips_dredge 28 slots=12/24 moves=12
 clips_pip 27 slots=15/24 moves=12
