@@ -419,6 +419,7 @@ const SECTIONS = [
   ['agents','Agents','M4 20a8 8 0 0 1 16 0M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z','fleet'],
   ['team','Team','M16 19a4 4 0 0 0-8 0M12 12a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM21 19a3 3 0 0 0-3-3M3 19a3 3 0 0 1 3-3','fleet'],
   ['progress','Progress','M4 20V10M10 20V4M16 20v-7M22 20H2','game'],
+  ['perf','Perf','M3 17l5-6 4 3 6-8M3 21h18','game'],
   ['hunters','Hunters','M12 3l2.5 5.5 6 .8-4.4 4.1 1.1 5.9L12 16.5 6.8 19.3l1.1-5.9L3.5 9.3l6-.8z','game'],
   ['servers','Servers','M3 4h18v6H3zM3 14h18v6H3zM7 7h.01M7 17h.01','fleet'],
   ['capacity','Capacity','M3 20h18M6 20v-6M11 20V8M16 20v-9M21 20V4','fleet'],
@@ -435,7 +436,7 @@ const SECTIONS = [
 const GROUPS = [['today','Today'],['game','Game'],['fleet','Fleet'],['money','Money'],['audience','Audience'],['pages','Pages']];
 const PRIMARY_MOBILE = ['home','focus','patches','agents'];
 const phone = () => innerWidth < 720;
-const ENDPOINT = {home:'overview',focus:'focus',patches:'patches',agents:'agents',team:'team',progress:'progress',servers:'servers',capacity:'capacity',system:'system',hunters:'hunters',money:'money',usage:'usage/data',backlog:'backlog',alerts:'alerts',site:'traffic',signups:'signups',links:'(local)'};   // links is drawn in the page, no API call
+const ENDPOINT = {home:'overview',focus:'focus',patches:'patches',agents:'agents',team:'team',progress:'progress',perf:'(static)',servers:'servers',capacity:'capacity',system:'system',hunters:'hunters',money:'money',usage:'usage/data',backlog:'backlog',alerts:'alerts',site:'traffic',signups:'signups',links:'(local)'};   // links is drawn in the page, no API call
 const ACC = {Cory:'var(--c-cory)',GC:'var(--c-gc)',OrriB:'var(--c-orrib)',ProjectBoki:'var(--c-coord)',corybogdan:'var(--c-cory)','Outlook 1':'var(--c-yellow)','Outlook 2':'var(--c-magenta)',acct:'var(--muted)'};
 const STATUS = {done:'var(--good)',running:'var(--accent)',partial:'var(--c-yellow)',failed:'var(--crit)',blocked:'var(--crit)',skipped:'var(--muted)',other:'var(--muted)',redo:'var(--muted)'};
 const AREA_LABEL = {feel:'Game feel',farm:'Farm',combat:'Combat',anim:'Animation',vfx:'VFX',sfx:'SFX',ui:'UI',tutorial:'Tutorial'};
@@ -649,6 +650,11 @@ async function load(sec, quiet, force){
   if (!force && quiet && document.hidden) return;
   if (!force && quiet && sec === 'hunters' && loadedAt[sec] && now() - loadedAt[sec] < 290) return;   // hunters.json is rebuilt every 15 min; poll it every 5
   if (sec === 'links') { data.links = {}; if (sec === cur) render(); return; }   // Links tab has no API data
+  if (sec === 'perf') {   // 12-09: static perf.json + trend_owner.png in admin/perf/, rebuilt by cron (coord perf-expedition/perf_matrix.py), no API
+    try { const r = await fetch('/admin/perf/perf.json', {cache: 'no-store'}); if (!r.ok) throw new Error('HTTP ' + r.status); data.perf = await r.json(); loadedAt[sec] = now(); }
+    catch(e) { if (!data.perf && sec === cur) $('#view').innerHTML = `<div class="empty">No perf numbers yet.<br><span class="small">${esc(e.message)}</span></div>`; return; }
+    if (sec === cur) render(); return;
+  }
   const stamp = $('#stamp'); if (!quiet) stamp.textContent = 'updating…';
   try {
     data[sec] = await api('/admin/' + ENDPOINT[sec]); loadedAt[sec] = now();
@@ -1329,6 +1335,19 @@ function teamDrawer(a){
 }
 
 // ---------- progress
+VIEWS.perf = (p, el) => {
+  // 12-09: condition x hardware, last 3 days then 7 days, green/red vs the release (owner: "are they improving?"). Numbers: coord perf-expedition/perf_matrix.py.
+  const HW = {mac: 'Mac M5', pc: 'PC 4070S', pod: 'Pod (1060 proxy)'}, fm = (x, d = 1) => x == null || x === '' ? '–' : (+x).toFixed(d).replace(/\.0+$/, '');
+  const NAME = {expedition: 'Expedition', late_match: 'Late match', jeries: 'Jeries map', town: 'Town', garden: 'Garden', base: 'Base', fight: 'Fight', online: 'Online, 2 players', online3: 'Online, 3 players', skyship_ride: 'Skyship ride', skyship_land: 'Skyship landing', soak: 'Memory over 30 min'};
+  const win = w => (p.verdicts || []).filter(v => v.window_d === w && v.n > 0);
+  const chip = v => v.verdict === 'green' ? '<span class="vc v-good">green</span>' : v.verdict === 'red' ? '<span class="vc v-bad">red</span>' : `<span class="vc v-none">${esc(v.verdict)}</span>`;
+  const tbl = w => { const rows = win(w); return !rows.length ? '<div class="empty">No run in this window since the release.</div>' :
+    `<div class="tw"><table class="plain"><thead><tr><th>Condition</th><th>Hardware</th><th>Preset</th><th class="right">Runs</th><th class="right">Avg ms</th><th class="right">p99 ms</th><th class="right">1% low fps</th><th class="right">Worst ms</th><th class="right">Memory MB/min</th><th class="right">Before ${esc(p.ref)}</th><th>vs ${esc(p.ref)}</th></tr></thead><tbody>${rows.map(v => `<tr><td>${esc(NAME[v.cond] || v.cond)}</td><td>${esc(HW[v.hw] || v.hw)}</td><td>${esc(v.quality)}</td><td class="right">${v.n}</td><td class="right">${fm(v.avg_ms)}</td><td class="right">${fm(v.p99_ms)}</td><td class="right">${fm(v.low1_fps)}</td><td class="right">${fm(v.worst_ms, 0)}</td><td class="right">${fm(v.slope_rss_mb_min, 2)}</td><td class="right">${fm(v.base_avg_ms)}</td><td>${chip(v)} ${v.delta_pct == null ? '' : (v.delta_pct > 0 ? '+' : '') + v.delta_pct + '%'}</td></tr>`).join('')}</tbody></table></div>`; };
+  const red = win(3).filter(v => v.verdict === 'red').length;
+  el.innerHTML = `<div class="note" style="margin-bottom:var(--s3)"><b>${red ? red + ' cell' + (red > 1 ? 's' : '') + ' slower' : 'Nothing slower'} in the last 3 days</b> than before ${esc(p.ref)} (green = within +5% average frame time; lower is better). Real-GPU runs only. Built ${esc(p.generated)} UTC. Releases: ${(p.releases || []).map(r => esc(r.tag)).join(', ')}.</div>
+    <h2 class="lk-h">Last 3 days</h2>${tbl(3)}<h2 class="lk-h">Last 7 days</h2>${tbl(7)}
+    <h2 class="lk-h">Trend</h2><img src="/admin/perf/trend_owner.png?t=${encodeURIComponent(p.generated)}" alt="Average frame time per condition, last 7 days" style="max-width:100%;border:1px solid var(--line);border-radius:var(--r)">`;
+};
 VIEWS.progress = (p, el) => {
   // 11-27: areas come from data/progress_areas.json and follow the Focus tab; the art generations log sits below, folded.
   const fo = p.focus || {}, un = p.untagged || {}, g = p.gens || {};
