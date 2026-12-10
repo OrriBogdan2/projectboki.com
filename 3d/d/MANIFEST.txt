@@ -1,7 +1,7 @@
 # Model Room source manifest (not secret). Stale check: build3d.py WORK --check
 ref origin/main
-commit 2690ce1af7116e0f09d3bb388cf805b24933e209
-built 2026-12-09T08:51Z
+commit a86c0ae11768a9428def7ce763e9b8e63babc7cc
+built 2026-12-10T03:41Z
 h_vex 76f704d89c48cd90c0fd7e44489dc46e0f0e8bfc art/wardens/vex/vex_meshy.glb 1660ef9d7ba1 2026-12-06
 c_vex_0 bb31f8bd56d7e1750a5cd3bd5616b6e35c5667ee art/wardens/vex/vex_clips.glb clips=3
 c_vex_1 78c5fda8529a2dea5728328161b4a6b9f37f0d25 art/wardens/vex/vex_fidget_clips.glb clips=1
@@ -42,7 +42,7 @@ c_dredge_1 ee7c0e4f593b2a9fd9514885556ae0197f4b6a42 art/wardens/dredge/dredge_fi
 c_dredge_2 768066e6ec980b0fdee397c0f3bad20f759c099f art/wardens/dredge/dredge_slam_clips.glb clips=3
 c_dredge_3 8f2ff1440c9c56100d0d61d5f7ca1d2aed7666f3 art/wardens/dredge/dredge_moves_clips.glb clips=12
 h_pip f95e799eec94ceccf7eab3d10245ac10e4fe5df4 art/wardens/pip/pip_meshy.glb 73b91177385d 2026-12-02
-c_pip_0 26ab1ab452ebba9b8c098a85f134a8f0ea2c173e art/wardens/pip/pip_clips.glb clips=8
+c_pip_0 14edddc7eacdd7fad6d2811f16419fda2de95408 art/wardens/pip/pip_clips.glb clips=11
 c_pip_1 560ece4f7d09ba98e88f0b12f5c729fa3a4d17d5 art/wardens/pip/pip_fidget_clips.glb clips=1
 c_pip_2 183f7ce629381f91eff156748d9466bfc6d95aee art/wardens/pip/pip_moves_clips.glb clips=12
 h_sable 3696d3d7adf214d0607a22dfb00ecaf34b5bfff6 art/wardens/sable/sable_meshy.glb 6b41d9c6f3cb 2026-12-09
@@ -72,7 +72,7 @@ b_pebbit e47118f11eb675c3c3a7d19a9d314ebe133a7da1 art/kin/pebbit/pebbit.glb 8cf8
 b_gravitank 838e7bd319f280dde7d6dbce388960c5232cb973 art/kin/gravitank/gravitank.glb a68a9816aec5 2026-12-01
 b_wisplet eaeaaeb22aea84dbbc8fafd16760a4457715e32a art/kin/wisplet/wisplet.glb 8cf87907781e 2026-12-04
 b_eclipsowl 995fd943bbcd7b9fbf2b363b8309fe0a8dabf876 art/kin/eclipsowl/eclipsowl.glb bda76ab8302e 2026-12-03
-b_zapple a0cfd2829c2a21d00f542a788dba08d6ef98c2f7 art/kin/zapple/zapple.glb 8cf87907781e 2026-12-04
+b_zapple ec08c3cfc080b8e313adc5aa284eb1428e6e3dfa art/kin/zapple/zapple.glb 00eb58d56e0a 2026-12-05
 b_howlop 36f200d96d373f8efa5ca4e9ab270f0af58924e0 art/kin/howlop/howlop.glb a68a9816aec5 2026-12-01
 b_basaltoad e79a29b5f63cae12002524c7d77924e09580a279 art/kin/basaltoad/basaltoad.glb 8cf87907781e 2026-12-04
 b_seamwyrm 183c536cf647ac75d489304f5efe736b4cc51a1c art/kin/seamwyrm/seamwyrm.glb a68a9816aec5 2026-12-01
@@ -152,7 +152,7 @@ b_duskapi e031a6ac34d046a9d9292e440654f5b1fe74d2b9 art/kin/duskapi/duskapi.glb b
 b_orchisloth 4ce76d871183cb79eac59ddd3ebdf09cd1e53d49 art/kin/orchisloth/orchisloth.glb abdf4b97a1c6 2026-12-03
 b_umbrathere 0df740d3984e6d0e071829a6bbf67f2949d4ad1c art/kin/umbrathere/umbrathere.glb a68a9816aec5 2026-12-01
 b_caecilith 98a118a18897c23e45c7d62e803033bf9ce3c266 art/kin/caecilith/caecilith.glb a68a9816aec5 2026-12-01
-spec_warden_native.json f2e2a8eaf6810006af0957f1d37c2f0936dab0e3 content/rules/warden_native.json
+spec_warden_native.json 0996c7b7beff8ce14418dc3c99fe67e67b050aeb content/rules/warden_native.json
 spec_breaker.json e0302e37c393949af344866eccdf88a2724e2c05 content/rules/warden_anim/breaker.json
 spec_pip.json f585f5a63acbe7dff3c54298214ab6850cf55999 content/rules/warden_anim/pip.json
 clips_vex 31 slots=17/24 moves=7
@@ -163,7 +163,7 @@ clips_cinder 39 slots=16/24 moves=13
 clips_tarek 40 slots=19/24 moves=12
 clips_ryzz 30 slots=15/24 moves=15
 clips_dredge 28 slots=12/24 moves=12
-clips_pip 27 slots=15/24 moves=12
+clips_pip 30 slots=15/24 moves=15
 clips_sable 48 slots=22/24 moves=12
 clips_hem 30 slots=16/24 moves=15
 clips_ostra 32 slots=18/24 moves=12
