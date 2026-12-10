@@ -1,7 +1,7 @@
 # Model Room source manifest (not secret). Stale check: build3d.py WORK --check
 ref origin/main
-commit 1ba7356d6107194ea9728422b073395b51ff2ed2
-built 2026-12-10T08:11Z
+commit 5c17d92507eca38187ec75344a12e70f34fa9d47
+built 2026-12-10T09:31Z
 h_vex 76f704d89c48cd90c0fd7e44489dc46e0f0e8bfc art/wardens/vex/vex_meshy.glb 1660ef9d7ba1 2026-12-06
 c_vex_0 bb31f8bd56d7e1750a5cd3bd5616b6e35c5667ee art/wardens/vex/vex_clips.glb clips=3
 c_vex_1 78c5fda8529a2dea5728328161b4a6b9f37f0d25 art/wardens/vex/vex_fidget_clips.glb clips=1
@@ -17,10 +17,10 @@ c_claire_0 3f209e7e924ad0d4062c93b1f9cb5ac1b9809f0c art/wardens/claire/claire_cl
 c_claire_1 c911c9afd9816639794586ee1324896bdf83cdf6 art/wardens/claire/claire_fidget_clips.glb clips=1
 c_claire_2 75ab6aaff5d5b071f351a6664ff1e6a3f10b34cb art/wardens/claire/claire_state_clips.glb clips=8
 c_claire_3 eb5d02d0dde57d0cc4a75503823cfcf8ec5f1e32 art/wardens/claire/claire_moves_clips.glb clips=7
-h_kael 212d74e707ee70f77750307dc53961ff51b845fb art/wardens/kael/kael_meshy.glb b780c5d903a9 2026-12-07
+h_kael e84fe860872803ece6e365ddf4ddd8cc41057a21 art/wardens/kael/kael_meshy.glb 3b5ea3d94631 2026-12-09
 c_kael_0 485be5eebfb4c97158fdc9648ebd8b3a02050f05 art/wardens/kael/kael_clips.glb clips=23
-c_kael_1 e18b40ea3ec3f8ee4c36fa41106e2188ce0287e0 art/wardens/kael/kael_fidget_clips.glb clips=1
-c_kael_2 a9c4ca753cf5c437966d862b5b3ef3393ed5c754 art/wardens/kael/kael_state_clips.glb clips=15
+c_kael_1 37ebd376c065a6b198d2f66b692d47faaeded632 art/wardens/kael/kael_fidget_clips.glb clips=1
+c_kael_2 eec7d87ab1ed772cc94abaf96a50563b2d2f3449 art/wardens/kael/kael_state_clips.glb clips=15
 c_kael_3 9492315ce4ddedb84bd7c83633737fbcff00e863 art/wardens/kael/kael_moves_clips.glb clips=1
 h_cinder 3c258b79fd4c47794b01ec2f81472eff69ea6f61 art/wardens/cinder/cinder_meshy.glb bdd2ea08088b 2026-12-07
 c_cinder_0 92e33c55cc170798e96703a29e83960223628dfb art/wardens/cinder/cinder_clips.glb clips=9
@@ -35,7 +35,7 @@ c_tarek_2 12cc81ff3fd80ac28b99bbd60f1bcd8fbc5d111f art/wardens/tarek/tarek_moves
 h_ryzz daf8dd048cfd542ab16eb6f3687152c97d7efd83 art/wardens/ryzz/ryzz_meshy.glb 4f9b90221a4b 2026-12-01
 c_ryzz_0 dfb4e74c01b88b335a3bd6d10cb2ad3e7f2c3267 art/wardens/ryzz/ryzz_clips.glb clips=11
 c_ryzz_1 c0e06f5ad892edc32a9a71166c88e1dbec02ffcb art/wardens/ryzz/ryzz_fidget_clips.glb clips=1
-c_ryzz_2 89ba1ecfa9727387a07ce49104d2e1eb72795c25 art/wardens/ryzz/ryzz_moves_clips.glb clips=12
+c_ryzz_2 a0ea378b6a3df6ed56357e5fb3c6ad5982d8224e art/wardens/ryzz/ryzz_moves_clips.glb clips=12
 h_dredge 82a1df8fd374320858e6d909306cb22cad5aeb42 art/wardens/dredge/dredge_meshy.glb 8a50fa2dc377 2026-12-01
 c_dredge_0 8433de4b239559881a510078d7df100d31ffa873 art/wardens/dredge/dredge_clips.glb clips=5
 c_dredge_1 ee7c0e4f593b2a9fd9514885556ae0197f4b6a42 art/wardens/dredge/dredge_fidget_clips.glb clips=1
@@ -152,7 +152,7 @@ b_duskapi e031a6ac34d046a9d9292e440654f5b1fe74d2b9 art/kin/duskapi/duskapi.glb b
 b_orchisloth 4ce76d871183cb79eac59ddd3ebdf09cd1e53d49 art/kin/orchisloth/orchisloth.glb abdf4b97a1c6 2026-12-03
 b_umbrathere 0df740d3984e6d0e071829a6bbf67f2949d4ad1c art/kin/umbrathere/umbrathere.glb a68a9816aec5 2026-12-01
 b_caecilith 98a118a18897c23e45c7d62e803033bf9ce3c266 art/kin/caecilith/caecilith.glb a68a9816aec5 2026-12-01
-spec_warden_native.json 1074df2866d5f2d1302f1a9f3491d331aa39a176 content/rules/warden_native.json
+spec_warden_native.json 2b724116c1073269d3de30698631f96185240662 content/rules/warden_native.json
 spec_breaker.json e0302e37c393949af344866eccdf88a2724e2c05 content/rules/warden_anim/breaker.json
 spec_pip.json f585f5a63acbe7dff3c54298214ab6850cf55999 content/rules/warden_anim/pip.json
 clips_vex 31 slots=17/24 moves=7
