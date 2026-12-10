@@ -1,7 +1,7 @@
 # Model Room source manifest (not secret). Stale check: build3d.py WORK --check
 ref origin/main
-commit ac57d591b6fe348456d44cb2f2288c818481a159
-built 2026-12-10T19:51Z
+commit ba42190591e55d28f5c6bbffdbcf0dffc3a0a488
+built 2026-12-10T22:31Z
 h_vex 76f704d89c48cd90c0fd7e44489dc46e0f0e8bfc art/wardens/vex/vex_meshy.glb 1660ef9d7ba1 2026-12-06
 c_vex_0 bb31f8bd56d7e1750a5cd3bd5616b6e35c5667ee art/wardens/vex/vex_clips.glb clips=3
 c_vex_1 78c5fda8529a2dea5728328161b4a6b9f37f0d25 art/wardens/vex/vex_fidget_clips.glb clips=1
@@ -152,7 +152,7 @@ b_duskapi e031a6ac34d046a9d9292e440654f5b1fe74d2b9 art/kin/duskapi/duskapi.glb b
 b_orchisloth 4ce76d871183cb79eac59ddd3ebdf09cd1e53d49 art/kin/orchisloth/orchisloth.glb abdf4b97a1c6 2026-12-03
 b_umbrathere 0df740d3984e6d0e071829a6bbf67f2949d4ad1c art/kin/umbrathere/umbrathere.glb a68a9816aec5 2026-12-01
 b_caecilith 98a118a18897c23e45c7d62e803033bf9ce3c266 art/kin/caecilith/caecilith.glb a68a9816aec5 2026-12-01
-spec_warden_native.json 48f83569bc48b05ed24f3750f42e86e59199d835 content/rules/warden_native.json
+spec_warden_native.json d55e95b9de2295772370e40b6ed8c7a274a5da2d content/rules/warden_native.json
 spec_breaker.json e0302e37c393949af344866eccdf88a2724e2c05 content/rules/warden_anim/breaker.json
 spec_pip.json f585f5a63acbe7dff3c54298214ab6850cf55999 content/rules/warden_anim/pip.json
 clips_vex 31 slots=17/24 moves=7
