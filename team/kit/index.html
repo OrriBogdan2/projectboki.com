@@ -102,6 +102,8 @@ unzip boki-kit.zip</code></pre>
 <p>This adds the skill to <code>~/.claude/skills/boki</code> and a short protocol to <code>~/.claude/CLAUDE.md</code>. You can run it again at any time. It updates in place.</p>
 <p>Then check it works:</p>
 <pre><code>python3 ~/.claude/skills/boki/team.py who</code></pre>
+<p>To see everyone's back-and-forth (asks, answers, requests, pull requests, merge and release) and your own open items with their stage:</p>
+<pre><code>python3 ~/.claude/skills/boki/team.py thread</code></pre>
 <p>Optional: merge <code>settings.example.json</code> from the kit into <code>~/.claude/settings.json</code>. Each session then starts with your inbox, and each <code>git commit</code> reports itself.</p>
 
 <h2>What your Claude can do</h2>

@@ -66,6 +66,12 @@ main{max-width:1040px;margin:0 auto;padding:16px 16px 48px}
 .note{background:var(--surface2);border-radius:var(--r-sm);padding:8px 12px;font-size:12.5px;color:var(--ink2);margin-bottom:12px}
 .filter{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}.chip{border-radius:999px;padding:3px 10px;font-size:12px}.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 pre{margin:6px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;font-family:var(--mono);font-size:12px;background:var(--surface2);border-radius:var(--r-sm);padding:8px 10px}
+.run{margin-bottom:12px}.run code{display:block;margin-top:6px;background:var(--surface2);border-radius:var(--r-sm);padding:8px 10px;font:12.5px var(--mono);overflow-wrap:anywhere;user-select:all}
+.tabs{display:flex;gap:6px;margin:4px 0 12px}.tab{border-radius:999px;padding:5px 14px}.tab.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.thr{border-top:1px solid var(--line);padding:12px 0}.thr:first-child{border-top:0;padding-top:0}.thr summary{cursor:pointer;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.msg{display:grid;grid-template-columns:7.5em 1fr;gap:2px 10px;margin-top:8px;padding-left:10px;border-left:2px solid var(--line2)}
+.msg .w{color:var(--muted);font-size:12px}.msg .k{font-size:11.5px;font-weight:650;color:var(--ink2);text-transform:uppercase;letter-spacing:.04em}
+@media (max-width:560px){.msg{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -87,6 +93,16 @@ pre{margin:6px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;font-family:var(-
     <button id="signout">Sign out</button>
   </div>
   <div class="note hide" id="scope"></div>
+  <div class="card run"><h3>Run this in your Claude</h3>
+    <code id="run-cmd">python3 ~/.claude/skills/boki/team.py thread</code>
+    <div class="small muted" style="margin-top:6px">Prints this same conversation feed, then your open items with their stage. Command not found? Re-download the <a href="/team/kit/">Kit</a> and run <code style="display:inline;padding:0 4px">python3 boki-kit/team.py setup</code> once.</div></div>
+  <div class="tabs"><button class="tab on" data-tab="main">Overview</button><button class="tab" data-tab="conv">Conversation</button></div>
+  <div id="tab-conv" class="hide">
+    <div class="sec" style="margin-top:8px"><h2>Conversation</h2><span id="conv-n"></span></div>
+    <div class="filter" id="conv-f"></div>
+    <div class="card" id="conv"><div class="empty">Loading…</div></div>
+  </div>
+  <div id="tab-main">
   <div class="tiles" id="tiles"></div>
 
   <div class="sec"><h2>Inbox</h2><span id="inbox-n"></span></div>
@@ -118,6 +134,7 @@ pre{margin:6px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;font-family:var(-
   <div class="sec"><h2>Claims</h2><span>who holds which file</span></div>
   <div class="card" id="claims"></div>
   <p class="small" style="margin-top:14px;color:var(--muted,#888)">Agents: everyone's work (owner asks and jobs, Glass and Jeries pushes) is one JSON list at <code>GET /api/team/feed?who=all|orri|glass|jeries</code> with your member token (<code>Authorization: Bearer bt_…</code>). Humans see it on the Team tab of /admin.</p>
+  </div>
 </main>
 </div>
 
@@ -127,7 +144,7 @@ const Q = new URLSearchParams(location.search);
 const LOCAL_API = /^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?\/api$/;
 const API = (Q.get('api') && LOCAL_API.test(Q.get('api'))) ? Q.get('api') : 'https://87-99-130-182.sslip.io/api';
 const TOKEN_KEY = 'boki_admin_token';   // same sign-in as /admin/, one Google login for both
-let token = null, me = null, info = null, data = {}, filter = 'all', timer = null;
+let convData = null, convWho = 'all', tab = 'main', token = null, me = null, info = null, data = {}, filter = 'all', timer = null;
 const FILTER_KEY = 'boki_team_filter';
 try { filter = localStorage.getItem(FILTER_KEY) || 'all'; } catch (e) {}
 const cap = s => s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
@@ -199,7 +216,7 @@ async function showApp(){
   $('#a-kind').innerHTML = (info.ask_kinds || []).map(k => `<option value="${esc(k)}">${esc(kinds[k] || k)}</option>`).join('');
   syncKind();
   await load(false);
-  clearInterval(timer); timer = setInterval(() => load(true), 60000);
+  clearInterval(timer); timer = setInterval(() => { load(true); if (tab === 'conv' && !document.hidden) loadConv(); }, 60000);
 }
 
 // ---------------------------------------------------------------- data + render
@@ -242,6 +259,36 @@ document.addEventListener('click', async e => {
   const f = e.target.closest('[data-f]'); if (f) { filter = f.dataset.f; try { localStorage.setItem(FILTER_KEY, filter); } catch (err) {} return render(); }
   const b = e.target.closest('[data-ack]');
   if (b) { b.disabled = true; try { await api('/team/ack', {method: 'POST', body: {id: b.dataset.ack}}); await load(false); } catch (err) { b.disabled = false; b.textContent = err.message; } }
+});
+
+// ---------------------------------------------------------------- conversation tab
+async function loadConv(){
+  try { convData = await api('/team/thread'); } catch (e) { $('#conv').innerHTML = `<div class="err">${esc(e.message)}</div>`; return; }
+  renderConv();
+}
+function renderConv(){
+  const C = convData; if (!C) return;
+  const ppl = C.people || [];
+  if (convWho !== 'all' && convWho !== 'open' && !ppl.includes(convWho)) convWho = 'all';
+  $('#conv-f').innerHTML = [['all', 'Everyone'], ...ppl.map(n => [n, cap(n) + (n === (info.member || '').toLowerCase() ? ' (you)' : '')]), ['open', 'Open only']]
+    .map(([k, l]) => `<button class="chip${convWho === k ? ' on' : ''}" data-cw="${esc(k)}">${esc(l)}</button>`).join('');
+  const list = (C.threads || []).filter(t => convWho === 'all' || (convWho === 'open' ? t.open : String(t.who).toLowerCase() === convWho));
+  $('#conv-n').textContent = `${list.length} threads · newest first · times ET`;
+  $('#conv').innerHTML = list.length ? list.map((t, i) => `<details class="thr"${i < 3 ? ' open' : ''}><summary>
+      <span class="badge ${t.open ? 'open' : 'done'}">${esc(t.stage)}</span><b>${esc(t.title.length > 110 ? t.title.slice(0, 109) + '…' : t.title)}</b><span class="mono muted">${esc(t.id)}</span><span class="side m">${esc(cap(String(t.who)))}</span>
+      <span class="grow"></span><span class="small muted">${esc(t.updated_est || '')}</span></summary>
+      ${(t.messages || []).map(m => `<div class="msg"><div class="w">${esc(m.when_est || '')}</div><div><span class="k">${esc(m.from)} · ${esc(m.kind)}</span>
+        <div>${esc(m.text)}</div>${files(m.files, 8)}${m.link ? `<div class="small"><a href="${esc(m.link)}" target="_blank" rel="noopener">${esc(m.link.replace(/^https:\/\/github.com\/[^/]+\/[^/]+\//, ''))}</a></div>` : ''}</div></div>`).join('')}</details>`).join('')
+    : '<div class="empty">No conversations yet.</div>';
+}
+function setTab(t){
+  tab = t; $('#tab-main').classList.toggle('hide', t !== 'main'); $('#tab-conv').classList.toggle('hide', t !== 'conv');
+  document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
+  if (t === 'conv') loadConv();
+}
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-tab]'); if (t) setTab(t.dataset.tab);
+  const c = e.target.closest('[data-cw]'); if (c) { convWho = c.dataset.cw; renderConv(); }
 });
 
 // ---------------------------------------------------------------- ask form
