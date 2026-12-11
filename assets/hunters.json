@@ -150,8 +150,8 @@
    {
     "key": "RMB",
     "kind": "Ability",
-    "name": "Rock Bottom",
-    "line": "Slam the ground ahead. Stuns enemies at the centre."
+    "name": "Rock Ride",
+    "line": "Jump up on a floating rock, then press again after 1.2s to slam down at the cursor. Stuns every enemy hit for 1s."
    },
    {
     "key": "E",
