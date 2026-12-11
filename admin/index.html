@@ -603,10 +603,11 @@ $('#signout').onclick = () => signout(true);
 function icon(d){ return `<svg viewBox="0 0 24 24"><path d="${d}"/></svg>`; }
 // 12-01 team role: sees everything but the owner's money and the waitlist emails. The API refuses those too (403 "team: not allowed") and strips
 // $ fields from every response; this only keeps the screens tidy: no Money / Signups tab, no spend tile, no $/h columns.
+// 12-11: team can read the Team tab (everyone's work); the order / approve / answer / release buttons stay owner-only and are hidden for them.
 const isTeam = () => !!me && me.role === 'team';
 function teamMode(){
   if (!isTeam()) return;
-  for (const k of ['money','signups','team']) { const i = SECTIONS.findIndex(x => x[0] === k); if (i >= 0) SECTIONS.splice(i, 1); delete ENDPOINT[k]; }
+  for (const k of ['money','signups']) { const i = SECTIONS.findIndex(x => x[0] === k); if (i >= 0) SECTIONS.splice(i, 1); delete ENDPOINT[k]; }
   GROUPS.find(g => g[0] === 'money')[1] = 'Accounts';
 }
 function showApp(){
@@ -1245,10 +1246,50 @@ const pushesCard = P => {
   const upd = P.age_s != null ? `updated ${esc(dur(P.age_s))} ago · every 10 min` : 'not collected yet';
   return `${sectionH('Pushes', `Glass and Jeries · last ${P.days || 14} days · newest first · ${upd}`)}<div class="card" style="margin-bottom:16px" title="${esc(tip)}">${head}${body}${err}<div class="small muted" style="margin-top:8px">How it is worked out: Pushed = time of their newest commit on the branch. Status = the pull request and its newest commit's checks. Merged = GitHub merge time and who merged (read from main's history, so deleted branches stay). Stage = merged, in a tagged release, or live on both game servers. Hover the card for details.</div></div>`;
 };
+// 12-11 Team feed: one list of everyone's work (owner asks + jobs, Glass and Jeries pushes). Mine / Everyone is remembered per browser.
+const FEED_KEY = 'boki_team_feed_filter';
+function feedPick(){ try { const v = JSON.parse(localStorage.getItem(FEED_KEY)); if (v && typeof v === 'object') return {mine: !!v.mine, who: String(v.who || '')}; } catch(e){} return {mine: false, who: ''}; }
+function feedSave(v){ try { localStorage.setItem(FEED_KEY, JSON.stringify(v)); } catch(e){} }
+const feedStageCls = s => /^(IN THE GAME|in release|merged)/.test(s) ? 'done' : /^(PR|running)/.test(s) ? 'running' : s === 'queued' ? 'waiting' : 'other';
+function feedCard(f, meName){
+  if (!f || !f.rows) return '';
+  return `${sectionH('Everyone\'s work', 'owner asks and jobs, Glass and Jeries pushes · newest first · times are EST')}
+  <div class="card" style="margin-bottom:16px"><div class="row wrap" style="margin-bottom:8px;gap:10px">
+    <div class="seg" id="feed-mode" role="group" aria-label="Whose work"><button type="button" class="chip" data-mode="all">Everyone</button><button type="button" class="chip" data-mode="mine"${meName ? '' : ' disabled title="Your sign-in is not matched to a person"'}>Mine</button></div>
+    <div class="chips" id="feed-who" role="group" aria-label="Filter by person"></div><span class="grow"></span><span class="small muted" id="feed-n"></span></div>
+    <div id="feed-tbl"></div>
+    <div class="small muted" style="margin-top:8px">Agents: read this same list as JSON at <code>GET /api/team/feed?who=all|orri|glass|jeries</code> with your member token (<code>Authorization: Bearer bt_…</code>). No emails or money are in it.</div></div>`;
+}
+function feedWire(el, f, meName){
+  if (!f || !f.rows) return;
+  const box = el.querySelector('#feed-tbl'); if (!box) return;
+  let v = feedPick(), more = false;
+  const people = f.people || [];
+  const draw = () => {
+    if (v.mine && !meName) v.mine = false;
+    if (v.who && !people.includes(v.who)) v.who = '';
+    const who = v.mine ? meName : v.who;
+    const rows = f.rows.filter(r => !who || r.who === who);
+    el.querySelectorAll('#feed-mode [data-mode]').forEach(b => b.classList.toggle('on', (b.dataset.mode === 'mine') === v.mine));
+    const w = el.querySelector('#feed-who');
+    w.innerHTML = v.mine ? '' : `<button class="chip${v.who ? '' : ' on'}" data-who="">All<span class="n">${f.rows.length}</span></button>` + people.map(n => `<button class="chip${v.who === n ? ' on' : ''}" data-who="${esc(n)}">${esc(ownerCap(n))}<span class="n">${(f.counts || {})[n] ?? 0}</span></button>`).join('');
+    const shown = more ? rows : rows.slice(0, 60);
+    el.querySelector('#feed-n').textContent = `${rows.length} item${rows.length === 1 ? '' : 's'}`;
+    box.innerHTML = rows.length ? `<div class="tablewrap"><table><thead><tr><th>Who</th><th>What</th><th>When (EST)</th><th>Stage</th><th>Link</th></tr></thead><tbody>${shown.map(r =>
+      `<tr><td data-l="Who"><span class="tside${r.who === 'orri' ? '' : ' m'}">${esc(ownerCap(r.who))}</span></td><td data-l="What"><div class="ell" title="${esc(r.what)}">${esc(r.what)}</div></td><td data-l="When"><span class="cell">${esc(r.when_est || '')}</span></td><td data-l="Stage"><span class="badge s-${feedStageCls(r.stage)}">${esc(r.stage)}</span></td><td data-l="Link">${/^https:\/\//.test(r.link || '') ? `<a href="${esc(r.link)}" target="_blank" rel="noopener">open</a>` : '<span class="muted">—</span>'}</td></tr>`).join('')}</tbody></table></div>`
+      + (rows.length > shown.length ? `<button class="small" id="feed-more" style="margin-top:8px">Show all ${rows.length}</button>` : '') : '<div class="muted small">Nothing here yet.</div>';
+    const mb = el.querySelector('#feed-more'); if (mb) mb.onclick = () => { more = true; draw(); };
+  };
+  el.querySelector('#feed-mode').onclick = ev => { const b = ev.target.closest('[data-mode]'); if (!b || b.disabled) return; v.mine = b.dataset.mode === 'mine'; feedSave(v); draw(); };
+  el.querySelector('#feed-who').onclick = ev => { const b = ev.target.closest('[data-who]'); if (!b) return; v.who = b.dataset.who; feedSave(v); draw(); };
+  draw();
+}
 VIEWS.team = (t, el) => {
   const c = t.counts || {}, asks = (t.asks || []).slice().reverse(), open = asks.filter(a => a.status === 'open');
   const members = t.members || [];
+  const tm = isTeam();
   el.innerHTML = `
+  ${feedCard(t.feed, t.me)}
   ${pushesCard(t.pushes)}
   <div class="grid tiles t4">
     ${stat({label:'Fleet agents', value: c.running_fleet ?? 0, unit:'running', sub:'owner jobs on the fleet'})}
@@ -1256,19 +1297,20 @@ VIEWS.team = (t, el) => {
     ${stat({label:'Files claimed', value: c.claims ?? 0, sub:'fleet + team, who holds what'})}
     ${stat({label:'Asks open', value: c.open_asks ?? 0, v: c.open_asks ? 'watch' : 'good', word: c.open_asks ? 'Needs you' : 'Clear', line: `${c.unacked_orders ?? 0} requests not read yet`})}
   </div>
-  ${sectionH('Asks', `${open.length} open · newest first`)}
+  ${tm ? '' : `${sectionH('Asks', `${open.length} open · newest first`)}
   <div class="card" id="asks"></div>
   ${sectionH('Send a request', 'goes to the member\'s inbox; their agents see it at session start')}
-  <div class="card" id="order"></div>
+  <div class="card" id="order"></div>`}
   ${sectionH('Agents', 'yours and the team\'s · tap a row for files and the question')}
   <div id="own"></div>
   <div id="tbl"></div>
   ${sectionH('Claims', 'who holds which file; hot files have open PRs')}
   <div id="claims"></div>
-  ${fold('team-orders', 'Requests sent', `${(t.orders || []).length}`, '<div id="orders"></div>', {plain: true})}`;
+  ${tm ? '' : fold('team-orders', 'Requests sent', `${(t.orders || []).length}`, '<div id="orders"></div>', {plain: true})}`;
+  feedWire(el, t.feed, t.me);
   const A = $('#asks', el);
-  A.innerHTML = open.length ? open.map(a => askCard(a)).join('') : '<div class="muted small">No open asks.</div>';
-  A.querySelectorAll('[data-ask]').forEach(box => {
+  if (A) A.innerHTML = open.length ? open.map(a => askCard(a)).join('') : '<div class="muted small">No open asks.</div>';
+  if (A) A.querySelectorAll('[data-ask]').forEach(box => {
     const id = box.dataset.ask, a = asks.find(x => x.id === id), err = $('.err', box);
     const act = async (what, body) => { try { await api(`/admin/team/ask/${encodeURIComponent(id)}/${what}`, {method:'POST', body}); load('team', false, true); } catch(e) { err.textContent = e.message; } };
     const txt = () => $('input', box) ? $('input', box).value : '';
@@ -1278,8 +1320,8 @@ VIEWS.team = (t, el) => {
     if (rj) rj.onclick = () => act('reject', {text: txt()});
   });
   const O = $('#order', el);
-  O.innerHTML = `<div class="grid" style="gap:10px"><div class="row wrap"><select id="o-member" style="width:auto">${members.map(m => `<option>${esc(m.member)}</option>`).join('')}</select><select id="o-kind" style="width:auto"><option value="order">request</option><option>answer</option><option>result</option></select><input type="text" id="o-files" placeholder="Files (optional, comma separated)" class="grow" style="width:auto;flex:1 1 220px"></div><textarea id="o-text" maxlength="4000" placeholder="What the agents should do or know"></textarea><div class="row"><button class="primary" id="o-go">Send request</button><span class="err" id="o-err"></span></div></div>`;
-  $('#o-go', O).onclick = async () => {
+  if (O) O.innerHTML = `<div class="grid" style="gap:10px"><div class="row wrap"><select id="o-member" style="width:auto">${members.map(m => `<option>${esc(m.member)}</option>`).join('')}</select><select id="o-kind" style="width:auto"><option value="order">request</option><option>answer</option><option>result</option></select><input type="text" id="o-files" placeholder="Files (optional, comma separated)" class="grow" style="width:auto;flex:1 1 220px"></div><textarea id="o-text" maxlength="4000" placeholder="What the agents should do or know"></textarea><div class="row"><button class="primary" id="o-go">Send request</button><span class="err" id="o-err"></span></div></div>`;
+  if (O) $('#o-go', O).onclick = async () => {
     const text = $('#o-text', O).value.trim(); if (!text) { $('#o-err', O).textContent = 'Write the request first.'; return; }
     const files = $('#o-files', O).value.split(',').map(x => x.trim()).filter(Boolean);
     try { await api('/admin/team/order', {method:'POST', body:{member: $('#o-member', O).value, kind: $('#o-kind', O).value, text, files}}); load('team', false, true); } catch(e) { $('#o-err', O).textContent = e.message; }
@@ -1311,14 +1353,14 @@ VIEWS.team = (t, el) => {
       {k:'holder',label:'Held by',get:r=>r.holder,render:r=>`${r.side==='fleet'?'<span class="tside">Fleet</span>':'<span class="tside m">Team</span>'} <span class="small">${esc(r.holder)}</span>`},
       {k:'since',label:'Since',get:r=>r.since||0,num:true,hm:true,render:r=>esc(tShort(r.since))},
       {k:'expires',label:'Expires',get:r=>r.expires||0,num:true,render:r=>r.expires ? esc(tShort(r.expires)) : '<span class="muted">with the job</span>'},
-      {k:'rel',label:'',get:r=>'',render:r=>r.side==='member' ? `<button class="small" data-rel="${esc(r.file)}">Release</button>` : ''},
+      {k:'rel',label:'',get:r=>'',render:r=>r.side==='member' && !tm ? `<button class="small" data-rel="${esc(r.file)}">Release</button>` : ''},
     ]});
   $('#claims', el).onclick = async ev => { const b = ev.target.closest('[data-rel]'); if (!b) return; if (!confirm(`Force-release ${b.dataset.rel}?`)) return;
     try { await api('/admin/team/claim/release', {method:'POST', body:{file: b.dataset.rel}}); load('team', false, true); } catch(e) { alert(e.message); } };
   const hot = (t.hot || []).filter(h => h.ask_first).slice(0, 12);
   if (hot.length) $('#claims', el).insertAdjacentHTML('beforeend', `<div class="note" style="margin-top:8px"><b>Ask-first files</b> (20+ open PRs): ${hot.map(h => `<code>${esc(h.file)}</code> ${h.open_prs}`).join(' · ')}</div>`);
   const ords = (t.orders || []).slice().reverse();
-  $('#orders', el).innerHTML = ords.length ? `<ul class="arows log">${ords.map(o => `<li><span class="t">${esc(tShort(o.t))}</span><span><b>${esc(o.to)}</b> · ${esc(o.kind === 'order' ? 'request' : o.kind)} ${esc(o.id)} ${o.ack ? '<span class="muted">· read</span>' : '<span class="vc v-watch">· not read</span>'}<br>${esc(o.text)}</span></li>`).join('')}</ul>` : '<div class="muted small">No requests sent.</div>';
+  if (!tm) $('#orders', el).innerHTML = ords.length ? `<ul class="arows log">${ords.map(o => `<li><span class="t">${esc(tShort(o.t))}</span><span><b>${esc(o.to)}</b> · ${esc(o.kind === 'order' ? 'request' : o.kind)} ${esc(o.id)} ${o.ack ? '<span class="muted">· read</span>' : '<span class="vc v-watch">· not read</span>'}<br>${esc(o.text)}</span></li>`).join('')}</ul>` : '<div class="muted small">No requests sent.</div>';
 };
 function askCard(a){
   const kind = {question:'Question', job:'Job request', 'hot-file-ask':'Hot-file request'}[a.kind] || a.kind;
