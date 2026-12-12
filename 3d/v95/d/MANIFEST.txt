@@ -1,15 +1,15 @@
 # /3d/v95 source manifest (not secret). Checked by room3d-check.
 main 0ef01bec7585cb6fa582d31e8d880026628e4d91
-built 2026-12-12T04:52Z
+built 2026-12-12T05:00Z
 v95_Albert in_game game=07573cc2a17 src=07573cc2a17 updated=2026-12-08T17:17 pr=- pr_blob=- clips=34 prclips=0 slots=16/24
 v95_Cinder in_game game=3c258b79fd4 src=3c258b79fd4 updated=2026-12-09T06:47 pr=- pr_blob=- clips=39 prclips=0 slots=16/24
 v95_Gil newer_than_game game=4421709d6b1 src=4421709d6b1 updated=2026-12-09T09:17 pr=2462 pr_blob=1e191462bac clips=19 prclips=19 slots=16/24
 v95_Grimble in_game game=48f85bc1f71 src=48f85bc1f71 updated=2026-12-11T05:47 pr=- pr_blob=- clips=28 prclips=0 slots=12/24
 v95_Kael in_game game=e84fe860872 src=e84fe860872 updated=2026-12-10T09:47 pr=- pr_blob=- clips=46 prclips=0 slots=16/24
-v95_Meeko update_pending game=20219da67ee src=f95e799eec9 updated=2026-12-02T19:17 pr=- pr_blob=- clips=30 prclips=0 slots=15/24
+v95_Meeko in_game game=20219da67ee src=20219da67ee updated=2026-12-12T04:47 pr=- pr_blob=- clips=30 prclips=0 slots=15/24
 v95_Motley newer_than_game game=28d0bf991b4 src=28d0bf991b4 updated=2026-12-10T15:47 pr=2380 pr_blob=10b121ba5b8 clips=32 prclips=32 slots=19/24
-v95_Sable newer_than_game game=3696d3d7adf src=3696d3d7adf updated=2026-12-09T09:17 pr=2282 pr_blob=21dbe1afd50 clips=48 prclips=48 slots=21/24
-v95_Sparkle newer_than_game game=daf8dd048cf src=daf8dd048cf updated=2026-12-02T04:17 pr=2218 pr_blob=3ac8bc0a24e clips=30 prclips=30 slots=15/24
+v95_Sable in_game game=3696d3d7adf src=3696d3d7adf updated=2026-12-09T09:17 pr=- pr_blob=- clips=48 prclips=0 slots=21/24
+v95_Sparkle newer_than_game game=daf8dd048cf src=daf8dd048cf updated=2026-12-02T04:17 pr=2321 pr_blob=41b214f47fd clips=30 prclips=30 slots=15/24
 v95_Vex newer_than_game game=76f704d89c4 src=76f704d89c4 updated=2026-12-07T04:47 pr=2385 pr_blob=eba2501c74c clips=31 prclips=31 slots=17/24
 v95_claire newer_than_game game=6aa5bc94811 src=6aa5bc94811 updated=2026-11-26T13:47 pr=2139 pr_blob=eda0b48e742 clips=34 prclips=34 slots=15/24
 v95_lace newer_than_game game=1789fe27452 src=1789fe27452 updated=2026-12-09T06:47 pr=2388 pr_blob=850b52aebd4 clips=30 prclips=30 slots=16/24
