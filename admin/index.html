@@ -418,6 +418,7 @@ const SECTIONS = [
   ['focus','Focus','M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 12h.01','today'],
   ['patches','Patches','M12 2l8 4.5v11L12 22l-8-4.5v-11zM12 22V12M4 6.5l8 5.5 8-5.5','game'],
   ['agents','Agents','M4 20a8 8 0 0 1 16 0M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z','fleet'],
+  ['mywork','Member lists','M9 11l3 3 8-8M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9','fleet'],
   ['team','Team','M16 19a4 4 0 0 0-8 0M12 12a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM21 19a3 3 0 0 0-3-3M3 19a3 3 0 0 1 3-3','fleet'],
   ['progress','Progress','M4 20V10M10 20V4M16 20v-7M22 20H2','game'],
   ['perf','Perf','M3 17l5-6 4 3 6-8M3 21h18','game'],
@@ -435,9 +436,9 @@ const SECTIONS = [
 ];
 // the 15 sections keep their keys and hashes; the nav only shows them in five labelled groups
 const GROUPS = [['today','Today'],['game','Game'],['fleet','Fleet'],['money','Money'],['audience','Audience'],['pages','Pages']];
-const PRIMARY_MOBILE = ['home','focus','patches','agents'];
+let PRIMARY_MOBILE = ['home','focus','patches','agents'];
 const phone = () => innerWidth < 720;
-const ENDPOINT = {home:'overview',focus:'focus',patches:'patches',agents:'agents',team:'team',progress:'progress',perf:'(static)',servers:'servers',capacity:'capacity',system:'system',hunters:'hunters',money:'money',usage:'usage/data',backlog:'backlog',alerts:'alerts',site:'traffic',signups:'signups',links:'(local)'};   // links is drawn in the page, no API call
+const ENDPOINT = {mywork:'(api)',home:'overview',focus:'focus',patches:'patches',agents:'agents',team:'team',progress:'progress',perf:'(static)',servers:'servers',capacity:'capacity',system:'system',hunters:'hunters',money:'money',usage:'usage/data',backlog:'backlog',alerts:'alerts',site:'traffic',signups:'signups',links:'(local)'};   // links is drawn in the page, no API call
 const ACC = {Cory:'var(--c-cory)',GC:'var(--c-gc)',OrriB:'var(--c-orrib)',ProjectBoki:'var(--c-coord)',corybogdan:'var(--c-cory)','Outlook 1':'var(--c-yellow)','Outlook 2':'var(--c-magenta)',acct:'var(--muted)'};
 const STATUS = {done:'var(--good)',running:'var(--accent)',partial:'var(--c-yellow)',failed:'var(--crit)',blocked:'var(--crit)',skipped:'var(--muted)',other:'var(--muted)',redo:'var(--muted)'};
 const AREA_LABEL = {feel:'Game feel',farm:'Farm',combat:'Combat',anim:'Animation',vfx:'VFX',sfx:'SFX',ui:'UI',tutorial:'Tutorial'};
@@ -611,22 +612,26 @@ function icon(d){ return `<svg viewBox="0 0 24 24"><path d="${d}"/></svg>`; }
 const isTeam = () => !!me && me.role === 'team';
 function teamMode(){
   if (!isTeam()) return;
-  for (const k of ['money','signups']) { const i = SECTIONS.findIndex(x => x[0] === k); if (i >= 0) SECTIONS.splice(i, 1); delete ENDPOINT[k]; }
-  GROUPS.find(g => g[0] === 'money')[1] = 'Accounts';
+  // 12-12: a team member gets THEIR OWN view. Owner usage, owner focus, fleet/account usage, spend and Needs-You are closed by the API (403), so their tabs are gone too.
+  for (const k of ['home','focus','agents','capacity','system','usage','alerts','money','signups']) { const i = SECTIONS.findIndex(x => x[0] === k); if (i >= 0) SECTIONS.splice(i, 1); delete ENDPOINT[k]; }
+  const m = SECTIONS.find(x => x[0] === 'mywork'); m[1] = 'My work'; m[3] = 'today'; SECTIONS.splice(SECTIONS.indexOf(m), 1); SECTIONS.unshift(m);
+  PRIMARY_MOBILE = ['mywork','team','backlog','patches'];
 }
+const navGroups = () => GROUPS.filter(g => SECTIONS.some(x => x[3] === g[0]));
+const defaultSec = () => isTeam() ? 'mywork' : 'home';
 function showApp(){
   teamMode();
   $('#signin').classList.add('hide'); $('#app').classList.remove('hide');
   $('#who').textContent = me.display || me.role;
   $('#sidenav').innerHTML = `<div class="wordmark">Project Boki<small>Control Room</small></div>` +
-    GROUPS.map(([g,gl]) => `<div class="navgroup">${gl}</div>` + SECTIONS.filter(x => x[3] === g).map(([k,l,d]) => `<a class="navitem" data-s="${k}" href="#${k}">${icon(d)}<span>${l}</span><span class="cnt" id="cnt-${k}"></span></a>`).join('')).join('') +
+    navGroups().map(([g,gl]) => `<div class="navgroup">${gl}</div>` + SECTIONS.filter(x => x[3] === g).map(([k,l,d]) => `<a class="navitem" data-s="${k}" href="#${k}">${icon(d)}<span>${l}</span><span class="cnt" id="cnt-${k}"></span></a>`).join('')).join('') +
     `<div class="foot">Times are Eastern (ET). Updates every minute.</div>`;
   $('#bottomnav').innerHTML = PRIMARY_MOBILE.map(k => { const s = SECTIONS.find(x=>x[0]===k); return `<a class="navitem" data-s="${k}" href="#${k}">${icon(s[2])}<span>${s[1]}</span></a>`; }).join('') +
     `<a class="navitem" id="more" href="#more">${icon('M5 12h.01M12 12h.01M19 12h.01')}<span>More</span></a>`;
   $('#more').onclick = ev => { ev.preventDefault(); openSheet(); };
   const h = location.hash.replace('#','').split('/')[0];
   if (h === 'signout') { history.replaceState(null,'',location.pathname+location.search+'#home'); return signout(false); }
-  go(ENDPOINT[h] ? h : (st.section && ENDPOINT[st.section] ? st.section : 'home'), true);
+  go(ENDPOINT[h] ? h : (st.section && ENDPOINT[st.section] ? st.section : defaultSec()), true);
   clearInterval(timer); timer = setInterval(() => load(cur, true), 60000);
   clearInterval(window._freshTick); window._freshTick = setInterval(paintFresh, 15000);   // keeps "data N old" counting between loads
   document.addEventListener('visibilitychange', () => { if (!document.hidden && token) load(cur, true, true); });   // a tab left in the background catches up the moment it is shown
@@ -635,7 +640,7 @@ function showApp(){
 }
 function openSheet(){
   const scrim = document.createElement('div'); scrim.className='scrim'; const sheet = document.createElement('div'); sheet.className='sheet';
-  sheet.innerHTML = GROUPS.map(([g,gl]) => `<div class="navgroup">${gl}</div><div class="grid">${SECTIONS.filter(x => x[3] === g).map(([k,l,d]) => `<a class="navitem ${k===cur?'on':''}" href="#${k}">${icon(d)}<span>${l}</span></a>`).join('')}</div>`).join('')
+  sheet.innerHTML = navGroups().map(([g,gl]) => `<div class="navgroup">${gl}</div><div class="grid">${SECTIONS.filter(x => x[3] === g).map(([k,l,d]) => `<a class="navitem ${k===cur?'on':''}" href="#${k}">${icon(d)}<span>${l}</span></a>`).join('')}</div>`).join('')
   + `
     <div class="row" style="margin-top:12px;justify-content:space-between"><span class="small muted">${esc(me.display||me.role)}</span><button class="small" id="sheet-out">Sign out</button></div>`;
   const close = () => { scrim.remove(); sheet.remove(); }; scrim.onclick = close; sheet.onclick = e => { if (e.target.closest('a')) close(); };
@@ -655,6 +660,10 @@ $('#refresh').onclick = () => load(cur, false, true);
 async function load(sec, quiet, force){
   if (!force && quiet && document.hidden) return;
   if (!force && quiet && sec === 'hunters' && loadedAt[sec] && now() - loadedAt[sec] < 290) return;   // hunters.json is rebuilt every 15 min; poll it every 5
+  if (sec === 'mywork') {   // 12-12: per-member task lists live under /api/team (member-scoped), not /api/admin
+    try { data.mywork = await api('/team/mywork'); loadedAt[sec] = now(); } catch(e) { if (!data.mywork && sec === cur) $('#view').innerHTML = `<div class="empty">Could not load your task list. Trying again in a minute.<br><span class="small">${esc(e.message)}</span></div>`; return; }
+    if (sec === cur && !(quiet && teamTyping())) render(); return;
+  }
   if (sec === 'links') { data.links = {}; if (sec === cur) render(); return; }   // Links tab has no API data
   if (sec === 'perf') {   // 12-09: static perf.json + trend_owner.png in admin/perf/, rebuilt by cron (coord perf-expedition/perf_matrix.py), no API
     try { const r = await fetch('/admin/perf/perf.json', {cache: 'no-store'}); if (!r.ok) throw new Error('HTTP ' + r.status); data.perf = await r.json(); loadedAt[sec] = now(); }
@@ -1223,7 +1232,7 @@ async function openAgent(id){
 const tfiles = (a, n=3) => { a = a || []; return a.length ? `<div class="tfiles">${a.slice(0,n).map(f => `<code>${esc(f)}</code>`).join('')}${a.length > n ? `<span class="small muted">+${a.length-n}</span>` : ''}</div>` : '<span class="muted">—</span>'; };
 const tprLink = pr => pr ? `<a href="https://github.com/OrriBogdan2/project-boki/pull/${Number(pr)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">#${Number(pr)}</a>` : '';
 const tside = a => ownerTag(ownerOf(a));
-const teamTyping = () => [...document.querySelectorAll('#view textarea, #view #o-files, #view .ask input:not([data-role])')].some(i => i.value.trim());
+const teamTyping = () => [...document.querySelectorAll('#view textarea, #view #o-files, #view .ask input:not([data-role]), #view [data-mwf]')].some(i => i.value.trim());
 // 12-06 owner: "easy to see in Team tab if Jeries or Glass pushed something, when, and if/when it is merged". Data: /api/admin/team .pushes (team-pushes cron, every 10 min).
 const PUSH_ST = {merged:['Merged','done'], closed:['Closed, not merged','skipped'], ci_red:['CI red','failed'], ci_green:['CI green','running'], ci_running:['CI running','warning'], open:['Open, no CI yet','waiting'], branch_only:['Branch only, no PR','skipped']};
 const PUSH_STAGE = {merged:['Merged, not in a release','done'], release:['In a release','done'], live:['Live','done']};
@@ -1231,13 +1240,13 @@ const pushStage = r => { const x = PUSH_STAGE[r.stage] || PUSH_ST.merged; return
 const PUSH_HELP = {merged:'The PR is merged into main (or the branch is already in main).', closed:'The PR was closed without merging.', ci_red:'PR is open and the checks on its newest commit failed.', ci_green:'PR is open and the checks passed; waiting to be merged.', ci_running:'PR is open and the checks are still running.', open:'PR is open; no checks reported yet.', branch_only:'Pushed to GitHub but no pull request yet.'};
 const pushesCard = P => {
   P = P || {};
-  const rows = P.rows || [], by = {};
+  const sc = scopePick(), rows = (P.rows || []).filter(r => scopeHas(sc, r.who)), by = {};
   const seen = {};   // 12-11: a branch landed through a sync PR shows twice (its own row + the PR's); count each PR once
   rows.forEach(r => { by[r.who] = by[r.who] || {n:0, last:0, merged:0, open:0, live:0}; const b = by[r.who]; b.n++; b.last = Math.max(b.last, r.pushed_at || 0); const k = r.who + ':' + (r.pr ? 'pr' + r.pr : r.branch); if (seen[k]) return; seen[k] = 1; if (r.status === 'merged') { b.merged++; if (r.stage === 'live') b.live++; } else if (r.status !== 'closed') b.open++; });
-  const sum = Object.keys(by).length ? Object.keys(by).map(k => `<b>${esc(ownerCap(k))}</b> last push ${esc(ago(by[k].last))} · ${by[k].merged} merged${by[k].live ? ' (' + by[k].live + ' live)' : ''} · ${by[k].open} not merged yet${((P.stats || {})[k] || {}).commits_main_7d ? ' · ' + P.stats[k].commits_main_7d + ' commits in main, last 7 days' : ''}`).join('<br>') : 'No pushes from Glass or Jeries in the last ' + (P.days || 14) + ' days.';
+  const sum = Object.keys(by).length ? Object.keys(by).map(k => `<b>${esc(ownerCap(k))}</b> last push ${esc(ago(by[k].last))} · ${by[k].merged} merged${by[k].live ? ' (' + by[k].live + ' live)' : ''} · ${by[k].open} not merged yet${((P.stats || {})[k] || {}).commits_main_7d ? ' · ' + P.stats[k].commits_main_7d + ' commits in main, last 7 days' : ''}`).join('<br>') : (sc === 'mine' && !isTeam() ? 'Orri\'s own work is in the feed above, not here.' : 'No pushes from ' + (sc === 'mine' ? 'you' : 'Glass or Jeries') + ' in the last ' + (P.days || 14) + ' days.');
   const how = P.how || {};
   const tip = `Pushed: ${how.pushed || ''}\nStatus: ${how.status || ''}\nMerged: ${how.merged || ''}\nRefresh: ${how.refresh || ''}`;
-  const head = `<div class="small" style="margin-bottom:8px">${sum}</div>`;
+  const head = `<div class="small" style="margin-bottom:8px">${sum}</div>${mwListsCard(sc)}`;
   const body = rows.length ? `<div class="tw"><table class="plain"><thead><tr><th>Who</th><th>What</th><th>Pushed (ET)</th><th>Status</th><th>Merged (ET)</th></tr></thead><tbody>${rows.map(r => {
     const st = r.status === 'merged' ? pushStage(r) : (PUSH_ST[r.status] || [r.status, 'other']);
     const lnk = r.pr ? `<a href="${esc(r.pr_url || ('https://github.com/OrriBogdan2/project-boki/pull/' + Number(r.pr)))}" target="_blank" rel="noopener">PR #${Number(r.pr)}</a> ` : '';
@@ -1250,6 +1259,131 @@ const pushesCard = P => {
   const upd = P.age_s != null ? `updated ${esc(dur(P.age_s))} ago · every 10 min` : 'not collected yet';
   return `${sectionH('Pushes', `Glass and Jeries · last ${P.days || 14} days · newest first · ${upd}`)}<div class="card" style="margin-bottom:16px" title="${esc(tip)}">${head}${body}${err}<div class="small muted" style="margin-top:8px">How it is worked out: Pushed = time of their newest commit on the branch. Status = the pull request and its newest commit's checks. Merged = GitHub merge time and who merged (read from main's history, so deleted branches stay). Stage = merged, in a tagged release, or live on both game servers. Hover the card for details.</div></div>`;
 };
+// ------------------------------------------------------------------ My work (12-12)
+// Each team member keeps their own task list (saved on the server, per person). A member edits only their own rows; the owner edits all.
+// Usage and focus here are THIS member's only (their own agent runs), never the owner's. Scope switch Mine / Team / Everything is shared by the Team tab and the merge queue.
+const MW_ST = {todo:['To do','waiting'], doing:['Doing now','running'], done:['Done','done']};
+const MW_PR = {high:['High','failed'], med:['Medium','warning'], low:['Low','skipped']};
+const SCOPE_KEY = 'boki_scope';
+function scopePick(){ try { const v = localStorage.getItem(SCOPE_KEY); if (v === 'mine' || v === 'team' || v === 'all') return v; } catch(e){} return isTeam() ? 'mine' : 'all'; }
+const scopeSave = v => { try { localStorage.setItem(SCOPE_KEY, v); } catch(e){} };
+const meWho = () => isTeam() ? ((data.mywork || {}).me || (data.team || {}).me || '') : 'orri';
+const scopeHas = (scope, who) => scope === 'all' || (scope === 'mine' ? who === meWho() : who !== 'orri' && who !== 'owner');
+function scopeBar(){
+  const sc = scopePick(), B = (v, l, t) => `<button type="button" class="chip${sc === v ? ' on' : ''}" data-scope="${v}" title="${esc(t)}">${l}</button>`;
+  return `<div class="row wrap" style="gap:10px;margin-bottom:10px"><div class="seg" id="scope" role="group" aria-label="Whose work to show">${B('mine', isTeam() ? 'Mine' : 'Orri', isTeam() ? 'Only your own work.' : 'Only Orri\'s own requests and jobs.')}${B('team', 'Team', 'Glass and Jeries: their task lists, pushes and pull requests.')}${B('all', 'Everything', 'Everyone, including Orri\'s agent jobs and the full merge queue.')}</div>
+    <span class="small muted">${sc === 'mine' ? (isTeam() ? 'Showing only your own work.' : 'Showing only Orri\'s own work.') : sc === 'team' ? 'Showing Glass and Jeries.' : 'Showing everyone\'s work.'}</span></div>`;
+}
+function scopeWire(el){ el.querySelectorAll('#scope [data-scope]').forEach(b => b.onclick = () => { scopeSave(b.dataset.scope); rerender(); }); }
+// fetch the lists once the first time a view needs them; later refreshes update silently (no redraw loop)
+function ensureMywork(){
+  const first = !data.mywork;
+  if (data.mywork && loadedAt.mywork && now() - loadedAt.mywork < 50) return;
+  loadedAt.mywork = now();
+  api('/team/mywork').then(d => { data.mywork = d; if (first && (cur === 'team' || cur === 'backlog') && !teamTyping()) render(); }).catch(() => { loadedAt.mywork = 0; });
+}
+const mwRowLine = r => { const s = MW_ST[r.status] || [r.status, 'other'], p = MW_PR[r.priority] || [r.priority, 'other'];
+  return `<li style="margin:6px 0"><span class="badge s-${s[1]}" title="Status: ${esc(s[0])}">${esc(s[0])}</span> <span class="badge s-${p[1]}" title="Priority: ${esc(p[0])}">${esc(p[0])}</span> <b>${esc(r.title)}</b>${r.link_url ? ` <a href="${esc(r.link_url)}" target="_blank" rel="noopener">${esc(r.link)}</a>` : r.link ? ` <span class="mono small">${esc(r.link)}</span>` : ''}${r.notes ? `<div class="small muted">${esc(r.notes)}</div>` : ''}</li>`; };
+// read-only lists of members' open rows (Team tab Pushes card, merge queue)
+function mwListsCard(scope){
+  const W = data.mywork; if (!W) return '<div class="small muted" style="margin-bottom:8px">Task lists loading…</div>';
+  const secs = (W.sections || []).filter(s => scopeHas(scope, s.member));
+  if (!secs.length) return `<div class="small muted" style="margin-bottom:8px">${scope === 'mine' && !isTeam() ? 'Orri has no task list. Pick Team or Everything.' : 'No task lists here yet.'}</div>`;
+  return secs.map(s => { const open = s.rows.filter(r => r.status !== 'done'), done = s.rows.length - open.length;
+    return `<div style="margin-bottom:10px"><b>${esc(ownerCap(s.member))}'s task list</b> <span class="small muted">· ${open.length} open (${open.filter(r => r.status === 'doing').length} doing now) · ${done} done${isTeam() && s.own ? ' · <a href="#mywork">edit in My work</a>' : ''}</span>${open.length ? `<ul style="list-style:none;padding:0;margin:4px 0 0">${open.map(mwRowLine).join('')}</ul>` : '<div class="small muted">Nothing open.</div>'}</div>`; }).join('');
+}
+const cmdCache = {};
+function copyText(text){
+  if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
+  return new Promise((ok, no) => { const t = document.createElement('textarea'); t.value = text; t.style.cssText = 'position:fixed;opacity:0'; document.body.append(t); t.select(); try { document.execCommand('copy') ? ok() : no(new Error('copy blocked')); } catch(e) { no(e); } t.remove(); });
+}
+function mwForm(sec, row){
+  const r = row || {title:'', notes:'', priority:'med', status:'todo', link:''}, o = (list, cur) => list.map(([v, l]) => `<option value="${v}"${cur === v ? ' selected' : ''}>${l}</option>`).join('');
+  return `<div class="card" data-form="${esc(r.id || 'new')}" style="margin:8px 0"><div class="grid" style="gap:8px">
+    <input type="text" data-mwf="title" maxlength="120" placeholder="What needs doing (short)" value="${esc(r.title)}" style="width:100%">
+    <textarea data-mwf="notes" maxlength="2000" placeholder="Notes for you or your agent (optional)" style="width:100%;min-height:64px">${esc(r.notes)}</textarea>
+    <div class="row wrap" style="gap:8px"><label class="small">Priority <select data-mwf="priority">${o([['high','High'],['med','Medium'],['low','Low']], r.priority)}</select></label>
+      <label class="small">Status <select data-mwf="status">${o([['todo','To do'],['doing','Doing now'],['done','Done']], r.status)}</select></label></div>
+    <input type="text" data-mwf="link" maxlength="200" placeholder="Your branch or PR (optional): ext/frontend-menu, #123 or a GitHub link" value="${esc(r.link)}" style="width:100%">
+    <div class="row wrap" style="gap:8px"><button class="primary" data-act="save">Save</button><button data-act="cancel">Cancel</button><span class="err small" data-err></span></div></div></div>`;
+}
+function mwUsage(u, who){
+  if (!u) return '';
+  const bars = (u.per_day_7d || []).map((n, i, a) => `<span title="${n} run${n === 1 ? '' : 's'}, ${a.length - 1 - i === 0 ? 'last 24h' : (a.length - 1 - i) + ' days earlier'}" style="display:inline-block;width:14px;margin-right:3px;background:var(--accent);height:${4 + Math.min(n, 10) * 3}px;vertical-align:bottom;border-radius:2px"></span>`).join('');
+  const t = u.tokens || {};
+  return `${sectionH(who + ' Claude usage', 'only ' + (who === 'Your' ? 'your' : 'their') + ' own agents · never anyone else\'s')}
+  <div class="grid tiles t4">
+    ${stat({label:'Runs, last 24h', value:u.runs_24h, sub:'agent sessions you started that reported in'})}
+    ${stat({label:'Runs, last 7 days', value:u.runs_7d, sub:`${u.done_7d} finished · ${u.stuck_7d} stuck or partial`})}
+    ${stat({label:'Working now', value:u.running_now, unit:u.running_now === 1 ? 'agent' : 'agents', sub:'your agents running at this moment'})}
+    ${stat({label:'Busy hours, 7 days', value:u.busy_hours_7d, unit:'h', sub:'time your agents spent on runs (each run counted up to 12h)'})}
+  </div>
+  <div class="card" style="margin:10px 0 16px"><div class="small" style="margin-bottom:6px"><b>Runs per day</b> <span class="muted">· last 7 days, oldest on the left · hover a bar for the count</span></div><div style="height:48px;display:flex;align-items:flex-end">${bars}</div>
+    ${u.last_run ? `<div class="small muted" style="margin-top:6px">Latest run: ${esc(u.last_run.title)} · ${esc(ago(u.last_run.started))} · ${esc(u.last_run.status || '')}</div>` : '<div class="small muted" style="margin-top:6px">No runs reported yet. Run the copied agent command and your runs show up here.</div>'}
+    <div class="small ${t.connected ? '' : 'vc v-watch'}" style="margin-top:8px">${t.connected ? `Token usage (updated ${esc(ago(t.updated))}): today ${t.today_pct ?? '—'}% · this week ${t.week_pct ?? '—'}% of your limit. ${esc(t.note || '')}` : `<b>Token usage: not connected.</b> ${esc(t.how || '')}`}</div></div>`;
+}
+function mwFocus(sec, who){
+  const f = sec.focus; if (!f) return '';
+  const now_ = (f.now || []).map(id => sec.rows.find(r => r.id === id)).filter(Boolean);
+  return `${sectionH(who + ' focus', f.now_kind === 'doing' ? 'marked "Doing now"' : f.now_kind === 'next' ? 'nothing is "Doing now"; this is next by priority' : 'nothing open')}
+  <div class="card" style="margin-bottom:16px"><div class="small muted" style="margin-bottom:6px">Lane: ${esc(f.lane || '')}</div>
+    ${now_.length ? `<ul style="list-style:none;padding:0;margin:0">${now_.map(mwRowLine).join('')}</ul>` : '<div class="small muted">Nothing open. Add a task below.</div>'}
+    <div class="small" style="margin-top:8px"><b>Files your agents hold now:</b> ${(f.files_in_use || []).length ? (f.files_in_use || []).map(x => `<code>${esc(typeof x === 'string' ? x : (x.file || x.path || JSON.stringify(x)))}</code>`).join(' ') : '<span class="muted">none (so nobody else is blocked by you)</span>'}</div></div>`;
+}
+function mwSection(sec, el){
+  const open = sec.rows.filter(r => r.status !== 'done'), done = sec.rows.filter(r => r.status === 'done');
+  const can = sec.own;
+  const rowHtml = r => { const s = MW_ST[r.status] || [r.status, 'other'], p = MW_PR[r.priority] || [r.priority, 'other'];
+    return `<div class="card" data-row="${esc(r.id)}" style="margin:8px 0"><div class="row wrap" style="gap:8px;align-items:flex-start"><div class="grow" style="min-width:200px"><div><span class="badge s-${s[1]}" title="Status">${esc(s[0])}</span> <span class="badge s-${p[1]}" title="Priority: how soon it should be done">${esc(p[0])} priority</span></div>
+      <div style="margin-top:6px"><b>${esc(r.title)}</b></div>${r.notes ? `<div class="small muted" style="white-space:pre-wrap">${esc(r.notes)}</div>` : ''}
+      ${r.link_url ? `<div class="small"><a href="${esc(r.link_url)}" target="_blank" rel="noopener">${esc(r.link)}</a></div>` : r.link ? `<div class="small mono">${esc(r.link)}</div>` : ''}</div>
+      ${r.editable ? `<div class="row wrap" style="gap:6px"><select data-sel="${esc(r.id)}" aria-label="Change status"><option value="todo"${r.status === 'todo' ? ' selected' : ''}>To do</option><option value="doing"${r.status === 'doing' ? ' selected' : ''}>Doing now</option><option value="done"${r.status === 'done' ? ' selected' : ''}>Done</option></select><button data-edit="${esc(r.id)}">Edit</button><button class="danger" data-del="${esc(r.id)}">Delete</button></div>` : ''}</div><div data-slot></div></div>`; };
+  const name = ownerCap(sec.member), who = isTeam() ? 'Your' : name + "'s";
+  el.innerHTML = `<div class="row wrap" style="gap:10px;align-items:center;margin:4px 0 6px"><h2 style="margin:0">${can && isTeam() ? 'Your task list' : esc(name) + '\'s task list'}</h2><span class="grow"></span>
+      ${can ? `<button class="primary" data-copy title="Copies one ready-to-paste message for ${isTeam() ? 'your' : esc(name) + '\'s'} own Claude Code. It has the repo, the lane, the open tasks and the house rules. It never contains a password or token.">Copy agent command</button>` : ''}</div>
+    <div class="small muted" style="margin-bottom:6px">${esc(sec.lane || '')}${sec.github ? ' · GitHub: ' + esc(sec.github) : ''}. ${can ? 'Paste the copied command into Claude Code on your own machine, and it works through this list.' : 'Read only.'}</div>
+    <div class="small" data-copymsg style="min-height:18px"></div>
+    <details class="fold plain" data-cmdbox hidden><summary><span>Show the command text (to copy by hand)</span></summary><div class="fb"><textarea readonly data-cmdtxt style="width:100%;min-height:140px;font-family:monospace;font-size:12px"></textarea></div></details>
+    ${can ? mwUsage(sec.usage, who) + mwFocus(sec, who) : ''}
+    ${sectionH(`Open tasks (${open.length})`, 'doing now first, then by priority')}
+    <div data-open>${open.length ? open.map(rowHtml).join('') : '<div class="card muted small">Nothing open.</div>'}</div>
+    ${can ? '<div style="margin:8px 0"><button class="primary" data-add>Add a task</button></div><div data-addslot></div>' : ''}
+    ${done.length ? fold('mw-done-' + sec.member, `Done (${done.length})`, 'folded away', `<div>${done.map(rowHtml).join('')}</div>`, {plain: true}) : ''}`;
+  const save = async (form, id) => {
+    const g = k => form.querySelector(`[data-mwf=${k}]`).value, err = form.querySelector('[data-err]');
+    const body = {title: g('title'), notes: g('notes'), priority: g('priority'), status: g('status'), link: g('link'), member: sec.member}; if (id) body.id = id;
+    if (!body.title.trim()) { err.textContent = 'Write a short title first.'; return; }
+    try { await api('/team/mywork/save', {method:'POST', body}); load('mywork', false, true); } catch(e) { err.textContent = e.message; }
+  };
+  const ab = el.querySelector('[data-add]'); if (ab) ab.onclick = () => { const s = el.querySelector('[data-addslot]'); s.innerHTML = mwForm(sec, null); const f = s.firstElementChild; f.querySelector('[data-act=save]').onclick = () => save(f, null); f.querySelector('[data-act=cancel]').onclick = () => { s.innerHTML = ''; }; f.querySelector('[data-mwf=title]').focus(); };
+  el.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => { const id = b.dataset.edit, row = sec.rows.find(r => r.id === id), card = b.closest('[data-row]'), s = card.querySelector('[data-slot]'); s.innerHTML = mwForm(sec, row); const f = s.firstElementChild; f.querySelector('[data-act=save]').onclick = () => save(f, id); f.querySelector('[data-act=cancel]').onclick = () => { s.innerHTML = ''; }; });
+  el.querySelectorAll('[data-sel]').forEach(s => s.onchange = async () => { try { await api('/team/mywork/status', {method:'POST', body:{id: s.dataset.sel, status: s.value}}); load('mywork', false, true); } catch(e) { alert(e.message); load('mywork', false, true); } });
+  el.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => { if (!confirm('Delete this task?')) return; try { await api('/team/mywork/delete', {method:'POST', body:{id: b.dataset.del}}); load('mywork', false, true); } catch(e) { alert(e.message); } });
+  const cb = el.querySelector('[data-copy]');
+  if (cb) {
+    const msg = el.querySelector('[data-copymsg]'), box = el.querySelector('[data-cmdbox]'), ta = el.querySelector('[data-cmdtxt]');
+    const show = t => { box.hidden = false; ta.value = t; };
+    // prefetch so the click can copy straight away (browsers only allow copying inside the tap)
+    api('/team/mywork/command?who=' + encodeURIComponent(sec.member)).then(r => { cmdCache[sec.member] = r.text; show(r.text); }).catch(e => { msg.textContent = 'Could not build the command: ' + e.message; });
+    cb.onclick = async () => {
+      let t = cmdCache[sec.member];
+      try { if (!t) { t = (await api('/team/mywork/command?who=' + encodeURIComponent(sec.member))).text; cmdCache[sec.member] = t; } show(t); await copyText(t); msg.innerHTML = '<span class="vc v-good">Copied.</span> Paste it into Claude Code on your own machine.'; }
+      catch(e) { msg.innerHTML = '<span class="vc v-watch">Your browser blocked copying. The text is open below: select it and copy by hand.</span>'; if (t) { box.open = true; ta.select(); } }
+    };
+  }
+}
+VIEWS.mywork = (w, el) => {
+  const secs = w.sections || [], f = fstate('mywork');
+  let list = secs;
+  if (isTeam()) list = secs.filter(s => s.own);
+  else if (f.who && secs.some(s => s.member === f.who)) list = secs.filter(s => s.member === f.who);
+  const chips = !isTeam() ? `<div class="chips" id="mw-who" role="group" aria-label="Whose list"><button class="chip${f.who ? '' : ' on'}" data-w="">Everyone<span class="n">${secs.reduce((n, s) => n + s.rows.filter(r => r.status !== 'done').length, 0)}</span></button>${secs.map(s => `<button class="chip${f.who === s.member ? ' on' : ''}" data-w="${esc(s.member)}">${esc(ownerCap(s.member))}<span class="n">${s.rows.filter(r => r.status !== 'done').length}</span></button>`).join('')}</div><div class="small muted" style="margin:6px 0 12px">The number is how many tasks are still open. You can edit every list.</div>` : '';
+  el.innerHTML = `${chips}<div id="mw-secs"></div>`;
+  if (!list.length) { $('#mw-secs', el).innerHTML = '<div class="empty">Your sign-in is not matched to a team member yet, so there is no task list. Ask Orri to add you.</div>'; }
+  list.forEach(s => { const d = document.createElement('div'); d.style.marginBottom = '28px'; $('#mw-secs', el).append(d); mwSection(s, d); });
+  const cw = $('#mw-who', el); if (cw) cw.onclick = ev => { const b = ev.target.closest('[data-w]'); if (!b) return; f.who = b.dataset.w; saveState(); render(); };
+};
+
 // 12-11 Team feed: one list of everyone's work (owner asks + jobs, Glass and Jeries pushes). Everyone / Others / Mine is remembered per browser. Others = every row except the signed-in person's own.
 const FEED_KEY = 'boki_team_feed_filter';
 function feedPick(){ try { const v = JSON.parse(localStorage.getItem(FEED_KEY)); if (v && typeof v === 'object') return {mode: v.mode === 'others' || v.mode === 'mine' || v.mine ? (v.mode || 'mine') : 'all', who: String(v.who || '')}; } catch(e){} return {mode: 'all', who: ''}; }
@@ -1259,38 +1393,38 @@ const feedStageCls = s => /^(IN THE GAME|in release|merged)/.test(s) ? 'done' : 
 function feedCard(f, meName){
   if (!f || !f.rows) return '';
   return `${sectionH('Everyone\'s work', 'Orri\'s requests and jobs, plus what Glass and Jeries pushed · newest first · times are EST')}
-  <div class="card" style="margin-bottom:16px"><div class="row wrap" style="margin-bottom:8px;gap:10px">
-    <div class="seg" id="feed-mode" role="group" aria-label="Whose work to show"><button type="button" class="chip" data-mode="all">Everyone</button><button type="button" class="chip" data-mode="others"${meName ? '' : ' disabled title="Your sign-in is not matched to a person"'}>Other team members</button><button type="button" class="chip" data-mode="mine"${meName ? '' : ' disabled title="Your sign-in is not matched to a person"'}>Mine</button></div>
-    <div class="chips" id="feed-who" role="group" aria-label="Filter by person"></div><span class="grow"></span><span class="small muted" id="feed-n"></span></div>
+  <div class="card" style="margin-bottom:16px"><div style="margin-bottom:8px">
+    ${scopeBar()}<div class="row wrap" style="gap:10px;margin-bottom:8px">
+    <div class="chips" id="feed-who" role="group" aria-label="Filter by person"></div><span class="grow"></span><span class="small muted" id="feed-n"></span></div></div>
     <div id="feed-tbl"></div>
-    <div class="small muted" style="margin-top:8px">For agents: the same list as JSON at <code>GET /api/team/feed?who=all|others|orri|glass|jeries</code> with your member token (<code>Authorization: Bearer bt_…</code>); <code>others</code> = everyone but you.</div></div>`;
+    <div class="small muted" style="margin-top:8px">Mine = only your own, Team = Glass and Jeries, Everything = everyone including Orri's jobs. For agents: the same list as JSON at <code>GET /api/team/feed?who=all|others|orri|glass|jeries</code> with your member token (<code>Authorization: Bearer bt_…</code>); <code>others</code> = everyone but you.</div></div>`;
 }
 function feedWire(el, f, meName){
   if (!f || !f.rows) return;
   const box = el.querySelector('#feed-tbl'); if (!box) return;
   let v = feedPick(), more = false;
   const people = f.people || [];
+  scopeWire(el);
   const draw = () => {
-    if (v.mode !== 'all' && !meName) v.mode = 'all';
-    const pool = v.mode === 'others' ? f.rows.filter(r => r.who !== meName) : f.rows, pp = v.mode === 'others' ? people.filter(n => n !== meName) : people;
+    const sc = scopePick(), me_ = meWho();
+    const pool = f.rows.filter(r => scopeHas(sc, r.who) || (sc === 'mine' && r.who === meName)), pp = sc === 'team' ? people.filter(n => n !== 'orri') : people;
     if (v.who && !pp.includes(v.who)) v.who = '';
-    const who = v.mode === 'mine' ? meName : v.who;
+    const who = sc === 'mine' ? '' : v.who;
     const rows = pool.filter(r => !who || r.who === who);
-    el.querySelectorAll('#feed-mode [data-mode]').forEach(b => b.classList.toggle('on', b.dataset.mode === v.mode));
     const w = el.querySelector('#feed-who');
-    w.innerHTML = v.mode === 'mine' ? '' : `<button class="chip${v.who ? '' : ' on'}" data-who="">All<span class="n">${pool.length}</span></button>` + pp.map(n => `<button class="chip${v.who === n ? ' on' : ''}" data-who="${esc(n)}">${esc(ownerCap(n))}<span class="n">${(f.counts || {})[n] ?? 0}</span></button>`).join('');
+    w.innerHTML = sc === 'mine' ? '' : `<button class="chip${v.who ? '' : ' on'}" data-who="">All<span class="n">${pool.length}</span></button>` + pp.map(n => `<button class="chip${v.who === n ? ' on' : ''}" data-who="${esc(n)}">${esc(ownerCap(n))}<span class="n">${pool.filter(r => r.who === n).length}</span></button>`).join('');
     const shown = more ? rows : rows.slice(0, 60);
     el.querySelector('#feed-n').textContent = `${rows.length} item${rows.length === 1 ? '' : 's'}`;
     box.innerHTML = rows.length ? `<div class="tablewrap"><table><thead><tr><th>Who</th><th>What</th><th>When (EST)</th><th>Stage</th><th>Link</th></tr></thead><tbody>${shown.map(r =>
       `<tr><td data-l="Who"><span class="tside${r.who === 'orri' ? '' : ' m'}">${esc(ownerCap(r.who))}</span></td><td data-l="What"><div class="ell" title="${esc(r.what)}">${esc(r.what)}</div></td><td data-l="When"><span class="cell">${esc(r.when_est || '')}</span></td><td data-l="Stage"><span class="badge s-${feedStageCls(r.stage)}">${esc(feedStageTxt(r.stage))}</span></td><td data-l="Link">${/^https:\/\//.test(r.link || '') ? `<a href="${esc(r.link)}" target="_blank" rel="noopener">View</a>` : '<span class="muted">—</span>'}</td></tr>`).join('')}</tbody></table></div>`
-      + (rows.length > shown.length ? `<button class="small" id="feed-more" style="margin-top:8px">Show all ${rows.length}</button>` : '') : `<div class="muted small">${v.mode === 'mine' ? 'Nothing of yours yet.' : v.mode === 'others' ? 'Nothing from other team members yet.' : who ? 'Nothing from ' + esc(ownerCap(who)) + ' yet.' : 'Nothing here yet.'}</div>`;
+      + (rows.length > shown.length ? `<button class="small" id="feed-more" style="margin-top:8px">Show all ${rows.length}</button>` : '') : `<div class="muted small">${sc === 'mine' ? 'Nothing of yours yet.' : sc === 'team' ? 'Nothing from the team yet.' : who ? 'Nothing from ' + esc(ownerCap(who)) + ' yet.' : 'Nothing here yet.'}</div>`;
     const mb = el.querySelector('#feed-more'); if (mb) mb.onclick = () => { more = true; draw(); };
   };
-  el.querySelector('#feed-mode').onclick = ev => { const b = ev.target.closest('[data-mode]'); if (!b || b.disabled) return; v.mode = b.dataset.mode; feedSave(v); draw(); };
   el.querySelector('#feed-who').onclick = ev => { const b = ev.target.closest('[data-who]'); if (!b) return; v.who = b.dataset.who; feedSave(v); draw(); };
   draw();
 }
 VIEWS.team = (t, el) => {
+  ensureMywork();
   const c = t.counts || {}, asks = (t.asks || []).slice().reverse(), open = asks.filter(a => a.status === 'open');
   const members = t.members || [];
   const tm = isTeam();
@@ -2384,8 +2518,12 @@ function qoRender(q, all) {
     ${show.map(line).join('')}${rows.length > show.length ? `<div style="margin-top:8px"><button class="chip" id="qo-all">Show all ${rows.length} rows</button></div>` : ''}</div>`;
 }
 VIEWS.backlog = (b, el) => {
-  el.innerHTML = `<div id="qo">${qoRender(b.queue)}</div><div id="wf">${wfRender(b.flow, null)}</div><div id="mt" style="margin-top:var(--s3)"></div>
-    <div class="section-h"><h2>Task queue</h2><span class="small muted">#0 runs next · edits are logged</span><span class="grow"></span><button class="primary" id="add">Add task</button></div><div id="tbl"></div>`;
+  ensureMywork();
+  const sc = scopePick();
+  el.innerHTML = `${scopeBar()}<div class="card" id="mwl" style="margin-bottom:16px">${sc === 'all' ? '' : ''}</div><div id="bq"${sc === 'all' ? '' : ' hidden'}><div id="qo">${qoRender(b.queue)}</div><div id="wf">${wfRender(b.flow, null)}</div><div id="mt" style="margin-top:var(--s3)"></div>
+    <div class="section-h"><h2>Task queue</h2><span class="small muted">#0 runs next · edits are logged</span><span class="grow"></span><button class="primary" id="add">Add task</button></div><div id="tbl"></div></div>`;
+  scopeWire(el);
+  { const m = $('#mwl', el); m.innerHTML = `<div class="small" style="margin-bottom:8px"><b>${sc === 'all' ? 'Task lists of the team members' : sc === 'mine' ? 'Your work' : 'Glass and Jeries'}</b> <span class="muted">· ${sc === 'all' ? 'next to the full merge queue and task queue below.' : 'Pick Everything to see the full merge queue and task queue.'}</span></div>${mwListsCard(sc)}`; }
   mtData(b).then(t => { const w = $('#wf', el), m = $('#mt', el); if (w) w.innerHTML = wfRender(b.flow, t); if (m) mtRender(t, m); }).catch(e => { const w = $('#wf', el), m = $('#mt', el); if (w) w.innerHTML = wfRender(b.flow, false); if (m) m.innerHTML = `<div class="empty">The merge tracker is not available yet. ${esc(e.message)}</div>`; });
   { const qb = $('#qo-all', el); if (qb) qb.onclick = () => { $('#qo', el).innerHTML = qoRender(b.queue, true); }; }
   $('#add', el).onclick = () => openDrawer('Add a backlog item', 'appended at the bottom', d => {
