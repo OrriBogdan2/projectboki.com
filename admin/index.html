@@ -1244,7 +1244,7 @@ const pushesCard = P => {
   const sc = scopePick(), rows = (P.rows || []).filter(r => scopeHas(sc, r.who)), by = {};
   const seen = {};   // 12-11: a branch landed through a sync PR shows twice (its own row + the PR's); count each PR once
   rows.forEach(r => { by[r.who] = by[r.who] || {n:0, last:0, merged:0, open:0, live:0}; const b = by[r.who]; b.n++; b.last = Math.max(b.last, r.pushed_at || 0); const k = r.who + ':' + (r.pr ? 'pr' + r.pr : r.branch); if (seen[k]) return; seen[k] = 1; if (r.status === 'merged') { b.merged++; if (r.stage === 'live') b.live++; } else if (r.status !== 'closed') b.open++; });
-  const sum = Object.keys(by).length ? Object.keys(by).map(k => `<b>${esc(ownerCap(k))}</b> last push ${esc(ago(by[k].last))} · ${by[k].merged} merged${by[k].live ? ' (' + by[k].live + ' in the game)' : ''} · ${by[k].open} not merged yet${((P.stats || {})[k] || {}).commits_main_7d ? ' · ' + P.stats[k].commits_main_7d + ' commits in main, last 7 days' : ''}`).join('<br>') : (sc === 'mine' && !isTeam() ? 'Orri\'s own work is in the feed above, not here.' : 'No pushes from ' + (sc === 'mine' ? 'you' : 'Glass or Jeries') + ' in the last ' + (P.days || 14) + ' days.');
+  const sum = Object.keys(by).length ? Object.keys(by).map(k => `<b>${esc(ownerCap(k))}</b> last push ${esc(ago(by[k].last))} · ${by[k].merged} merged${by[k].live ? ' (' + by[k].live + ' in the game)' : ''} · ${by[k].open} not merged yet${((P.stats || {})[k] || {}).commits_main_7d ? ' · ' + P.stats[k].commits_main_7d + ' commits in main, last 7 days' : ''}`).join('<br>') : (sc === 'mine' && !isTeam() ? 'Orri\'s own work is in the feed above, not here.' : 'No pushes from ' + (sc === 'mine' ? 'you' : sc === 'others' ? 'other team members' : 'Glass or Jeries') + ' in the last ' + (P.days || 14) + ' days.');
   const how = P.how || {};
   const tip = `Pushed: ${how.pushed || ''}\nStatus: ${how.status || ''}\nMerged: ${how.merged || ''}\nRefresh: ${how.refresh || ''}`;
   const head = `<div class="small" style="margin-bottom:8px">${sum}</div>${mwListsCard(sc)}`;
@@ -1262,18 +1262,19 @@ const pushesCard = P => {
 };
 // ------------------------------------------------------------------ My work (12-12)
 // Each team member keeps their own task list (saved on the server, per person). A member edits only their own rows; the owner edits all.
-// Usage and focus here are THIS member's only (their own agent runs), never the owner's. Scope switch Mine / Team / Everything is shared by the Team tab and the merge queue.
+// Usage and focus here are THIS member's only (their own agent runs), never the owner's. Scope switch Mine / Other team members / Team / Everything is shared by the Team tab and the merge queue.
 const MW_ST = {todo:['To do','waiting'], doing:['Doing now','running'], done:['Done','done']};
 const MW_PR = {high:['High','failed'], med:['Medium','warning'], low:['Low','skipped']};
 const SCOPE_KEY = 'boki_scope';
-function scopePick(){ try { const v = localStorage.getItem(SCOPE_KEY); if (v === 'mine' || v === 'team' || v === 'all') return v; } catch(e){} return isTeam() ? 'mine' : 'all'; }
+function scopePick(){ try { const v = localStorage.getItem(SCOPE_KEY); if (v === 'mine' || v === 'others' || v === 'team' || v === 'all') return v; } catch(e){} if (feedPick().mode === 'others') return 'others'; return isTeam() ? 'mine' : 'all'; }
 const scopeSave = v => { try { localStorage.setItem(SCOPE_KEY, v); } catch(e){} };
 const meWho = () => isTeam() ? ((data.mywork || {}).me || (data.team || {}).me || '') : 'orri';
-const scopeHas = (scope, who) => scope === 'all' || (scope === 'mine' ? who === meWho() : who !== 'orri' && who !== 'owner');
+// 12-13: 'others' = Other team members = every row except the signed-in viewer's own (owner: all but Orri; Glass: all but Glass), same as GET /api/team/feed?who=others
+const scopeHas = (scope, who) => scope === 'all' || (scope === 'mine' ? who === meWho() : scope === 'others' ? who !== meWho() && !(meWho() === 'orri' && who === 'owner') : who !== 'orri' && who !== 'owner');
 function scopeBar(){
   const sc = scopePick(), B = (v, l, t) => `<button type="button" class="chip${sc === v ? ' on' : ''}" data-scope="${v}" title="${esc(t)}">${l}</button>`;
-  return `<div class="row wrap" style="gap:10px;margin-bottom:10px"><div class="seg" id="scope" role="group" aria-label="Whose work to show">${B('mine', isTeam() ? 'Mine' : 'Orri', isTeam() ? 'Only your own work.' : 'Only Orri\'s own requests and jobs.')}${B('team', 'Team', 'Glass and Jeries: their task lists, pushes and pull requests.')}${B('all', 'Everything', 'Everyone, including Orri\'s agent jobs and the full merge queue.')}</div>
-    <span class="small muted">${sc === 'mine' ? (isTeam() ? 'Showing only your own work.' : 'Showing only Orri\'s own work.') : sc === 'team' ? 'Showing Glass and Jeries.' : 'Showing everyone\'s work.'}</span></div>`;
+  return `<div class="row wrap" style="gap:10px;margin-bottom:10px"><div class="seg" id="scope" role="group" aria-label="Whose work to show">${B('mine', isTeam() ? 'Mine' : 'Orri', isTeam() ? 'Only your own work.' : 'Only Orri\'s own requests and jobs.')}${B('others', 'Other team members', 'Everyone\'s work except yours.')}${B('team', 'Team', 'Glass and Jeries: their task lists, pushes and pull requests.')}${B('all', 'Everything', 'Everyone, including Orri\'s agent jobs and the full merge queue.')}</div>
+    <span class="small muted">${sc === 'mine' ? (isTeam() ? 'Showing only your own work.' : 'Showing only Orri\'s own work.') : sc === 'others' ? 'Showing everyone\'s work except yours.' : sc === 'team' ? 'Showing Glass and Jeries.' : 'Showing everyone\'s work.'}</span></div>`;
 }
 function scopeWire(el){ el.querySelectorAll('#scope [data-scope]').forEach(b => b.onclick = () => { scopeSave(b.dataset.scope); rerender(); }); }
 // fetch the lists once the first time a view needs them; later refreshes update silently (no redraw loop)
@@ -1401,7 +1402,7 @@ function feedCard(f, meName){
     ${scopeBar()}<div class="row wrap" style="gap:10px;margin-bottom:8px">
     <div class="chips" id="feed-who" role="group" aria-label="Filter by person"></div><span class="grow"></span><span class="small muted" id="feed-n"></span></div></div>
     <div id="feed-tbl"></div>
-    <div class="small muted" style="margin-top:8px">Mine = only your own, Team = Glass and Jeries, Everything = everyone including Orri's jobs. For agents: the same list as JSON at <code>GET /api/team/feed?who=all|others|orri|glass|jeries</code> with your member token (<code>Authorization: Bearer bt_…</code>); <code>others</code> = everyone but you.</div></div>`;
+    <div class="small muted" style="margin-top:8px">Mine = only your own, Other team members = everyone except you, Team = Glass and Jeries, Everything = everyone including Orri's jobs. For agents: the same list as JSON at <code>GET /api/team/feed?who=all|others|orri|glass|jeries</code> with your member token (<code>Authorization: Bearer bt_…</code>); <code>others</code> = everyone but you.</div></div>`;
 }
 function feedWire(el, f, meName){
   if (!f || !f.rows) return;
@@ -1411,7 +1412,7 @@ function feedWire(el, f, meName){
   scopeWire(el);
   const draw = () => {
     const sc = scopePick(), me_ = meWho();
-    const pool = f.rows.filter(r => scopeHas(sc, r.who) || (sc === 'mine' && r.who === meName)), pp = sc === 'team' ? people.filter(n => n !== 'orri') : people;
+    const pool = f.rows.filter(r => (scopeHas(sc, r.who) || (sc === 'mine' && r.who === meName)) && !(sc === 'others' && r.who === meName)), pp = sc === 'team' ? people.filter(n => n !== 'orri') : sc === 'others' ? people.filter(n => pool.some(r => r.who === n)) : people;
     if (v.who && !pp.includes(v.who)) v.who = '';
     const who = sc === 'mine' ? '' : v.who;
     const rows = pool.filter(r => !who || r.who === who);
@@ -1421,7 +1422,7 @@ function feedWire(el, f, meName){
     el.querySelector('#feed-n').textContent = `${rows.length} item${rows.length === 1 ? '' : 's'}`;
     box.innerHTML = rows.length ? `<div class="tablewrap"><table><thead><tr><th>Who</th><th>What</th><th>When (EST)</th><th>Stage</th><th>Link</th></tr></thead><tbody>${shown.map(r =>
       `<tr><td data-l="Who"><span class="tside${r.who === 'orri' ? '' : ' m'}">${esc(ownerCap(r.who))}</span></td><td data-l="What"><div class="ell" title="${esc(r.what)}">${esc(r.what)}</div></td><td data-l="When"><span class="cell">${esc(r.when_est || '')}</span></td><td data-l="Stage"><span class="badge s-${feedStageCls(r.stage)}"${(r.waiting_on || []).length ? ` title="${esc('Not in the game yet: waiting for ' + r.waiting_on.join(', '))}"` : ''}>${esc(feedStageTxt(r.stage))}</span></td><td data-l="Link">${/^https:\/\//.test(r.link || '') ? `<a href="${esc(r.link)}" target="_blank" rel="noopener">View</a>` : '<span class="muted">—</span>'}</td></tr>`).join('')}</tbody></table></div>`
-      + (rows.length > shown.length ? `<button class="small" id="feed-more" style="margin-top:8px">Show all ${rows.length}</button>` : '') : `<div class="muted small">${sc === 'mine' ? 'Nothing of yours yet.' : sc === 'team' ? 'Nothing from the team yet.' : who ? 'Nothing from ' + esc(ownerCap(who)) + ' yet.' : 'Nothing here yet.'}</div>`;
+      + (rows.length > shown.length ? `<button class="small" id="feed-more" style="margin-top:8px">Show all ${rows.length}</button>` : '') : `<div class="muted small">${sc === 'mine' ? 'Nothing of yours yet.' : sc === 'team' ? 'Nothing from the team yet.' : sc === 'others' && !who ? 'Nothing from other team members yet.' : who ? 'Nothing from ' + esc(ownerCap(who)) + ' yet.' : 'Nothing here yet.'}</div>`;
     const mb = el.querySelector('#feed-more'); if (mb) mb.onclick = () => { more = true; draw(); };
   };
   el.querySelector('#feed-who').onclick = ev => { const b = ev.target.closest('[data-who]'); if (!b) return; v.who = b.dataset.who; feedSave(v); draw(); };
@@ -2527,7 +2528,7 @@ VIEWS.backlog = (b, el) => {
   el.innerHTML = `${scopeBar()}<div class="card" id="mwl" style="margin-bottom:16px">${sc === 'all' ? '' : ''}</div><div id="bq"${sc === 'all' ? '' : ' hidden'}><div id="qo">${qoRender(b.queue)}</div><div id="wf">${wfRender(b.flow, null)}</div><div id="mt" style="margin-top:var(--s3)"></div>
     <div class="section-h"><h2>Task queue</h2><span class="small muted">#0 runs next · edits are logged</span><span class="grow"></span><button class="primary" id="add">Add task</button></div><div id="tbl"></div></div>`;
   scopeWire(el);
-  { const m = $('#mwl', el); m.innerHTML = `<div class="small" style="margin-bottom:8px"><b>${sc === 'all' ? 'Task lists of the team members' : sc === 'mine' ? 'Your work' : 'Glass and Jeries'}</b> <span class="muted">· ${sc === 'all' ? 'next to the full merge queue and task queue below.' : 'Pick Everything to see the full merge queue and task queue.'}</span></div>${mwListsCard(sc)}`; }
+  { const m = $('#mwl', el); m.innerHTML = `<div class="small" style="margin-bottom:8px"><b>${sc === 'all' ? 'Task lists of the team members' : sc === 'mine' ? 'Your work' : sc === 'others' ? 'Other team members' : 'Glass and Jeries'}</b> <span class="muted">· ${sc === 'all' ? 'next to the full merge queue and task queue below.' : 'Pick Everything to see the full merge queue and task queue.'}</span></div>${mwListsCard(sc)}`; }
   mtData(b).then(t => { const w = $('#wf', el), m = $('#mt', el); if (w) w.innerHTML = wfRender(b.flow, t); if (m) mtRender(t, m); }).catch(e => { const w = $('#wf', el), m = $('#mt', el); if (w) w.innerHTML = wfRender(b.flow, false); if (m) m.innerHTML = `<div class="empty">The merge tracker is not available yet. ${esc(e.message)}</div>`; });
   { const qb = $('#qo-all', el); if (qb) qb.onclick = () => { $('#qo', el).innerHTML = qoRender(b.queue, true); }; }
   $('#add', el).onclick = () => openDrawer('Add a backlog item', 'appended at the bottom', d => {
