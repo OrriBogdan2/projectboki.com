@@ -1379,7 +1379,10 @@ VIEWS.mywork = (w, el) => {
   if (isTeam()) list = secs.filter(s => s.own);
   else if (f.who && secs.some(s => s.member === f.who)) list = secs.filter(s => s.member === f.who);
   const chips = !isTeam() ? `<div class="chips" id="mw-who" role="group" aria-label="Whose list"><button class="chip${f.who ? '' : ' on'}" data-w="">Everyone<span class="n">${secs.reduce((n, s) => n + s.rows.filter(r => r.status !== 'done').length, 0)}</span></button>${secs.map(s => `<button class="chip${f.who === s.member ? ' on' : ''}" data-w="${esc(s.member)}">${esc(ownerCap(s.member))}<span class="n">${s.rows.filter(r => r.status !== 'done').length}</span></button>`).join('')}</div><div class="small muted" style="margin:6px 0 12px">The number is how many tasks are still open. You can edit every list.</div>` : '';
-  el.innerHTML = `${chips}<div id="mw-secs"></div>`;
+  // 12-13 owner "member list shows 0 for all of us": these chips count OPEN TASKS people typed into their list (not agents or pushes), so an unused list reads 0 everywhere. Say so.
+  const mwOpen = secs.reduce((n, s) => n + s.rows.filter(r => r.status !== 'done').length, 0);
+  const mwNote = !isTeam() && secs.length && !mwOpen ? `<div class="small muted" id="mw-zero" style="margin:8px 0 0">0 means no open tasks in the lists yet (nobody has added one). These numbers count tasks, not agents or pushes: for those see the Team tab.</div>` : '';
+  el.innerHTML = `${chips}${mwNote}<div id="mw-secs"></div>`;
   if (!list.length) { $('#mw-secs', el).innerHTML = '<div class="empty">Your sign-in is not matched to a team member yet, so there is no task list. Ask Orri to add you.</div>'; }
   list.forEach(s => { const d = document.createElement('div'); d.style.marginBottom = '28px'; $('#mw-secs', el).append(d); mwSection(s, d); });
   const cw = $('#mw-who', el); if (cw) cw.onclick = ev => { const b = ev.target.closest('[data-w]'); if (!b) return; f.who = b.dataset.w; saveState(); render(); };
