@@ -1,8 +1,8 @@
 # /3d/v95 source manifest (not secret). Checked by room3d-check.
-main 04e09f18182ac25d186b0d60ccecb589b2f186bd
-built 2026-12-14T11:30Z
+main 31b398700e5f46b0c74f300be8ce800c3c4426e0
+built 2026-12-14T14:10Z
 v95_Albert in_game game=07573cc2a17 src=07573cc2a17 updated=2026-12-08T17:17 pr=- pr_blob=- clips=34 prclips=0 slots=16/24
-v95_Cinder newer_than_game game=3c258b79fd4 src=3c258b79fd4 updated=2026-12-09T06:47 pr=2584 pr_blob=c83c9729d6b clips=39 prclips=39 slots=16/24
+v95_Cinder newer_than_game game=3c258b79fd4 src=3c258b79fd4 updated=2026-12-09T06:47 pr=2584 pr_blob=c345b6d18f2 clips=39 prclips=39 slots=16/24
 v95_Gil newer_than_game game=1e191462bac src=1e191462bac updated=2026-12-13T08:17 pr=2581 pr_blob=c65f33057ef clips=19 prclips=19 slots=16/24
 v95_Grimble in_game game=48f85bc1f71 src=48f85bc1f71 updated=2026-12-11T05:47 pr=- pr_blob=- clips=28 prclips=0 slots=12/24
 v95_Kael in_game game=e84fe860872 src=e84fe860872 updated=2026-12-10T09:47 pr=- pr_blob=- clips=46 prclips=0 slots=16/24
