@@ -1971,21 +1971,29 @@ function mixCard(mix){
   if (!mix || !mix.windows) return '';
   const key = FOLD['seg:mix'] || '7d', w = mix.windows[key], n = w.neon, M = mix.meter || {by_model:{}, accounts:[]};
   const span = {'24h':'last 24 hours', '7d':'last 7 days', '30d':'last 30 days'}[key];
-  const rows = w.rows, J = rows.reduce((a, r) => a + r.jobs, 0) + n.reviews, D = rows.reduce((a, r) => a + r.usd, 0);
-  const H = rows.reduce((a, r) => a + r.hours, 0) + n.secs / 3600, P = rows.reduce((a, r) => a + r.priced, 0);
+  // 12-15: $ split by result.json modelUsage. A job counts once, on its head row; other models it used are "subagents" rows (sub) whose $ counts but whose jobs do not.
+  const all = w.rows, heads = all.filter(r => !r.sub), rows = all.filter(r => !r.pilot), prow = all.filter(r => r.pilot), FL = mix.pilot || {};
+  const J = heads.reduce((a, r) => a + r.jobs, 0) + n.reviews, D = all.reduce((a, r) => a + r.usd, 0);
+  const H = heads.reduce((a, r) => a + r.hours, 0) + n.secs / 3600, P = heads.reduce((a, r) => a + r.priced, 0);
   const num = v => Math.round(v).toLocaleString('en-US'), usd = v => '$' + num(v), usd2 = v => '$' + v.toFixed(2);
   const share = (v, t) => !t ? '—' : v && v / t < 0.01 ? '<1%' : Math.round(100 * v / t) + '%';
   const wk = v => v == null ? '—' : v && v < 0.1 ? '<0.1%' : v.toFixed(1) + '%';
   const hr = v => v < 10 ? v.toFixed(1) : num(v);
   const tr = (name, c, money='List $') => `<tr><td class="lead">${name}</td>${[['Jobs',c[0]],['% of jobs',c[1]],['Agent-hours',c[2]],[money,c[3]],['% of $',c[4]],['Per job',c[5]],['Week share (est.)',c[6]]].map(([l, v], i) => `<td class="num right${i === 6 ? ' full' : ''}" data-l="${l}">${v}</td>`).join('')}</tr>`;
-  const body = rows.map(r => tr(esc(mixName(r.model, r.effort)), [num(r.jobs), share(r.jobs, J), hr(r.hours), usd(r.usd), share(r.usd, D), r.priced ? usd2(r.usd / r.priced) : '—', wk(M.by_model[r.model + '|' + r.effort] ?? (M.n ? 0 : null))])).join('')
+  const row = r => tr(esc(mixName(r.model, r.effort)), [r.sub ? `in ${num(r.jobs)}` : num(r.jobs), r.sub ? '—' : share(r.jobs, J), r.sub ? '—' : hr(r.hours), usd(r.usd), share(r.usd, D), r.priced ? usd2(r.usd / r.priced) : '—', wk(M.by_model[r.key || (r.model + '|' + r.effort)] ?? (M.n ? 0 : null))]);
+  const pj = prow.filter(r => !r.sub).reduce((a, r) => a + r.jobs, 0);
+  const pstate = FL.paused ? `${badge('blocked', 'paused')} <span class="small">${esc(FL.why || '')}${FL.ts ? ' · since ' + esc(tEST(FL.ts)) : ''}</span>` : badge('done', 'on');
+  const pilot = `<tr><td colspan="8" class="full"><b>fable-lead pilot</b> ${pstate} <span class="small muted">${num(pj)} finished in this window${FL.running ? `, ${num(FL.running)} running` : ''}. Fable heads the job; Sonnet and Opus subagents do the reading and building.</span></td></tr>`;
+  const body = rows.map(row).join('') + pilot + prow.map(row).join('')
     + tr('Neon (Gemini 4) code review <span class="badge plain">real money</span>', [num(n.reviews), share(n.reviews, J), hr(n.secs / 3600), usd2(n.usd) + ' paid', '—', n.reviews ? usd2(n.usd / n.reviews) : '—', '—'], 'Real $')
     + tr('All', [num(J), '100%', hr(H), usd(D), '100%', P ? usd2(D / P) : '—', M.avg_pct != null ? wk(M.avg_pct) + ' used' : '—']);
-  const top = [...rows].sort((a, b) => b.jobs - a.jobs)[0], dear = rows[0];
+  const top = [...heads].sort((a, b) => b.jobs - a.jobs)[0], dear = [...all].sort((a, b) => b.usd - a.usd)[0];
   const lead = !top ? 'No finished agent jobs in this window.' : `Most work: <b>${esc(mixName(top.model, top.effort))}</b> (${share(top.jobs, J)} of jobs, ${share(top.usd, D)} of the API-price $).` + (dear !== top ? ` Most $: <b>${esc(mixName(dear.model, dear.effort))}</b> (${share(dear.jobs, J)} of jobs, ${share(dear.usd, D)} of the $).` : '');
   const why = Object.entries(n.skip_why || {}).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${esc(k)} ${v}`).join(', ');
   const how = [
-    ['Jobs', 'Agent jobs that ended in this window (each job folder keeps its model and effort). For Neon: pull requests it reviewed.', 'Shows which model does the volume.'],
+    ['Jobs', 'Agent jobs that ended in this window, each counted once on its head model and effort (the job folder keeps them). For Neon: pull requests it reviewed.', 'Shows which model does the volume.'],
+    ['Subagents rows', 'A job’s cost is split by model from its result (modelUsage). A model the job used through subagents, not as its head, gets a “subagents” row: its $ counts, and “in N” is how many jobs used it. Those jobs are already counted on their head row.', 'Shows work the head model hands to cheaper models.'],
+    ['fable-lead pilot', 'Jobs started with the fable-lead plugin (a Fable head that hands reading and building to Sonnet and Opus subagents). Their rows sit under this heading and are left out of the rows above. The pilot turns itself off when its Fable $ per job is over 1.5× a plain Fable job, or when an account it runs on climbs past its Fable pace line.', 'Says whether fable-lead saves Fable or costs more.'],
     ['% of jobs', 'That row’s jobs ÷ all rows’ jobs, Neon reviews included.', 'Compare with % of $ to see which model is costly for what it does.'],
     ['Agent-hours', 'Start to finish of every job, added up (waiting time included). Neon: time spent in its calls.', 'How long each model is kept busy.'],
     ['API-price $ (not paid)', 'What Claude Code reports each job would cost at Anthropic’s list price. NOT money paid: the accounts are flat subscriptions. The Neon row is different: real money billed by Google (Vertex).', 'The best like-for-like measure of how heavy the work is. The real limit is each account’s weekly meter.'],
