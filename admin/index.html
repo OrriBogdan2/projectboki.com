@@ -1239,26 +1239,52 @@ const PUSH_ST = {merged:['Merged','waiting'], closed:['Closed, not merged','skip
 const PUSH_STAGE = {merged:['Merged','waiting'], release:['In a release','warning'], live:['IN THE GAME','done']};
 const pushStage = r => { const x = PUSH_STAGE[r.stage] || PUSH_ST.merged; return [x[0] + (r.release && r.stage === 'release' ? ' ' + r.release : ''), x[1]]; };
 const PUSH_HELP = {merged:'The PR is merged into main (or the branch is already in main).', closed:'The PR was closed without merging.', ci_red:'PR is open and the checks on its newest commit failed.', ci_green:'PR is open and the checks passed; waiting to be merged.', ci_running:'PR is open and the checks are still running.', open:'PR is open; no checks reported yet.', branch_only:'Pushed to GitHub but no pull request yet.'};
+// 12-15: under each row, where the work is (branch -> PR -> CI -> merged -> release -> servers) and its pushes (commit batches, newest first)
+const PUSH_LANE_HELP = 'Lane: one of our sessions pushed this for them (branch ext/frontend-*, or only files under their map folder). "Glass" with no lane note = their own commits or PR.';
+const pushChip = (txt, st, tip) => `<span class="badge s-${st}" title="${esc(tip || '')}">${esc(txt)}</span>`;
+const pushSteps = (r, itch) => {
+  const merged = r.status === 'merged', ci = r.ci, rel = r.release, wait = r.waiting_on || [], sv = r.servers || {};
+  const c = ci === 'SUCCESS' ? ['CI green', 'done'] : (ci === 'FAILURE' || ci === 'ERROR') ? ['CI red', 'failed'] : (ci === 'PENDING' || ci === 'EXPECTED') ? ['CI running', 'warning'] : [merged ? 'CI n/a' : 'no CI yet', 'skipped'];
+  const srv = k => sv[k] ? pushChip(k + ' ' + sv[k].v, sv[k].ok ? 'done' : 'warning', k + ' server runs ' + (sv[k].v || 'unknown') + (sv[k].ok ? ', that holds ' + rel : ', older than ' + rel)) : pushChip(k, 'skipped', rel ? k + ' server unreachable' : 'needs a release first');
+  return [pushChip('branch', 'done', r.branch), r.pr ? pushChip('PR #' + r.pr, r.status === 'closed' ? 'failed' : 'done', r.status === 'closed' ? 'closed without merging' : 'pull request opened') : pushChip('no PR', 'skipped', 'pushed to GitHub, no pull request yet'),
+    pushChip(c[0], c[1], 'checks on the newest commit'), merged ? pushChip('merged ' + tShort(r.merged_at), 'done', 'in main') : pushChip(r.status === 'closed' ? 'closed' : 'not merged', r.status === 'closed' ? 'failed' : 'skipped'),
+    rel ? pushChip(rel, 'done', 'oldest release tag that holds it') : pushChip('no release yet', 'skipped', 'no vX.Y.Z tag holds this yet'),
+    pushChip('itch', rel && !wait.some(w => w.startsWith('itch')) ? 'done' : 'skipped', 'itch build ' + ((itch) || 'unknown')), srv('NA'), srv('EU')].join(' ');
+};
+const pushDetail = r => {
+  const P = pushDetail.P || {}, ps = r.pushes || [];
+  return `<tr class="pushdetail"><td colspan="5" class="full" style="padding-top:0"><div style="width:100%;min-width:0"><div class="small" style="display:flex;flex-wrap:wrap;gap:4px;align-items:center"><span class="muted">Where it is:</span> ${pushSteps(r, (P.live || {}).itch)}</div>`
+    + (ps.length ? `<div class="small" style="margin-top:4px"><span class="muted">Pushes (newest first, ET):</span><ul style="list-style:none;padding:0;margin:2px 0 0">${ps.map(p => `<li class="ell" title="${esc(p.subject)}"><span class="mono muted">${esc(tShort(p.at))}</span> · ${esc(p.subject)}${p.n > 1 ? ` <span class="muted">· ${p.n} commits</span>` : ''}</li>`).join('')}</ul></div>` : '')
+    + `</div></td></tr>`;
+};
 const pushesCard = P => {
+  pushDetail.P = P || {};
   P = P || {};
   const sc = scopePick(), rows = (P.rows || []).filter(r => scopeHas(sc, r.who)), by = {};
   const seen = {};   // 12-11: a branch landed through a sync PR shows twice (its own row + the PR's); count each PR once
-  rows.forEach(r => { by[r.who] = by[r.who] || {n:0, last:0, merged:0, open:0, live:0}; const b = by[r.who]; b.n++; b.last = Math.max(b.last, r.pushed_at || 0); const k = r.who + ':' + (r.pr ? 'pr' + r.pr : r.branch); if (seen[k]) return; seen[k] = 1; if (r.status === 'merged') { b.merged++; if (r.stage === 'live') b.live++; } else if (r.status !== 'closed') b.open++; });
-  const sum = Object.keys(by).length ? Object.keys(by).map(k => `<b>${esc(ownerCap(k))}</b> last push ${esc(ago(by[k].last))} · ${by[k].merged} merged${by[k].live ? ' (' + by[k].live + ' in the game)' : ''} · ${by[k].open} not merged yet${((P.stats || {})[k] || {}).commits_main_7d ? ' · ' + P.stats[k].commits_main_7d + ' commits in main, last 7 days' : ''}`).join('<br>') : (sc === 'mine' && !isTeam() ? 'Orri\'s own work is in the feed above, not here.' : 'No pushes from ' + (sc === 'mine' ? 'you' : sc === 'others' ? 'other team members' : 'Glass or Jeries') + ' in the last ' + (P.days || 14) + ' days.');
+  // 12-15: lane 'session' = one of our sessions pushed it for them (branch ext/frontend-*, Jeries map paths); counted apart so "Glass pushed" stays her own work
+  rows.forEach(r => { const z = () => ({n:0, last:0, merged:0, open:0, live:0}); const w = by[r.who] = by[r.who] || {own:z(), ses:z()}, b = r.lane === 'session' ? w.ses : w.own;
+    b.n++; b.last = Math.max(b.last, r.pushed_at || 0); const k = r.who + ':' + (r.pr ? 'pr' + r.pr : r.branch); if (seen[k]) return; seen[k] = 1;
+    if (r.status === 'merged') { b.merged++; if (r.stage === 'live') b.live++; } else if (r.status !== 'closed') b.open++; });
+  const line = (lbl, b, extra) => `<b>${esc(lbl)}</b> last push ${esc(ago(b.last))} · ${b.merged} merged${b.live ? ' (' + b.live + ' in the game)' : ''} · ${b.open} not merged yet${extra || ''}`;
+  const sum = Object.keys(by).length ? Object.keys(by).map(k => [by[k].own.n ? line(ownerCap(k), by[k].own, ((P.stats || {})[k] || {}).commits_main_7d ? ' · ' + P.stats[k].commits_main_7d + ' commits in main, last 7 days' : '') : '', by[k].ses.n ? line(ownerCap(k) + ' lane (our session)', by[k].ses) : ''].filter(Boolean).join('<br>')).join('<br>') : (sc === 'mine' && !isTeam() ? 'Orri\'s own work is in the feed above, not here.' : 'No pushes from ' + (sc === 'mine' ? 'you' : sc === 'others' ? 'other team members' : 'Glass or Jeries') + ' in the last ' + (P.days || 14) + ' days.');
   const how = P.how || {};
   const tip = `Pushed: ${how.pushed || ''}\nStatus: ${how.status || ''}\nMerged: ${how.merged || ''}\nRefresh: ${how.refresh || ''}`;
   const head = `<div class="small" style="margin-bottom:8px">${sum}</div>${mwListsCard(sc)}`;
   const body = rows.length ? `<div class="tw"><table class="plain"><thead><tr><th>Who</th><th>What</th><th>Pushed (ET)</th><th>Status</th><th>Merged (ET)</th></tr></thead><tbody>${rows.map(r => {
     const st = r.status === 'merged' ? pushStage(r) : (PUSH_ST[r.status] || [r.status, 'other']);
     const lnk = r.pr ? `<a href="${esc(r.pr_url || ('https://github.com/OrriBogdan2/project-boki/pull/' + Number(r.pr)))}" target="_blank" rel="noopener">PR #${Number(r.pr)}</a> ` : '';
-    return `<tr><td data-l="Who"><span class="cell">${ownerTag(ownerCap(r.who))}</span></td><td class="lead full" data-l="What"><span class="cell"><div class="ell" title="${esc(r.title)}">${lnk}${esc(r.title)}</div><div class="small muted mono ell" title="${esc(r.branch)}">${esc(r.branch)}</div></span></td>`
+    return `<tr><td data-l="Who"><span class="cell">${ownerTag(ownerCap(r.who))}${r.lane === 'session' ? '<div class="small muted" title="' + esc(PUSH_LANE_HELP) + '">lane · our session</div>' : ''}</span></td><td class="lead full" data-l="What"><span class="cell"><div class="ell" title="${esc(r.title)}">${lnk}${esc(r.title)}</div><div class="small muted mono ell" title="${esc(r.branch)}">${esc(r.branch)}</div></span></td>`
       + `<td data-l="Pushed"><span class="cell">${esc(tShort(r.pushed_at))} · <span class="muted">${esc(ago(r.pushed_at))}</span></span></td>`
       + `<td data-l="Status"><span class="badge s-${st[1]}" title="${esc((PUSH_HELP[r.status] || '') + (r.status === 'merged' ? (r.stage === 'live' ? ' IN THE GAME: the live itch build and both servers run ' + r.release + ' or newer.' : r.stage === 'release' ? ' In ' + r.release + ', not in the game yet: waiting for ' + (r.waiting_on || []).join(', ') + '.' : ' Merged, no release tag holds it yet.') : '') + (r.landed_via ? ' Landed via ' + r.landed_via + ' (every commit of the branch is in main).' : '') + (r.via === 'branch name' ? ' Counted for her/him by the branch name (opened by the team, not by the member).' : ''))}">${esc(st[0])}</span></td>`
-      + `<td data-l="Merged"><span class="cell">${r.merged_at ? esc(tShort(r.merged_at)) + ` <span class="muted">· ${esc(ago(r.merged_at))}${r.merged_by ? ' · by ' + esc(r.merged_by) : ''}</span>` : (r.status === 'merged' ? 'already in main' : '<span class="muted">not yet</span>')}</span></td></tr>`;
+      + `<td data-l="Merged"><span class="cell">${r.merged_at ? esc(tShort(r.merged_at)) + ` <span class="muted">· ${esc(ago(r.merged_at))}${r.merged_by ? ' · by ' + esc(r.merged_by) : ''}</span>` : (r.status === 'merged' ? 'already in main' : '<span class="muted">not yet</span>')}</span></td></tr>${pushDetail(r)}`;
   }).join('')}</tbody></table></div>` : '';
+  const stale = (P.age_s != null && P.age_s > 1800) ? `This data is ${esc(dur(P.age_s))} old (the cron should refresh it every 10 min): the pushes below may be out of date.` : (P.age_s == null ? 'No push data has been collected yet.' : '');
+  const fetchBad = P.fetch_ok === false ? 'The last git fetch failed: branch data may be old.' : '';
+  const warn = (stale || fetchBad) ? `<div class="small vc v-watch" style="margin-bottom:8px;padding:6px 8px;border:1px solid currentColor;border-radius:6px"><b>Stale data.</b> ${[stale, fetchBad].filter(Boolean).join(' ')}</div>` : '';
   const err = (P.errors || []).length ? `<div class="small vc v-watch" style="margin-top:6px">${esc(P.errors.join(' · '))}</div>` : '';
   const upd = P.age_s != null ? `updated ${esc(dur(P.age_s))} ago · every 10 min` : 'not collected yet';
-  return `${sectionH('Pushes', `Glass and Jeries · last ${P.days || 14} days · newest first · ${upd}`)}<div class="card" style="margin-bottom:16px" title="${esc(tip)}">${head}${body}${err}<div class="small muted" style="margin-top:8px">How it is worked out: Pushed = time of their newest commit on the branch. Status = the pull request and its newest commit's checks. Merged = GitHub merge time and who merged (read from main's history, so deleted branches stay). Stage = merged, in a release, or IN THE GAME (the live itch build and both game servers run that release). Hover the card for details.</div></div>`;
+  return `${sectionH('Pushes', `Glass and Jeries · last ${P.days || 14} days · newest first · ${upd}`)}<div class="card" style="margin-bottom:16px" title="${esc(tip)}">${warn}${head}${body}${err}<div class="small muted" style="margin-top:8px">How it is worked out: Pushed = time of their newest commit on the branch. Status = the pull request and its newest commit's checks. Merged = GitHub merge time and who merged (read from main's history, so deleted branches stay). Stage = merged, in a release, or IN THE GAME (the live itch build and both game servers run that release). Hover the card for details.</div></div>`;
 };
 // ------------------------------------------------------------------ My work (12-12)
 // Each team member keeps their own task list (saved on the server, per person). A member edits only their own rows; the owner edits all.
