@@ -2597,12 +2597,35 @@ function qoRender(q, all) {
     <div class="qo-row hd"><div>#</div><div>Prio</div><div>Class</div><div>Label · source</div><div>Age</div><div>Status</div></div>
     ${show.map(line).join('')}${rows.length > show.length ? `<div style="margin-top:8px"><button class="chip" id="qo-all">Show all ${rows.length} rows</button></div>` : ''}</div>`;
 }
+// ---------- work by source (owner ask 12-15): who had the idea, owner / team / coordinator, counts per stage, how it is calculated
+const WSRC = {f: 'all'};
+function wsrcRender(box, d) {
+  const SRC = ['owner', 'team', 'coord', 'unknown'], LAB = d.labels || {}, ST = d.stages || [], C = d.counts || {};
+  const f = WSRC.f, items = (d.items || []).filter(i => f === 'all' || i.source === f);
+  const btn = (k, t) => `<button data-wsf="${k}" class="${f === k ? 'primary' : ''}">${esc(t)}${k === 'all' ? '' : ' ' + ((C[k] || {}).total || 0)}</button>`;
+  const head = `<tr><th>Source</th>${ST.map(s => `<th class="num">${esc(s)}</th>`).join('')}<th class="num">total</th></tr>`;
+  const rows = SRC.map(k => `<tr${f === k ? ' style="font-weight:600"' : ''}><td>${esc(LAB[k] || k)}</td>${ST.map(s => `<td class="num">${(C[k] || {})[s] || 0}</td>`).join('')}<td class="num">${(C[k] || {}).total || 0}</td></tr>`).join('');
+  const shown = items.slice(0, 60);
+  box.innerHTML = `<div class="section-h"><h2>Work by source</h2><span class="small muted">who had the idea · owner ideas are picked first${d.prio_on === false ? ' (priority is OFF)' : ''}</span></div>
+    <div class="card"><div class="row wrap" style="margin-bottom:8px">${btn('all', 'All')}${btn('owner', 'Owner')}${btn('team', 'Team')}${btn('coord', 'Coordinator')}${btn('unknown', 'Unknown')}</div>
+    <table class="tbl" style="width:100%"><thead>${head}</thead><tbody>${rows}</tbody></table>
+    <div class="small muted" style="margin:8px 0">How it is calculated: ${esc(d.how || '')}</div>
+    <div class="small muted" style="margin-bottom:4px">${items.length} item${items.length === 1 ? '' : 's'} shown${items.length > shown.length ? ', first ' + shown.length : ''}</div>
+    ${shown.map(i => `<div class="small ell" title="${esc(i.why || '')}"><b>${esc(LAB[i.source] || i.source)}</b> · ${esc(i.stage)} · ${esc(i.id)} · ${esc(i.label)}${i.asked ? ' · owner agreed' : ''}</div>`).join('') || '<div class="empty">Nothing in this filter.</div>'}</div>`;
+  box.querySelectorAll('[data-wsf]').forEach(b => b.onclick = () => { WSRC.f = b.dataset.wsf; wsrcRender(box, d); });
+}
+function wsrcLoad(box) {
+  box.innerHTML = '<div class="small muted">Loading work by source…</div>';
+  api('/admin/work').then(d => { if (d && d.ok === false) throw new Error(d.error || 'not available'); wsrcRender(box, d); }).catch(e => { box.innerHTML = `<div class="empty">Work by source is not available yet. ${esc(e.message)}</div>`; });
+}
+
 VIEWS.backlog = (b, el) => {
   ensureMywork();
   const sc = scopePick();
-  el.innerHTML = `${scopeBar()}<div class="card" id="mwl" style="margin-bottom:16px">${sc === 'all' ? '' : ''}</div><div id="bq"${sc === 'all' ? '' : ' hidden'}><div id="qo">${qoRender(b.queue)}</div><div id="wf">${wfRender(b.flow, null)}</div><div id="mt" style="margin-top:var(--s3)"></div>
+  el.innerHTML = `${scopeBar()}<div class="card" id="mwl" style="margin-bottom:16px">${sc === 'all' ? '' : ''}</div><div id="bq"${sc === 'all' ? '' : ' hidden'}><div id="qo">${qoRender(b.queue)}</div><div id="wf">${wfRender(b.flow, null)}</div><div id="mt" style="margin-top:var(--s3)"></div><div id="wsrc" style="margin-top:var(--s3)"></div>
     <div class="section-h"><h2>Task queue</h2><span class="small muted">#0 runs next · edits are logged</span><span class="grow"></span><button class="primary" id="add">Add task</button></div><div id="tbl"></div></div>`;
   scopeWire(el);
+  { const w = $('#wsrc', el); if (w) wsrcLoad(w); }
   { const m = $('#mwl', el); m.innerHTML = `<div class="small" style="margin-bottom:8px"><b>${sc === 'all' ? 'Task lists of the team members' : sc === 'mine' ? 'Your work' : sc === 'others' ? 'Other team members' : 'Glass and Jeries'}</b> <span class="muted">· ${sc === 'all' ? 'next to the full merge queue and task queue below.' : 'Pick Everything to see the full merge queue and task queue.'}</span></div>${mwListsCard(sc)}`; }
   mtData(b).then(t => { const w = $('#wf', el), m = $('#mt', el); if (w) w.innerHTML = wfRender(b.flow, t); if (m) mtRender(t, m); }).catch(e => { const w = $('#wf', el), m = $('#mt', el); if (w) w.innerHTML = wfRender(b.flow, false); if (m) m.innerHTML = `<div class="empty">The merge tracker is not available yet. ${esc(e.message)}</div>`; });
   { const qb = $('#qo-all', el); if (qb) qb.onclick = () => { $('#qo', el).innerHTML = qoRender(b.queue, true); }; }
