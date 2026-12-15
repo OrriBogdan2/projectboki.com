@@ -2020,8 +2020,8 @@ VIEWS.usage = (u, el) => {
   ];
   el.innerHTML = uNb(`${sectionH('Usage this week', `${(u.accounts || []).length} accounts · read ${esc(ago(u.snapshot_at))} · times ET`)}${uFleet(u, S)}
   <div class="grid ugrid" style="margin-top:var(--s3)">${(u.accounts || []).map(a => uCard(a, S[a.label])).join('')}</div>
-  ${mixCard(u.model_mix)}
   ${fold('us-how', 'How each number is worked out, and why it matters', '', `<div class="uhow">${how.map(h => `<div><b>${h[0]}</b><span>${h[1]} <i>${h[2]}</i></span></div>`).join('')}</div>`, {plain: true, open: !phone()})}
+  ${mixCard(u.model_mix)}
   ${sectionH('Used %, last 3 days', 'one line per account · ▲ = reset')}<div class="card"><div class="chart" id="uc3"></div></div>
   ${sectionH('Used %, last 7 days', 'longer view of the same lines')}<div class="card"><div class="chart" id="uc"></div></div>
   ${sectionH('Jobs that ended', 'shows how much work each day and hour got through')}
