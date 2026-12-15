@@ -1965,6 +1965,46 @@ function uCard(a, s){
       ${f && f.seven_day_pct != null ? `<dt>All models</dt><dd>${pct(f.seven_day_pct)} of 7 days (Claude's own meter)</dd>` : ''}
       <dt>Lane</dt><dd>${esc(a.lane || '—')}</dd></dl>`, {plain: true})}</div>`;
 }
+// Model mix (owner 12-15): how much work each model x effort does and what it uses. Data: /admin/usage/data .model_mix (admin_data.model_mix).
+const mixName = (m, e) => m === 'unknown' ? 'Not recorded' : m.replace(/^([a-z]+)-(\d+)-(\d+)$/, (_, n, a, b) => `${n[0].toUpperCase() + n.slice(1)} ${a}.${b}`).replace(/^[a-z]/, c => c.toUpperCase()) + ' · ' + e;
+function mixCard(mix){
+  if (!mix || !mix.windows) return '';
+  const key = FOLD['seg:mix'] || '7d', w = mix.windows[key], n = w.neon, M = mix.meter || {by_model:{}, accounts:[]};
+  const span = {'24h':'last 24 hours', '7d':'last 7 days', '30d':'last 30 days'}[key];
+  const rows = w.rows, J = rows.reduce((a, r) => a + r.jobs, 0) + n.reviews, D = rows.reduce((a, r) => a + r.usd, 0);
+  const H = rows.reduce((a, r) => a + r.hours, 0) + n.secs / 3600, P = rows.reduce((a, r) => a + r.priced, 0);
+  const num = v => Math.round(v).toLocaleString('en-US'), usd = v => '$' + num(v), usd2 = v => '$' + v.toFixed(2);
+  const share = (v, t) => !t ? '—' : v && v / t < 0.01 ? '<1%' : Math.round(100 * v / t) + '%';
+  const wk = v => v == null ? '—' : v && v < 0.1 ? '<0.1%' : v.toFixed(1) + '%';
+  const hr = v => v < 10 ? v.toFixed(1) : num(v);
+  const tr = (name, c, money='List $') => `<tr><td class="lead">${name}</td>${[['Jobs',c[0]],['% of jobs',c[1]],['Agent-hours',c[2]],[money,c[3]],['% of $',c[4]],['Per job',c[5]],['Week share (est.)',c[6]]].map(([l, v], i) => `<td class="num right${i === 6 ? ' full' : ''}" data-l="${l}">${v}</td>`).join('')}</tr>`;
+  const body = rows.map(r => tr(esc(mixName(r.model, r.effort)), [num(r.jobs), share(r.jobs, J), hr(r.hours), usd(r.usd), share(r.usd, D), r.priced ? usd2(r.usd / r.priced) : '—', wk(M.by_model[r.model + '|' + r.effort] ?? (M.n ? 0 : null))])).join('')
+    + tr('Neon (Gemini 4) code review <span class="badge plain">real money</span>', [num(n.reviews), share(n.reviews, J), hr(n.secs / 3600), usd2(n.usd) + ' paid', '—', n.reviews ? usd2(n.usd / n.reviews) : '—', '—'], 'Real $')
+    + tr('All', [num(J), '100%', hr(H), usd(D), '100%', P ? usd2(D / P) : '—', M.avg_pct != null ? wk(M.avg_pct) + ' used' : '—']);
+  const top = [...rows].sort((a, b) => b.jobs - a.jobs)[0], dear = rows[0];
+  const lead = !top ? 'No finished agent jobs in this window.' : `Most work: <b>${esc(mixName(top.model, top.effort))}</b> (${share(top.jobs, J)} of jobs, ${share(top.usd, D)} of the API-price $).` + (dear !== top ? ` Most $: <b>${esc(mixName(dear.model, dear.effort))}</b> (${share(dear.jobs, J)} of jobs, ${share(dear.usd, D)} of the $).` : '');
+  const why = Object.entries(n.skip_why || {}).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${esc(k)} ${v}`).join(', ');
+  const how = [
+    ['Jobs', 'Agent jobs that ended in this window (each job folder keeps its model and effort). For Neon: pull requests it reviewed.', 'Shows which model does the volume.'],
+    ['% of jobs', 'That row’s jobs ÷ all rows’ jobs, Neon reviews included.', 'Compare with % of $ to see which model is costly for what it does.'],
+    ['Agent-hours', 'Start to finish of every job, added up (waiting time included). Neon: time spent in its calls.', 'How long each model is kept busy.'],
+    ['API-price $ (not paid)', 'What Claude Code reports each job would cost at Anthropic’s list price. NOT money paid: the accounts are flat subscriptions. The Neon row is different: real money billed by Google (Vertex).', 'The best like-for-like measure of how heavy the work is. The real limit is each account’s weekly meter.'],
+    ['% of that $', 'That row’s API-price $ ÷ the total for all Claude rows. Neon is left out: real money is not mixed with list price.', 'Shows where the weight goes.'],
+    ['Average per job', '$ ÷ jobs that reported a cost.', 'What one more job of this kind takes.'],
+    ['Share of the week (est.)', `An estimate. For each account: the model’s part of the job $ since that account’s weekly reset × the account’s meter now. Then averaged over the ${M.accounts.length} accounts. It always means this week, so the 24h / 7d / 30d switch does not change it. Work outside jobs on the same account is spread over the models, so these read high.`, 'This is what actually runs out. A model with a big share is what to move first when accounts run low.'],
+  ];
+  const acc = M.accounts.map(a => `<tr><td class="lead">${esc(a.label)}</td><td class="num right" data-l="Meter now">${a.pct}%</td><td class="num right" data-l="Job $">${usd(a.usd)}</td><td class="full" data-l="By model">${Object.entries(a.points).filter(e => e[1] >= 0.05).sort((x, y) => y[1] - x[1]).map(([k, v]) => `${esc(mixName(...k.split('|')))} ${wk(v)}`).join(' · ') || 'no finished job since its reset'}</td></tr>`).join('');
+  return `${sectionH('Model mix', `${span} · counted ${esc(ago(mix.at))}`)}<div class="card" id="mix">
+    <div class="seg" role="group" aria-label="Time window">${['24h','7d','30d'].map(k => `<button type="button" class="chip${k === key ? ' on' : ''}" aria-pressed="${k === key}" data-seg="mix" data-val="${k}">${k}</button>`).join('')}</div>
+    <p style="margin:var(--s3) 0 4px">${lead}</p>
+    <div class="note"><b>The $ column is not money paid.</b> It is the API list price of the same work; the accounts are flat subscriptions and the real limit is each account’s weekly meter. Neon is real money.</div>
+    <div class="tw" style="margin-top:var(--s3)"><table class="plain"><thead><tr><th>Model · effort</th><th class="right">Jobs</th><th class="right">% of jobs</th><th class="right">Agent-hours</th><th class="right">API-price $<br>(not paid)</th><th class="right">% of that $</th><th class="right">Average<br>per job</th><th class="right">Share of the<br>week (est.)</th></tr></thead><tbody>${body}</tbody></table></div>
+    <div class="note" style="margin-top:8px">Neon: ${num(n.reviews)} reviewed, ${num(n.skipped)} skipped without a call${why ? ` (${why})` : ''}; ${num(n.tin)} tokens in, ${num(n.tout)} out${n.first ? `; its record starts ${esc(tEST(n.first))}` : ''}.
+      <b>Not counted:</b> the coordinator session and other chats outside jobs, image and 3D tools, and ${num(w.running)} job${w.running === 1 ? '' : 's'} still running (counted when they end).</div>
+    ${fold('mix-how', 'How each column is worked out, and why it matters', '', `<div class="uhow">${how.map(h => `<div><b>${h[0]}</b><span>${h[1]} <i>${h[2]}</i></span></div>`).join('')}</div>`, {plain:true})}
+    ${fold('mix-acc', 'Share of the week, account by account', `${M.accounts.length} accounts`, `<div class="tw"><table class="plain"><thead><tr><th>Account</th><th class="right">Meter now</th><th class="right">Job $ since reset<br>(not paid)</th><th>Points of the meter, by model</th></tr></thead><tbody>${acc}</tbody></table></div>`, {plain:true})}
+  </div>`;
+}
 VIEWS.usage = (u, el) => {
   const S = {}; (u.accounts || []).forEach(a => { S[a.label] = uState(a, u); });
   const x1 = u.x1 || Date.now()/1000;
@@ -1980,6 +2020,7 @@ VIEWS.usage = (u, el) => {
   ];
   el.innerHTML = uNb(`${sectionH('Usage this week', `${(u.accounts || []).length} accounts · read ${esc(ago(u.snapshot_at))} · times ET`)}${uFleet(u, S)}
   <div class="grid ugrid" style="margin-top:var(--s3)">${(u.accounts || []).map(a => uCard(a, S[a.label])).join('')}</div>
+  ${mixCard(u.model_mix)}
   ${fold('us-how', 'How each number is worked out, and why it matters', '', `<div class="uhow">${how.map(h => `<div><b>${h[0]}</b><span>${h[1]} <i>${h[2]}</i></span></div>`).join('')}</div>`, {plain: true, open: !phone()})}
   ${sectionH('Used %, last 3 days', 'one line per account · ▲ = reset')}<div class="card"><div class="chart" id="uc3"></div></div>
   ${sectionH('Used %, last 7 days', 'longer view of the same lines')}<div class="card"><div class="chart" id="uc"></div></div>
