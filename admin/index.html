@@ -1598,6 +1598,26 @@ VIEWS.system = (c, el) => {
     : `<div class="tw"><table class="plain"><thead><tr><th>Fix</th><th>Metric it aims at</th><th class="right">Before</th><th>Verdict</th></tr></thead><tbody>${fbRows.join('')}</tbody></table></div>`;
   const catches = (c.recent_catches || []).map(r => `<div><div>${esc(r.what)}</div>
     <div class="note" style="margin-top:3px">${esc(dayLbl(r.day))} &middot; ${esc(r.category)}${r.repeat ? ' &middot; <b class="vc v-bad">repeat</b>' : ''}${r.check_built ? ' &middot; check built: ' + esc(r.check_built) : ' &middot; no check yet'}</div></div>`);
+  // System vs no system (owner 12-18): system-impact builds a daily series per number from 11-01; dashed lines = the day each system piece went live.
+  const im = c.impact, IV = {better: 'good', worse: 'bad', 'no different': 'watch'};
+  const fmtN = x => x == null ? '-' : (Math.abs(x) >= 100 ? Math.round(x) : Math.round(x * 10) / 10).toLocaleString('en-US');
+  const imChart = (vals, col) => {
+    const D = im.days, n = D.length, W = 300, H = 46, bw = W / n, max = Math.max(1e-9, ...vals.filter(v => v != null));
+    const x = d => D.indexOf(d) * bw, band = (a, b, f) => D.includes(a) ? `<rect x="${x(a).toFixed(1)}" y="0" width="${((D.indexOf(b) < 0 ? n : D.indexOf(b) + 1) * bw - x(a)).toFixed(1)}" height="${H}" fill="${f}" opacity=".10"/>` : '';
+    return `<svg class="spark" style="height:46px" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${band(im.baseline.start, im.baseline.end, 'var(--muted)')}${band(im.now.start, im.now.end, 'var(--accent)')}
+      ${vals.map((v, i) => v == null ? '' : `<rect x="${(i * bw).toFixed(1)}" y="${(H - v / max * (H - 2)).toFixed(1)}" width="${Math.max(1, bw - 1).toFixed(1)}" height="${(v / max * (H - 2)).toFixed(1)}" fill="${col}"/>`).join('')}
+      ${(im.milestones || []).map((m, i) => D.includes(m.day) ? `<line x1="${x(m.day).toFixed(1)}" x2="${x(m.day).toFixed(1)}" y1="0" y2="${H}" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="3 2" opacity=".8" vector-effect="non-scaling-stroke"/>` : '').join('')}</svg>`;
+  };
+  const imCard = r => { const v = IV[r.verdict], s = im.series[r.key] || [];
+    return `<div class="card"><h3 style="display:flex;justify-content:space-between;gap:8px;align-items:center"><span>${esc(r.label)} <span class="small muted">${esc(r.unit)}</span></span>${r.better == null ? '<span class="vd v-none">volume</span>' : vd(v, r.verdict)}</h3>
+      ${imChart(s, v === 'bad' ? 'var(--crit)' : v === 'good' ? 'var(--good)' : 'var(--accent)')}
+      <div class="small" style="display:flex;justify-content:space-between;margin-top:4px"><span>no system: <b>${fmtN(r.before.v)}</b> <span class="muted">(${r.before.n} ${esc(r.before.unit_n)})</span></span><span>now: <b>${fmtN(r.now.v)}</b> <span class="muted">(${r.now.n} ${esc(r.now.unit_n)})</span></span></div>
+      ${r.p == null ? '' : `<div class="small muted">chance it is noise: p ${r.p < 0.001 ? '&lt; 0.001' : r.p.toFixed(3)}</div>`}
+      <div class="note" style="margin-top:4px"><b>How:</b> ${esc(r.how)}<br><b>Why:</b> ${esc(r.why)}</div></div>`; };
+  const imCount = k => im ? im.table.filter(r => r.verdict === k).length : 0;
+  const imBlock = !im ? '<div class="empty">system-impact has not run yet.</div>' : `<div class="card"><div class="verdict">${vd(imCount('worse') > imCount('better') ? 'bad' : 'good', 'Better ' + imCount('better') + ' · same ' + imCount('no different') + ' · worse ' + imCount('worse'))}<span>No-system baseline ${esc(dayLbl(im.baseline.start))} to ${esc(dayLbl(im.baseline.end))} (the coordinator merged by hand) against the last ${im.now.days} full days, ${esc(dayLbl(im.now.start))} to ${esc(dayLbl(im.now.end))}. Verdicts need p &lt; 0.05 (Mann-Whitney on the daily values); ${imCount('too few')} numbers have too few baseline days to judge.</span></div>
+    <div class="note" style="margin-top:6px">Grey band = no-system baseline, blue band = now. Dashed lines, left to right: ${(im.milestones || []).map((m, i) => `<b>${i + 1}</b> ${esc(m.label)} (${esc(m.day.slice(5))})`).join(', ')}. Data starts: ${Object.entries(im.data_from || {}).map(([k, v]) => esc(k) + ' ' + esc(String(v).slice(5))).join(', ')}. As of ${esc(ago(Date.parse(im.generated) / 1000))}.</div></div>
+    <div class="grid cols3" style="margin-top:var(--s2)">${im.table.map(imCard).join('')}</div>`;
   el.innerHTML = `<div class="hero v-${vOf(h.verdict)||'none'}">
     <div class="lbl">Self-caught: problems the system found before you did</div>
     <div class="kpi vc">${h.score == null ? '<span class="muted kpi-empty">No data yet</span>' : esc(h.score) + '<small>% (goal 90%)</small>'}</div>
@@ -1613,6 +1633,8 @@ VIEWS.system = (c, el) => {
   ${sectionH('Last 14 days')}
   <div class="grid cols3">${trend('owner', 'var(--crit)', 'You had to catch')}${trend('system', 'var(--good)', 'System caught')}${trend('merges', 'var(--accent)', 'Merged to main')}</div>
   <div class="grid cols3" style="margin-top:var(--s2)">${trend('late_min', 'var(--warn)', 'Release minutes late')}${trend('stall_min', 'var(--crit)', 'Minutes a step was stuck')}${trend('ask_h', 'var(--accent)', 'Hours from ask to game')}</div>
+  ${sectionH('System vs no system', 'each number per day since 11-01, with the days each piece went live')}
+  ${imBlock}
   ${fold('sys-days', 'Day by day', `${days.length} days`, `<div class="tw"><table class="plain"><thead><tr><th>Day</th><th class="right">You caught</th><th class="right">Repeats</th><th class="right">System caught</th><th class="right">Merges</th></tr></thead><tbody>
   ${days.slice().reverse().map(r => `<tr><td class="lead">${esc(dayLbl(r.day))}</td><td class="num right" data-l="You caught">${r.owner}</td><td class="num right" data-l="Repeats">${r.repeat}</td><td class="num right" data-l="System caught">${r.system}${r.partial_system ? ' <span class="muted" title="alert history only counts what left a dated record">*</span>' : ''}</td><td class="num right" data-l="Merges">${r.merges ?? '-'}</td></tr>`).join('')}</tbody></table></div>`)}
   ${sectionH('Latest things you caught', 'newest first')}
