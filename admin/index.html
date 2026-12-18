@@ -1581,11 +1581,21 @@ VIEWS.system = (c, el) => {
   const dayLbl = d => new Date(d + 'T12:00:00').toLocaleDateString('en-US', {weekday: 'short', month: 'numeric', day: 'numeric'});
   const h = c.headline, hv = VC[h.verdict] || 'var(--muted)';
   const tile = m => stat({label: m.label, value: m.value == null ? '<span class="muted kpi-empty">Not tracked yet</span>' : esc(m.value), unit: m.value == null ? '' : m.unit, v: m.verdict, word: VW[m.verdict], line: esc(plain(m.why)),
-    sub: `<span class="deltas"><span>vs yesterday ${dl(m.dod, m.better, m.unit)}</span><span>vs 7 days ago ${dl(m.wow, m.better, m.unit)}</span></span>`});
+    sub: m.d7 !== undefined ? `<span class="deltas"><span>last 7 days ${m.d7 == null ? '<span class="muted">n/a</span>' : esc(m.d7) + ' ' + esc(m.unit.replace(/^min .*/, 'min'))}</span>${m.key === 'ask_to_live_hours' ? '' : `<span>vs yesterday ${dl(m.dod, m.better, m.unit)}</span>`}</span>`
+      : `<span class="deltas"><span>vs yesterday ${dl(m.dod, m.better, m.unit)}</span><span>vs 7 days ago ${dl(m.wow, m.better, m.unit)}</span></span>`});
   const days = c.days || [];
   const trend = (k, col, t) => `<div class="card"><h3>${t}</h3>${sparkline(days.map(r => r[k] || 0), col, 240, 40)}<div class="small muted" style="display:flex;justify-content:space-between;margin-top:4px"><span>${days.length ? esc(dayLbl(days[0].day)) : ''}</span><span>${days.length ? esc(dayLbl(days[days.length - 1].day)) : ''}</span></div></div>`;
   const th = c.thresholds || {};
   const lim = (k, f) => th[k] ? f(th[k][0], th[k][1]) : '';
+  const ss = c.stuck_steps || {open: [], recent: []}, fb = c.fixbot || {rows: [], none_yet: true};
+  const when = t => t ? new Date(t).toLocaleString('en-US', {timeZone: 'America/New_York', month: 'numeric', day: 'numeric', hour: 'numeric', minute: '2-digit'}) + ' EST' : '';
+  const stuckRows = (ss.recent || []).map(r => `<tr><td class="lead">${esc(r.stage)}${r.id ? ' <span class="muted">' + esc(r.id) + '</span>' : ''}</td><td data-l="Started">${esc(when(r.started))}</td><td class="num right" data-l="Minutes over its limit">${esc(Math.round(r.over_min))}</td><td data-l="State">${r.state === 'open' ? '<b class="vc v-bad">still stuck</b>' : '<span class="muted">cleared</span>'}</td><td data-l="What to do" class="small">${esc(r.action || '')}</td></tr>`);
+  const stuckBox = `${(ss.open || []).length ? `<div class="card v-bad" style="margin-bottom:var(--s2)">${ss.open.map(b => `<div class="verdict">${vd('bad', 'Stuck now')}<span>${esc(b.stage)} ${esc(b.id)}: ${esc(Math.round(b.over_min))} min past its ${esc(b.max_min)}-minute limit. ${esc(b.action)}</span></div>`).join('')}</div>` : `<div class="card"><div class="verdict">${vd('good', 'Clear')}<span>${ss.watchdog_fresh ? 'No step is stuck right now.' : 'The stage watchdog has not reported in the last 30 minutes, so this list may be out of date.'}</span></div></div>`}
+    ${stuckRows.length ? `<div class="tw"><table class="plain"><thead><tr><th>Step</th><th>Started</th><th class="right">Min over</th><th>State</th><th>What to do</th></tr></thead><tbody>${stuckRows.join('')}</tbody></table></div>` : '<div class="empty">No stuck steps in the last 7 days.</div>'}`;
+  const FV = {KEPT: 'good', 'NO-EFFECT': 'watch', REGRESSED: 'bad', pending: ''};
+  const fbRows = (fb.rows || []).map(r => `<tr><td class="lead">${esc(r.fix)}</td><td data-l="Metric it aims at">${esc(r.target || '')}</td><td class="num right" data-l="Before">${esc(r.baseline == null ? '' : r.baseline)}</td><td data-l="Verdict">${r.verdict === 'pending' ? '<span class="muted">pending (needs 7 days)</span>' : vd(FV[r.verdict] || 'watch', esc(r.verdict))}</td></tr>`);
+  const fixCard = fb.none_yet ? '<div class="empty">None yet: the fix bot has not made a change that is being measured.</div>'
+    : `<div class="tw"><table class="plain"><thead><tr><th>Fix</th><th>Metric it aims at</th><th class="right">Before</th><th>Verdict</th></tr></thead><tbody>${fbRows.join('')}</tbody></table></div>`;
   const catches = (c.recent_catches || []).map(r => `<div><div>${esc(r.what)}</div>
     <div class="note" style="margin-top:3px">${esc(dayLbl(r.day))} &middot; ${esc(r.category)}${r.repeat ? ' &middot; <b class="vc v-bad">repeat</b>' : ''}${r.check_built ? ' &middot; check built: ' + esc(r.check_built) : ' &middot; no check yet'}</div></div>`);
   el.innerHTML = `<div class="hero v-${vOf(h.verdict)||'none'}">
@@ -1596,8 +1606,13 @@ VIEWS.system = (c, el) => {
     <div class="note" style="margin-top:6px">As of ${esc(ago(c.ts))} · refreshed every hour</div></div>
   ${sectionH('Today')}
   <div class="grid tiles">${c.metrics.map(tile).join('')}</div>
+  ${sectionH('Stuck steps', 'release steps that ran past their limit, last 7 days')}
+  ${stuckBox}
+  ${sectionH('Fix bot report card', 'each automatic fix, did it move its number?')}
+  <div class="card">${fixCard}</div>
   ${sectionH('Last 14 days')}
   <div class="grid cols3">${trend('owner', 'var(--crit)', 'You had to catch')}${trend('system', 'var(--good)', 'System caught')}${trend('merges', 'var(--accent)', 'Merged to main')}</div>
+  <div class="grid cols3" style="margin-top:var(--s2)">${trend('late_min', 'var(--warn)', 'Release minutes late')}${trend('stall_min', 'var(--crit)', 'Minutes a step was stuck')}${trend('ask_h', 'var(--accent)', 'Hours from ask to game')}</div>
   ${fold('sys-days', 'Day by day', `${days.length} days`, `<div class="tw"><table class="plain"><thead><tr><th>Day</th><th class="right">You caught</th><th class="right">Repeats</th><th class="right">System caught</th><th class="right">Merges</th></tr></thead><tbody>
   ${days.slice().reverse().map(r => `<tr><td class="lead">${esc(dayLbl(r.day))}</td><td class="num right" data-l="You caught">${r.owner}</td><td class="num right" data-l="Repeats">${r.repeat}</td><td class="num right" data-l="System caught">${r.system}${r.partial_system ? ' <span class="muted" title="alert history only counts what left a dated record">*</span>' : ''}</td><td class="num right" data-l="Merges">${r.merges ?? '-'}</td></tr>`).join('')}</tbody></table></div>`)}
   ${sectionH('Latest things you caught', 'newest first')}
@@ -1610,6 +1625,7 @@ VIEWS.system = (c, el) => {
     Alerts open over 6 hours: good at zero, watch up to ${lim('open_over_6h', (g, w) => w)}. Merges: good at ${lim('merges_per_day', (g, w) => g + ' or more a day')}, watch from ${lim('merges_per_day', (g, w) => w)}.
     Green PR wait: good at ${lim('green_wait_h', (g, w) => g + ' hour or less')}, watch up to ${lim('green_wait_h', (g, w) => w + ' hours')}. Owner actions waiting: good at ${lim('owner_actions', (g, w) => g + ' or fewer')}, watch up to ${lim('owner_actions', (g, w) => w)}.
     Promises on time: good at ${lim('promises_pct', (g, w) => g + '% or more')}, watch from ${lim('promises_pct', (g, w) => w + '%')}.
+    Ask to in the game (7-day median): good at ${lim('ask_to_live_hours', (g, w) => g + ' hours or less')}, watch up to ${lim('ask_to_live_hours', (g, w) => w + ' hours')}. Release lateness: good at on time, watch up to ${lim('late_release_min', (g, w) => w + ' minutes late')}; the target is 3 PM EST. Stuck steps: good at zero minutes, watch up to ${lim('stall_min', (g, w) => w + ' minutes')}.
     Days marked * count only alerts that left a dated record, so they read low. Alerts the system raises are counted from the first hourly run. The thresholds are constants at the top of system-score.</div>`)}
   <div class="small" style="margin-top:var(--s3)"><a href="#capacity">Computer and GPU use: see the Capacity tab</a></div>`;
 };
