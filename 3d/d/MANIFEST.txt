@@ -1,7 +1,7 @@
 # Model Room source manifest (not secret). Stale check: build3d.py WORK --check
 ref origin/main
-commit 8cbbd0554b2c9ae7f40884e22ba9b093757244b5
-built 2026-12-18T03:21Z
+commit b21baac7b263a57f5c089cf0c1db54949c88b99b
+built 2026-12-18T07:41Z
 h_vex de7bf21079b93e71e5c04d124ee68bd4e76998e5 art/wardens/vex/vex_meshy.glb 8f9544681783 2026-12-13
 c_vex_0 bb31f8bd56d7e1750a5cd3bd5616b6e35c5667ee art/wardens/vex/vex_clips.glb clips=3
 c_vex_1 78c5fda8529a2dea5728328161b4a6b9f37f0d25 art/wardens/vex/vex_fidget_clips.glb clips=1
@@ -64,7 +64,7 @@ c_gil_1 86060b5cdd35056e4c76d79b709092e8e383e563 art/wardens/gil/gil_fidget_clip
 c_gil_2 856b2d41ab45e400604584f9bcd6dc1293c9c367 art/wardens/gil/gil_moves_clips.glb clips=1
 b_cindle cd2e1de26324f2c90f264126b79c16364ac755c3 art/kin/cindle/cindle.glb 24e0f7853cbf 2026-12-04
 b_vespox b0f038a69219d06f1c81682f3731d24aaa6df1fc art/kin/vespox/vespox.glb ef76b840437b 2026-12-04
-b_puddlet bb569918eb5255cc834f7d675e5550535229728f art/kin/puddlet/puddlet.glb 7bd96a8381ba 2026-12-05
+b_puddlet 5bf3258116e2d31f8b43515c1a7434a77defb15f art/kin/puddlet/puddlet.glb 9872b22bd0e0 2026-12-16
 b_glassolotl 8158124179ee29214a3739e2ca290d8e4a27845b art/kin/glassolotl/glassolotl.glb bda76ab8302e 2026-12-03
 b_burrlet 050e01447698a9a6de5655865a751d0de6640c69 art/kin/burrlet/burrlet.glb 24e0f7853cbf 2026-12-04
 b_sporcupine 1ade579fa952fb71ac15c19e346af0fd5b24f923 art/kin/sporcupine/sporcupine.glb a68a9816aec5 2026-12-01
