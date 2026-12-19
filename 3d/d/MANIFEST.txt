@@ -1,7 +1,7 @@
 # Model Room source manifest (not secret). Stale check: build3d.py WORK --check
 ref origin/main
-commit 7fb29a42b46e230cc8a04bb47172b9b8dd15dbf6
-built 2026-12-19T10:43Z
+commit 18029560e2009c610453a895436a71fe013702f9
+built 2026-12-19T13:42Z
 h_vex de7bf21079b93e71e5c04d124ee68bd4e76998e5 art/wardens/vex/vex_meshy.glb 8f9544681783 2026-12-13
 c_vex_0 bb31f8bd56d7e1750a5cd3bd5616b6e35c5667ee art/wardens/vex/vex_clips.glb clips=3
 c_vex_1 78c5fda8529a2dea5728328161b4a6b9f37f0d25 art/wardens/vex/vex_fidget_clips.glb clips=1
@@ -255,11 +255,11 @@ b_lodestick 1979b18f9694f92fa4fa25167be27eea3a4ef674 art/kin/lodestick/lodestick
 b_oarlet c04657b86fa78ac48fb263a2c3d6837b4fc86f2c art/kin/oarlet/oarlet.glb a65326b3aad4 2026-12-05
 b_selenfin 73720549d59d209f1c3bb9edc51630b8d2615dbb art/kin/selenfin/selenfin.glb a68a9816aec5 2026-12-01
 b_duskapi a3b7d4fcee65c1920b03ea5178f6129441b31d66 art/kin/duskapi/duskapi.glb fadd775bc7c0 2026-12-05
-b_orchisloth ed5de016a217eb5264ed24db131ca2626a92de86 art/kin/orchisloth/orchisloth.glb fadd775bc7c0 2026-12-05
+b_orchisloth 05780753dc3780f3be3e7f364420436a50d4948c art/kin/orchisloth/orchisloth.glb 82af5e96bfa4 2026-12-17
 b_umbrathere 0df740d3984e6d0e071829a6bbf67f2949d4ad1c art/kin/umbrathere/umbrathere.glb a68a9816aec5 2026-12-01
 b_wickapi 886526f458b0158a8f5068d9be80f6904877bb86 art/kin/wickapi/wickapi.glb 484ae9c4bbbf 2026-12-05
 b_caecilith 98a118a18897c23e45c7d62e803033bf9ce3c266 art/kin/caecilith/caecilith.glb a68a9816aec5 2026-12-01
-spec_warden_native.json 49d653984106a98a9e50e8b18b172ac81dccfe6d content/rules/warden_native.json
+spec_warden_native.json 16e0e4f16ca8f0330515a91e55f97e8584ae78da content/rules/warden_native.json
 spec_breaker.json 7a01317dc0baf6d9a4c42caf9cd267d82d920dd1 content/rules/warden_anim/breaker.json
 spec_pip.json 763ded72270bb56c9338a5f3fa51aa5d93ff5153 content/rules/warden_anim/pip.json
 clips_vex 31 slots=17/24 moves=8
