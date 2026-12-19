@@ -1,7 +1,7 @@
 # Model Room source manifest (not secret). Stale check: build3d.py WORK --check
 ref origin/main
-commit 18029560e2009c610453a895436a71fe013702f9
-built 2026-12-19T13:42Z
+commit 69f4cbeeb120d0bc6aca8b9ac48c0f52a36cbf36
+built 2026-12-19T13:53Z
 h_vex de7bf21079b93e71e5c04d124ee68bd4e76998e5 art/wardens/vex/vex_meshy.glb 8f9544681783 2026-12-13
 c_vex_0 bb31f8bd56d7e1750a5cd3bd5616b6e35c5667ee art/wardens/vex/vex_clips.glb clips=3
 c_vex_1 78c5fda8529a2dea5728328161b4a6b9f37f0d25 art/wardens/vex/vex_fidget_clips.glb clips=1
@@ -45,11 +45,11 @@ h_pip 6fd3b3ad89a61d414c51f680ba9a68efe7627d1a art/wardens/pip/pip_meshy.glb 6dc
 c_pip_0 1f9965821beeea896112eaaa53839dd344159015 art/wardens/pip/pip_clips.glb clips=11
 c_pip_1 3dea8f72442fc1b3fc8a418f327b324dab189cb8 art/wardens/pip/pip_fidget_clips.glb clips=1
 c_pip_2 d075e4b09a9633a7cd29d0fcf1a6af680687f87f art/wardens/pip/pip_moves_clips.glb clips=12
-h_sable 3696d3d7adf214d0607a22dfb00ecaf34b5bfff6 art/wardens/sable/sable_meshy.glb 6b41d9c6f3cb 2026-12-09
-c_sable_0 3d1e3a46b1624e5dcb0edd65d290ae31ceb0cc8e art/wardens/sable/sable_clips.glb clips=13
-c_sable_1 22c85d27cf5c365d1aefe622bb6a8e7220dc8911 art/wardens/sable/sable_fidget_clips.glb clips=1
-c_sable_2 df8d559dc416079769bfb89572de64b9e1073b72 art/wardens/sable/sable_moves_clips.glb clips=12
-c_sable_3 4f6419c34c28b0040d9079bc7b3e4e286a2da3f2 art/wardens/sable/sable_loco_clips.glb clips=16
+h_sable c237b13718654f88347b3694689d2902bb5c1b51 art/wardens/sable/sable_meshy.glb 54ed2609be31 2026-12-19
+c_sable_0 f81ac80e2bcc58f73bda4553f70cfb82747d9614 art/wardens/sable/sable_clips.glb clips=13
+c_sable_1 9d5f8e69823df91310064c9b84eb6626e64a7584 art/wardens/sable/sable_fidget_clips.glb clips=1
+c_sable_2 32c2c43a5301789626e6a32001a2c2ed6f56ba9a art/wardens/sable/sable_moves_clips.glb clips=12
+c_sable_3 7b175bf38fe4b0049fe46811317e9a3ce6518692 art/wardens/sable/sable_loco_clips.glb clips=16
 h_hem 850b52aebd4bbc180646dc9e55759d7e214c0112 art/wardens/hem/hem_meshy.glb f58ddeefc5d4 2026-12-11
 c_hem_0 65f31725058c70d18eb3ca7ac75ee8c1b78ebae2 art/wardens/hem/hem_clips.glb clips=20
 c_hem_1 96bda582a5413367b61c95491802ef90a544474e art/wardens/hem/hem_fidget_clips.glb clips=1
