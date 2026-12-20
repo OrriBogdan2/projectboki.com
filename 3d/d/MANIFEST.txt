@@ -1,7 +1,7 @@
 # Model Room source manifest (not secret). Stale check: build3d.py WORK --check
 ref origin/main
-commit b26f4173eeb79995c8979f8745c7af5a87fa4f48
-built 2026-12-19T20:02Z
+commit 97413e2dc54670c51865c162a72dc7c251b867fb
+built 2026-12-20T07:54Z
 h_vex de7bf21079b93e71e5c04d124ee68bd4e76998e5 art/wardens/vex/vex_meshy.glb 8f9544681783 2026-12-13
 c_vex_0 bb31f8bd56d7e1750a5cd3bd5616b6e35c5667ee art/wardens/vex/vex_clips.glb clips=3
 c_vex_1 78c5fda8529a2dea5728328161b4a6b9f37f0d25 art/wardens/vex/vex_fidget_clips.glb clips=1
@@ -234,9 +234,60 @@ b_maracoil 4dfe0fa9b68684c24880ce4f71dd2cbda35efbeb art/kin/maracoil/maracoil.gl
 b_polyshroom 9ff6e2ab2f899e3a906707afe4f272c57ba89323 art/kin/polyshroom/polyshroom.glb 6a1d66b6d486 2026-12-05
 b_starcap 3842f1fddf9d9075d406b26542022f33bfab9b64 art/kin/starcap/starcap.glb 6a1d66b6d486 2026-12-05
 b_medushroom 0490f7ce082e92965545204711b0992d22d7d4d5 art/kin/medushroom/medushroom.glb 6a1d66b6d486 2026-12-05
+b_morelkin dc725844f9a5117ed364a7fdf8a89d0b27ec3df5 art/kin/morelkin/morelkin.glb 11fa45692c67 2026-12-05
+b_truffapir 2443d443c5a0db0239468d1327f4489ab51c03e7 art/kin/truffapir/truffapir.glb 11fa45692c67 2026-12-05
+b_morelossus 472b17c1ea062cc9967a83786bbf9d6324fda39c art/kin/morelossus/morelossus.glb 11fa45692c67 2026-12-05
+b_nymphane d052625c9e859d4385fb8d9b64462f097f65525a art/kin/nymphane/nymphane.glb 11fa45692c67 2026-12-05
+b_rosedart 38d53fceee07730d78f060aea0a01b0cbfd0152f art/kin/rosedart/rosedart.glb 11fa45692c67 2026-12-05
+b_pawnfry f8afa7ecd9ee03b88e8007f0606f68a4e4f59d0e art/kin/pawnfry/pawnfry.glb 11fa45692c67 2026-12-05
+b_gambitfin a392dc17eba02f64c8aebc5d9ca0dc92e47eded4 art/kin/gambitfin/gambitfin.glb 11fa45692c67 2026-12-05
+b_checkmare 7560598fb53c181510448626a5f457af436a762f art/kin/checkmare/checkmare.glb 11fa45692c67 2026-12-05
+b_pebblamb e24e7fabecf13ba67a1f1e7de35eb9480b70bf7d art/kin/pebblamb/pebblamb.glb 11fa45692c67 2026-12-05
+b_tesselamb 5ec1b85875252fd00545b24c226fc7373ad1e1b6 art/kin/tesselamb/tesselamb.glb 11fa45692c67 2026-12-05
+b_reelacine f0015c3129481599f6e5607e84ccaa26459b5bdb art/kin/reelacine/reelacine.glb 11fa45692c67 2026-12-05
+b_scoopsy 31d55d330050021f5ed72a20fb24a64d8a80e232 art/kin/scoopsy/scoopsy.glb 11fa45692c67 2026-12-05
+b_sundormouse 8e5da02ac86ff5703fb507bba99b4d71bef8a588 art/kin/sundormouse/sundormouse.glb 11fa45692c67 2026-12-05
+b_sorbeast c5cdf73cb421b928bfc30e4e75514130553919ff art/kin/sorbeast/sorbeast.glb 11fa45692c67 2026-12-05
+b_bonsolith a9dbc5eb9f2f16738acc4a653423bdd92e8ebca7 art/kin/bonsolith/bonsolith.glb 11fa45692c67 2026-12-05
+b_chiptero 9a47c70da4db6a5e85ec5e3621b0a99319923703 art/kin/chiptero/chiptero.glb 11fa45692c67 2026-12-05
+b_pickadactyl f3b5b1b5a390677a4f96309fc32eaae31c19ba4e art/kin/pickadactyl/pickadactyl.glb 11fa45692c67 2026-12-05
+b_mumblet 07bb3b1907fdffc2e4b2de459751f88f072ddfa7 art/kin/mumblet/mumblet.glb 11fa45692c67 2026-12-05
+b_klaxada 80fb31d66f01279776a6469941b6843733b85855 art/kin/klaxada/klaxada.glb 11fa45692c67 2026-12-05
+b_sirencada 654128d37e976c99761d6e192c7e3131a6479e8c art/kin/sirencada/sirencada.glb 11fa45692c67 2026-12-05
+b_narfoil c5c9d294cf440d382e1c1efa27ed8ad56a4d26e8 art/kin/narfoil/narfoil.glb 11fa45692c67 2026-12-05
+b_parrywhal ace1dec704eef06526d8342a3fb024e02ff17696 art/kin/parrywhal/parrywhal.glb 11fa45692c67 2026-12-05
+b_pagodito 4d8d72b108ef6cb9c246569ef6aaea73cb1a2666 art/kin/pagodito/pagodito.glb 11fa45692c67 2026-12-05
+b_pagoguana 575d4b8c1e5a54cae7a10ee9fde2664903a96abf art/kin/pagoguana/pagoguana.glb 11fa45692c67 2026-12-05
+b_pinster f72029a5a1a2363326a9675c7662844a5c73cd51 art/kin/pinster/pinster.glb 11fa45692c67 2026-12-05
+b_tiltster 72b7b1533306e15a6b7c98198806975db42d2c91 art/kin/tiltster/tiltster.glb 11fa45692c67 2026-12-05
+b_jerbit 3c8451382c4fab4fb0972a030be00c8d91dbfd80 art/kin/jerbit/jerbit.glb e5d844a36858 2026-12-05
+b_jerbolt 65a21232d39ad15691c30e97bf86e42895dc255f art/kin/jerbolt/jerbolt.glb e5d844a36858 2026-12-05
+b_dynaboa 9c71ddea8ad739c885fa6f8871cecceaaa818b26 art/kin/dynaboa/dynaboa.glb e5d844a36858 2026-12-05
+b_bastling aba195467c97ec24cd8e6bfe73b75424f0151a5d art/kin/bastling/bastling.glb e5d844a36858 2026-12-05
+b_foalaround fc8949a7a42009f23133c55a8a8bb92216cbfcd2 art/kin/foalaround/foalaround.glb e5d844a36858 2026-12-05
+b_canopony 703138cd9de94267ceece2d781580bf4c32e987a art/kin/canopony/canopony.glb e5d844a36858 2026-12-05
+b_carrousteed e17dd434832c21e22ba0854b8532ddd8dd6a1434 art/kin/carrousteed/carrousteed.glb e5d844a36858 2026-12-05
+b_filefin cf65abcb71bfe095ff2f0d3c7b6d936f70352e48 art/kin/filefin/filefin.glb e5d844a36858 2026-12-05
+b_carpenjaw baf7266d8eea2e3d5cbfb6ea5f1cd82bb3f95cb4 art/kin/carpenjaw/carpenjaw.glb e5d844a36858 2026-12-05
+b_sawright 4047256745b392ba84eedf0d6abd77de55512ddc art/kin/sawright/sawright.glb e5d844a36858 2026-12-05
+b_xylogator fd71d84c363d44df2ebf25445849cd81686221c4 art/kin/xylogator/xylogator.glb e5d844a36858 2026-12-05
+b_marimbite 865ab90ae6377e392795681a5ccffd04a234a560 art/kin/marimbite/marimbite.glb e5d844a36858 2026-12-05
+b_glockodile f1f157bd69d7169d5c19fa1fca2be6d91b97c6c6 art/kin/glockodile/glockodile.glb e5d844a36858 2026-12-05
+b_pinguin 8533915397e7a4f45aa0596af71727e648bfd8cf art/kin/pinguin/pinguin.glb e5d844a36858 2026-12-05
+b_rollguin 8ad975e1396bbf6919df4c10f65114fd68c74891 art/kin/rollguin/rollguin.glb e5d844a36858 2026-12-05
+b_kingpinguin 46875f11d3682832dff89b698ac4c99b68e20411 art/kin/kingpinguin/kingpinguin.glb e5d844a36858 2026-12-05
+b_stamproo f2e447c29bebfa171d48567a5b02efd2a6265da5 art/kin/stamproo/stamproo.glb e5d844a36858 2026-12-05
+b_postroo bcb68a6e9ac50ff03d051e1c09aae28b0ab828c1 art/kin/postroo/postroo.glb e5d844a36858 2026-12-05
+b_pillaroo 3422bfada52adc5b04567fe845e94670bca39342 art/kin/pillaroo/pillaroo.glb e5d844a36858 2026-12-05
+b_cometail 5ddbcef2f645fc2c07d20af94f6c53c63cdf85af art/kin/cometail/cometail.glb e5d844a36858 2026-12-05
+b_lockwren 5616e0a9cdb90503bb65a2b3148836c20df94450 art/kin/lockwren/lockwren.glb e5d844a36858 2026-12-05
+b_luckhop 4e70f4d4db4e19ec173294e0bc25a2c747c656ce art/kin/luckhop/luckhop.glb e5d844a36858 2026-12-05
+b_twinklup c0872a340cf55b69eb4f36ba53aacc3ef15328de art/kin/twinklup/twinklup.glb e5d844a36858 2026-12-05
+b_glacione 01bf5bb03a50012c20a53f2163e5ccfd064b0fda art/kin/glacione/glacione.glb e5d844a36858 2026-12-05
 b_cairnback ab5477b705d84f1636291977018821f61f81a4c0 art/kin/cairnback/cairnback.glb a68a9816aec5 2026-12-01
 b_hivara b37977e1fe380dafb4e2d74989dbd30eb9578bc2 art/kin/hivara/hivara.glb fadd775bc7c0 2026-12-05
 b_zephyrak 30a50a1f5de600b8d1014e20452c8db9248bb5f3 art/kin/zephyrak/zephyrak.glb fadd775bc7c0 2026-12-05
+b_pavonazar 23c6b7d237d127e973aa249edf838152d93b9e4e art/kin/pavonazar/pavonazar.glb e5d844a36858 2026-12-05
 b_casquebill 9faf8b2b8d269c0bfdd79b4ae4948aa31603be79 art/kin/casquebill/casquebill.glb b622c03d0910 2026-12-06
 b_spatewader d3edecb6ad98eee609150480d5711c89d7f18c84 art/kin/spatewader/spatewader.glb fadd775bc7c0 2026-12-05
 b_cindowary 09597cfb1fc9e442d8abe804e1412acb5ed5aee7 art/kin/cindowary/cindowary.glb ef76b840437b 2026-12-04
