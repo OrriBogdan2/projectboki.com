@@ -1,7 +1,7 @@
 # Model Room source manifest (not secret). Stale check: build3d.py WORK --check
 ref origin/main
-commit 97413e2dc54670c51865c162a72dc7c251b867fb
-built 2026-12-20T07:54Z
+commit e0b40b2a23bcf2f0806c914fdecee828cfc51fb5
+built 2026-12-20T10:33Z
 h_vex de7bf21079b93e71e5c04d124ee68bd4e76998e5 art/wardens/vex/vex_meshy.glb 8f9544681783 2026-12-13
 c_vex_0 bb31f8bd56d7e1750a5cd3bd5616b6e35c5667ee art/wardens/vex/vex_clips.glb clips=3
 c_vex_1 78c5fda8529a2dea5728328161b4a6b9f37f0d25 art/wardens/vex/vex_fidget_clips.glb clips=1
@@ -288,6 +288,24 @@ b_cairnback ab5477b705d84f1636291977018821f61f81a4c0 art/kin/cairnback/cairnback
 b_hivara b37977e1fe380dafb4e2d74989dbd30eb9578bc2 art/kin/hivara/hivara.glb fadd775bc7c0 2026-12-05
 b_zephyrak 30a50a1f5de600b8d1014e20452c8db9248bb5f3 art/kin/zephyrak/zephyrak.glb fadd775bc7c0 2026-12-05
 b_pavonazar 23c6b7d237d127e973aa249edf838152d93b9e4e art/kin/pavonazar/pavonazar.glb e5d844a36858 2026-12-05
+b_ghoulamari 85aa4d58fda95c2782ec2b44bc15b58a348894a3 art/kin/ghoulamari/ghoulamari.glb 5b981f66e23b 2026-12-05
+b_wayshell 8128b981b78caf87c4c33c0bfd73e882aa9cb3c0 art/kin/wayshell/wayshell.glb 5b981f66e23b 2026-12-05
+b_pharoheron 82a3ce39cfa73fb52f596543337deb170702048d art/kin/pharoheron/pharoheron.glb 5b981f66e23b 2026-12-05
+b_glaciammoth bf5983ec4acfa48886c040fc3b0e7970af6226ec art/kin/glaciammoth/glaciammoth.glb 5b981f66e23b 2026-12-05
+b_sarcobra 1ce8f2589707ee3b03912e3cf3c5917275cdf383 art/kin/sarcobra/sarcobra.glb 5b981f66e23b 2026-12-05
+b_siegephant 628c7ba256e80dc07cdf99e58a1dfbb6f6b6265e art/kin/siegephant/siegephant.glb 5b981f66e23b 2026-12-05
+b_calderoise aa0c1edbce7eae661b59d1f9565dfd7c2249b750 art/kin/calderoise/calderoise.glb 5b981f66e23b 2026-12-05
+b_stratarch a91a216a922bda5ccdcb14ffb30a2ef6b489fae4 art/kin/stratarch/stratarch.glb 5b981f66e23b 2026-12-05
+b_brumetide 6a321dbf1a050128082543b1104a7e073ec18774 art/kin/brumetide/brumetide.glb 5b981f66e23b 2026-12-05
+b_hydrangor e16c2dc19a48e1c5f866168ba4940f60766b7401 art/kin/hydrangor/hydrangor.glb 5b981f66e23b 2026-12-05
+b_aurostag e6a7b403ceabf07359cc1adac6821de1a1b7391a art/kin/aurostag/aurostag.glb 5b981f66e23b 2026-12-05
+b_cetorgan 0711c56aa71b97405d3ed89d910f7c304318b4b6 art/kin/cetorgan/cetorgan.glb 5b981f66e23b 2026-12-05
+b_orrisol af92273a5c1f7e9de24b2c48eb111ddaab186d8e art/kin/orrisol/orrisol.glb 5b981f66e23b 2026-12-05
+b_orrinox 553902304b93a9d83137f2d46cc731bdbfde3794 art/kin/orrinox/orrinox.glb 5b981f66e23b 2026-12-05
+b_gloamwade fd220cf7233048c6704462dc86a1d1f15276df51 art/kin/gloamwade/gloamwade.glb 5b981f66e23b 2026-12-05
+b_cindermaw ff20c93a7091cb4c2dad337eee76d0735da5f247 art/kin/cindermaw/cindermaw.glb 5b981f66e23b 2026-12-05
+b_sphinxblight 0abc88fc127999f8c6cf8e2b6b01e0a13cfaa0cf art/kin/sphinxblight/sphinxblight.glb 5b981f66e23b 2026-12-05
+b_palloth 519a6ceebd9ef59f66968b9a6a657d101ec52593 art/kin/palloth/palloth.glb 5b981f66e23b 2026-12-05
 b_casquebill 9faf8b2b8d269c0bfdd79b4ae4948aa31603be79 art/kin/casquebill/casquebill.glb b622c03d0910 2026-12-06
 b_spatewader d3edecb6ad98eee609150480d5711c89d7f18c84 art/kin/spatewader/spatewader.glb fadd775bc7c0 2026-12-05
 b_cindowary 09597cfb1fc9e442d8abe804e1412acb5ed5aee7 art/kin/cindowary/cindowary.glb ef76b840437b 2026-12-04
