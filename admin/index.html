@@ -901,7 +901,7 @@ VIEWS.home = (o, el) => {
       line: '3-day average, GitHub merged PRs', sub: `7-day average <b>${o.merge.pr_days.avg7}</b> · yesterday <b>${o.merge.pr_days.yesterday}</b> · today so far ${o.merge.pr_days.today}<br><span class="muted">Calculated: merged PRs of the last 3 finished EST days / 3. Why it matters: how fast work really reaches main. Tap for the day-by-day table.</span>`}) : '',
     stat({href:'#agents', label:'Agents', value: r.count ?? '—', unit:'running now', v: a24 ? (a24.stalled ? 'bad' : a24.fail_pct > 10 ? 'watch' : 'good') : '',
       word: a24 ? (a24.stalled ? `${a24.stalled} stalled` : a24.fail_pct != null ? `${a24.fail_pct}% failed` : 'Idle') : '',
-      line: a24 ? `${a24.done} done, ${a24.partial} partly done${a24.blocked?', '+a24.blocked+' blocked':''} in 24 h` : `${o.done_24h ?? 0} done in 24 h`,
+      line: a24 ? `${a24.done} done, ${a24.partial} partly done${a24.blocked?', '+a24.blocked+' blocked':''}${a24.stopped?', '+a24.stopped+' stopped and requeued':''} in 24 h` : `${o.done_24h ?? 0} done in 24 h`,
       sub: `${by || 'none running'}${o.backlog != null ? ` · ${o.backlog} tasks waiting` : ''}`}),
     isTeam() ? '' : stat({href:'#money', label:'Spend since midnight EST', value: money(sp.all_in_today ?? sp.today,0), unit: sp.estimate ? 'estimate' : '', v: rp ? (vOf(rp.level) || 'good') : '',
       word: rp && rp.level ? 'Top up' : 'Funded', line: `RunPod balance ${money(sp.runpod_balance,0)}${rp && rp.out_text ? ` · ${rp.level ? 'runs out ' : ''}${esc(rp.out_text)}` : ''}`,
@@ -1171,8 +1171,12 @@ VIEWS.agents = (a, el) => {
   <div class="grid tiles">
     ${stat({label:'Running now', value: running.length, v: L ? (L.stalled ? 'bad' : 'good') : '', word: L ? (L.stalled ? `${L.stalled} stalled` : 'None stalled') : '', line: L ? `stalled = running over ${L.stall_after_h} h` : '',
       sub: Object.entries(running.reduce((m,j)=>(m[j.account]=(m[j.account]||0)+1,m),{})).map(([k,v])=>`${acct(k)} ${v}`).join(' &nbsp; ') || 'idle'})}
-    ${stat({label:'Finished in 24 h', value: fin24, unit:'jobs', v: fv, word: L && L.fail_pct != null ? `${L.fail_pct}% failed` : '', line: L ? `${L.unclean_pct}% did not finish cleanly` : '',
-      sub: ['done','partial','failed','blocked','skipped'].map(s => { const n = L ? L[s] : jobs.filter(j=>!j.running && j.status===s && t-j.finished<=86400).length; return n ? badge(s, `${n} ${sw(s)}`) : ''; }).join(' ')})}
+    ${stat({label:'Finished in 24 h', value: fin24, unit:'jobs', v: fv, word: L && L.fail_pct != null ? `${L.fail_pct}% failed` : '', line: L ? `${L.unclean_pct}% did not finish cleanly${L.stopped != null ? ` · ${L.stopped} stopped and requeued` : ''}` : '',
+      sub: ['done','partial','failed','blocked','skipped'].map(s => { const n = L ? L[s] : jobs.filter(j=>!j.running && j.status===s && t-j.finished<=86400).length; return n ? badge(s, `${n} ${sw(s)}`) : ''; }).join(' ')
+        + (L && L.how ? `<br><span class="muted">${(L.failed_why||[]).length ? 'Failed: ' + L.failed_why.map(w => `${w.n} ${esc(w.label)}`).join(', ') + '. ' : ''}${esc(L.how.fail_pct)} ${esc(L.how.unclean_pct)}</span>` : '')})}
+    ${L && L.how ? stat({label:'Stopped and requeued, 24 h', value: L.stopped, unit:'jobs', word: L.stopped ? 'not failures' : 'none',
+      line: 'stopped on purpose, most go back in the queue',
+      sub: (L.stopped_why||[]).map(w => `<b>${w.n}</b> ${esc(w.label)}`).join('<br>') + `<br><span class="muted">${esc(L.how.stopped)}</span>`}) : ''}
     ${stat({label:`Last ${a.days} days`, value: jobs.length.toLocaleString('en-US'), unit:'jobs', sub: Object.entries(c).sort((x,y)=>y[1]-x[1]).map(([k,v])=>`${k} ${v}`).join(' · ')})}
     ${stat({label:'Typical job time', value: med, sub:'typical finished job'})}
   </div>
