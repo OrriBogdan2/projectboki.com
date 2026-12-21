@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-21T10:20Z",
+ "generated": "2026-12-21T12:20Z",
  "ref": "v0.24.45",
  "releases": [
   {
@@ -431,9 +431,9 @@
    "quality": "auto",
    "window_d": 3,
    "ref": "v0.24.45",
-   "n": 4,
+   "n": 3,
    "last_ts": "2026-12-20T19:15Z",
-   "avg_ms": 22.5,
+   "avg_ms": 22.0,
    "p99_ms": null,
    "low1_fps": null,
    "worst_ms": 37.0,
@@ -442,7 +442,7 @@
    "base_avg_ms": 24.0,
    "base_p99_ms": null,
    "base_n": 3,
-   "delta_pct": -6.2,
+   "delta_pct": -8.3,
    "verdict": "green"
   },
   {
@@ -580,12 +580,12 @@
    "quality": "auto",
    "window_d": 3,
    "ref": "v0.24.45",
-   "n": 4,
+   "n": 3,
    "last_ts": "2026-12-20T19:15Z",
    "avg_ms": 21.0,
    "p99_ms": null,
    "low1_fps": null,
-   "worst_ms": 90.0,
+   "worst_ms": 91.0,
    "slope_rss_mb_min": null,
    "slope_objects_min": null,
    "base_avg_ms": 17.0,
