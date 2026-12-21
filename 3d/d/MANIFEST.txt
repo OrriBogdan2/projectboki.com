@@ -1,7 +1,7 @@
 # Model Room source manifest (not secret). Stale check: build3d.py WORK --check
 ref origin/main
-commit d5a50ac6e9d03714a2b5e628191431bb3650152f
-built 2026-12-21T03:24Z
+commit 43d48c764bbf4911fdf7bfb90d8f29a2349dd742
+built 2026-12-21T11:04Z
 h_vex de7bf21079b93e71e5c04d124ee68bd4e76998e5 art/wardens/vex/vex_meshy.glb 8f9544681783 2026-12-13
 c_vex_0 bb31f8bd56d7e1750a5cd3bd5616b6e35c5667ee art/wardens/vex/vex_clips.glb clips=3
 c_vex_1 78c5fda8529a2dea5728328161b4a6b9f37f0d25 art/wardens/vex/vex_fidget_clips.glb clips=1
@@ -72,7 +72,7 @@ b_ringrove 164024b0e16150f1b0ca1e5c9de1c71eddd5826e art/kin/ringrove/ringrove.gl
 b_pebbit e47118f11eb675c3c3a7d19a9d314ebe133a7da1 art/kin/pebbit/pebbit.glb 8cf87907781e 2026-12-04
 b_gravitank 838e7bd319f280dde7d6dbce388960c5232cb973 art/kin/gravitank/gravitank.glb a68a9816aec5 2026-12-01
 b_mothlet 6821eaa28e48537a5269f0190fbe98f7f0b1c860 art/kin/mothlet/mothlet.glb 484ae9c4bbbf 2026-12-05
-b_wisplet eaeaaeb22aea84dbbc8fafd16760a4457715e32a art/kin/wisplet/wisplet.glb 8cf87907781e 2026-12-04
+b_wisplet 6f063b498f1054d3cd0ea85b3e5547d1c64b6ba8 art/kin/wisplet/wisplet.glb 64abab362eae 2026-12-16
 b_eclipsowl 995fd943bbcd7b9fbf2b363b8309fe0a8dabf876 art/kin/eclipsowl/eclipsowl.glb bda76ab8302e 2026-12-03
 b_zapple ec08c3cfc080b8e313adc5aa284eb1428e6e3dfa art/kin/zapple/zapple.glb 00eb58d56e0a 2026-12-05
 b_howlop 36f200d96d373f8efa5ca4e9ab270f0af58924e0 art/kin/howlop/howlop.glb a68a9816aec5 2026-12-01
@@ -83,7 +83,7 @@ b_seamwyrm 183c536cf647ac75d489304f5efe736b4cc51a1c art/kin/seamwyrm/seamwyrm.gl
 b_anchorhorn 09a4972dfe620db83bbdf0f537f98b1c2f5cab9c art/kin/anchorhorn/anchorhorn.glb a68a9816aec5 2026-12-01
 b_bellowlet 9ce145488058fe7f9e4633c88e703e0a4b25cb10 art/kin/bellowlet/bellowlet.glb 484ae9c4bbbf 2026-12-05
 b_coolatee 0e61cf05ddf9db00a9234a175f510223f8055316 art/kin/coolatee/coolatee.glb 484ae9c4bbbf 2026-12-05
-b_floenatee 22cde9f97e1556f8096a8da21e007933b105cc26 art/kin/floenatee/floenatee.glb a68a9816aec5 2026-12-01
+b_floenatee 6d5d7208063be36c820851fbad7b5419f156623f art/kin/floenatee/floenatee.glb ed07dac8c380 2026-12-16
 b_glaciatee 102fde04f3bf8939c1a3b7a3ad19afe2b5162acf art/kin/glaciatee/glaciatee.glb fadd775bc7c0 2026-12-05
 b_gibbelle b33f49dd4367e4a1bbf803f09c01b6335e67d35f art/kin/gibbelle/gibbelle.glb 8cf87907781e 2026-12-04
 b_gongrowl 00efffce9054adb82b8f6bd5d3290b8ddea707be art/kin/gongrowl/gongrowl.glb fadd775bc7c0 2026-12-05
@@ -126,7 +126,7 @@ b_limpetor 743cb8153834359665b1177ab43d4ddd114323fb art/kin/limpetor/limpetor.gl
 b_citadoad bb4c64656a95ae32f2c1a8d0588e75476bc4b5c5 art/kin/citadoad/citadoad.glb a68a9816aec5 2026-12-01
 b_bastionpet fcbe808a9d135f8baf1aaa64bfae3f5c95d61175 art/kin/bastionpet/bastionpet.glb a65326b3aad4 2026-12-05
 b_lodestaff 81b23f1dbe36b1e2b0ee9c753ae1ede946cd8ec4 art/kin/lodestaff/lodestaff.glb bceeac31cfce 2026-12-04
-b_marchleaf ef37cd5225fe9172fad933da382f5d7b3da4d1ba art/kin/marchleaf/marchleaf.glb fadd775bc7c0 2026-12-05
+b_marchleaf f5ed4ba8c8b7e5c35a360d2d21f090e2596c4862 art/kin/marchleaf/marchleaf.glb 64abab362eae 2026-12-16
 b_shinobant 314506db1e8066e785ab8b6e979829d3351c0204 art/kin/shinobant/shinobant.glb a68a9816aec5 2026-12-01
 b_scythant e7b3f05c25eed20c7dcbfb8d3b57b4d161a16849 art/kin/scythant/scythant.glb a68a9816aec5 2026-12-01
 b_reapant 8b78a1218b59653905b6fe2f4d576556a6ce5a47 art/kin/reapant/reapant.glb a65326b3aad4 2026-12-05
@@ -168,7 +168,7 @@ b_threadwyrm 90c9a8c2711de2cc1bd793bbff819b8ad5d6d7d3 art/kin/threadwyrm/threadw
 b_thrumbird 93c31263494b47c9802158f4f445dd1ce13173b1 art/kin/thrumbird/thrumbird.glb fadd775bc7c0 2026-12-05
 b_lyrewing e1fdddc4030be2561211ddcbbbc3af640097bc0e art/kin/lyrewing/lyrewing.glb bceeac31cfce 2026-12-04
 b_latchling a2a5f09433b529e91c2f35c6b909f4800aec0312 art/kin/latchling/latchling.glb a65326b3aad4 2026-12-05
-b_tuatrune bdb24e1694ddbf39e314f05d68c3717182820be6 art/kin/tuatrune/tuatrune.glb fadd775bc7c0 2026-12-05
+b_tuatrune 616b0f666790a95673f07e1960498b4d59578fea art/kin/tuatrune/tuatrune.glb 487f27b854b3 2026-12-16
 b_vaultara 86b4df28531f134de85f14137404c03548edaaf4 art/kin/vaultara/vaultara.glb abdf4b97a1c6 2026-12-03
 b_parasolth fe9c3676818866503c36fed0661c532e4039bc29 art/kin/parasolth/parasolth.glb a65326b3aad4 2026-12-05
 b_velvorm 9edd2a031fc3dfcc434d761b6b7a0cebeee5c811 art/kin/velvorm/velvorm.glb fadd775bc7c0 2026-12-05
