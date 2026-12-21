@@ -10,7 +10,7 @@
 const LOOPING = new Set(["idle", "walk", "run", "crouch", "glide", "stomp", "lmb_hold", "downed"]);   // held / cycling in game; the rest are one-shots
 const CSS = `.ck{display:flex;flex-direction:column;gap:16px}.ck h4{margin:0 0 8px;font-size:12px;font-weight:700;color:var(--muted,#888);letter-spacing:.04em;text-transform:uppercase}
 .ck h4 em{font-style:normal;text-transform:none;letter-spacing:0;font-weight:500;margin-left:8px}
-.ck .row{display:flex;flex-wrap:wrap;gap:8px}.ck .grp{display:block}
+.ck .row{display:flex;flex-wrap:wrap;gap:8px}.ck .grp{display:block}.ck .grps{display:flex;flex-direction:column;gap:16px}
 .ck button{font:inherit;font-size:13px;background:transparent;color:var(--fg,#eee);border:1px solid var(--line,#555);border-radius:7px;padding:5px 10px;cursor:pointer;text-align:left;min-height:40px;line-height:1.25}
 .ck button small{display:block;font-size:11px;color:var(--muted,#999);margin-top:2px}
 .ck button .tag{display:inline-block;margin-left:8px;padding:0 6px;border-radius:9px;font-size:10px;font-weight:700;letter-spacing:.03em;vertical-align:1px;background:rgba(155,140,255,.22);color:var(--accent,#9b8cff)}
@@ -81,7 +81,7 @@ export function clipKit(THREE, root) {
 
   // controls (built once)
   root.innerHTML = "";
-  const slotsBox = el("div"), gapBox = el("div"), allBox = el("details");
+  const slotsBox = el("div", "grps"), gapBox = el("div"), allBox = el("details");
   const ctl = el("div", "ctl"), playBtn = el("button", "", "Pause"), replayBtn = el("button", "", "Replay"), spd = el("input"), spv = el("span", "", "1.0x"), st = el("div", "st");
   const seg = el("div", "seg"), loopB = el("button", "", "Loop"), onceB = el("button", "", "Play once");
   for (const b of [playBtn, replayBtn, loopB, onceB]) b.type = "button";
