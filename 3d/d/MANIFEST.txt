@@ -1,7 +1,7 @@
 # Model Room source manifest (not secret). Stale check: build3d.py WORK --check
 ref origin/main
-commit ac7f2ae604431ee26c779d740fc901554a1adc84
-built 2026-12-21T14:04Z
+commit 5d0f85d12a5353d9e711cdefcac7be8bb5f4630f
+built 2026-12-21T14:33Z
 h_vex de7bf21079b93e71e5c04d124ee68bd4e76998e5 art/wardens/vex/vex_meshy.glb 8f9544681783 2026-12-13
 c_vex_0 bb31f8bd56d7e1750a5cd3bd5616b6e35c5667ee art/wardens/vex/vex_clips.glb clips=3
 c_vex_1 78c5fda8529a2dea5728328161b4a6b9f37f0d25 art/wardens/vex/vex_fidget_clips.glb clips=1
@@ -148,7 +148,7 @@ b_briarlynx d1150e9e514459df252c343b9baa9f42899fd4f9 art/kin/briarlynx/briarlynx
 b_fizzlet 7659a6300b4db5baeb49addb2cf2ebc3f3484842 art/kin/fizzlet/fizzlet.glb a65326b3aad4 2026-12-05
 b_nimbostrich ee25a29a021d603f3afa5b1ad715080b55cf1baa art/kin/nimbostrich/nimbostrich.glb fadd775bc7c0 2026-12-05
 b_thunderstrich 755b6490a577f6d6154bd06c5cb4f41de098a7c4 art/kin/thunderstrich/thunderstrich.glb abdf4b97a1c6 2026-12-03
-b_opalisk c406459e91545fa50bdd9d6ddea3a65e35884342 art/kin/opalisk/opalisk.glb 2d1c665b4034 2026-12-12
+b_opalisk fd211208bf893b951904be82928e665a0c8def20 art/kin/opalisk/opalisk.glb 8bec39d18575 2026-12-21
 b_tidalisk 8af7bf5fbcddae3723c7e62ffbf47de25f9ed370 art/kin/tidalisk/tidalisk.glb abdf4b97a1c6 2026-12-03
 b_rimekit 4f789dee6779dfde7411db0f9f9a8d8b3f9bd7ae art/kin/rimekit/rimekit.glb a65326b3aad4 2026-12-05
 b_rimeshrew 93c47f2f4f039de73b8c61d3a3f36980fcc726e9 art/kin/rimeshrew/rimeshrew.glb a68a9816aec5 2026-12-01
@@ -285,7 +285,7 @@ b_luckhop 4e70f4d4db4e19ec173294e0bc25a2c747c656ce art/kin/luckhop/luckhop.glb e
 b_twinklup c0872a340cf55b69eb4f36ba53aacc3ef15328de art/kin/twinklup/twinklup.glb e5d844a36858 2026-12-05
 b_glacione 01bf5bb03a50012c20a53f2163e5ccfd064b0fda art/kin/glacione/glacione.glb e5d844a36858 2026-12-05
 b_cairnback ab5477b705d84f1636291977018821f61f81a4c0 art/kin/cairnback/cairnback.glb a68a9816aec5 2026-12-01
-b_hivara b37977e1fe380dafb4e2d74989dbd30eb9578bc2 art/kin/hivara/hivara.glb fadd775bc7c0 2026-12-05
+b_hivara 163196aeb651e28527c7882e7b50a4b864ce7570 art/kin/hivara/hivara.glb a519f6529d4a 2026-12-21
 b_zephyrak 30a50a1f5de600b8d1014e20452c8db9248bb5f3 art/kin/zephyrak/zephyrak.glb fadd775bc7c0 2026-12-05
 b_pavonazar 23c6b7d237d127e973aa249edf838152d93b9e4e art/kin/pavonazar/pavonazar.glb e5d844a36858 2026-12-05
 b_ghoulamari 85aa4d58fda95c2782ec2b44bc15b58a348894a3 art/kin/ghoulamari/ghoulamari.glb 5b981f66e23b 2026-12-05
