@@ -1,7 +1,7 @@
 # Model Room source manifest (not secret). Stale check: build3d.py WORK --check
 ref origin/main
-commit 6e623c5cac5d8bf50bcf9f4e9a9cc6c8a210d719
-built 2026-12-21T17:04Z
+commit 288cd4b0b55ab00c4b712249a1c8e924d1cd2588
+built 2026-12-21T21:02Z
 h_vex de7bf21079b93e71e5c04d124ee68bd4e76998e5 art/wardens/vex/vex_meshy.glb 8f9544681783 2026-12-13
 c_vex_0 bb31f8bd56d7e1750a5cd3bd5616b6e35c5667ee art/wardens/vex/vex_clips.glb clips=3
 c_vex_1 095733df34510871f66560a4e9f7a163d86282cb art/wardens/vex/vex_fidget_clips.glb clips=3
@@ -131,7 +131,7 @@ b_shinobant 314506db1e8066e785ab8b6e979829d3351c0204 art/kin/shinobant/shinobant
 b_scythant e7b3f05c25eed20c7dcbfb8d3b57b4d161a16849 art/kin/scythant/scythant.glb a68a9816aec5 2026-12-01
 b_reapant 8b78a1218b59653905b6fe2f4d576556a6ce5a47 art/kin/reapant/reapant.glb a65326b3aad4 2026-12-05
 b_harvantis 6d45d36d6601d8e173880f24323a146c0faf9f91 art/kin/harvantis/harvantis.glb a65326b3aad4 2026-12-05
-b_moonloris 4dc6824cfc5b0f81e1e307e43a717bae071113af art/kin/moonloris/moonloris.glb fadd775bc7c0 2026-12-05
+b_moonloris cdbbe9760926884b4ba5ba9312e5ab02229ca975 art/kin/moonloris/moonloris.glb 756384a9ecc7 2026-12-20
 b_lanternlong af483afd84baf2c80590219995810e5e51df2a37 art/kin/lanternlong/lanternlong.glb fadd775bc7c0 2026-12-05
 b_mossgrade e41406ca31082a068a7a6099052a0058c91f0a6a art/kin/mossgrade/mossgrade.glb fadd775bc7c0 2026-12-05
 b_mossbastion 3dd37dff91c107ce55a0a00230ea97a2e63af1ab art/kin/mossbastion/mossbastion.glb bceeac31cfce 2026-12-04
