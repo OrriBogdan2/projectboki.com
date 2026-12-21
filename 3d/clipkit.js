@@ -120,7 +120,7 @@ export function clipKit(THREE, root) {
       let n = 0;
       for (const [title, items] of groups) {
         if (!items.length) continue;
-        const g = el("div", "grp"), h = el("h4", "", title), row = el("div", "row"); g.append(h, row); slotsBox.append(g);
+        const quiet = title.startsWith("No direct"), g = el(quiet ? "details" : "div", "grp"), h = el(quiet ? "summary" : "h4", "", title), row = el("div", "row"); g.append(h, row); slotsBox.append(g);   // the "no play() call found" group starts collapsed
         for (const [kind, id, label] of items) {
           if (kind === "s") { const [, clip, ok] = slot.get(id); btn(row, label, clip, ok, () => playSlot(id, clip), "slot:" + id); n += ok ? 1 : 0; }
           else { const [, clip, ok, o] = move.get(id); btn(row, label, clip, ok, () => playMove(id, clip, o || {}), "move:" + id); n += ok ? 1 : 0; }
