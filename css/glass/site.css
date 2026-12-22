@@ -127,16 +127,12 @@ html.su-signed .su-perk,html.su-signed .faq-join{display:none}
 /* the mask sits on an inner layer so the View-full-art button over it stays solid */
 /* owner 12-05 "make the splashes blend into the background": no box edge, the splash fades into the page on every side that meets it.
    A slanted soft left edge keeps the wedge's diagonal; the art itself is never darkened, only faded out at the rim.
-   Every Hunter has the same bottom fade (owner 12-07). A per-Hunter left edge (--fla angle + --fl0/1/2) comes from BLEND in
-   tools/glass-site/build.py. */
-.blend{position:absolute;inset:0;overflow:hidden;--fl:linear-gradient(var(--fla,100deg),transparent var(--fl0,8%),rgba(0,0,0,.6) var(--fl1,18%),#000 var(--fl2,30%));--fb:linear-gradient(to top,transparent 0,#000 var(--fbh,20%));--ft:linear-gradient(to bottom,transparent 0,#000 12%);
+   Spotlight art only (owner 12-21): one scene for all 13, the figure reaches the bottom edge whole, no bottom fade. */
+.blend{position:absolute;inset:0;overflow:hidden;--fl:linear-gradient(100deg,transparent 8%,rgba(0,0,0,.6) 18%,#000 30%);--fb:linear-gradient(to top,transparent 0,#000 0);--ft:linear-gradient(to bottom,transparent 0,#000 12%);
   -webkit-mask:var(--fl),var(--fb),var(--ft);-webkit-mask-composite:source-in;mask:var(--fl),var(--fb),var(--ft);mask-composite:intersect}
 .blend img{width:100%;height:100%;object-fit:cover}
 .h-art .blend{--ft:linear-gradient(#000,#000)}
-/* spotlight scene (owner 12-07): the figure reaches the bottom edge whole, no bottom fade over it. Every Hunter shares one scene,
-   so a Hunter's own splash left edge (Kael's narrow straight one) is off too: it left a black block behind him only */
-html.art-spot .blend{--fbh:0% !important;--fla:100deg !important;--fl0:8% !important;--fl1:18% !important;--fl2:30% !important}
-@media (max-width:899px){.blend{--fl:linear-gradient(#000,#000);--fb:linear-gradient(to top,transparent 0,#000 var(--fbh,24%));--ft:linear-gradient(to bottom,transparent 0,#000 10%)}.h-art .blend{--ft:linear-gradient(#000,#000)}}
+@media (max-width:899px){.blend{--fl:linear-gradient(#000,#000);--fb:linear-gradient(to top,transparent 0,#000 0);--ft:linear-gradient(to bottom,transparent 0,#000 10%)}.h-art .blend{--ft:linear-gradient(#000,#000)}}
 .hero{display:flex;align-items:center;min-height:min(calc(100svh - var(--nav)),860px);overflow:hidden}
 .hero-media{position:absolute;top:0;right:0;bottom:0;width:66%;--wa:12%;--wb:0%}
 .hero-media img{position:absolute;inset:0;object-position:100% 50%}
@@ -407,6 +403,9 @@ html.lb-open{overflow:hidden}
 .card-t .dia{width:72px;height:72px}
 .card .slab{font-size:clamp(34px,2.6vw,46px);color:var(--bone);transform:rotate(-1deg)}
 .card .slab .bd{clip-path:inset(0 100% 0 0);transition:clip-path .26s var(--out)}
+/* the figure stands right of centre in the wide spotlight picture: the card crops in on it */
+.card-art .crop{position:absolute;inset:0;overflow:hidden;clip-path:polygon(0 0,100% 0,100% calc(88% - 6px),0 calc(100% - 6px))}
+.card-art .crop img{clip-path:none;max-width:none;width:167%;height:167%;left:-60%;top:-8%}
 .card:hover .slab,.card:focus-visible .slab{color:var(--ink)}
 .card:hover .slab .bd,.card:focus-visible .slab .bd{clip-path:inset(0 -8% 0 0)}
 .card:hover .dia{background:var(--acid)}
@@ -563,51 +562,22 @@ html.lb-open{scrollbar-gutter:stable}
   .rail{margin-top:2px}
   .all-h{margin-top:8px}
 }
-/* Spotlight | Splash switch (owner 12-07): one global choice for the Hunter art. Desktop: beside the full-art chip under the art; phones: top-right, left of the chip glyph */
-.artsw{position:absolute;z-index:3;top:calc(100% + 8px);right:152px;display:inline-flex;border:1.5px solid rgba(241,233,220,.7);background:var(--ink);font:700 12px/1 var(--bs);letter-spacing:.08em;text-transform:uppercase}
-.artsw[hidden]{display:none}
-.artsw button{margin:0;padding:7px 10px 5px;border:0;background:none;color:rgba(241,233,220,.72);font:inherit;letter-spacing:inherit;text-transform:inherit;cursor:pointer;transition:color .12s,background-color .12s}
-.artsw button:hover{color:var(--acid)}
-.artsw button[aria-pressed="true"]{background:var(--bone);color:var(--ink);cursor:default}
-@media (max-width:899px){.artsw{top:8px;right:44px;font-size:12px}.artsw button{padding:8px 11px 6px}}
-@keyframes artXf{from{opacity:0}}
-.js img.xf.xf{animation:artXf .38s var(--out) both}
-
 /* owner 12-07: tapping the arrows on a phone often zoomed the page (a quick second tap = double-tap zoom). manipulation keeps
    pan + pinch-zoom but drops double-tap zoom on every control. */
-button,a,[role="button"],.arrow,.arrows,.rail-go,.artsw{touch-action:manipulation}
+button,a,[role="button"],.arrow,.arrows,.rail-go{touch-action:manipulation}
 
 /* owner 12-07 "pressing an ability shows a bad transition before the right page appears": moving between Hunter pages (the Enter button, the
-   arrows, Esc) was a blank gap, then the splash, then a cross-fade to the saved Spotlight, with the text popping in piece by piece. Now the old page
-   stays until the new one can paint (cross-document view transition, short fade, the top bar holds still), the saved Spotlight/Splash look is
-   in place before first paint (inline script after the Hunter image), and the ability rows ride in with their block (no second stagger). */
+   arrows, Esc) was a blank gap, then the art, with the text popping in piece by piece. Now the old page
+   stays until the new one can paint (cross-document view transition, short fade, the top bar holds still), and the ability rows ride in with their block (no second stagger). */
 @view-transition{navigation:auto}
 .nav{view-transition-name:topnav}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.16s}
-/* 12-09 desktop Hunter page: the Splash | Spotlight switch and the full-art chip sat just under the art, so on a short page (Kael at 1920x1080)
-   the roster band clipped them and the next section took the click, and on the others the text column covered them. Now they sit on the
-   art's bottom edge, inside the band, above the text layer (the art fades out there, so nothing is hidden). */
+/* 12-09 desktop Hunter page: the full-art chip sits on the art's bottom edge, inside the band (under the art it was clipped or covered). */
 @media (min-width:900px){
-  .h-art .artsw,.h-art .expand{top:auto;bottom:12px}
-  .h-art .artsw{bottom:14px}
+  .h-art .expand{top:auto;bottom:12px}
 }
-/* 12-08 phone Hunter page: the Splash | Spotlight switch covered Tenzo's top eye-stone and Motley's hat. Their wide spotlight
-   sits lower in the same box (the buttons stay put; the bottom edge crops by the same amount) and the strip above takes the
-   picture's own top colour. Only these two pictures: a new one needs its offset rechecked. */
-@media (max-width:599px){
-  .h-art .blend:has(img[src*="/tarekspw-"],img[src*="/motleyspw-"]){background:#060b27}
-  .h-art img[src*="/tarekspw-"]{top:34px;-webkit-mask-image:linear-gradient(transparent,#000 7px);mask-image:linear-gradient(transparent,#000 7px)}
-  .h-art .blend:has(img[src*="/motleyspw-"]){background:linear-gradient(#05060f,#05060f) right bottom/23% 40px no-repeat,#060b27}
-  .h-art img[src*="/motleyspw-"]{top:30px;
-    -webkit-mask-image:linear-gradient(transparent,#000 12px),linear-gradient(#000,#000),linear-gradient(#000,#000);mask-image:linear-gradient(transparent,#000 12px),linear-gradient(#000,#000),linear-gradient(#000,#000);
-    -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:0 0;mask-position:0 0;
-    -webkit-mask-size:100% 100%,100% calc(100% - 35px),77% 100%;mask-size:100% 100%,100% calc(100% - 35px),77% 100%;
-    -webkit-mask-composite:source-in,source-over,source-over;mask-composite:intersect,add,add}
-}
-/* 12-21 phone Hunter page: the new splashes put the face top right, right under the switch. The switch and the full-art glyph sit on the
-   art's faded bottom edge instead, for all 13, so they do not jump between Hunters. */
+/* 12-21 phone Hunter page: the face sits top right, so the full-art glyph sits on the art's bottom edge. */
 @media (max-width:899px){
-  .h-art .artsw{top:auto;bottom:8px}
   .h-art .expand{top:auto;bottom:9px}
 }
 

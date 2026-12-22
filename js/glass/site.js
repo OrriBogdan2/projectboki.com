@@ -48,46 +48,6 @@
     rs.forEach(function (el) { io.observe(el); });
   } else rs.forEach(function (el) { el.classList.add("in"); });
 
-  // Spotlight | Splash (owner 12-07): every Hunter's art has a second look, the dark spotlight scene (<id>sp files; Albert and
-  // Kael have none yet, so their switch is hidden). Splash is the default. One choice for the whole site, kept in
-  // localStorage key boki-art2 (owner 12-07 "default to splash ... as the first option": Splash button first, and the key
-  // was renamed so a Spotlight choice saved earlier no longer overrides the default; the page works without it). A change cross-fades: the new picture is decoded first, then fades in over the old.
-  var artMode = "splash", artHooks = [];
-  try { if (localStorage.getItem("boki-art2") === "spot") artMode = "spot"; } catch (e) {}
-  var lookOf = function (h) { return artMode === "spot" && h.sset ? { set: h.sset, src: h.ssrc, full: h.sfull, fx: h.sfx } : h; }; // {set, src, full, fx}
-  var artSync = function () { d.documentElement.classList.toggle("art-spot", artMode === "spot"); [].forEach.call(d.querySelectorAll(".artsw button"), function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-m") === artMode ? "true" : "false"); }); };
-  var fadeArt = function (img, to) {
-    if (img.getAttribute("srcset") === to.set) return;
-    var p = new Image(); p.sizes = img.sizes; p.srcset = to.set; p.src = to.src;
-    var go = function () {
-      if (img.getAttribute("srcset") === to.set) return;
-      var old = img.cloneNode(false); old.removeAttribute("id"); old.removeAttribute("data-zoom"); old.className = ""; old.alt = ""; old.setAttribute("aria-hidden", "true");
-      old.loading = "eager"; old.decoding = "sync"; old.style.animation = "none"; // the copy holds the old picture (already decoded) while the new one fades in on top
-      img.parentNode.insertBefore(old, img);
-      img.loading = "eager"; img.srcset = to.set; img.src = to.src; img.setAttribute("data-full", to.full); img.style.objectPosition = to.fx + "% 30%";
-      img.classList.remove("swap", "slide-in", "xf"); void img.offsetWidth;
-      if (calm) return old.remove();
-      img.classList.add("xf"); setTimeout(function () { old.remove(); }, 460);
-    };
-    p.decode ? p.decode().then(go, go) : (p.onload = go);
-  };
-  d.addEventListener("click", function (e) {
-    var b = e.target.closest && e.target.closest(".artsw button"); if (!b) return;
-    var m = b.getAttribute("data-m"); if (m === artMode) return;
-    artMode = m; try { localStorage.setItem("boki-art2", m); } catch (x) {}
-    artSync(); artHooks.forEach(function (f) { f(); });
-  });
-  artSync();
-  // a Hunter page: its own splash has the spotlight twin in data-sp-*
-  var hArt = d.querySelector(".h-art img[data-sp-set]");
-  if (hArt) {
-    // (an inline script after the image already swapped it to the spotlight look before first paint when that is the saved choice: data-b-* keep the splash values)
-    var hBase = { set: hArt.getAttribute("data-b-set") || hArt.getAttribute("srcset"), src: hArt.getAttribute("data-b-src") || hArt.getAttribute("src"), full: hArt.getAttribute("data-b-full") || hArt.getAttribute("data-full"), fx: parseFloat(hArt.getAttribute("data-b-fx") || hArt.style.objectPosition) || 50,
-      sset: hArt.getAttribute("data-sp-set"), ssrc: hArt.getAttribute("data-sp-src"), sfull: hArt.getAttribute("data-sp-full"), sfx: 80 };
-    var hSync = function () { fadeArt(hArt, lookOf(hBase)); };
-    artHooks.push(hSync); if (artMode === "spot") hSync();
-  }
-
   // Roster stage: a diamond, the arrows or a swipe picks the Hunter; the button goes to the Hunter page
   var stage = d.getElementById("stage"), data = window.BOKI_HUNTERS, step = null, railKey = null, stageNow = null;
   if (stage && data) {
@@ -109,20 +69,19 @@
       var tl = d.getElementById("st-title"), sp = d.createElement("span"), em = d.createElement("em");
       tl.textContent = h.title + " "; sp.className = "h-role"; sp.textContent = "· "; em.textContent = h.role; var rf = h.role.toLowerCase(); em.className = "r-" + (rf === "gunslinger" ? "marksman" : rf); sp.appendChild(em); tl.appendChild(sp);
       d.getElementById("st-link").href = "hunters/" + h.id + "/";
-      var sw = stage.querySelector(".artsw"); if (sw) sw.hidden = !h.sset; // no spotlight version yet: no switch
     };
     var warm = {}, ahead = function (i) { // load a Hunter's stage picture (the size this window uses) before it is needed
-      i = (i + data.length) % data.length; if (warm[artMode + i]) return warm[artMode + i];
-      var L = lookOf(data[i]), p = new Image(); p.sizes = img.sizes; p.srcset = L.set; p.src = L.src;
-      return (warm[artMode + i] = (p.decode ? p.decode() : new Promise(function (r) { p.onload = p.onerror = r; })).catch(function () {}));
+      i = (i + data.length) % data.length; if (warm[i]) return warm[i];
+      var L = data[i], p = new Image(); p.sizes = img.sizes; p.srcset = L.set; p.src = L.src;
+      return (warm[i] = (p.decode ? p.decode() : new Promise(function (r) { p.onload = p.onerror = r; })).catch(function () {}));
     };
     var land = function () { idle(function () { ahead(shown + 1); ahead(shown - 1); }); };
     var setImg = function (h, i) {
-      img.loading = "eager"; img.srcset = h.set; img.src = h.src; img.alt = data[i].alt; img.setAttribute("data-full", h.full); img.style.objectPosition = h.fx + "% 30%"; img.parentNode.style.cssText = data[i].bl || ""; // per-Hunter fade sizes (BLEND in build.py)
+      img.loading = "eager"; img.srcset = h.set; img.src = h.src; img.alt = data[i].alt; img.setAttribute("data-full", h.full);
     };
     var run = function () {
       if (busy || cur === shown) return;
-      var i = cur, dir = wantDir, h = lookOf(data[i]), my = ++tok;
+      var i = cur, dir = wantDir, h = data[i], my = ++tok;
       ahead(i).then(function () {
         if (my !== tok || busy) return;
         if (cur !== i) return run(); // picked on while it loaded: go straight to the newest
@@ -134,7 +93,7 @@
           chain = cur !== shown; if (chain) run(); else land();
         };
         if (dragged) { // the finger already slid it in: once the settle ends, put the picture under the neighbour copy, then drop the copies
-          var gd = dragged; dragged = null; img.parentNode.style.cssText = data[i].bl || "";
+          var gd = dragged; dragged = null;
           return setTimeout(function () {
             setImg(h, i); img.style.transition = "none"; img.style.transform = ""; // back to rest (under the neighbour copy, which shows the same picture)
             var fin = function () { peers.forEach(function (p) { p.remove(); }); peers = []; img.style.transition = ""; done(); };
@@ -169,13 +128,8 @@
       if (move && tiles[i] && rl.scrollWidth > rl.clientWidth) rl.scrollTo({ left: rl.scrollLeft + tiles[i].parentNode.getBoundingClientRect().left - rl.getBoundingClientRect().left - (parseFloat(getComputedStyle(rl).scrollPaddingLeft) || 0), behavior: calm ? "auto" : "smooth" });
     };
     if (!calm) addEventListener("load", function () { idle(function () { ahead(cur + 1); ahead(cur - 1); }); });
-    step = function (dir) { show(cur + dir, true, dir); return [lookOf(data[cur]).full, data[cur].alt]; };
-    stageNow = function () { return [lookOf(data[cur]).full, data[cur].alt]; };
-    var artSwap = function () { // the switch was pressed: the Hunter on the stage changes look (after a slide in progress lands)
-      if (busy) return void setTimeout(artSwap, 300);
-      warm = {}; fadeArt(img, lookOf(data[shown])); land();
-    };
-    artHooks.push(artSwap); if (artMode === "spot") artSwap();
+    step = function (dir) { show(cur + dir, true, dir); return [data[cur].full, data[cur].alt]; };
+    stageNow = function () { return [data[cur].full, data[cur].alt]; };
     d.getElementById("h-prev").addEventListener("click", function () { show(cur - 1, true, -1); });
     d.getElementById("h-next").addEventListener("click", function () { show(cur + 1, true, 1); });
     // Owner 12-06 "the swipe on phone is laggy": a sideways drag on the stage moves the picture with the finger (transform only, one
@@ -186,7 +140,7 @@
     var DUR = calm ? 0 : 240, drag = null, springT = 0;
     var peer = function (i) {
       var p = new Image(); p.alt = ""; p.setAttribute("aria-hidden", "true"); p.loading = "eager"; p.decoding = "sync";
-      var L = lookOf(data[i]); p.sizes = img.sizes; p.srcset = L.set; p.src = L.src; p.style.objectPosition = L.fx + "% 30%"; p.style.pointerEvents = "none"; /* a finger must never land on a copy: removed mid-touch, its events stop reaching the box */ img.parentNode.appendChild(p); return p;
+      var L = data[i]; p.sizes = img.sizes; p.srcset = L.set; p.src = L.src; p.style.objectPosition = img.style.objectPosition; p.style.pointerEvents = "none"; /* a finger must never land on a copy: removed mid-touch, its events stop reaching the box */ img.parentNode.appendChild(p); return p;
     };
     var put = function (x, ms, w) { // x px from rest for the stage picture; the neighbours follow a width either side
       var els = [img].concat(peers), off = [0, -w, w];

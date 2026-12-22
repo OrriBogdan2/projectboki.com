@@ -9,8 +9,8 @@ import hashlib, html, json, os, re
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))  # site root: pages are written here
 KITS = json.load(open(os.path.join(ROOT, "assets", "hunters.json")))
-V = "42"  # glass css cache version (bump when css/glass/site.css changes)
-JV = "40"  # glass js cache version (js/glass/site.js)
+V = "53"  # glass css cache version (bump when css/glass/site.css changes)
+JV = "41"  # glass js cache version (js/glass/site.js)
 TV = "10"  # assets/topbar.js cache version
 
 
@@ -22,27 +22,10 @@ def live(name):
     return read("tools", "glass-site", "live", name + ".html").rstrip("\n")
 
 
-# splash focal x (%) for the 16:9 splashes (design choice of the glass pages)
-FOCAL = {"vex": 50, "tenzo": 50, "sparkle": 55, "kael": 62, "lace": 55, "albert": 66, "meeko": 58, "neve": 38,
-         "grimble": 55, "cinder": 50, "motley": 56, "gil": 46, "sable": 46}
-# per-Hunter splash fade sizes (css .blend vars; default: bottom 20% desktop / 24% phone, left 8-18-30%).
-# Owner 12-07: every splash fades the same at the bottom (the short 3-5% fade on boots-at-the-edge splashes read as a hard
-# edge on Neve), so no Hunter overrides --fbh. Kael's sword tip reaches the far left, so his left fade is narrower and straight (a slanted
-# fade that starts at 0% leaves a hard seam on the box edge; it vanished at 1366) and his hunter page
-# frames the splash from its left edge (H_FOCAL; the 16:10 box crops ~10% of the width, the cards keep FOCAL).
-CARD_POS = {"albert": (60, 25)}  # hunters list card crop (object-position x%, y%) where it differs from FOCAL / 30 (Albert sits higher and left on the cards)
-BLEND = {"kael": "--fla:90deg;--fl0:0%;--fl1:7%;--fl2:18%"}
-H_FOCAL = {"kael": 0}
-
-
-def blend(hid):
-    return f'<div class="blend" style="{BLEND[hid]}">' if hid in BLEND else '<div class="blend">'
-
-
-# id, name, title, role, focal x: names, order and roles come from the live roster table in assets/site.js
+# id, name, title, role: names, order and roles come from the live roster table in assets/site.js
 _roster = re.search(r"^const HUNTERS = \[\n(.*?)\n\];", read("assets", "site.js"), re.S | re.M).group(1)
-HUNTERS = [(i, n, t, r, FOCAL[i]) for i, n, t, r in re.findall(r'\["(\w+)", "([^"]+)", "([^"]+)", (?:true|false), "([^"]+)"\]', _roster)]
-assert len(HUNTERS) == len(FOCAL), "roster changed: add a focal point for the new Hunter"
+HUNTERS = [(i, n, t, r) for i, n, t, r in re.findall(r'\["(\w+)", "([^"]+)", "([^"]+)", (?:true|false), "([^"]+)"\]', _roster)]
+assert HUNTERS, "no roster found in assets/site.js"
 
 
 ART_ID = {"tenzo": "tarek", "sparkle": "ryzz", "meeko": "pip", "albert": "breaker", "neve": "claire", "lace": "lisette", "gil": "gill"}
@@ -246,7 +229,7 @@ def rail(p, on=None, go=False):
     go=True (home): big prev/next arrows on both sides; site.js steps the roster with them, the arrow keys and sideways wheel."""
     out = ['<div class="rail-row">', f'<button class="rail-go prev" type="button" aria-label="Previous Hunter">{cap("←")}</button>'] if go else []
     out.append('<ul class="rail" id="h-pick">')
-    for hid, name, title, role, fx in HUNTERS:
+    for hid, name, title, role in HUNTERS:
         col = KITS[hid]["color"]
         cls = "tile on" if hid == on else "tile"
         out.append(f'<li><a class="{cls}" href="{p}{hid}/" style="--hc:{col}" aria-label="{e(name)}, {e(title)}"><span class="dia">{face(hid)}</span><span class="nm">{e(name)}</span></a></li>')
@@ -257,40 +240,15 @@ def rail(p, on=None, go=False):
 
 
 def srcset(hid):
-    return f"{art(hid, 960)} 960w, {art(hid, 1600)} 1600w, {art(hid, 2400)} 2400w"
+    return f"{art(hid + 'spw', 960)} 960w, {art(hid + 'spw', 1600)} 1600w, {art(hid + 'spw', 2400)} 2400w"
 
 
-SPOT_FX = 80  # spotlight art focal x (%), the same for every Hunter (heads measured to one size and centre, 12-08)
-
-
-def sp_srcset(hid):
-    return f"{art(hid + 'sp', 960)} 960w, {art(hid + 'sp', 1600)} 1600w, {art(hid + 'sp', 2400)} 2400w"
-
-
-def spot_attrs(hid):
-    """a Hunter page's splash <img> also carries the spotlight art (assets/img/hunters/<id>sp-*), swapped in by SPOT_JS / site.js"""
-    return f' data-sp-set="{sp_srcset(hid)}" data-sp-src="{art(hid + "sp", 1600)}" data-sp-full="{art(hid + "sp", 2400)}"'
-
-
-# runs right after the page's first splash: a saved "Spotlight" choice shows the spotlight art at first paint (no flash of the splash)
-SPOT_JS = ('<script>(function(i){try{if(localStorage.getItem("boki-art2")!=="spot"||!i.getAttribute("data-sp-set"))return;'
-           'i.setAttribute("data-b-set",i.getAttribute("srcset"));i.setAttribute("data-b-src",i.getAttribute("src"));'
-           'i.setAttribute("data-b-full",i.getAttribute("data-full"));i.setAttribute("data-b-fx",i.style.objectPosition);'
-           'i.srcset=i.getAttribute("data-sp-set");i.src=i.getAttribute("data-sp-src");i.setAttribute("data-full",i.getAttribute("data-sp-full"));'
-           'i.style.objectPosition="' + str(SPOT_FX) + '% 30%";document.documentElement.classList.add("art-spot")}catch(e){}})(document.currentScript.previousElementSibling);</script>')
-
-
-def artsw():
-    return ('<div class="artsw" role="group" aria-label="Hunter art"><button type="button" data-m="splash" aria-pressed="true">Splash</button>'
-            '<button type="button" data-m="spot" aria-pressed="false">Spotlight</button></div>')
-
-
-def splash(hid, alt, sizes, fx, lazy=True, ident="", zoom=False, spot=False, y=30):
+def spotlight(hid, alt, sizes, lazy=True, ident="", zoom=False):
+    """the Hunter's spotlight art, the only Hunter art on the site (owner 12-21); one focal point fits all (heads share one size and centre)"""
     l = ' loading="lazy" decoding="async"' if lazy else ' fetchpriority="high"'
     i = f' id="{ident}"' if ident else ""
-    z = f' data-zoom data-full="{art(hid, 2400)}"' if zoom else ""
-    sp = spot_attrs(hid) if spot else ""
-    return f'<img{sp}{i}{z} src="{art(hid, 1600)}" srcset="{srcset(hid)}" sizes="{sizes}" width="1600" height="893" alt="{e(alt)}" style="object-position:{fx}% {y}%"{l}>'
+    z = f' data-zoom data-full="{art(hid + "spw", 2400)}"' if zoom else ""
+    return f'<img{i}{z} src="{art(hid + "spw", 1600)}" srcset="{srcset(hid)}" sizes="{sizes}" width="1600" height="893" alt="{e(alt)}" style="object-position:80% 30%"{l}>'
 
 
 def preload(hid, sizes):
@@ -329,9 +287,8 @@ ART_SIZES = "(min-width:900px) 70vw, 100vw"  # 12-05: bigger blended stage/roste
 def home():
     vex = HUNTERS[0]
     k0 = KITS[vex[0]]
-    data = [dict(id=h[0], name=h[1], title=h[2], role=h[3], fx=h[4], color=KITS[h[0]]["color"], style=KITS[h[0]]["style"],
-                 alt=f"{h[1]}, {h[2]}", set=srcset(h[0]), src=art(h[0], 1600), full=art(h[0], 2400), bl=BLEND.get(h[0], ""),
-                 sset=sp_srcset(h[0]), ssrc=art(h[0] + "sp", 1600), sfull=art(h[0] + "sp", 2400), sfx=SPOT_FX) for h in HUNTERS]
+    data = [dict(id=h[0], name=h[1], title=h[2], role=h[3], color=KITS[h[0]]["color"], style=KITS[h[0]]["style"],
+                 alt=f"{h[1]}, {h[2]}", set=srcset(h[0]), src=art(h[0] + "spw", 1600), full=art(h[0] + "spw", 2400)) for h in HUNTERS]
     picture = live("hero-picture").replace('class="hero-art"', 'class="hero-img"')
     s = top(home_head(), "#how", ' class="home"')
     s += nav(True)
@@ -363,7 +320,7 @@ def home():
 <a class="btn" id="st-link" href="hunters/{vex[0]}/">{cap("Enter")}<span>Abilities</span></a>
 <div class="arrows"><button class="arrow" type="button" id="h-prev" aria-label="Previous Hunter">{cap("←")}</button><button class="arrow" type="button" id="h-next" aria-label="Next Hunter">{cap("→")}</button></div>
 </div>
-<div class="stage-art">{blend(vex[0])}{splash(vex[0], f"{vex[1]}, {vex[2]}", ART_SIZES, vex[4], True, "st-img", True)}</div>{expand()}{artsw()}</div>
+<div class="stage-art"><div class="blend">{spotlight(vex[0], f"{vex[1]}, {vex[2]}", ART_SIZES, True, "st-img", True)}</div>{expand()}</div>
 </div>
 <div class="pin-run" aria-hidden="true"></div>
 </div>
@@ -427,11 +384,10 @@ def hunters_index():
     s = top(page_head("Hunters: Project Boki", "Choose your Hunter. A top-down hero shooter with WASD controls.", "hunters/"), "#main", ' data-sec="hunters"')
     s += nav()
     cards = []
-    for n, (hid, name, title, role, fx) in enumerate(HUNTERS):
+    for n, (hid, name, title, role) in enumerate(HUNTERS):
         col = KITS[hid]["color"]
-        cx, cy = CARD_POS.get(hid, (fx, 30))
         cards.append(f'''<a class="card" href="{hid}/" style="--hc:{col};--fi:{n % 3}" data-r>
-<div class="card-art">{splash(hid, f"{name}, {title}", "(min-width:1100px) 33vw, (min-width:700px) 50vw, 100vw", cx, n > 2, y=cy)}</div>
+<div class="card-art"><span class="crop">{spotlight(hid, f"{name}, {title}", "(min-width:1100px) 55vw, (min-width:700px) 84vw, 167vw", n > 2)}</span></div>
 <div class="card-t"><span class="dia">{face(hid)}</span><div><h2 class="slab"><span class="bd" aria-hidden="true"></span><span>{e(name)}</span></h2><p class="h-title">{role_line(role, title)}</p></div></div>
 </a>''')
     s += f'''<main id="main">
@@ -452,7 +408,7 @@ def hunters_index():
 
 # ------------------------------------------------------------------ hunter detail
 def hunter(i):
-    hid, name, title, role, fx = HUNTERS[i]
+    hid, name, title, role = HUNTERS[i]
     k = KITS[hid]
     col = k["color"]
     prev, nxt = HUNTERS[i - 1], HUNTERS[(i + 1) % len(HUNTERS)]
@@ -464,7 +420,7 @@ def hunter(i):
     s += nav()
     s += f'''<main id="main" style="--hc:{col}">
 <section class="h-roster ground ground-b">
-<div class="h-art">{blend(hid)}{splash(hid, f"{name}, {title}", ART_SIZES, H_FOCAL.get(hid, fx), False, "", True, True)}{SPOT_JS}</div>{expand()}{artsw()}</div>
+<div class="h-art"><div class="blend">{spotlight(hid, f"{name}, {title}", ART_SIZES, False, "", True)}</div>{expand()}</div>
 <div class="wrap h-in">
 <div class="dos">
 <p class="pre">Roster · {i + 1:02d} / {len(HUNTERS)}</p>
