@@ -107,5 +107,14 @@
   "rmb": "Fire a charge that Dazes the first enemy it hits.",
   "e": "Stand still to charge, then fire a beam through walls.",
   "x": "Drop a shell on the cursor after 1.6s. The ground burns for 3s."
+ },
+ "kessa": {
+  "style": "Shoot from far away and mark enemies for your next shot.",
+  "lmb": "Hold to charge along a warning line. Release to fire a beam.",
+  "passive": "Hit an enemy with a beam to mark them. Your next beam on them deals 40% more.",
+  "dash": "Slide for up to 3s and steer it. Jump to leap out. You can shoot the whole time.",
+  "rmb": "Send 3 moths that seek nearby enemies. They burst to damage and slow.",
+  "e": "Send your moths up to 30m away. They reveal enemies there for 6s, even in cover.",
+  "x": "Charge for 1.8s, then fire one shot through walls and every enemy in its line."
  }
 }

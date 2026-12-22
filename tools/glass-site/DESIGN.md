@@ -9,7 +9,7 @@ The site is dressed in Glass's UI pack, "Project Arcanepunk, direction III Hard 
 | Page | Path | Built after her page |
 |---|---|---|
 | Home | `/` | Lobby: eyebrow + blackletter mark top left, the PLAY bar (here the sign-up), key hints, art on the right |
-| Hunters | `/hunters/` | Roster grid: 13 cards, slanted art with a pink edge, diamond portrait, name slab wipes on at hover |
+| Hunters | `/hunters/` | Roster grid: 14 cards, slanted art with a pink edge, diamond portrait, name slab wipes on at hover |
 | Hunter | `/hunters/<id>/` | Roster: name in the acid slab, role in pink italic, KIT list with key caps, art in the wedge, A/D style hints (arrow keys and Esc work) |
 | Bokidex | `/bokidex/` (live page, untouched) | Linked from the nav, the Boki wall button and the footer |
 

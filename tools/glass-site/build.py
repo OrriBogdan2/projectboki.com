@@ -10,7 +10,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))  # site root: pages are written here
 KITS = json.load(open(os.path.join(ROOT, "assets", "hunters.json")))
 V = "55"  # glass css cache version (bump when css/glass/site.css changes)
-JV = "42"  # glass js cache version (js/glass/site.js)
+JV = "43"  # glass js cache version (js/glass/site.js)
 TV = "10"  # assets/topbar.js cache version
 
 
@@ -260,7 +260,7 @@ def expand():
 
 
 # owner 12-05: a subclass shows its own name in its family's colour (Gunslinger = Marksman colour, like Lace)
-ROLE_FAMILY = {"gunslinger": "marksman"}
+ROLE_FAMILY = {"gunslinger": "marksman", "sniper": "marksman"}
 
 
 def role_family(role):

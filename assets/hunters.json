@@ -544,5 +544,47 @@
     "line": "Surf a wave 14m. It knocks up and slows enemies it hits."
    }
   ]
+ },
+ "kessa": {
+  "color": "#8fd0ff",
+  "style": "Shoot from far away and mark enemies for your next shot.",
+  "kit": [
+   {
+    "key": "LMB",
+    "kind": "Weapon",
+    "name": "The Longwatch",
+    "line": "Hold to charge along a warning line. Release to fire a beam."
+   },
+   {
+    "key": "",
+    "kind": "Passive",
+    "name": "Logged",
+    "line": "Hit an enemy with a beam to mark them. Your next beam on them deals 40% more."
+   },
+   {
+    "key": "Shift",
+    "kind": "Dash",
+    "name": "Slipstream",
+    "line": "Slide for up to 3s and steer it. Jump to leap out. You can shoot the whole time."
+   },
+   {
+    "key": "RMB",
+    "kind": "Ability",
+    "name": "Moth Burst",
+    "line": "Send 3 moths that seek nearby enemies. They burst to damage and slow."
+   },
+   {
+    "key": "E",
+    "kind": "Ability",
+    "name": "Far Sight",
+    "line": "Send your moths up to 30m away. They reveal enemies there for 6s, even in cover."
+   },
+   {
+    "key": "R",
+    "kind": "Ultimate",
+    "name": "Railbreaker",
+    "line": "Charge for 1.8s, then fire one shot through walls and every enemy in its line."
+   }
+  ]
  }
 }

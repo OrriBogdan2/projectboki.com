@@ -12,7 +12,7 @@ import argparse, json, os, re, subprocess
 
 SITE = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 SITE_ID = {"Vex": "vex", "Albert": "albert", "Neve": "neve", "Kael": "kael", "Cinder": "cinder", "Tenzo": "tenzo",
-           "Sparkle": "sparkle", "Grimble": "grimble", "Meeko": "meeko", "Sable": "sable", "Lace": "lace", "Motley": "motley"}
+           "Sparkle": "sparkle", "Grimble": "grimble", "Meeko": "meeko", "Sable": "sable", "Lace": "lace", "Motley": "motley", "Kessa": "kessa"}
 ap = argparse.ArgumentParser(); ap.add_argument("--game", required=True); ap.add_argument("--ref", default="origin/main")
 a = ap.parse_args()
 git = lambda *x: subprocess.run(["git", "-C", a.game, *x], check=True, capture_output=True, text=True).stdout

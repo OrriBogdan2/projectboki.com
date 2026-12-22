@@ -68,7 +68,7 @@
       stage.style.setProperty("--hc", h.color);
       set("st-name", h.name); set("st-style", h.style); set("st-no", two(i + 1));
       var tl = d.getElementById("st-title"), sp = d.createElement("span"), em = d.createElement("em");
-      tl.textContent = h.title + " "; sp.className = "h-role"; sp.textContent = "· "; em.textContent = h.role; var rf = h.role.toLowerCase(); em.className = "r-" + (rf === "gunslinger" ? "marksman" : rf); sp.appendChild(em); tl.appendChild(sp);
+      tl.textContent = h.title + " "; sp.className = "h-role"; sp.textContent = "· "; em.textContent = h.role; var rf = h.role.toLowerCase(); em.className = "r-" + (rf === "gunslinger" || rf === "sniper" ? "marksman" : rf); sp.appendChild(em); tl.appendChild(sp);
       d.getElementById("st-link").href = "hunters/" + h.id + "/";
     };
     var warm = {}, ahead = function (i) { // load a Hunter's stage picture (the size this window uses) before it is needed
