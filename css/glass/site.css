@@ -630,3 +630,29 @@ button,a,[role="button"],.arrow,.arrows,.rail-go{touch-action:manipulation}
   .hero-hl{font-size:clamp(24px,4.3vw,40px)}
 }
 @media (min-width:900px){.consent{left:auto;width:340px}}
+
+/* owner 12-22 "this part on phone especially looks super messy": phone Hunter page. The name sits on the art's empty left side, every key box is
+   the same size, the ability type is right-aligned, a hairline splits the rows, and the text is the upright site face, not small italics. */
+@media (max-width:899px){
+  .h-roster .h-in{margin-top:-96px;position:relative;z-index:2}
+  .h-roster .h-art{-webkit-mask-image:linear-gradient(#000 80%,transparent);mask-image:linear-gradient(#000 80%,transparent)}
+  .h-roster .h-art .expand{bottom:34px}
+  .dos .pre:not(.kit-pre){font-size:12px;letter-spacing:.2em}
+  .dos{padding-block:0 28px}
+  .dos .slab{font-size:46px}
+  .dos .h-title{margin-top:18px;font-size:21px}
+  .dos .h-style{margin-block:6px 0;max-width:none;font-size:17px;line-height:1.35}
+  .kit-pre{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}
+  .kit-list{margin-top:16px;border-top:1px solid rgba(241,233,220,.16)}
+  .ab{grid-template-columns:48px 1fr;gap:14px;padding-block:11px;border-bottom:1px solid rgba(241,233,220,.16)}
+  .ab .cap{justify-self:stretch;box-sizing:border-box;width:48px;height:32px;margin-top:1px;padding:0;display:flex;align-items:center;justify-content:center;font-size:12px;letter-spacing:.06em;text-indent:0}
+  .ab h3{display:flex;align-items:baseline;justify-content:space-between;gap:12px;font-size:21px}
+  .ab h3 small{margin:0;font-size:11px;letter-spacing:.16em;opacity:.6}
+  .ab p{margin-top:4px;font:400 16px/1.35 var(--bc);opacity:.86}
+  .pn{margin-top:18px;gap:12px;align-items:center}
+  .pn a{min-height:44px;font-size:14px;letter-spacing:.12em;gap:8px}
+  .pn a:nth-child(1){order:1}
+  .pn a:nth-child(3){order:2}
+  .pn a:nth-child(2){order:3;flex-direction:row-reverse}
+  .pn a:nth-child(3) .cap{display:none}
+}

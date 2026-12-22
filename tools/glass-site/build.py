@@ -9,7 +9,7 @@ import hashlib, html, json, os, re
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))  # site root: pages are written here
 KITS = json.load(open(os.path.join(ROOT, "assets", "hunters.json")))
-V = "53"  # glass css cache version (bump when css/glass/site.css changes)
+V = "54"  # glass css cache version (bump when css/glass/site.css changes)
 JV = "41"  # glass js cache version (js/glass/site.js)
 TV = "10"  # assets/topbar.js cache version
 
