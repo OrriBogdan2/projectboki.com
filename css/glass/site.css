@@ -604,3 +604,9 @@ button,a,[role="button"],.arrow,.arrows,.rail-go,.artsw{touch-action:manipulatio
     -webkit-mask-size:100% 100%,100% calc(100% - 35px),77% 100%;mask-size:100% 100%,100% calc(100% - 35px),77% 100%;
     -webkit-mask-composite:source-in,source-over,source-over;mask-composite:intersect,add,add}
 }
+/* 12-21 phone Hunter page: the new splashes put the face top right, right under the switch. The switch and the full-art glyph sit on the
+   art's faded bottom edge instead, for all 13, so they do not jump between Hunters. */
+@media (max-width:899px){
+  .h-art .artsw{top:auto;bottom:8px}
+  .h-art .expand{top:auto;bottom:9px}
+}
