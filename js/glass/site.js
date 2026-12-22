@@ -6,13 +6,14 @@
   var calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   var two = function (n) { return (n < 10 ? "0" : "") + n; };
   // swipe left or right on an element: dir is +1 (next) or -1 (previous)
-  var swipe = function (el, fn) {
+  var swipe = function (el, fn, both) { // both: up / down swipes count too (up = next)
     var x = null, y = 0;
     el.addEventListener("touchstart", function (e) { x = e.touches.length === 1 ? e.touches[0].clientX : null; y = e.touches[0].clientY; }, { passive: true });
     el.addEventListener("touchend", function (e) {
       if (x === null) return;
       var dx = e.changedTouches[0].clientX - x, dy = e.changedTouches[0].clientY - y; x = null;
       if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.4) { el._swiped = Date.now(); fn(dx < 0 ? 1 : -1); }
+      else if (both && Math.abs(dy) > 48 && Math.abs(dy) > Math.abs(dx) * 1.4) { el._swiped = Date.now(); fn(dy < 0 ? 1 : -1); }
     }, { passive: true });
   };
 
@@ -454,14 +455,25 @@
     });
   }
 
-  // Full-art viewer: "View full art", or (mouse only) a click on the art; on the home page the arrows,
-  // keys and swipes browse the Hunters. Owner 12-06 "view full art needs to be fixed too - we lost a lot of the qol stuff
+  // Full-art viewer: "View full art", or (mouse only) a click on the art; the arrows,
+  // keys, wheel and swipes browse the Hunters. Owner 12-06 "view full art needs to be fixed too - we lost a lot of the qol stuff
   // on the previous page": back to the pre-glass viewer's manners. It fades in and out (220 ms) instead of popping; it
   // opens at once on the picture already on screen and sharpens to the full-size file when that has loaded, and a new
   // Hunter's art replaces the old only once decoded (never a blank or a half-drawn frame); the page under it keeps its
   // place (no scrollbar jump); the phone back button / browser Back closes it instead of leaving the page; the arrows never
   // close it; Esc, the X and a click or tap anywhere else do.
+  // Owner 12-22 "i want to be able to scroll while the photos are expanded ... i just cant scroll from the ability side":
+  // a Hunter page browses the roster in the viewer too (its .h-art carries the list), and the wheel / trackpad and up-down
+  // swipes step as well, on both. Closing on another Hunter goes to that Hunter's page, so picture and abilities match;
+  // browser Back returns to the page the viewer was opened from.
   var lb = null, pic, last, lbTok = 0, lbT = 0, lbHist = false;
+  var hArt = !step && d.querySelector(".h-art[data-roster]"), ros = hArt ? JSON.parse(hArt.getAttribute("data-roster")) : null;
+  var home = ros ? +hArt.getAttribute("data-at") : 0, at = home;
+  var lbStep = step || (ros && function (n) {
+    at = (at + n + ros.length) % ros.length;
+    new Image().src = ros[(at + n + ros.length) % ros.length][1]; // the next one is ready before it is asked for
+    return [ros[at][1], ros[at][2]];
+  });
   var lbPut = function (src, alt, dir, low) { // show src once decoded; low: a sharper file follows (no slide for that one)
     var my = ++lbTok, im = new Image(); im.src = src;
     var put = function () {
@@ -472,11 +484,15 @@
     (im.decode ? im.decode() : Promise.reject()).then(put, put);
   };
   var go = function (n) {
-    if (!step || !lb || lb.hidden || !lb.classList.contains("show")) return;
-    var r = step(n); lbPut(r[0], r[1], n);
+    if (!lbStep || !lb || lb.hidden || !lb.classList.contains("show")) return;
+    var r = lbStep(n); lbPut(r[0], r[1], n);
   };
   var close = function (fromPop) {
     if (!lb || lb.hidden || !lb.classList.contains("show")) return;
+    if (ros && at !== home && !fromPop) { // the viewer stays up until the other Hunter's page takes over
+      var to = "../" + ros[at][0] + "/"; if (lbHist) location.replace(to); else location.href = to;
+      return;
+    }
     lbTok++; lb.classList.remove("show");
     clearTimeout(lbT); lbT = setTimeout(function () { lb.hidden = true; pic.removeAttribute("src"); root.classList.remove("lb-open"); }, calm ? 0 : 220);
     if (lbHist && !fromPop) { lbHist = false; history.back(); }
@@ -488,19 +504,30 @@
       lb = d.createElement("div"); lb.className = "lb"; lb.hidden = true;
       lb.setAttribute("role", "dialog"); lb.setAttribute("aria-modal", "true"); lb.setAttribute("aria-label", "Full-size art");
       lb.innerHTML = '<img alt="" draggable="false"><button class="lb-x" type="button" aria-label="Close">&times;</button>' +
-        (step ? '<button class="arrow lb-prev" type="button" aria-label="Previous Hunter"><span class="cap">&larr;</span></button><button class="arrow lb-next" type="button" aria-label="Next Hunter"><span class="cap">&rarr;</span></button>' : "");
+        (lbStep ? '<button class="arrow lb-prev" type="button" aria-label="Previous Hunter"><span class="cap">&larr;</span></button><button class="arrow lb-next" type="button" aria-label="Next Hunter"><span class="cap">&rarr;</span></button>' : "");
       pic = lb.querySelector("img"); d.body.appendChild(lb);
       lb.addEventListener("click", function (e) {
         var a = e.target.closest(".arrow");
         if (a) { e.stopPropagation(); return go(a.classList.contains("lb-next") ? 1 : -1); }
         if (!lb._swiped || Date.now() - lb._swiped > 500) close();
       });
-      swipe(lb, go);
+      swipe(lb, go, true);
+      var wLast = 0, wStep = 0;
+      lb.addEventListener("wheel", function (e) { // one Hunter per flick; a mouse wheel kept turning goes on at a calm pace
+        if (e.ctrlKey || !lbStep) return;
+        e.preventDefault();
+        var v = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY, now = Date.now(), fresh = now - wLast > 150;
+        if (e.deltaMode) v *= 40;
+        wLast = now;
+        if (Math.abs(v) < 4 || now - wStep < 350 || !(fresh || (Math.abs(v) >= 80 && now - wStep > 450))) return;
+        wStep = now; go(v > 0 ? 1 : -1);
+      }, { passive: false });
+      addEventListener("pagehide", function () { lb.classList.remove("show"); lb.hidden = true; root.classList.remove("lb-open"); lbHist = false; at = home; }); // coming Back finds the page, not the viewer
       addEventListener("popstate", function () { if (lb && !lb.hidden && lb.classList.contains("show")) { lbHist = false; close(true); } });
     }
     clearTimeout(lbT);
     var r = art.id === "st-img" && stageNow ? stageNow() : [art.getAttribute("data-full"), art.alt];
-    last = from; lbTok++;
+    last = from; lbTok++; at = home;
     // the picture on screen first (already decoded: no blank), then the full-size file over it when it has loaded
     pic.removeAttribute("src"); pic.classList.remove("in");
     if (art.complete && art.naturalWidth && (art.currentSrc || art.src) && r[0] === art.getAttribute("data-full")) pic.src = art.currentSrc || art.src;
@@ -572,7 +599,7 @@
     if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || e.target.isContentEditable || /INPUT|TEXTAREA|SELECT/.test((e.target.tagName || ""))) return;
     if (lb && !lb.hidden) {
       if (e.key === "Escape") close();
-      else if (step && (e.key === "ArrowRight" || e.key === "ArrowLeft")) { e.preventDefault(); go(e.key === "ArrowRight" ? 1 : -1); }
+      else if (lbStep && /^Arrow/.test(e.key)) { e.preventDefault(); go(e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : -1); }
       return;
     }
     if (railKey && railKey(e)) return;

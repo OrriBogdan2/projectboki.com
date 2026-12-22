@@ -10,7 +10,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))  # site root: pages are written here
 KITS = json.load(open(os.path.join(ROOT, "assets", "hunters.json")))
 V = "54"  # glass css cache version (bump when css/glass/site.css changes)
-JV = "41"  # glass js cache version (js/glass/site.js)
+JV = "42"  # glass js cache version (js/glass/site.js)
 TV = "10"  # assets/topbar.js cache version
 
 
@@ -412,6 +412,8 @@ def hunter(i):
     k = KITS[hid]
     col = k["color"]
     prev, nxt = HUNTERS[i - 1], HUNTERS[(i + 1) % len(HUNTERS)]
+    # the full-art viewer browses these (owner 12-22)
+    roster = e(json.dumps([[h[0], art(h[0] + "spw", 2400), f"{h[1]}, {h[2]}"] for h in HUNTERS], separators=(",", ":")))
     abil = []
     for n, a in enumerate(k["kit"]):
         key = a.get("key") or "P"
@@ -420,7 +422,7 @@ def hunter(i):
     s += nav()
     s += f'''<main id="main" style="--hc:{col}">
 <section class="h-roster ground ground-b">
-<div class="h-art"><div class="blend">{spotlight(hid, f"{name}, {title}", ART_SIZES, False, "", True)}</div>{expand()}</div>
+<div class="h-art" data-at="{i}" data-roster="{roster}"><div class="blend">{spotlight(hid, f"{name}, {title}", ART_SIZES, False, "", True)}</div>{expand()}</div>
 <div class="wrap h-in">
 <div class="dos">
 <p class="pre">Roster · {i + 1:02d} / {len(HUNTERS)}</p>
