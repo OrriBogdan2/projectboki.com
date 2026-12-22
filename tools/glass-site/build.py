@@ -9,7 +9,7 @@ import hashlib, html, json, os, re
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))  # site root: pages are written here
 KITS = json.load(open(os.path.join(ROOT, "assets", "hunters.json")))
-V = "54"  # glass css cache version (bump when css/glass/site.css changes)
+V = "55"  # glass css cache version (bump when css/glass/site.css changes)
 JV = "42"  # glass js cache version (js/glass/site.js)
 TV = "10"  # assets/topbar.js cache version
 
@@ -416,8 +416,9 @@ def hunter(i):
     roster = e(json.dumps([[h[0], art(h[0] + "spw", 2400), f"{h[1]}, {h[2]}"] for h in HUNTERS], separators=(",", ":")))
     abil = []
     for n, a in enumerate(k["kit"]):
-        key = a.get("key") or "P"
-        abil.append(f'<li class="ab" style="--fi:{n}">{cap(key)}<div><h3>{e(a["name"])}<small>{e(a["kind"])}</small></h3><p>{e(a["line"])}</p></div></li>')
+        key = a.get("key") or "Passive"
+        kind = f"<small>{e(a['kind'])}</small>" if a.get("key") else ""  # the box already says Passive
+        abil.append(f'<li class="ab{'' if a.get("key") else ' is-passive'}" style="--fi:{n}">{cap(key)}<div><h3>{e(a["name"])}{kind}</h3><p>{e(a["line"])}</p></div></li>')
     s = top(page_head(f"{name}, {title}: Project Boki", k["style"], f"hunters/{hid}/", preload(hid, ART_SIZES)), "#main", ' data-sec="hunters"')
     s += nav()
     s += f'''<main id="main" style="--hc:{col}">

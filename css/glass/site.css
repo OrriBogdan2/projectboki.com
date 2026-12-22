@@ -656,3 +656,6 @@ button,a,[role="button"],.arrow,.arrows,.rail-go{touch-action:manipulation}
   .pn a:nth-child(2){order:3;flex-direction:row-reverse}
   .pn a:nth-child(3) .cap{display:none}
 }
+/* the passive has no key: its box says Passive (owner 12-22: "P" was unclear) */
+.kit-list .is-passive .cap{box-sizing:border-box;width:100%;min-width:0;padding-inline:0;font-size:13px;letter-spacing:.03em}
+@media (max-width:899px){.kit-list .is-passive .cap{font-size:11.5px;letter-spacing:.01em}}
