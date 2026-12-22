@@ -340,6 +340,7 @@ def home():
 <div class="hero-media wedge" aria-hidden="true">{rooted(picture)}</div>
 <div class="wrap hero-body"><div class="hero-col">
 <h1 class="lockup" aria-label="Project Boki"><small>{PROJECT}</small><b>Boki</b></h1>
+<p class="hero-hl">Every hunter needs a Boki.</p>
 <p class="hero-tag">a creature collector <i>×</i> extraction game for PC</p>
 <div class="hero-card">
 {form("hero-su", "hero-su", "hero-email")}
