@@ -11,8 +11,8 @@ from PIL import Image
 
 SITE = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 BACKDROP = "/home/boki/gens/spotlight-all-site-1207/work/backdrop.png"
-RETIRED = {"c7fccb553ce723d4f77f941c0e53f07e"}  # md5 of pictures the owner has replaced (Susu's yellow gloves, 12-23)
-FACE = {"susu": (112, 90, 912, 890)}  # square around the face in the 1024 portrait; the whole portrait if not listed
+RETIRED = {"c7fccb553ce723d4f77f941c0e53f07e"}  # md5 of pictures the owner has replaced (Susu 12-23: yellow gloves)
+FACE = {"susu": (222, 220, 822, 820)}  # square around the face in the 1024 portrait; the whole portrait if not listed
 
 hid, folder = sys.argv[1:3]
 layer, portrait = (os.path.join(folder, f"{hid}_{n}.png") for n in ("spotlight_layer_2400", "portrait_1024"))
