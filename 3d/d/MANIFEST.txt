@@ -1,7 +1,7 @@
 # Model Room source manifest (not secret). Stale check: build3d.py WORK --check
 ref origin/main
-commit 17e270e952080167d0eebe4f7c5f62a7fe571070
-built 2026-12-23T05:56Z
+commit f5562dfe0784f6814d4b4aa160c55e9cbb1243d9
+built 2026-12-23T08:27Z
 h_vex de7bf21079b93e71e5c04d124ee68bd4e76998e5 art/wardens/vex/vex_meshy.glb 8f9544681783 2026-12-13
 c_vex_0 bb31f8bd56d7e1750a5cd3bd5616b6e35c5667ee art/wardens/vex/vex_clips.glb clips=3
 c_vex_1 095733df34510871f66560a4e9f7a163d86282cb art/wardens/vex/vex_fidget_clips.glb clips=3
@@ -18,7 +18,7 @@ c_claire_1 31dfa36863a021ffe18cd146ebc3f622d75408c8 art/wardens/claire/claire_fi
 c_claire_2 ed920b216a29f07c72b40791def05d25d70ac563 art/wardens/claire/claire_state_clips.glb clips=8
 c_claire_3 7145683d5375cd614416b8e62ef78ba59368f7d3 art/wardens/claire/claire_moves_clips.glb clips=7
 h_kael 17e88cac6fa4deb46a1e42fa6d90faba7e92b88a art/wardens/kael/kael_meshy.glb e9cc5e4d2d9a 2026-12-17
-c_kael_0 836e0f71042af4d69904a6f37634d78b1150ddb7 art/wardens/kael/kael_clips.glb clips=23
+c_kael_0 cf56e2d5321e1fb22eb187e2a966fa1d4ab9237b art/wardens/kael/kael_clips.glb clips=23
 c_kael_1 1a3fee75326845b860defe96ae9874362fcf4d6c art/wardens/kael/kael_fidget_clips.glb clips=1
 c_kael_2 911e1c451dc1405a70d8e2976d608898827d8feb art/wardens/kael/kael_state_clips.glb clips=15
 c_kael_3 465d0bf3e00c3c658e1756d257cbd5c3d6db4194 art/wardens/kael/kael_moves_clips.glb clips=1
@@ -330,10 +330,10 @@ b_orchisloth 05780753dc3780f3be3e7f364420436a50d4948c art/kin/orchisloth/orchisl
 b_umbrathere 0df740d3984e6d0e071829a6bbf67f2949d4ad1c art/kin/umbrathere/umbrathere.glb a68a9816aec5 2026-12-01
 b_wickapi 886526f458b0158a8f5068d9be80f6904877bb86 art/kin/wickapi/wickapi.glb 484ae9c4bbbf 2026-12-05
 b_caecilith 98a118a18897c23e45c7d62e803033bf9ce3c266 art/kin/caecilith/caecilith.glb a68a9816aec5 2026-12-01
-spec_warden_native.json 4615e9e7b290ff9f9c4cacd177b751eebcd082f1 content/rules/warden_native.json
+spec_warden_native.json 91490a9d8a654bd422899718c0603e8fc3ce47aa content/rules/warden_native.json
 spec_breaker.json fbb94ebe15b1cc627405e848889adc6cdfa8dda0 content/rules/warden_anim/breaker.json
 spec_pip.json a93be497248b74733b1968d2abd33c3c62d543e5 content/rules/warden_anim/pip.json
-spec_room_clip_map.json 2b090495fc52e524e85cb8ebc6d396ed8c4b56a8 content/rules/room_clip_map.json
+spec_room_clip_map.json 78142043d15d8d00557212dafca25feb6928b0be content/rules/room_clip_map.json
 clips_vex 33 slots=19/26 moves=8
 clips_breaker 36 slots=18/26 moves=15
 clips_claire 34 slots=15/26 moves=18
