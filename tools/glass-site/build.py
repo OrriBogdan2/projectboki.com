@@ -9,8 +9,8 @@ import hashlib, html, json, os, re
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))  # site root: pages are written here
 KITS = json.load(open(os.path.join(ROOT, "assets", "hunters.json")))
-V = "55"  # glass css cache version (bump when css/glass/site.css changes)
-JV = "43"  # glass js cache version (js/glass/site.js)
+V = "56"  # glass css cache version (bump when css/glass/site.css changes)
+JV = "44"  # glass js cache version (js/glass/site.js)
 TV = "10"  # assets/topbar.js cache version
 
 
@@ -232,7 +232,7 @@ def rail(p, on=None, go=False):
     for hid, name, title, role in HUNTERS:
         col = KITS[hid]["color"]
         cls = "tile on" if hid == on else "tile"
-        out.append(f'<li><a class="{cls}" href="{p}{hid}/" style="--hc:{col}" aria-label="{e(name)}, {e(title)}"><span class="dia">{face(hid)}</span><span class="nm">{e(name)}</span></a></li>')
+        out.append(f'<li><a class="{cls}" href="{p}{hid}/" style="--hc:{col}" aria-label="{e(name)}, {e(title)}"><span class="dia">{face(hid)}</span><span class="nm">{e(name)}</span>{SOON_TAG if soon(hid) else ""}</a></li>')
     out.append("</ul>")
     if go:
         out += [f'<button class="rail-go next" type="button" aria-label="Next Hunter">{cap("→")}</button>', "</div>"]
@@ -273,6 +273,15 @@ def role_line(role, title):
     return f'{e(title)} <span class="h-role">&middot; <em class="r-{role_family(role)}">{e(role)}</em></span>'
 
 
+def soon(hid):
+    """a Hunter that is not in the game yet ("soon" in assets/hunters.json) says so everywhere it is shown"""
+    return bool(KITS[hid].get("soon"))
+
+
+SOON = "<b>Upcoming</b><span>Not in the game yet</span>"
+SOON_TAG = '<span class="soon-tag">Upcoming</span>'
+
+
 def write(rel, s):
     assert chr(8212) not in s and chr(8211) not in s, "dash in " + rel
     path = os.path.join(ROOT, rel)
@@ -288,7 +297,7 @@ def home():
     vex = HUNTERS[0]
     k0 = KITS[vex[0]]
     data = [dict(id=h[0], name=h[1], title=h[2], role=h[3], color=KITS[h[0]]["color"], style=KITS[h[0]]["style"],
-                 alt=f"{h[1]}, {h[2]}", set=srcset(h[0]), src=art(h[0] + "spw", 1600), full=art(h[0] + "spw", 2400)) for h in HUNTERS]
+                 alt=f"{h[1]}, {h[2]}", set=srcset(h[0]), src=art(h[0] + "spw", 1600), full=art(h[0] + "spw", 2400), **({"soon": 1} if soon(h[0]) else {})) for h in HUNTERS]
     picture = live("hero-picture").replace('class="hero-art"', 'class="hero-img"')
     s = top(home_head(), "#how", ' class="home"')
     s += nav(True)
@@ -316,6 +325,7 @@ def home():
 <p class="st-count"><span class="st-lab">Hunter</span> <b id="st-no">01</b><span class="st-of">/ {len(HUNTERS)}</span></p>
 <h3 class="slab" id="st-slab"><span class="bd" aria-hidden="true"></span><span id="st-name">{e(vex[1])}</span></h3>
 <p class="h-title" id="st-title">{role_line(vex[3], vex[2])}</p>
+<p class="soon" id="st-soon"{"" if soon(vex[0]) else " hidden"}>{SOON}</p>
 <p class="h-style" id="st-style">{e(k0["style"])}</p>
 <a class="btn" id="st-link" href="hunters/{vex[0]}/">{cap("Enter")}<span>Abilities</span></a>
 <div class="arrows"><button class="arrow" type="button" id="h-prev" aria-label="Previous Hunter">{cap("←")}</button><button class="arrow" type="button" id="h-next" aria-label="Next Hunter">{cap("→")}</button></div>
@@ -387,7 +397,7 @@ def hunters_index():
     for n, (hid, name, title, role) in enumerate(HUNTERS):
         col = KITS[hid]["color"]
         cards.append(f'''<a class="card" href="{hid}/" style="--hc:{col};--fi:{n % 3}" data-r>
-<div class="card-art"><span class="crop">{spotlight(hid, f"{name}, {title}", "(min-width:1100px) 55vw, (min-width:700px) 84vw, 167vw", n > 2)}</span></div>
+<div class="card-art"><span class="crop">{spotlight(hid, f"{name}, {title}", "(min-width:1100px) 55vw, (min-width:700px) 84vw, 167vw", n > 2)}</span>{SOON_TAG if soon(hid) else ""}</div>
 <div class="card-t"><span class="dia">{face(hid)}</span><div><h2 class="slab"><span class="bd" aria-hidden="true"></span><span>{e(name)}</span></h2><p class="h-title">{role_line(role, title)}</p></div></div>
 </a>''')
     s += f'''<main id="main">
@@ -419,7 +429,7 @@ def hunter(i):
         key = a.get("key") or "Passive"
         kind = f"<small>{e(a['kind'])}</small>" if a.get("key") else ""  # the box already says Passive
         abil.append(f'<li class="ab{'' if a.get("key") else ' is-passive'}" style="--fi:{n}">{cap(key)}<div><h3>{e(a["name"])}{kind}</h3><p>{e(a["line"])}</p></div></li>')
-    s = top(page_head(f"{name}, {title}: Project Boki", k["style"], f"hunters/{hid}/", preload(hid, ART_SIZES)), "#main", ' data-sec="hunters"')
+    s = top(page_head(f"{name}, {title}: Project Boki", ("Upcoming Hunter, not in the game yet. " if soon(hid) else "") + k["style"], f"hunters/{hid}/", preload(hid, ART_SIZES)), "#main", ' data-sec="hunters"')
     s += nav()
     s += f'''<main id="main" style="--hc:{col}">
 <section class="h-roster ground ground-b">
@@ -428,7 +438,7 @@ def hunter(i):
 <div class="dos">
 <p class="pre">Roster · {i + 1:02d} / {len(HUNTERS)}</p>
 <h1 class="slab"><span class="bd" aria-hidden="true"></span><span>{e(name)}</span></h1>
-<p class="h-title">{role_line(role, title)}</p>
+<p class="h-title">{role_line(role, title)}</p>{chr(10) + '<p class="soon">' + SOON + "</p>" if soon(hid) else ""}
 <p class="h-style">{e(k["style"])}</p>
 <p class="pre kit-pre">Abilities</p>
 <ul class="kit-list">

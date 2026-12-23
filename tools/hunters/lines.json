@@ -116,5 +116,13 @@
   "rmb": "Send 3 moths that seek nearby enemies. They burst to damage and slow.",
   "e": "Send your moths up to 30m away. They reveal enemies there for 6s, even in cover.",
   "x": "Charge for 1.8s, then fire one shot through walls and every enemy in its line."
+ },
+ "susu": {
+  "style": "Stretch your taffy ring to block enemies and shield allies.",
+  "lmb": "Point to pop 3 sprinkles off the edge of your ring. They stick, then burst after 1.5s.",
+  "dash": "Your ring dips and springs you into a 3m hop. Then glide unseen for 1.5s.",
+  "rmb": "Your ring stretches out and pops off a cupcake. Tap to slow, hold for damage, aim at a teammate to heal.",
+  "e": "Point to stretch your ring along a line. It leaves an icing wall that only stops enemies.",
+  "x": "Your ring widens around you into an 8m dome for 6s. Allies get speed and a shield. Enemies are slowed."
  }
 }

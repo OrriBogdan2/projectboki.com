@@ -68,6 +68,14 @@ body::before{content:"";position:absolute;inset:0;z-index:-2;pointer-events:none
 .h-title em.r-marksman{color:#ffb347}.h-title em.r-tank{color:#6fb7ff}.h-title em.r-support{color:#7cf0a8}
 .h-title em.r-controller{color:#b58cff}.h-title em.r-initiator{color:#ff6b6b}.h-title em.r-bruiser{color:#ff8a3d}
 .h-title em.r-brawler{color:#e8b77a}.h-title em.r-skirmisher{color:#5fe8f0}.h-title em.r-duelist{color:var(--pink)}
+/* a Hunter that is not in the game yet: a line under the title, a tag on the roster card and the rail diamond */
+.soon{width:fit-content;margin:.6em 0 0;padding:5px 12px 4px 0;background:rgba(9,10,30,.72);font:600 clamp(15px,1.1vw,18px)/1.2 var(--bc);letter-spacing:.06em}
+.soon[hidden]{display:none}
+.soon b,.soon-tag{padding:5px 9px 4px;background:var(--acid);color:var(--ink);font:800 clamp(14px,1vw,17px)/1 var(--bc);letter-spacing:.12em;text-transform:uppercase}
+.soon b{display:inline-block;margin-right:8px}
+.card-art .soon-tag{position:absolute;z-index:2;top:14px;left:14px}
+.tile{position:relative}
+.tile .soon-tag{position:absolute;top:0;left:50%;transform:translateX(-50%);padding:3px 6px 2px;font-size:12px;letter-spacing:.06em}
 .h-style{margin:.7em 0 0;max-width:36ch;font:500 clamp(18px,1.2vw,21px)/1.4 var(--bc);opacity:.9}
 
 /* ---------- buttons: her APPLY / BUY slab (parallelogram, key cap inside) and the hint-style ghost ---------- */
@@ -556,6 +564,10 @@ html.lb-open{scrollbar-gutter:stable}
   .stage-info .h-title{margin-top:6px}
   .stage .h-style{display:none}  /* owner 12-06 4:00 PM EST: no ability blurb on phones */
   .stage-info .btn{margin-top:10px}
+  /* the tag sits at the end of the title row, so the stage keeps one height for every Hunter */
+  .stage-info .soon{justify-self:end;height:26px;margin-top:-26px;padding:0;background:none}
+  .stage-info .soon b{margin:0}
+  .stage-info .soon span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
   .arrows{margin-top:10px;gap:0}
   .arrows .arrow:first-child{margin-left:0}
   .swipe{margin-top:10px}

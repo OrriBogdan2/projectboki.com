@@ -586,5 +586,42 @@
     "line": "Charge for 1.8s, then fire one shot through walls and every enemy in its line."
    }
   ]
+ },
+ "susu": {
+  "color": "#ff7ab8",
+  "soon": true,
+  "style": "Stretch your taffy ring to block enemies and shield allies.",
+  "kit": [
+   {
+    "key": "LMB",
+    "kind": "Weapon",
+    "name": "Explosive Sprinkles",
+    "line": "Point to pop 3 sprinkles off the edge of your ring. They stick, then burst after 1.5s."
+   },
+   {
+    "key": "Shift",
+    "kind": "Dash",
+    "name": "Bunny Hop",
+    "line": "Your ring dips and springs you into a 3m hop. Then glide unseen for 1.5s."
+   },
+   {
+    "key": "RMB",
+    "kind": "Ability",
+    "name": "Cupcakes",
+    "line": "Your ring stretches out and pops off a cupcake. Tap to slow, hold for damage, aim at a teammate to heal."
+   },
+   {
+    "key": "E",
+    "kind": "Ability",
+    "name": "Candy Wall",
+    "line": "Point to stretch your ring along a line. It leaves an icing wall that only stops enemies."
+   },
+   {
+    "key": "R",
+    "kind": "Ultimate",
+    "name": "Candy World",
+    "line": "Your ring widens around you into an 8m dome for 6s. Allies get speed and a shield. Enemies are slowed."
+   }
+  ]
  }
 }
