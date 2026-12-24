@@ -215,7 +215,7 @@ const HUNTERS = [
   ["motley", "Motley", "The Void Jester", true, "Controller"],
   ["gil", "Gil", "The Novice Mage", false, "Controller"],
   ["kessa", "Kessa", "The Beacon Keeper", true, "Sniper"],
-  ["susu", "Susu", "The Mage-Baker", false, "Support"],
+  ["susu", "Susu", "The Magic Baker", false, "Support"],
 ];
 
 const pick = document.getElementById("h-pick");
