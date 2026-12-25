@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-25T06:20Z",
+ "generated": "2026-12-25T08:20Z",
  "ref": "v0.24.45",
  "releases": [
   {
@@ -431,18 +431,18 @@
    "quality": "auto",
    "window_d": 3,
    "ref": "v0.24.45",
-   "n": 2,
+   "n": 1,
    "last_ts": "2026-12-23T15:38Z",
-   "avg_ms": 23.0,
+   "avg_ms": 22.0,
    "p99_ms": null,
    "low1_fps": null,
-   "worst_ms": 39.5,
+   "worst_ms": 39.0,
    "slope_rss_mb_min": null,
    "slope_objects_min": null,
    "base_avg_ms": 24.0,
    "base_p99_ms": null,
    "base_n": 3,
-   "delta_pct": -4.2,
+   "delta_pct": -8.3,
    "verdict": "green"
   },
   {
@@ -586,18 +586,18 @@
    "quality": "auto",
    "window_d": 3,
    "ref": "v0.24.45",
-   "n": 2,
+   "n": 1,
    "last_ts": "2026-12-23T15:38Z",
-   "avg_ms": 21.5,
+   "avg_ms": 21.0,
    "p99_ms": null,
    "low1_fps": null,
-   "worst_ms": 104.5,
+   "worst_ms": 100.0,
    "slope_rss_mb_min": null,
    "slope_objects_min": null,
    "base_avg_ms": 17.0,
    "base_p99_ms": null,
    "base_n": 3,
-   "delta_pct": 26.5,
+   "delta_pct": 23.5,
    "verdict": "red"
   },
   {
