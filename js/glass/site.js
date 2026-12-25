@@ -120,7 +120,7 @@
         img.style.setProperty("--sd", dir > 0 ? "100%" : "-100%");
         img.classList.remove("swap", "slide-in"); void img.offsetWidth; img.classList.add(calm ? "swap" : "slide-in");
         var anims = img.getAnimations ? img.getAnimations().concat(old && old.getAnimations ? old.getAnimations() : []) : [];
-        hurry = function () { anims.forEach(function (a) { try { a.updatePlaybackRate ? a.updatePlaybackRate(2.5) : (a.playbackRate = 2.5); } catch (e) {} }); };
+        hurry = function () { [].forEach.call(box.querySelectorAll(".hfx"), function (c) { if (c.getAnimations) anims = anims.concat(c.getAnimations()); }); anims.forEach(function (a) { try { a.updatePlaybackRate ? a.updatePlaybackRate(2.5) : (a.playbackRate = 2.5); } catch (e) {} }); };
         if (quick) hurry();
         if (anims[0]) anims[0].finished.then(done, done);
         setTimeout(done, calm ? 480 : 760); // (no Web Animations: the slide's own length)
@@ -215,7 +215,7 @@
     };
     var pinFit = function () {
       var nav = parseFloat(getComputedStyle(root).getPropertyValue("--nav")) || 72, vh = svh.offsetHeight || innerHeight, sh = stage.offsetHeight;
-      pinOn = !calm && sh + nav + 16 <= vh;
+      pinOn = false; // owner 12-25 "get rid of the sliding down thing": the page just scrolls past the Hunters, no ride and no stop
       pin.classList.toggle("pin-on", pinOn);
       if (!pinOn) { stage.style.removeProperty("--pin-p"); return; }
       pin.style.setProperty("--sh", sh + "px");

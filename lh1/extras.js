@@ -9,7 +9,7 @@
   /* ---------- E ---------- */
   // glow colour, then effects: [kind, how many, colours]. x,y in the picture (0..1) where the effect is born, if it has a place.
   var FX = {
-    sparkle: ["#57e6ff", ["bolt", 3, ["#c9fbff", "#6fe3ff"], .485, .70], ["mote", 26, ["#bff7ff", "#ff9be6"]]],
+    sparkle: ["#57e6ff", ["bolt", 1, ["#c9fbff", "#6fe3ff"], .485, .70], ["mote", 9, ["#bff7ff", "#ff9be6"]]],
     susu: ["#ff7ab8", ["pill", 34, ["#ff8cc6", "#ffe07a", "#fff4e6", "#ff5fa2"]]],
     tenzo: ["#35c9c9", ["shard", 18, ["#5b7ea6", "#3d5a86", "#7ff0e6"]], ["mote", 18, ["#7ff0e6"]]],
     meeko: ["#ffb95c", ["petal", 30, ["#e9b3ff", "#ffc3e6", "#fff0f8"]], ["mote", 14, ["#ffe2a0"]]],
@@ -27,24 +27,37 @@
   };
   var st = d.getElementById("st-img"), H = window.BOKI_HUNTERS;
   if (st && H) (function () {
-    var box = st.parentNode, cv = d.createElement("canvas"), g, id = "", mask = {}, P = [], born = 0, vis = false, raf = 0, W = 0, HH = 0, k = 1, last = 0, t = 0, phone = innerWidth < 900, blob = {};
-    cv.className = "hfx"; box.appendChild(cv); g = cv.getContext("2d");
+    var box = st.parentNode, g, mask = {}, vis = false, raf = 0, W = 0, HH = 0, k = 1, last = 0, t = 0, phone = innerWidth < 900, blob = {};
+    // The light belongs to the picture: every Hunter picture on the stage has its own layer that moves with it, so nothing
+    // switches off or on when you go from Hunter to Hunter (owner 12-25). Three are enough: the one shown and a neighbour each side.
+    var pool = [0, 1, 2].map(function () { var c = d.createElement("canvas"); c.className = "hfx"; c.style.display = "none"; box.appendChild(c); return { cv: c, g: c.getContext("2d"), id: "", P: [], im: null }; });
     function soft(c) { if (blob[c]) return blob[c]; var b = d.createElement("canvas"); b.width = b.height = 64; var x = b.getContext("2d"), q = x.createRadialGradient(32, 32, 0, 32, 32, 32); q.addColorStop(0, c); q.addColorStop(.35, c + "99"); q.addColorStop(1, c + "00"); x.fillStyle = q; x.fillRect(0, 0, 64, 64); return blob[c] = b; }
     function seed(p) { p.a = rnd(); p.b = rnd(); p.c = rnd(); p.e = rnd(); return p; }
-    function sliding() { return box.getElementsByTagName("img").length > 1; } // a second picture is in the frame: mid-slide or under a finger
-    function pick() {
-      var u0 = st.src, h = H.filter(function (q) { return new URL(q.src, d.baseURI).href === u0; })[0]; if (!h || h.id === id || sliding()) return; id = h.id; cv.classList.remove("on"); P = [];
-      var f = FX[id]; if (!f) return;
-      f.slice(1).forEach(function (e) { var n = phone && e[1] > 6 ? Math.round(e[1] * .55) : e[1]; for (var i = 0; i < n; i++) P.push(seed({ k: e[0], col: e[2][i % e[2].length], x: e[3], y: e[4], i: i })); });
-      var go = function () { if (h.id !== id) return; born = now(); cv.classList.add("on"); run(); };
-      if (mask[id]) return setTimeout(go, 60);
-      var m = new Image(); m.onload = function () { mask[id] = m; go(); }; m.src = (window.BOKI_XB || "lh/") + "h/" + id + ".webp";
+    var key = function (u) { return (/([a-z]+)spw-/.exec(u) || [])[1]; }, who = {}; H.forEach(function (h) { who[key(h.src)] = h.id; });
+    function cut(id) { if (id && !mask[id]) { mask[id] = new Image(); mask[id].src = (window.BOKI_XB || "lh/") + "h/" + id + ".webp"; } return mask[id]; }
+    function fill(l, id) {
+      l.id = id; l.P = []; FX[id].slice(1).forEach(function (e) { var n = phone && e[1] > 6 ? Math.round(e[1] * .55) : e[1]; for (var i = 0; i < n; i++) l.P.push(seed({ k: e[0], col: e[2][i % e[2].length], x: e[3], y: e[4], i: i })); });
     }
-    function size() { var r = box.getBoundingClientRect(); k = Math.min(devicePixelRatio || 1, phone ? 1.25 : 1.5, 1400 / (r.width || 1)); W = Math.round(r.width * k); HH = Math.round(r.height * k); if (cv.width !== W || cv.height !== HH) { cv.width = W; cv.height = HH; } }
+    function sync() { // match the layers to the pictures that are there now, and move each one exactly as its picture moves
+      var want = {}, fresh = false; [].forEach.call(box.getElementsByTagName("img"), function (im) { var id = who[key(im.src)]; if (FX[id] && (!want[id] || im === st)) want[id] = im; });
+      pool.forEach(function (l) { l.im = want[l.id] || null; if (l.im) delete want[l.id]; });
+      Object.keys(want).forEach(function (id) { var l = pool.filter(function (q) { return !q.im; })[0]; if (l) { fill(l, id); l.im = want[id]; fresh = true; } });
+      pool.forEach(function (l) {
+        var c = l.cv, s = c.style, m = l.im; s.display = m ? "" : "none"; if (!m) return;
+        var cls = "hfx" + (/slide-in/.test(m.className) ? " slide-in" : /slide-out/.test(m.className) ? " slide-out" : "");
+        s.setProperty("--sd", m.style.getPropertyValue("--sd")); s.transition = m.style.transition; s.transform = m.style.transform; if (c.className !== cls) c.className = cls;
+      });
+      if (fresh && W) frame();
+    }
+    function size() { var r = box.getBoundingClientRect(); k = Math.min(devicePixelRatio || 1, phone ? 1.25 : 1.5, 1400 / (r.width || 1)); W = Math.round(r.width * k); HH = Math.round(r.height * k); pool.forEach(function (l) { if (l.cv.width !== W || l.cv.height !== HH) { l.cv.width = W; l.cv.height = HH; } }); }
     // the picture's place in the box, same rule as object-fit: cover
     function fit() { var iw = st.naturalWidth || 1600, ih = st.naturalHeight || 900, s = Math.max(W / iw, HH / ih), o = getComputedStyle(st).objectPosition.split(" "); return [(W - iw * s) * parseFloat(o[0]) / 100, (HH - ih * s) * parseFloat(o[1]) / 100, iw * s, ih * s]; }
-    function frame() {
-      t = now(); var F = fit(), X = F[0], Y = F[1], w = F[2], h = F[3], age = t - born, hit = Math.exp(-age * 1.6), u = w / 1600, f = FX[id], col = f[0];
+    function frame() { t = now(); pool.forEach(function (l) { if (l.im) draw(l); }); }
+    function step(l) { // the same slide, to the millisecond
+      var a = l.im.getAnimations && l.im.getAnimations()[0], b = a && l.cv.getAnimations()[0]; if (b && Math.abs(a.currentTime - b.currentTime) > .5) { if (a.startTime != null) b.startTime = a.startTime; else b.currentTime = a.currentTime; }
+    }
+    function draw(l0) {
+      var id = l0.id, P = l0.P; g = l0.g; var F = fit(), X = F[0], Y = F[1], w = F[2], h = F[3], hit = 0, u = w / 1600, f = FX[id], col = f[0];
       var px = function (v) { return X + v * w; }, py = function (v) { return Y + v * h; }, blur = function (c, x, y, r, a) { g.globalAlpha = Math.max(0, Math.min(1, a)); g.drawImage(soft(c), x - r, y - r, r * 2, r * 2); };
       g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = "source-over"; g.globalAlpha = 1; g.clearRect(0, 0, W, HH);
       var fl = id === "cinder" ? .82 + .18 * Math.sin(t * 9.1) * Math.sin(t * 5.3 + 1) : id === "sparkle" ? .8 + .5 * Math.max(0, Math.sin(t * 2.1) * Math.sin(t * 7.7)) : .9 + .1 * Math.sin(t * 1.4);
@@ -72,10 +85,10 @@
             g.fill(); }
           g.restore();
         } else if (K === "bolt") {
-          var beat = Math.floor(t * (2.3 + .4 * p.i) + p.i * .37), ph = (t * (2.3 + .4 * p.i) + p.i * .37) % 1; if (ph > .42 && age > .5) return; var s = beat * 7 + p.i * 131 + 3, R = function () { s = (s * 16807) % 2147483647; return s / 2147483647; }; R(); R();
-          var x0 = px(p.x), y0 = py(p.y), an2 = 2.2 + R() * 2.6, L = (190 + 260 * R()) * u * (1 + .5 * hit), pts = [[x0, y0]]; for (q = 1; q <= 9; q++) { var j = (R() - .5) * 60 * u; pts.push([x0 + Math.cos(an2) * L * q / 9 - Math.sin(an2) * j, y0 + Math.sin(an2) * L * q / 9 + Math.cos(an2) * j]); }
-          a = 1 - ph / .42; if (age <= .5) a = Math.max(a, .7); g.lineJoin = "round"; [[16, .16], [7, .38], [2.4, 1]].forEach(function (m, n) { g.globalAlpha = a * m[1]; g.strokeStyle = n === 2 ? "#ffffff" : p.col; g.lineWidth = m[0] * u; g.beginPath(); pts.forEach(function (o, i) { i ? g.lineTo(o[0], o[1]) : g.moveTo(o[0], o[1]); }); var o2 = pts[4]; g.moveTo(o2[0], o2[1]); g.lineTo(o2[0] + (R() - .5) * 0 + Math.cos(an2 + .8) * L * .28, o2[1] + Math.sin(an2 + .8) * L * .28); g.stroke(); });
-          blur(p.col, x0, y0, 150 * u, a * .6);
+          var beat = Math.floor(t * .9), ph = (t * .9) % 1 * 2.4; if (ph > .42) return; var s = beat * 7 + p.i * 131 + 3, R = function () { s = (s * 16807) % 2147483647; return s / 2147483647; }; R(); R();
+          var x0 = px(p.x), y0 = py(p.y), an2 = 2.2 + R() * 2.6, L = (170 + 170 * R()) * u * (1 + .5 * hit), pts = [[x0, y0]]; for (q = 1; q <= 9; q++) { var j = (R() - .5) * 60 * u; pts.push([x0 + Math.cos(an2) * L * q / 9 - Math.sin(an2) * j, y0 + Math.sin(an2) * L * q / 9 + Math.cos(an2) * j]); }
+          a = 1 - ph / .42; g.lineJoin = "round"; [[16, .16], [7, .38], [2.4, 1]].forEach(function (m, n) { g.globalAlpha = a * m[1]; g.strokeStyle = n === 2 ? "#ffffff" : p.col; g.lineWidth = m[0] * u; g.beginPath(); pts.forEach(function (o, i) { i ? g.lineTo(o[0], o[1]) : g.moveTo(o[0], o[1]); }); var o2 = pts[4]; g.moveTo(o2[0], o2[1]); g.lineTo(o2[0] + (R() - .5) * 0 + Math.cos(an2 + .8) * L * .28, o2[1] + Math.sin(an2 + .8) * L * .28); g.stroke(); });
+          blur(p.col, x0, y0, 110 * u, a * .4);
         } else if (K === "slash") {
           ph = (t * .42 + p.i * .5) % 1; if (ph > .3) return; a = Math.sin(ph / .3 * 3.14); g.globalAlpha = a; g.strokeStyle = p.col; g.lineCap = "round"; for (q = 0; q < 3; q++) { g.lineWidth = (5 - q * 1.4) * u; g.beginPath(); g.arc(px(.72), py(.30 + .1 * p.i), (330 + q * 34) * u, 2.2 + ph * 2.2, 2.75 + ph * 2.9); g.stroke(); }
         } else if (K === "beam") {
@@ -83,14 +96,13 @@
         }
       });
       // cut the Hunter out: the light is behind them, never on them
-      g.globalAlpha = 1; g.globalCompositeOperation = "destination-out"; if (mask[id]) g.drawImage(mask[id], X, Y, w, h);
+      g.globalAlpha = 1; g.globalCompositeOperation = "destination-out"; var m = cut(id); if (m.complete && m.naturalWidth) g.drawImage(m, X, Y, w, h); else g.clearRect(0, 0, W, HH);
     }
-    function loop(n) { raf = 0; if (!vis || d.hidden || !cv.classList.contains("on")) return; raf = requestAnimationFrame(loop); if (n - last < (phone ? 30 : 15)) return; last = n; frame(); }
+    function loop(n) { raf = 0; if (!vis || d.hidden) return; raf = requestAnimationFrame(loop); pool.forEach(function (l) { if (l.im) step(l); }); if (n - last < (phone ? 30 : 15)) return; last = n; frame(); }
     function run() { size(); if (!REC && !raf) raf = requestAnimationFrame(loop); if (REC && W) frame(); }
-    window.HFX = function () { size(); if (cv.classList.contains("on")) frame(); };
-    // while the picture slides (or a finger drags it) the light is off; it comes on when the new Hunter has landed
-    new MutationObserver(function () { if (sliding()) { cv.classList.remove("on"); id = ""; } else if (vis) pick(); }).observe(box, { childList: true, attributes: true, subtree: true, attributeFilter: ["src"] });
-    new IntersectionObserver(function (e) { vis = e[0].isIntersecting; if (vis) { pick(); run(); } }, { rootMargin: "80px" }).observe(box);
+    window.HFX = function () { size(); frame(); };
+    new MutationObserver(function (q) { if (q.some(function (x) { return x.target.tagName !== "CANVAS"; })) sync(); }).observe(box, { childList: true, subtree: true, attributes: true, attributeFilter: ["src", "class", "style"] });
+    new IntersectionObserver(function (e) { vis = e[0].isIntersecting; if (vis) { H.forEach(function (h) { cut(h.id); }); sync(); run(); } }, { rootMargin: "80px" }).observe(box);
     addEventListener("resize", function () { phone = innerWidth < 900; size(); }); d.addEventListener("visibilitychange", function () { if (!d.hidden && vis) run(); });
   })();
 
