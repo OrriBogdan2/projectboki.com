@@ -9,8 +9,8 @@ import hashlib, html, json, os, re
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))  # site root: pages are written here
 KITS = json.load(open(os.path.join(ROOT, "assets", "hunters.json")))
-V = "57"  # glass css cache version (bump when css/glass/site.css changes)
-JV = "44"  # glass js cache version (js/glass/site.js)
+V = "58"  # glass css cache version (bump when css/glass/site.css changes)
+JV = "45"  # glass js cache version (js/glass/site.js)
 TV = "10"  # assets/topbar.js cache version
 
 
@@ -402,7 +402,7 @@ def hunters_index():
     for n, (hid, name, title, role) in enumerate(HUNTERS):
         col = KITS[hid]["color"]
         cards.append(f'''<a class="card" href="{hid}/" style="--hc:{col};--fi:{n % 3}" data-r>
-<div class="card-art"><span class="crop">{spotlight(hid, f"{name}, {title}", "(min-width:1100px) 55vw, (min-width:700px) 84vw, 167vw", n > 2)}</span>{SOON_TAG if soon(hid) else ""}</div>
+<div class="card-art"><span class="crop">{spotlight(hid, f"{name}, {title}", "(min-width:1100px) 55vw, (min-width:700px) 84vw, 130vw", n > 2)}</span>{SOON_TAG if soon(hid) else ""}</div>
 <div class="card-t"><span class="dia">{face(hid)}</span><div><h2 class="slab"><span class="bd" aria-hidden="true"></span><span>{e(name)}</span></h2><p class="h-title">{role_line(role, title)}</p></div></div>
 </a>''')
     s += f'''<main id="main">

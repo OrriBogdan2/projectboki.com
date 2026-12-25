@@ -48,6 +48,16 @@
     }, { rootMargin: "0px 0px -8% 0px" });
     rs.forEach(function (el) { io.observe(el); });
   } else rs.forEach(function (el) { el.classList.add("in"); });
+  // Owner 12-25 "a red flash each time" when scrolling /hunters/ on a phone: once the page is up, the cards further down
+  // load and decode one after another, so each picture is ready before it scrolls into view.
+  var late = [].slice.call(d.querySelectorAll('.card-art img[loading="lazy"]'));
+  if (late.length) window.addEventListener("load", function () {
+    (function next() {
+      var im = late.shift(); if (!im) return;
+      im.loading = "eager"; im.decoding = "sync";
+      (im.decode ? im.decode() : Promise.resolve()).then(next, next);
+    })();
+  });
 
   // Roster stage: a diamond, the arrows or a swipe picks the Hunter; the button goes to the Hunter page
   var stage = d.getElementById("stage"), data = window.BOKI_HUNTERS, step = null, railKey = null, stageNow = null;

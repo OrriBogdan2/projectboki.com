@@ -412,7 +412,8 @@ html.lb-open{overflow:hidden}
 .card .slab{font-size:clamp(34px,2.6vw,46px);color:var(--bone);transform:rotate(-1deg)}
 .card .slab .bd{clip-path:inset(0 100% 0 0);transition:clip-path .26s var(--out)}
 /* the figure stands right of centre in the wide spotlight picture: the card crops in on it */
-.card-art .crop{position:absolute;inset:0;overflow:hidden;clip-path:polygon(0 0,100% 0,100% calc(88% - 6px),0 calc(100% - 6px))}
+/* the stage's own dark blue under the picture: the pink is only the edge line, never what shows while a picture loads (owner 12-25 "red flash each time") */
+.card-art .crop{position:absolute;inset:0;overflow:hidden;background:#0a0c33;clip-path:polygon(0 0,100% 0,100% calc(88% - 6px),0 calc(100% - 6px))}
 .card-art .crop img{clip-path:none;max-width:none;width:167%;height:167%;left:-60%;top:-8%}
 .card:hover .slab,.card:focus-visible .slab{color:var(--ink)}
 .card:hover .slab .bd,.card:focus-visible .slab .bd{clip-path:inset(0 -8% 0 0)}
@@ -497,6 +498,8 @@ html.lb-open{overflow:hidden}
 @keyframes fxArt{from{translate:48px 0}}
 .js [data-r]:not(.in){opacity:0}
 .js [data-r].in{animation:fxRow .46s var(--out) both;animation-delay:calc(var(--fi,0) * 60ms)}
+/* phones: the Hunter cards are simply there while you scroll, no slide-in (owner 12-25 "so it's smooth") */
+@media (max-width:699px){.js .grid-h .card[data-r],.js .grid-h .card[data-r].in{opacity:1;animation:none}}
 .js .slab .bd,.js .su-row .bd,.js .band-tick .bd{animation:fxSlab .32s var(--out) .12s both}
 .js .card .slab .bd{animation:none}
 .js .dos>*{animation:fxRow .46s var(--out) both}
