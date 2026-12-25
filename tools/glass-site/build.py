@@ -209,6 +209,12 @@ def foot(home=False):
 '''
 
 
+# Living first screen, hunter lights and shiny cards (owner 12-25 "ship the website improvements"). Files in /lh1, asked
+# for only after the page has loaded; new version = new folder name (the CDN ignores ?v=).
+LIVING = '''<script>window.BOKI_XB="/lh1/";window.BOKI_LH={mode:"C",base:"/lh1/"};addEventListener("load",function(){var d=document,n=0,b="/lh1/",c=["living-hero.css","extras.css"],j=["living-hero.js","extras.js"];function go(){if(++n==c.length)j.forEach(function(u){var s=d.createElement("script");s.src=b+u;d.body.appendChild(s)})}c.forEach(function(u){var l=d.createElement("link");l.rel="stylesheet";l.href=b+u;l.onload=l.onerror=go;d.head.appendChild(l)})})</script>
+'''
+
+
 def tail(extra=""):
     return f'''{live("symbols")}
 {extra}<script src="{signup_ref()}"></script>
@@ -391,6 +397,7 @@ def home():
 '''
     s += foot(True)
     s += tail("<script>window.BOKI_HUNTERS=" + json.dumps(data, separators=(",", ":")) + "</script>\n")
+    s = s.replace("</body>", LIVING + "</body>")
     write("index.html", s)
 
 

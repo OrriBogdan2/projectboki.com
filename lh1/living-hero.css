@@ -1,0 +1,14 @@
+/* the canvas and the painting share the picture's own box, crop and left fade (site.css), so nothing jumps when it comes alive */
+.hero-media .lh{position:absolute;inset:0 0 0 auto;width:min(100%,calc((100svh - var(--nav)) * 1.85));overflow:hidden;-webkit-mask:linear-gradient(90deg,transparent 0,#000 30%);mask:linear-gradient(90deg,transparent 0,#000 30%)}
+/* once the canvas is fully in, the still gives up its left fade, or the fade would be painted twice */
+@media (min-width:900px) and (min-aspect-ratio:1/1),(max-width:899px) and (min-aspect-ratio:13/10){.hero-media.lh-full .hero-pic img{-webkit-mask:linear-gradient(90deg,transparent 30%,#000 30%);mask:linear-gradient(90deg,transparent 30%,#000 30%)}}
+/* D only: the film loop sits in the same box, over the still */
+.lh video,.lh .vf{position:absolute;inset:0;width:100%!important;height:100%!important;object-fit:cover;object-position:100% 100%;opacity:0;transition:opacity .9s ease;pointer-events:none}
+.lh.on video,.lh.on .vf{opacity:1}
+.lh-cv{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .9s ease;pointer-events:none}
+.lh-on .lh-cv{opacity:1}
+@media (max-width:899px),(max-aspect-ratio:1/1){.hero-media .lh{left:0;right:0;width:100%;-webkit-mask:none;mask:none}}
+@media (min-width:900px) and (min-aspect-ratio:1/1) and (max-aspect-ratio:17/10){.hero-media .lh{right:-14%}}
+@media (min-width:900px) and (max-aspect-ratio:5/4) and (min-aspect-ratio:1/1){.hero-media .lh{right:-24%}}
+@media (max-width:899px) and (min-aspect-ratio:13/10){.hero-media .lh{left:auto;right:0;width:min(100%,calc(max(290px,100svh - var(--nav)) * 1.85));-webkit-mask:linear-gradient(90deg,transparent 0,#000 30%);mask:linear-gradient(90deg,transparent 0,#000 30%)}}
+@media (prefers-reduced-motion:reduce){.lh-cv{display:none}}

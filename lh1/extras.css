@@ -1,0 +1,19 @@
+/* E: each Hunter's own light on the stage. The canvas sits in the picture's own box, with the figure cut out of it, so nothing ever covers the Hunter. */
+.hfx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity .16s linear}
+.hfx.on{opacity:1;transition:opacity .5s ease}
+.pin-on .stage-art .hfx{scale:calc(1 + .04 * var(--pin-p,0))}
+/* F: Boki cards. The Boki itself is the page's own picture; the card is only drawn around it. */
+.wall.tcg .bk{perspective:900px;width:calc(var(--u) * .78);cursor:pointer}
+.wall.tcg .bk-c{position:relative;display:block;aspect-ratio:5/6.3;border-radius:7% / 5.6%;transform-style:preserve-3d;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) scale(var(--sc,1));transition:transform .45s cubic-bezier(.2,.8,.2,1);
+  background:linear-gradient(150deg,#ffe9a8,#c98a2e 22%,#fff3c9 38%,#b26a1f 55%,#ffe29a 72%,#a8621c);box-shadow:0 14px 26px rgba(4,2,20,.55)}
+.wall.tcg .bk-c.sil{background:linear-gradient(150deg,#8d86b8,#3d3568 40%,#a7a0d6 60%,#332b5c)}
+.wall.tcg .bk-c::before{content:"";position:absolute;inset:3.4% 4.2%;border-radius:5.4% / 4.4%;background:radial-gradient(75% 52% at 50% 44%,var(--c1,#6d56d8),var(--c2,#2a1a66) 62%,#160d3c)}
+.wall.tcg .bk-c img{position:absolute;left:6%;top:8%;width:88%;height:auto;transform:translateZ(38px);filter:drop-shadow(0 10px 8px rgba(4,2,20,.55));transition:none;scale:none!important}
+.wall.tcg .bk-c figcaption{left:0;right:0;top:auto;bottom:6.2%;translate:none;padding:0;text-align:center;font-size:clamp(14px,1.15vw,22px);color:var(--bone);text-shadow:0 2px 8px rgba(9,10,30,.8);transform:translateZ(22px)}
+.wall.tcg .bk-c i{position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:var(--o,0);transition:opacity .35s}
+/* the foil: rainbow bands that travel with the mouse, over the card and under the name; screen light only, so the Boki's paint stays readable */
+.wall.tcg .bk-c .foil{background:repeating-linear-gradient(115deg,#ff5f9b 0%,#ffd75f 7%,#7dff9a 14%,#5fe0ff 21%,#9a7bff 28%,#ff5f9b 35%);background-size:260% 260%;background-position:var(--px,50%) var(--py,50%);mix-blend-mode:color-dodge;opacity:calc(var(--o,0) * .62);
+  -webkit-mask:repeating-linear-gradient(115deg,#000 0 7px,rgba(0,0,0,.62) 8px 16px);mask:repeating-linear-gradient(115deg,#000 0 7px,rgba(0,0,0,.62) 8px 16px)}
+.wall.tcg .bk-c .shine{transform:translateZ(40px);background:radial-gradient(42% 34% at var(--px,50%) var(--py,50%),rgba(255,255,255,.95),rgba(255,255,255,.3) 45%,transparent 72%);mix-blend-mode:soft-light}
+.wall.tcg .bk.live{z-index:300!important;animation-play-state:paused}.wall.tcg .bk.live .bk-c{transition:transform .08s linear;box-shadow:0 26px 48px rgba(4,2,20,.6),0 0 60px rgba(255,214,120,.6)}
+@media (max-width:599px){.wall.tcg .bk{width:calc(var(--u) * .88)}.wall.tcg .bk-c figcaption{font-size:13px}}
