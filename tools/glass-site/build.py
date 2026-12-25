@@ -9,7 +9,7 @@ import hashlib, html, json, os, re
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))  # site root: pages are written here
 KITS = json.load(open(os.path.join(ROOT, "assets", "hunters.json")))
-V = "56"  # glass css cache version (bump when css/glass/site.css changes)
+V = "57"  # glass css cache version (bump when css/glass/site.css changes)
 JV = "44"  # glass js cache version (js/glass/site.js)
 TV = "10"  # assets/topbar.js cache version
 
@@ -243,11 +243,14 @@ def srcset(hid):
     return f"{art(hid + 'spw', 960)} 960w, {art(hid + 'spw', 1600)} 1600w, {art(hid + 'spw', 2400)} 2400w"
 
 
+FULL_ART = False  # owner 12-25: no full-screen view of the Hunters while the site shows no splashes; True brings it back
+
+
 def spotlight(hid, alt, sizes, lazy=True, ident="", zoom=False):
     """the Hunter's spotlight art, the only Hunter art on the site (owner 12-21); one focal point fits all (heads share one size and centre)"""
     l = ' loading="lazy" decoding="async"' if lazy else ' fetchpriority="high"'
     i = f' id="{ident}"' if ident else ""
-    z = f' data-zoom data-full="{art(hid + "spw", 2400)}"' if zoom else ""
+    z = f' data-zoom data-full="{art(hid + "spw", 2400)}"' if zoom and FULL_ART else ""
     return f'<img{i}{z} src="{art(hid + "spw", 1600)}" srcset="{srcset(hid)}" sizes="{sizes}" width="1600" height="893" alt="{e(alt)}" style="object-position:80% 30%"{l}>'
 
 
@@ -256,6 +259,8 @@ def preload(hid, sizes):
 
 
 def expand():
+    if not FULL_ART:
+        return ""
     return '<button class="expand" type="button" aria-label="View full art"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"/></svg><span>View full art</span></button>'
 
 

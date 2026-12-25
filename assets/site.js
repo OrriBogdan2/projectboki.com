@@ -202,20 +202,20 @@ const artUrl = (id, w) => { const k = `${id.replace(/^[a-z]+?(?=spw?$|$)/, (b) =
 // order 12-07 owner: Meeko between Kael and Cinder (Lace faces the same way as Meeko, so Lace sits after Grimble instead). 11-15 owner (r3: Grimble before Cinder): Kael Lace Albert = kingsguard trio (Cinder is not kingsguard); Sable last so Gill splits the purples (Motley/Sable)
 const HUNTERS = [
   ["sparkle", "Sparkle", "The Storm Chaser", true, "Skirmisher"],
-  ["cinder", "Cinder", "The Ashen Kiss", true, "Initiator"],
   ["kael", "Kael", "The Unbroken", true, "Bruiser"],
-  ["neve", "Neve", "The Snowglide", true, "Controller"],
-  ["sable", "Sable", "The Silver Thief", true, "Duelist"],
-  ["lace", "Lace", "The Red Stitch", true, "Marksman"],
-  ["tenzo", "Tenzo", "The Stone Seer", true, "Brawler"],
-  ["vex", "Vex", "The Hired Gun", true, "Gunslinger"],
   ["meeko", "Meeko", "The Dawnfox", true, "Support"],
-  ["albert", "Albert", "The Barnacle Knight", true, "Tank"],
-  ["grimble", "Grimble", "The Scrap King", true, "Initiator"],
-  ["motley", "Motley", "The Void Jester", true, "Controller"],
-  ["gil", "Gil", "The Novice Mage", false, "Controller"],
-  ["kessa", "Kessa", "The Beacon Keeper", true, "Sniper"],
+  ["tenzo", "Tenzo", "The Stone Seer", true, "Brawler"],
   ["susu", "Susu", "The Magic Baker", false, "Support"],
+  ["motley", "Motley", "The Void Jester", true, "Controller"],
+  ["cinder", "Cinder", "The Ashen Kiss", true, "Initiator"],
+  ["neve", "Neve", "The Snowglide", true, "Controller"],
+  ["vex", "Vex", "The Hired Gun", true, "Gunslinger"],
+  ["gil", "Gil", "The Novice Mage", false, "Controller"],
+  ["lace", "Lace", "The Red Stitch", true, "Marksman"],
+  ["grimble", "Grimble", "The Scrap King", true, "Initiator"],
+  ["sable", "Sable", "The Silver Thief", true, "Duelist"],
+  ["albert", "Albert", "The Barnacle Knight", true, "Tank"],
+  ["kessa", "Kessa", "The Beacon Keeper", true, "Sniper"],
 ];
 
 const pick = document.getElementById("h-pick");
