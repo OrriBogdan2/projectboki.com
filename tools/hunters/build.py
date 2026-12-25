@@ -52,9 +52,9 @@ for f in git("ls-tree", "--name-only", a.ref, "content/archetypes/").split():
     out[sid] = {"color": d.get("color", "#9a7dff"), "style": mine.get("style") or (short(loop.split(":", 1)[1]) if ":" in loop else loop), "kit": kit}
 # Hunters on the site that aren't in the game yet: their proposed kits, kept until the game has them.
 EXTRA = {"gil": {"color": "#3f8fe0", "style": "Fence up close and throw vials to stun enemies.", "kit": [{"key": "LMB", "kind": "Weapon", "name": "Swordfish", "line": "Thrust twice, then lunge. The lunge slows."}, {"key": "", "kind": "Passive", "name": "Fish Out of Water", "line": "Hit an enemy with 3 different vial effects in 5s to stun them."}, {"key": "Shift", "kind": "Dash", "name": "Deep End", "line": "Swim 6m underground. Surface near enemies to knock them up."}, {"key": "RMB", "kind": "Ability", "name": "Grab Bag", "line": "Throw the next vial from your bag. Each vial has a different effect."}, {"key": "E", "kind": "Ability", "name": "Spin Cycle", "line": "Spin to hit nearby enemies, then send a waterspout that knocks them up."}, {"key": "R", "kind": "Ultimate", "name": "Surf's Up", "line": "Surf a wave 14m. It knocks up and slows enemies it hits."}]}}
-# "soon": the site marks this Hunter as upcoming (page, stage, roster card, rail). No passive: she has none yet.
+# "soon": True on a Hunter would mark them Upcoming on the site. Susu lost it 12-25 (owner). No passive: she has none yet.
 S = OURS["susu"]
-EXTRA["susu"] = {"color": "#ff7ab8", "soon": True, "style": S["style"], "kit": [
+EXTRA["susu"] = {"color": "#ff7ab8", "style": S["style"], "kit": [
     {"key": "LMB", "kind": "Weapon", "name": "Explosive Sprinkles", "line": S["lmb"]},
     {"key": "Shift", "kind": "Dash", "name": "Bunny Hop", "line": S["dash"]},
     {"key": "RMB", "kind": "Ability", "name": "Cupcakes", "line": S["rmb"]},
