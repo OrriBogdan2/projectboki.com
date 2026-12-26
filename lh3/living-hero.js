@@ -182,7 +182,7 @@
     // same test as the page's own <source media>: the tall picture or the wide one
     phone = innerWidth < 900; key = matchMedia("(max-width: 899px) and (max-aspect-ratio: 13/10), (max-aspect-ratio: 1/1)").matches ? "p" : "d";
     var need = ["sky", "ground", "mask", "fig"]; if (mode !== "A") need.push("edge"); if (mode === "C") need.push("fx");
-    Promise.all([fetch(base + key + ".json?v=2").then(function (r) { return r.json(); }), img.decode ? img.decode().catch(function () { }) : 0].concat(need.map(function (n) { return load(base + key + "-" + n + ".webp?v=2"); }))).then(function (r) {
+    Promise.all([fetch(base + key + ".json?v=3").then(function (r) { return r.json(); }), img.decode ? img.decode().catch(function () { }) : 0].concat(need.map(function (n) { return load(base + key + "-" + n + ".webp?v=3"); }))).then(function (r) {
       cfg = r[0]; wrap = d.createElement("div"); wrap.className = "lh"; cv = d.createElement("canvas"); cv.className = "lh-cv"; build(r.slice(2));
       pic.parentNode.insertBefore(wrap, pic.nextSibling); wrap.appendChild(cv); /* the picture itself is never touched, so it still counts as painted when it was */ size(); draw();
       cv.addEventListener("webglcontextlost", function () { stop(true); });
