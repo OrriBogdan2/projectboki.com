@@ -372,6 +372,24 @@ details.cg>summary:hover{background:var(--surface2)}
 .pn-hl{font-size:12px;font-weight:650;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin:12px 0 6px}
 .cg-card{padding:var(--s3) var(--s4)}
 @media (max-width:640px){.np-nums b{font-size:24px}.cg-list{padding:2px 10px 8px 14px}details.cg>summary{padding:10px}.cg-card{padding:var(--s3)}}
+/* game performance */
+.pf-hero .pf-big{font-size:56px;font-weight:650;letter-spacing:-.03em;line-height:1.05;margin:4px 0 6px;font-variant-numeric:proportional-nums}.pf-big small{font-size:var(--t-lg);font-weight:500;color:var(--muted);letter-spacing:0}.pf-hero p{margin:8px 0 0;max-width:72ch}
+.pf-n{font-size:var(--t-xl);letter-spacing:-.01em}.pf-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--v)}.pf-lab,.pf-t td.pf-miss{display:none}
+.pf-t th[scope=row]{color:var(--ink);font-weight:400;vertical-align:top;white-space:normal}.pf-t tbody tr:last-child th{border-bottom:0}.pf-t tr.pf-top:hover td{background:none}.pf-t td{vertical-align:top}.pf-t .pf-sub>*{border-top:0}
+.pf-say{margin:-2px 0 10px;max-width:80ch}
+.pf-pick{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:var(--s2)}
+.pf-rent>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,2fr);gap:4px 20px;padding:10px 0;border-top:1px solid var(--line)}.pf-rent>div:first-child{border-top:0;padding-top:0}.pf-rent>div:last-child{padding-bottom:0}
+.pf-key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:var(--t-sm);color:var(--ink2);margin-bottom:8px}.pf-key i,.pf-tip i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.pf-chart{position:relative}.pf-svg{display:block;touch-action:pan-y}.pf-svg text{font-size:12px;fill:var(--muted)}.pf-svg text.b{fill:var(--ink2);font-weight:500}
+.pf-tip{position:absolute;top:8px;pointer-events:none;background:var(--surface);border:1px solid var(--line2);border-radius:var(--r-sm);box-shadow:var(--shadow);padding:8px 10px;font-size:var(--t-sm);white-space:nowrap}
+.pf-how p{margin:0 0 8px;max-width:80ch}.pf-how p:last-child{margin:0}
+@media (max-width:719px){
+  .card .tw .pf-t tr{display:block;margin:0;border:0;border-radius:0;background:none;padding:8px 0}.card .tw .pf-t tr.pf-top{border-top:1px solid var(--line);padding-top:14px}.card .tw .pf-t tr.pf-top:first-child{border-top:0;padding-top:0}
+  .pf-t th,.pf-t td{display:block;padding:0;border:0}.pf-t td::before{display:none}.pf-t td.pf-set{margin:6px 0 2px;font-weight:600}.pf-t td.pf-set div{display:inline;font-weight:400;margin-left:6px}
+  .pf-t td.pf-nil,.pf-t .pf-sub th{display:none}.pf-t td.pf-miss{display:block;padding:4px 0}
+  .pf-t td:not(.pf-set):not(.pf-none):not(.pf-miss):not(.pf-nil){display:flex;flex-wrap:wrap;align-items:baseline;gap:0 10px;padding:4px 0}.pf-lab{display:block;flex:0 0 100%;color:var(--ink2);font-size:var(--t-sm)}
+  .pf-rent>div{grid-template-columns:1fr}
+}
 </style>
 </head>
 <body>
@@ -421,7 +439,7 @@ const SECTIONS = [
   ['agents','Agents','M4 20a8 8 0 0 1 16 0M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z','fleet'],
   ['team','Team','M16 19a4 4 0 0 0-8 0M12 12a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM21 19a3 3 0 0 0-3-3M3 19a3 3 0 0 1 3-3','fleet'],
   ['progress','Progress','M4 20V10M10 20V4M16 20v-7M22 20H2','game'],
-  ['perf','Perf','M3 17l5-6 4 3 6-8M3 21h18','game'],
+  ['perf','Game performance','M3 17l5-6 4 3 6-8M3 21h18','game'],
   ['hunters','Hunters','M12 3l2.5 5.5 6 .8-4.4 4.1 1.1 5.9L12 16.5 6.8 19.3l1.1-5.9L3.5 9.3l6-.8z','game'],
   ['servers','Servers','M3 4h18v6H3zM3 14h18v6H3zM7 7h.01M7 17h.01','fleet'],
   ['capacity','Capacity','M3 20h18M6 20v-6M11 20V8M16 20v-9M21 20V4','fleet'],
@@ -660,9 +678,11 @@ async function load(sec, quiet, force){
   if (!force && quiet && document.hidden) return;
   if (!force && quiet && sec === 'hunters' && loadedAt[sec] && now() - loadedAt[sec] < 290) return;   // hunters.json is rebuilt every 15 min; poll it every 5
   if (sec === 'links') { data.links = {}; if (sec === cur) render(); return; }   // Links tab has no API data
-  if (sec === 'perf') {   // 12-09: static perf.json + trend_owner.png in admin/perf/, rebuilt by cron (coord perf-expedition/perf_matrix.py), no API
-    try { const r = await fetch('/admin/perf/perf.json', {cache: 'no-store'}); if (!r.ok) throw new Error('HTTP ' + r.status); data.perf = await r.json(); loadedAt[sec] = now(); }
-    catch(e) { if (!data.perf && sec === cur) $('#view').innerHTML = `<div class="empty">No perf numbers yet.<br><span class="small">${esc(e.message)}</span></div>`; return; }
+  if (sec === 'perf') {   // static files in admin/perf/, no API: machines.json (tool perf-machines) and perf.json (cron, coord perf-expedition/perf_matrix.py)
+    const get = async f => { const r = await fetch('/admin/perf/' + f, {cache: 'no-store'}); if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); };
+    const [machines, daily] = await Promise.all(['machines.json', 'perf.json'].map(f => get(f).catch(() => null)));   // (either may be missing: the page shows the other)
+    if (machines || daily) { data.perf = {machines: machines || (data.perf || {}).machines, daily: daily || (data.perf || {}).daily}; loadedAt[sec] = now(); }
+    else { if (!data.perf && sec === cur) $('#view').innerHTML = '<div class="empty">Could not load the performance numbers. Trying again in a minute.</div>'; return; }
     if (sec === cur) render(); return;
   }
   const stamp = $('#stamp'); if (!quiet) stamp.textContent = 'updating…';
@@ -1455,7 +1475,158 @@ function teamDrawer(a){
 }
 
 // ---------- progress
-VIEWS.perf = (p, el) => {
+// ---------- game performance (12-26). Data: admin/perf/machines.json (tool perf-machines) and, folded at the bottom, the daily perf.json.
+const PF_TINT = {mac: '#3f7fdc', pc: '#d9632f', 'pod-rtx-4090': '#1f9a70'}, PF_MORE = ['var(--c-coord)', 'var(--c-magenta)', 'var(--c-yellow)'];
+const PF_SIZE = {'1920x1080': 'Full HD (1080p)', '2560x1440': 'Sharper screen (1440p)'};
+const pfVer = v => String(v || '').replace(/^v/, '');
+const pfKey = v => pfVer(v).split('.').reduce((a, x) => a * 1000 + (+x || 0), 0);
+const pfDay = d => { const [y, m, n] = d.split('-').map(Number); return new Date(Date.UTC(y, m - 1, n, 12)).toLocaleDateString('en-US', {month: 'short', day: 'numeric', timeZone: 'UTC'}); };
+const pfName = m => `${m.label} (${m.gpu})`;
+const pfWord = (f, t) => f >= t.goal ? ['good', 'at the goal'] : f >= t.min ? ['good', 'above the minimum'] : ['bad', 'below the minimum'];
+// newest result of one machine, scene and screen size; the fixed release run wins over the older daily test
+function pfNewest(g, id, scene, size){
+  const all = g.points.filter(p => p.machine === id && p.scene === scene && p.size === size);
+  const pick = all.some(p => p.method === 'release') ? all.filter(p => p.method === 'release') : all;
+  return pick.sort((a, b) => pfKey(b.version) - pfKey(a.version) || b.day.localeCompare(a.day))[0];
+}
+function pfHero(g){
+  const h = g.headline, t = g.target;
+  if (!h) return `<div class="card pf-hero"><h3>Average frames per second</h3><div class="kpi">Not measured yet</div></div>`;
+  const names = h.machines.map(id => g.machines.find(m => m.id === id)).map(m => m.id === 'pc' ? 'your gaming PC' : m.id === 'mac' ? 'your Mac' : pfName(m)).join(' and ');
+  const [cls, word] = pfWord(h.fps, t), b = h.before, up = b && b.change > 0, n = b && Math.abs(Math.round(b.change));
+  const move = !b ? 'There is no earlier version to compare with yet.' : `<b>${n === 0 ? 'The same as' : `${up ? '▲ Up' : '▼ Down'} ${n} from`} version ${esc(pfVer(b.version))}</b> (${Math.round(b.fps)} fps).`
+    + (n === 0 ? '' : b.real ? ` That is a real change: two runs normally differ by about ${Math.round(h.swing)} fps.` : h.swing != null ? ` That may be chance: two runs normally differ by about ${Math.round(h.swing)} fps, and each version was measured only once or twice.` : ' There are too few runs to tell if that is chance.');
+  const newer = g.latest && pfKey(g.latest.tag) > pfKey(h.version) ? ` The newest release, ${esc(pfVer(g.latest.tag))}, is not measured on your own computers yet.` : '';
+  return `<div class="card pf-hero"><h3>Average in a big Expedition fight, version ${esc(pfVer(h.version))}</h3>
+    <div class="pf-big">${Math.round(h.fps)} <small>frames per second (fps)</small></div>
+    <div><span class="vc v-${cls}">${word}</span> The minimum we want is ${t.min}, the goal is ${t.goal}. More is smoother.</div>
+    <p>${move}${newer}</p>
+    <p class="note">Measured on ${esc(names)}, Full HD, Medium settings, ${pfDay(h.last)}.${h.method === 'daily' ? ' This test runs two copies of the game at once, so a real player should get more.' : ''}${pfRented(g, h)}</p></div>`;
+}
+// why the rented servers are not in the big number, and what it would be with them
+function pfRented(g, h){
+  const ps = g.machines.filter(m => m.kind === 'rented').map(m => pfNewest(g, m.id, h.scene, h.size)).filter(p => p && p.version === h.version && p.method === h.method);
+  if (!ps.length) return '';
+  const all = (h.fps * h.machines.length + ps.reduce((a, p) => a + p.avg, 0)) / (h.machines.length + ps.length);
+  return ` Rented servers are left out, because their shared processors make the game look slower than it is on a home computer. With them the average is ${Math.round(all)}.`;
+}
+// one plain answer to "is it getting better?": our own computers, the middle result of the older half of the versions against the newer
+// half (single runs jump too much to compare two of them); less than the usual jump between two runs counts as the same
+function pfTrend(g, scene){
+  const {vers, lines} = pfSeries(g, scene), swing = (g.headline && g.headline.swing) || 5, mean = a => a.reduce((x, y) => x + y, 0) / a.length;
+  const mid = a => { const s = [...a].sort((x, y) => x - y), n = s.length; return n % 2 ? s[n >> 1] : (s[n / 2 - 1] + s[n / 2]) / 2; };
+  const sides = lines.filter(l => l.m.kind === 'own').map(l => (l.release.filter(Boolean).length > 5 ? l.release : l.daily).map((p, i) => p && {v: vers[i], f: p.avg}).filter(Boolean)).filter(ps => ps.length > 5);
+  if (!sides.length) return 'Too few versions were measured to say.';
+  const half = ps => Math.ceil(ps.length / 2), was = mean(sides.map(ps => mid(ps.slice(0, half(ps)).map(p => p.f)))), now = mean(sides.map(ps => mid(ps.slice(half(ps)).map(p => p.f)))), d = now - was;
+  const word = Math.abs(d) < swing ? 'Not really. It is about the same since' : d > 0 ? 'Yes. It got faster since' : 'No. It got slower since', best = Math.max(...sides.flatMap(ps => ps.map(p => p.f)));
+  return `<b>${word} version ${esc(pfVer(sides[0][0].v))}</b>: about ${Math.round(was)} fps in the older half of these versions, ${Math.round(now)} in the newer half, on your own computers.${best < g.target.min ? ` No version has reached ${g.target.min} yet.` : ''}`;
+}
+function pfCell(g, p, label){
+  const lab = `<span class="pf-lab">${esc(label)}</span>`;
+  if (!p) return `<td class="pf-nil"><span class="muted">not measured yet</span></td>`;
+  const [cls, word] = pfWord(p.avg, g.target);
+  return `<td>${lab}<div><b class="pf-n">${Math.round(p.avg)}</b> fps <span class="pf-dot v-${cls}" role="img" aria-label="${word}" title="${word}"></span></div>
+    <div class="small">worst 1%: ${Math.round(p.low1)}</div><div class="small muted">${esc(pfVer(p.version))}, ${pfDay(p.day)}</div></td>`;
+}
+function pfTable(g){
+  const rows = g.machines.map(m => Object.keys(PF_SIZE).map((size, i) => {
+    const cells = g.scenes.map(([id, label]) => [label, pfNewest(g, m.id, id, size)]), some = cells.map(c => c[1]).find(Boolean);
+    const who = i ? '' : `<b>${esc(m.label)}</b><div>${esc(m.gpu)}</div><div class="small muted">${esc(m.cpu || '')}</div>${m.asks_first ? '<div class="small muted">release test: only after your yes</div>' : ''}`;
+    const set = `${PF_SIZE[size]}<div class="small muted">${some ? esc(some.quality[0].toUpperCase() + some.quality.slice(1)) + ' settings' : ''}</div>`;
+    return `<tr class="${i ? 'pf-sub' : 'pf-top'}"><th scope="row">${who}</th><td class="pf-set">${set}</td>${some ? cells.map(([l, p]) => pfCell(g, p, l)).join('') + (cells.some(c => !c[1]) ? `<td class="pf-miss muted">Not measured yet: ${cells.filter(c => !c[1]).map(c => esc(c[0])).join(', ')}.</td>` : '') : `<td colspan="${g.scenes.length}" class="muted pf-none">not measured yet in any scene</td>`}</tr>`;
+  }).join('')).join('');
+  return `<div class="card"><div class="tw"><table class="plain pf-t"><thead><tr><th>Machine</th><th>Screen and settings</th>${g.scenes.map(s => `<th>${esc(s[1])}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div></div>
+    <p class="note"><span class="pf-dot v-good"></span> ${g.target.min} fps or more &nbsp; <span class="pf-dot v-bad"></span> below ${g.target.min}. “Worst 1%” is the speed in the slowest moments: when it is far below the average, the game stutters.
+    A rented server shows fewer fps than a home PC with the same card, because its processor is slower and shared. We have no fair way to convert one into the other, so it is not what a player gets.</p>`;
+}
+function pfSeries(g, scene){
+  const pts = g.points.filter(p => p.scene === scene && p.size === '1920x1080'), vers = [...new Set(pts.map(p => p.version))].sort((a, b) => pfKey(a) - pfKey(b));
+  let more = 0;
+  const lines = g.machines.map(m => {
+    const color = PF_TINT[m.id] || PF_MORE[more++ % PF_MORE.length], at = {};
+    for (const p of pts) if (p.machine === m.id) (at[p.method + '|' + p.version] = at[p.method + '|' + p.version] || []).push(p);
+    const mean = (ps, k) => ps.reduce((a, p) => a + p[k], 0) / ps.length;
+    const by = meth => vers.map(v => { const ps = at[meth + '|' + v]; return ps ? {avg: mean(ps, 'avg'), low1: mean(ps, 'low1'), day: ps[ps.length - 1].day} : null; });
+    return {m, color, daily: by('daily'), release: by('release')};
+  }).filter(l => l.daily.some(Boolean) || l.release.some(Boolean));
+  return {vers, lines};
+}
+function pfChart(g, scene, width){
+  const {vers, lines} = pfSeries(g, scene), small = width < 560, H = small ? 280 : 320, L = 34, R = small ? 12 : 150, T = 14, B = 30, W = width;
+  const top = Math.max(110, ...lines.flatMap(l => [...l.daily, ...l.release]).filter(Boolean).map(p => p.avg * 1.05));
+  const x = i => L + (W - L - R) * (vers.length < 2 ? .5 : i / (vers.length - 1)), y = f => T + (H - T - B) * (1 - f / top);
+  const grid = [0, 20, 40, 80].map(f => `<line x1="${L}" x2="${W - R}" y1="${y(f)}" y2="${y(f)}" stroke="var(--line)"/><text x="${L - 6}" y="${y(f) + 4}" text-anchor="end">${f}</text>`).join('');
+  const aim = [[g.target.min, 'minimum'], [g.target.goal, 'goal']].map(([f, w]) => `<line x1="${L}" x2="${W - R}" y1="${y(f)}" y2="${y(f)}" stroke="var(--ink2)" stroke-width="1.5"/><text x="${L - 6}" y="${y(f) + 4}" text-anchor="end" class="b">${f}</text><text x="${L + 6}" y="${y(f) - 5}" class="b">${f} fps: the ${w}</text>`).join('');
+  const every = Math.ceil(vers.length / Math.max(2, Math.floor((W - L - R) / 62)));
+  const ticks = vers.map((v, i) => (vers.length - 1 - i) % every ? '' : `<text x="${x(i)}" y="${H - 8}" text-anchor="${i === vers.length - 1 && small ? 'end' : 'middle'}">${esc(pfVer(v))}</text>`).join('');
+  const path = ps => { let d = '', on = false; ps.forEach((p, i) => { if (!p) { on = false; return; } d += `${on ? 'L' : 'M'}${x(i).toFixed(1)} ${y(p.avg).toFixed(1)}`; on = true; }); return d; };
+  const marks = lines.map(l => ['daily', 'release'].map(k => `<path d="${path(l[k])}" fill="none" stroke="${l.color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>` + l[k].map((p, i) => p ? `<circle cx="${x(i)}" cy="${y(p.avg)}" r="${k === 'release' ? 5.5 : 4}" fill="${l.color}" stroke="var(--surface)" stroke-width="2"/>` : '').join('')).join('')).join('');
+  // names at the line ends, pushed apart when two lines end close together
+  const ends = small ? [] : lines.map(l => { const ps = l.release.some(Boolean) ? l.release : l.daily; let i = ps.length - 1; while (!ps[i]) i--; return {l, x: x(i), y: y(ps[i].avg), v: ps[i].avg}; }).sort((a, b) => a.y - b.y);
+  ends.forEach((e, i) => { e.ly = i ? Math.max(e.y, ends[i - 1].ly + 17) : e.y; });
+  const names = ends.map(e => `<path d="M${e.x + 7} ${e.y}L${W - R + 10} ${e.ly}" stroke="var(--line2)" fill="none"/><text x="${W - R + 14}" y="${e.ly + 4}" class="b">${Math.round(e.v)} ${esc(e.l.m.label)}</text>`).join('');
+  return `<svg class="pf-svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Average frames per second for each game version, one line per machine">${grid}${aim}${ticks}${names}<line class="pf-x" y1="${T}" y2="${H - B}" stroke="var(--muted)" visibility="hidden"/>${marks}</svg>`;
+}
+function pfWire(box, g, scene){
+  const draw = () => {
+    const W = Math.max(280, box.clientWidth), {vers, lines} = pfSeries(g, scene), R = W < 560 ? 12 : 150;
+    box.innerHTML = pfChart(g, scene, W) + '<div class="pf-tip" hidden></div>';
+    const svg = $('svg', box), tip = $('.pf-tip', box), hair = $('.pf-x', box);
+    svg.onpointermove = svg.onpointerdown = e => {
+      const px = e.clientX - svg.getBoundingClientRect().left, i = Math.max(0, Math.min(vers.length - 1, Math.round((px - 34) / (W - 34 - R) * (vers.length - 1)))), cx = 34 + (W - 34 - R) * (vers.length < 2 ? .5 : i / (vers.length - 1));
+      hair.setAttribute('x1', cx); hair.setAttribute('x2', cx); hair.setAttribute('visibility', 'visible');
+      tip.innerHTML = `<b>Version ${esc(pfVer(vers[i]))}</b>` + lines.map(l => { const p = l.release[i] || l.daily[i]; return `<div><i style="background:${l.color}"></i>${esc(l.m.label)}: ${p ? `<b>${Math.round(p.avg)} fps</b>, worst 1% ${Math.round(p.low1)}` : 'not measured'}</div>`; }).join('');
+      tip.hidden = false; tip.style.left = Math.max(0, Math.min(W - tip.offsetWidth, cx + 12 + tip.offsetWidth > W ? cx - tip.offsetWidth - 12 : cx + 12)) + 'px';
+    };
+    svg.onpointerleave = () => { tip.hidden = true; hair.setAttribute('visibility', 'hidden'); };
+  };
+  draw();
+  if (window.ResizeObserver) { let was = box.clientWidth; new ResizeObserver(() => { if (box.isConnected && box.clientWidth !== was) { was = box.clientWidth; draw(); } }).observe(box); }
+}
+function pfPlayers(g){
+  const p = g.players;
+  if (p.state === 'not_connected') return `<div class="card"><b>Not connected yet.</b> Since version 0.24.73 the game reports its average speed after a match, with the graphics card and no name, from players who allow it. They arrive at Sentry, the service that collects our game’s errors. To show them here we still need a read-only key from our Sentry account.</div>`;
+  if (p.state !== 'ok') return `<div class="card">The report service did not answer the last time we asked. It is asked again at the next update.</div>`;
+  return !p.rows.length ? '<div class="card">No card has three reported matches yet.</div>' : `<div class="card"><div class="tw"><table class="plain"><thead><tr><th>Graphics card</th><th class="right">Matches</th><th class="right">Average fps</th><th class="right">Worst 1%</th></tr></thead><tbody>${p.rows.map(r => `<tr><td>${esc(r.gpu)}</td><td class="right">${r.matches}</td><td class="right"><b>${Math.round(r.avg)}</b></td><td class="right">${r.low1 == null ? 'not reported' : Math.round(r.low1)}</td></tr>`).join('')}</tbody></table></div></div>`;
+}
+function pfRent(g){
+  const FIT = {server: 'has a server processor, so the result would look worse than on a normal PC', weak: 'has a very weak processor, so the result would look worse than on a normal PC'};
+  const up = g.rent.rows.filter(r => r.price != null), sum = up.reduce((a, r) => a + r.price, 0);
+  return `<div class="card pf-rent">${g.rent.rows.map(r => `<div><div><b>${esc(r.label)}</b><div class="small muted">${esc(r.gpu)}</div></div>
+    <div>${r.price == null ? `<span class="muted">${r.listed ? 'none offered right now' : 'nobody rents these out'}</span>` : `<b>$${r.price.toFixed(2)}</b> an hour<div class="small muted">${esc(r.cpu)}</div>`}</div><div>${esc(r.why)}${FIT[r.fit] ? ` <span class="muted">The cheapest one right now ${FIT[r.fit]}.</span>` : ''}</div></div>`).join('')}</div>
+    <p class="note">${up.length ? `All ${up.length} for one hour each: about $${sum.toFixed(2)} together. ` : ''}Nothing is rented until you say yes. Cheapest offer on Vast.ai${g.rent.read_at ? `, prices read ${esc(tEST(g.rent.read_at))}` : ''}.</p>`;
+}
+VIEWS.perf = (d, el) => {
+  const g = d.machines, f = fstate('perf');
+  if (!g) { el.innerHTML = '<div class="empty">The machine numbers have not been built yet.</div>' + pfDetails(d.daily); return; }
+  const scenes = g.scenes.filter(([id]) => pfSeries(g, id).vers.length > 1), scene = scenes.some(s => s[0] === f.scene) ? f.scene : 'expedition';
+  const {lines} = pfSeries(g, scene), title = (g.scenes.find(s => s[0] === scene) || [])[1];
+  const wait = g.waiting.length ? `<p class="note">Waiting for a free machine: the test of ${[...new Set(g.waiting.map(w => pfVer(w.tag)))].map(esc).join(', ')} on ${g.waiting.length} machine${g.waiting.length > 1 ? 's' : ''}, sent ${esc(ago(Math.min(...g.waiting.map(w => w.sent))))}.</p>` : '';
+  el.innerHTML = `${pfHero(g)}${wait}
+    <h2 class="lk-h">Every machine we can test</h2>${pfTable(g)}
+    <h2 class="lk-h">Is it getting better? ${esc(title)}, version by version</h2><p class="pf-say">${pfTrend(g, scene)}</p>
+    ${scenes.length > 1 ? `<div class="pf-pick" role="group" aria-label="Scene">${scenes.map(([id, l]) => `<button class="chip${id === scene ? ' on' : ''}" data-pf="${id}" aria-pressed="${id === scene}">${esc(l)}</button>`).join('')}</div>` : ''}
+    <div class="card"><div class="pf-key">${lines.map(l => `<span><i style="background:${l.color}"></i>${esc(pfName(l.m))}</span>`).join('')}</div><div class="pf-chart"></div></div>
+    <p class="note">Average fps, Full HD. Your own computers use Medium settings, the rented server Low. A gap in a line means that version was not measured there.</p>
+    ${fold('pf-nums', 'The same numbers as a table', '', pfNumbers(g, scene), {plain: true})}
+    <h2 class="lk-h">Real players</h2>${pfPlayers(g)}
+    <h2 class="lk-h">Machines worth renting next</h2>${pfRent(g)}
+    <h2 class="lk-h">How this is measured</h2><div class="card pf-how">
+      <p><b>The numbers so far</b> come from a daily test: 45 seconds of an Expedition fight with 30 hunters. It can include a few changes that were not released yet. The farm was measured once per machine, on Dec 12 or 13.</p>
+      <p><b>From version 0.24.75 on</b>, every release gets one fixed test on the rented servers: the same five scenes, the same fighters, the same length, at both screen sizes, Medium settings. Its numbers are never mixed with the daily test’s, so its lines start fresh.</p>
+      <p><b>Your gaming PC and your Mac</b> run the short daily test. The longer release test (up to 45 minutes) runs there only after you say yes, because you may be playing.</p>
+      <p><b>Left out:</b> runs without a real graphics card${g.refused ? ` (${g.refused} so far)` : ''}, and runs where the screen’s own refresh limit was on.</p>
+      <p class="muted">Page data built ${esc(ago(g.generated))}. Daily test last updated ${esc(ago(g.daily_at))}.</p></div>
+    ${pfDetails(d.daily)}`;
+  pfWire($('.pf-chart', el), g, scene);
+  el.querySelectorAll('[data-pf]').forEach(b => b.onclick = () => { f.scene = b.dataset.pf; saveState(); render(); });
+};
+function pfNumbers(g, scene){
+  const {vers, lines} = pfSeries(g, scene);
+  return `<div class="tw"><table class="plain"><thead><tr><th>Version</th>${lines.map(l => `<th class="right">${esc(l.m.label)}</th>`).join('')}</tr></thead><tbody>${vers.map((v, i) => `<tr><td>${esc(pfVer(v))}</td>${lines.map(l => { const p = l.release[i] || l.daily[i]; return `<td class="right">${p ? Math.round(p.avg) + ' fps' : 'not measured'}</td>`; }).join('')}</tr>`).reverse().join('')}</tbody></table></div>`;
+}
+function pfDetails(p){
+  if (!p) return '';
   // 12-09: condition x hardware, last 3 days then 7 days, green/red vs the release (owner: "are they improving?"). Numbers: coord perf-expedition/perf_matrix.py.
   const HW = {mac: 'Mac M5', pc: 'PC 4070S', pod: 'Pod (1060 proxy)'}, fm = (x, d = 1) => x == null || x === '' ? '–' : (+x).toFixed(d).replace(/\.0+$/, '');
   const NAME = {expedition: 'Expedition', late_match: 'Late match', jeries: 'Jeries map', town: 'Town', garden: 'Garden', base: 'Base', fight: 'Fight', online: 'Online, 2 players', online3: 'Online, 3 players', skyship_ride: 'Skyship ride', skyship_land: 'Skyship landing', soak: 'Memory over 30 min'};
@@ -1464,10 +1635,11 @@ VIEWS.perf = (p, el) => {
   const tbl = w => { const rows = win(w); return !rows.length ? '<div class="empty">No run in this window since the release.</div>' :
     `<div class="tw"><table class="plain"><thead><tr><th>Condition</th><th>Hardware</th><th>Preset</th><th class="right">Runs</th><th class="right">Avg ms</th><th class="right">p99 ms</th><th class="right">1% low fps</th><th class="right">Worst ms</th><th class="right">Memory MB/min</th><th class="right">Before ${esc(p.ref)}</th><th>vs ${esc(p.ref)}</th></tr></thead><tbody>${rows.map(v => `<tr><td>${esc(NAME[v.cond] || v.cond)}</td><td>${esc(HW[v.hw] || v.hw)}</td><td>${esc(v.quality)}</td><td class="right">${v.n}</td><td class="right">${fm(v.avg_ms)}</td><td class="right">${fm(v.p99_ms)}</td><td class="right">${fm(v.low1_fps)}</td><td class="right">${fm(v.worst_ms, 0)}</td><td class="right">${fm(v.slope_rss_mb_min, 2)}</td><td class="right">${fm(v.base_avg_ms)}</td><td>${chip(v)} ${v.delta_pct == null ? '' : (v.delta_pct > 0 ? '+' : '') + v.delta_pct + '%'}</td></tr>`).join('')}</tbody></table></div>`; };
   const red = win(3).filter(v => v.verdict === 'red').length;
-  el.innerHTML = `<div class="note" style="margin-bottom:var(--s3)"><b>${red ? red + ' cell' + (red > 1 ? 's' : '') + ' slower' : 'Nothing slower'} in the last 3 days</b> than before ${esc(p.ref)} (green = within +5% average frame time; lower is better). Real-GPU runs only. Built ${esc(p.generated)} UTC. Releases: ${(p.releases || []).map(r => esc(r.tag)).join(', ')}.</div>
+  const html = `<div class="note" style="margin-bottom:var(--s3)"><b>${red ? red + ' cell' + (red > 1 ? 's' : '') + ' slower' : 'Nothing slower'} in the last 3 days</b> than before ${esc(p.ref)} (green = within +5% average frame time; lower is better). Real-GPU runs only. Built ${esc(p.generated)} UTC. Releases: ${(p.releases || []).map(r => esc(r.tag)).join(', ')}.</div>
     <h2 class="lk-h">Last 3 days</h2>${tbl(3)}<h2 class="lk-h">Last 7 days</h2>${tbl(7)}
     <h2 class="lk-h">Trend</h2><img src="/admin/perf/trend_owner.png?t=${encodeURIComponent(p.generated)}" alt="Average frame time per condition, last 7 days" style="max-width:100%;border:1px solid var(--line);border-radius:var(--r)">`;
-};
+  return fold('pf-daily', 'Daily test details (for developers)', '', html, {plain: true});
+}
 VIEWS.progress = (p, el) => {
   // 11-27: areas come from data/progress_areas.json and follow the Focus tab; the art generations log sits below, folded.
   const fo = p.focus || {}, un = p.untagged || {}, g = p.gens || {};
