@@ -202,6 +202,7 @@ const artUrl = (id, w) => { const k = `${id.replace(/^[a-z]+?(?=spw?$|$)/, (b) =
 // order 12-07 owner: Meeko between Kael and Cinder (Lace faces the same way as Meeko, so Lace sits after Grimble instead). 11-15 owner (r3: Grimble before Cinder): Kael Lace Albert = kingsguard trio (Cinder is not kingsguard); Sable last so Gill splits the purples (Motley/Sable)
 const HUNTERS = [
   ["sparkle", "Sparkle", "The Storm Chaser", true, "Skirmisher"],
+  ["sable", "Sable", "The Silver Thief", true, "Duelist"],
   ["tenzo", "Tenzo", "The Stone Seer", true, "Brawler"],
   ["susu", "Susu", "The Magic Baker", false, "Support"],
   ["meeko", "Meeko", "The Dawnfox", true, "Support"],
@@ -213,7 +214,6 @@ const HUNTERS = [
   ["gil", "Gil", "The Novice Mage", false, "Controller"],
   ["cinder", "Cinder", "The Ashen Kiss", true, "Initiator"],
   ["grimble", "Grimble", "The Scrap King", true, "Initiator"],
-  ["sable", "Sable", "The Silver Thief", true, "Duelist"],
   ["albert", "Albert", "The Barnacle Knight", true, "Tank"],
   ["kessa", "Kessa", "The Beacon Keeper", true, "Sniper"],
 ];

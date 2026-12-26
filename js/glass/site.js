@@ -205,7 +205,6 @@
     // (splash push-in + text settle). svh units: the phone address bar showing/hiding never moves the pinned stage.
     // Off with reduced motion or when the stage doesn't fit the small viewport under the nav. Scroll never changes the
     // Hunter; the auto-advance below keeps running while pinned.
-    var sSeen = false; try { sSeen = !!sessionStorage.bokiStop; } catch (e) {}
     var pin = d.getElementById("st-pin"), PIN_HOLD = 0, pinOn = false, pinStart = 0, pinTop = 0, pinLen = 1, pinRaf = 0, pinStopAt = 0, pinTopM = 0;
     var svh = d.createElement("i");
     svh.style.cssText = "position:fixed;top:0;left:0;width:0;height:100svh;visibility:hidden;pointer-events:none";
@@ -216,8 +215,9 @@
     };
     var pinFit = function () {
       var nav = parseFloat(getComputedStyle(root).getPropertyValue("--nav")) || 72, vh = svh.offsetHeight || innerHeight, sh = stage.offsetHeight;
-      // Owner 12-25: no sliding ride any more; only the short stop at the Hunters, the first time you scroll down to them in a visit
-      pinOn = !calm && !sSeen && sh + nav + 16 <= vh;
+      // Owner 12-25: no sliding ride any more; only the short stop at the Hunters, the first time you scroll down to them on a
+      // page load (a refresh arms it again; owner 12-26: it never stopped on his phone). Every window size, small phones too.
+      pinOn = !calm;
       if (!pinOn) return;
       pin.style.setProperty("--sh", sh + "px");
       pinTop = Math.max(nav, (vh - sh) / 2); pinLen = vh * PIN_HOLD;
@@ -235,6 +235,7 @@
         var gap = mk ? stTop - (mk.getBoundingClientRect().bottom + scrollY) : 24;
         pinTopM = spare >= 0 ? Math.max(0, Math.min(spare / 2, gap - 6)) : Math.max(spare / 2, -24);
       } else pinTopM = pinTop;
+      if (sh + nav + 16 > vh) pinTopM = nav; // the stage does not fit under the bar (a phone with its browser bars showing): the stage top is framed under it
       pinStopAt = pinStart + pinTop - pinTopM;
       pinScroll();
     };
@@ -265,8 +266,8 @@
     // coasts on. Once per page load; up input always works (before the stop it re-arms, after it ends it). Off with the pin.
     // States: 0 armed, 1 gliding in, 2 holding, 3 ramping out, 4 done (an owned touch gesture/flick still finishes).
     var STOP_MS = 500, RAMP = 550, GMIN = 0.18, TAU = 190, sSt = 0, sZ = 200, sT = 0, sTau = 0, sPos = -1, sSet = -1, sPrev = 0, sRaf = 0, sHold = 0, sIn = -1e9, sLastY = scrollY;
+    var sInSelf = 0, sChain = 0; // the scroll listener keeps a native fling counted as input (see below)
     var sDn = true, sTo = 0, sTy = 0, sTx = 0, sTt = 0, sTv = 0, sMom = 0, sMomT = 0;
-    var sSee = function () { try { sessionStorage.bokiStop = 1; } catch (e) {} };
     var sStop = function () { return Math.min(Math.round(pinStopAt), root.scrollHeight - innerHeight); };
     var sGo = function () { if (!sRaf) sRaf = requestAnimationFrame(sFrame); };
     var sFree = function () { root.style.overflowY = root.style.scrollbarGutter = ""; };
@@ -282,6 +283,12 @@
         var r = Math.min(1, Math.max(0, (performance.now() - sHold - STOP_MS) / RAMP)); sT += dy * r * r * (3 - 2 * r);
       } else sT += dy;
       sT = Math.max(0, Math.min(sT, root.scrollHeight - innerHeight)); sGo();
+    };
+    var sHoldAt = function (y, now) { // the stop begins at y; a fling that jumped far past it in one frame is brought back onto it
+      var S = sStop(), at = y - S < innerHeight * 0.5 ? y : S;
+      sSt = 2; sHold = now; sT = at; sMom = 0;
+      if (at !== y) scrollTo({ top: at, behavior: "instant" });
+      root.style.scrollbarGutter = "stable"; root.style.overflowY = "hidden"; // stops a flick or an uncancelable trackpad stream right there for the hold; the gutter keeps the layout from shifting
     };
     var sFrame = function (now) {
       sRaf = 0;
@@ -299,7 +306,7 @@
       sPos = Math.abs(sT - sPos) < 0.5 ? sT : sPos + (sT - sPos) * (tau > 0 ? 1 - Math.exp(-fdt / tau) : 1);
       var n = Math.round(sPos);
       if (sSt !== 2 && n !== Math.round(y)) { scrollTo({ top: n, behavior: "instant" }); sSet = n; y = scrollY; }
-      if (sSt === 1 && y >= S - 1) { sSt = 2; sHold = now; sSee(); sT = y; root.style.scrollbarGutter = "stable"; root.style.overflowY = "hidden"; }
+      if (sSt === 1 && y >= S - 1) sHoldAt(y, now);
       else if (sSt === 2 && now - sHold >= STOP_MS) { sSt = 3; sFree(); }
       else if (sSt === 3 && now - sHold >= STOP_MS + RAMP && Math.abs(sT - y) < 1 && sTo !== 1 && !sMom) sSt = 4;
       else if (sSt === 1 && sTo !== 1 && !sMom && Math.abs(sT - y) < 1 && y < S - sZ - innerHeight * 3) sSt = 0;
@@ -376,19 +383,16 @@
       // within 1.2 s of an input holds right where the page is (stopping the motion there, never pulling it back); a big
       // jump (scrollbar drag, link, End) just uses the stop up.
       addEventListener("scroll", function () {
-        var y = scrollY;
-        if (sSt === 0 && pinOn) {
+        var y = scrollY, n = performance.now();
+        if (sIn !== sInSelf) sChain = sIn; // a new input (touch, wheel, key) starts a chain
+        if (n - sIn < 1200 && n - sChain < 5000) sIn = sInSelf = n; // a native fling keeps going 2-4 s after the finger: still the same input
+        if ((sSt === 0 || sSt === 1) && pinOn) {
           var S = sStop();
           if (sLastY < S - 1 && y >= S - 1) {
-            if (performance.now() - sIn < 1200 && y - S < innerHeight * 0.5) {
-              sSt = 2; sHold = performance.now(); sSee(); sT = y; sMom = 0;
-              scrollTo({ top: y, behavior: "instant" });
-              root.style.scrollbarGutter = "stable"; root.style.overflowY = "hidden"; // stops a flick or an uncancelable
-              // trackpad stream right there for the hold; the gutter keeps the layout from shifting
-              sGo();
-            } else sSt = 4;
+            if (sSt === 1 || (n - sIn < 1200 && y - S < innerHeight * 1.5)) { sHoldAt(y, n); sGo(); }
+            else sSt = 4;
           }
-        }
+        } else if (sSt === 2 && Math.abs(y - sT) > 1) scrollTo({ top: sT, behavior: "instant" }); // iOS momentum ignores overflow hidden: hold it here
         sLastY = y;
       }, { passive: true });
     }
