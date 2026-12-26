@@ -21,9 +21,9 @@
     gil: ["#7bd64a", ["bubble", 24, ["#c9ff9a", "#ffe45c"]]],
     cinder: ["#ff6a1a", ["ember", 90, ["#ffd27a", "#ff8a2a", "#ff4a12"]], ["smoke", 7, ["#2a0b05", "#401206"]]],
     grimble: ["#e6b53c", ["mote", 56, ["#ffe08a", "#fff3c0", "#d99a2a"]]],
-    sable: ["#b79aff", ["slash", 2, ["#ffffff", "#cdb8ff"]], ["mote", 20, ["#e6dcff"]]],
+    sable: ["#b79aff", ["smoke", 12, ["#120a26", "#2b1a52", "#43307a"]], ["mote", 14, ["#e6dcff"]]],
     albert: ["#35b6e6", ["bubble", 30, ["#bdf0ff", "#6fd9ff"]]],
-    kessa: ["#4aa3ff", ["beam", 3, ["#8fd0ff"]], ["mote", 22, ["#d6efff"]]]
+    kessa: ["#4aa3ff", ["mote", 12, ["#d6efff"]]]
   };
   var st = d.getElementById("st-img"), H = window.BOKI_HUNTERS;
   if (st && H) (function () {
@@ -121,13 +121,23 @@
     function tilt(c, x, y, o, sc) { var s = c.style; s.setProperty("--ry", (x - .5) * 38 + "deg"); s.setProperty("--rx", (.5 - y) * 32 + "deg"); s.setProperty("--px", x * 100 + "%"); s.setProperty("--py", y * 100 + "%"); s.setProperty("--o", o); s.setProperty("--sc", sc); }
     function off() { if (on) { tilt(on, .5, .5, 0, 1); on.parentNode.classList.remove("live"); on = null; } }
     new MutationObserver(function (m) { if (m.some(function (x) { return x.target === wall && x.addedNodes.length; })) { on = null; wrap(); } }).observe(wall, { childList: true }); if (wall.children.length) wrap();
+    var at = function (b, e) { var r = b.getBoundingClientRect(); return [Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)), Math.max(0, Math.min(1, (e.clientY - r.top) / r.height))]; }, tap = null, tapT = -1e9;
     wall.addEventListener("pointermove", function (e) {
+      if (e.pointerType === "touch") { if (on && on === tap) { var q = at(on.parentNode, e); tapT = performance.now(); on.style.transition = ""; tilt(on, q[0], q[1], 1, 1.2); } return; }
       var b = e.target.closest && e.target.closest(".bk"), c = b && b.querySelector(".bk-c"); if (!c) return off(); if (c !== on) { off(); on = c; b.classList.add("live"); }
       var r = b.getBoundingClientRect(); tilt(c, Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)), Math.max(0, Math.min(1, (e.clientY - r.top) / r.height)), 1, 1.2);
     }, { passive: true });
-    wall.addEventListener("pointerleave", off);
+    wall.addEventListener("pointerleave", function (e) { if (e.pointerType !== "touch") off(); });
+    // a tap (or a click) picks a card up: it grows, tips toward the finger, swings once so the foil runs over it, and stays up; tap it again or
+    // anywhere else to put it back. With the finger on a card that is up, it follows the finger (owner 12-25 7:01 PM)
+    function put() { if (tap && on === tap) { tap.style.transition = ""; off(); } tap = null; }
+    d.addEventListener("click", function (e) {
+      var b = e.target.closest && e.target.closest("#wall .bk"), c = b && b.querySelector(".bk-c"), touch = e.pointerType ? e.pointerType !== "mouse" : matchMedia("(hover: none)").matches;
+      if (!c || (c === tap && touch)) return put(); put(); off(); on = tap = c; tapT = performance.now(); b.classList.add("live"); var q = at(b, e);
+      [[q[0], q[1]], [1 - q[0], .3], [q[0] < .5 ? .3 : .7, .4]].forEach(function (z, i) { setTimeout(function () { if (tap === c && on === c) { c.style.transition = "transform " + (i ? .55 : .22) + "s cubic-bezier(.2,.8,.2,1)"; tilt(c, z[0], z[1], 1, 1.2); if (i === 2 && !touch) setTimeout(function () { c.style.transition = ""; }, 560); } }, i * 420); });
+    });
     // phones have no mouse: one card after another turns and shines by itself while the wall is on screen
     var seen = false, n = 0; if (matchMedia("(hover: none)").matches) { new IntersectionObserver(function (e) { seen = e[0].isIntersecting; if (!seen) off(); }, { threshold: .2 }).observe(wall);
-      setInterval(function () { if (!seen || d.hidden || !cards.length) return; off(); on = cards[n = (n + 4) % cards.length]; on.parentNode.classList.add("live"); var c = on; [[.15, .3], [.85, .4], [.6, .8]].forEach(function (q, i) { setTimeout(function () { if (on === c) { c.style.transition = "transform .7s ease"; tilt(c, q[0], q[1], 1, 1.06); } }, i * 700); }); }, 2600); }
+      setInterval(function () { if (!seen || d.hidden || !cards.length || tap && performance.now() - tapT < 9000) return; tap = null; off(); on = cards[n = (n + 4) % cards.length]; on.parentNode.classList.add("live"); var c = on; [[.15, .3], [.85, .4], [.6, .8]].forEach(function (q, i) { setTimeout(function () { if (on === c) { c.style.transition = "transform .7s ease"; tilt(c, q[0], q[1], 1, 1.06); } }, i * 700); }); }, 2600); }
   })();
 })();

@@ -9,8 +9,8 @@ import hashlib, html, json, os, re
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))  # site root: pages are written here
 KITS = json.load(open(os.path.join(ROOT, "assets", "hunters.json")))
-V = "58"  # glass css cache version (bump when css/glass/site.css changes)
-JV = "45"  # glass js cache version (js/glass/site.js)
+V = "59"  # glass css cache version (bump when css/glass/site.css changes)
+JV = "47"  # glass js cache version (js/glass/site.js)
 TV = "10"  # assets/topbar.js cache version
 
 
@@ -209,9 +209,20 @@ def foot(home=False):
 '''
 
 
-# Living first screen, hunter lights and shiny cards (owner 12-25 "ship the website improvements"). Files in /lh1, asked
+# Opening screen (owner 12-25 "add a cool loader so it opens up with all the effects loaded"): the logo fills with colour as
+# the page really loads (page, fonts, first picture, its moving light), then the screen splits open. Once per visit, never
+# with reduced motion or without JS, never longer than 4 s.
+LOADER = '''<script>(function(){var d=document,r=d.documentElement;try{if(matchMedia("(prefers-reduced-motion: reduce)").matches||location.hash||/[?&]noload/.test(location.search)||sessionStorage.bokiOpen)return;sessionStorage.bokiOpen=1}catch(e){return}
+var c=d.createElement("style");c.textContent="#ld{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;overflow:hidden}#ld i{position:absolute;inset:-1px;background:#080d18;transition:transform .7s cubic-bezier(.7,0,.2,1)}#ld i:nth-child(1){clip-path:polygon(0 0,58% 0,42% 100%,0 100%)}#ld i:nth-child(2){clip-path:polygon(57.9% 0,100% 0,100% 100%,41.9% 100%)}#ld b{position:relative;display:block;width:min(560px,74vw);aspect-ratio:1280/529;transition:transform .35s ease-out,opacity .3s}#ld img{position:absolute;inset:0;width:100%;height:100%}#ld img:first-child{filter:brightness(0) invert(1);opacity:.1}#ld img:last-child{clip-path:inset(calc(100% - var(--p,0%)) 0 0 0);filter:drop-shadow(0 0 22px rgba(120,90,255,.35))}#ld.go b{transform:scale(1.12);opacity:0}#ld.go i:nth-child(1){transform:translateX(-62%)}#ld.go i:nth-child(2){transform:translateX(62%)}html.ld-on{overflow:hidden;scrollbar-gutter:stable}";
+d.head.appendChild(c);var u="/assets/img/wordmark-boki-1280.webp",o=d.createElement("div");o.id="ld";o.setAttribute("aria-hidden","true");o.innerHTML='<i></i><i></i><b><img src="'+u+'" alt=""><img src="'+u+'" alt=""></b>';d.body.insertBefore(o,d.body.firstChild);r.classList.add("ld-on");
+var t0=performance.now(),goal=.3,p=0,done=0,add=function(x){goal=Math.min(1,goal+x)};if(d.fonts)d.fonts.ready.then(function(){add(.15)});addEventListener("load",function(){add(.25)});d.addEventListener("lh-ready",function(){goal=1});setTimeout(function(){goal=1},3300);
+function f(n){var e=n-t0;p+=(Math.min(goal,e/900)-p)*.14;o.style.setProperty("--p",(p*100).toFixed(1)+"%");if(p>.985&&!done){done=1;o.style.setProperty("--p","100%");setTimeout(function(){o.classList.add("go");r.classList.remove("ld-on");setTimeout(function(){o.remove();c.remove()},760)},220);return}requestAnimationFrame(f)}requestAnimationFrame(f);setTimeout(function(){if(!done){done=1;o.remove();c.remove();r.classList.remove("ld-on")}},4600)})()</script>
+'''
+
+
+# Living first screen, hunter lights and shiny cards (owner 12-25 "ship the website improvements"). Files in /lh3, asked
 # for only after the page has loaded; new version = new folder name (the CDN ignores ?v=).
-LIVING = '''<script>window.BOKI_XB="/lh1/";window.BOKI_LH={mode:"C",base:"/lh1/"};addEventListener("load",function(){var d=document,n=0,b="/lh1/",c=["living-hero.css","extras.css"],j=["living-hero.js","extras.js"];function go(){if(++n==c.length)j.forEach(function(u){var s=d.createElement("script");s.src=b+u;d.body.appendChild(s)})}c.forEach(function(u){var l=d.createElement("link");l.rel="stylesheet";l.href=b+u;l.onload=l.onerror=go;d.head.appendChild(l)})})</script>
+LIVING = '''<script>window.BOKI_XB="/lh3/";window.BOKI_LH={mode:"C",base:"/lh3/"};addEventListener("load",function(){var d=document,n=0,b="/lh3/",c=["living-hero.css","extras.css"],j=["living-hero.js","extras.js"];function go(){if(++n==c.length)j.forEach(function(u){var s=d.createElement("script");s.src=b+u;d.body.appendChild(s)})}c.forEach(function(u){var l=d.createElement("link");l.rel="stylesheet";l.href=b+u;l.onload=l.onerror=go;d.head.appendChild(l)})})</script>
 '''
 
 
@@ -310,7 +321,7 @@ def home():
     data = [dict(id=h[0], name=h[1], title=h[2], role=h[3], color=KITS[h[0]]["color"], style=KITS[h[0]]["style"],
                  alt=f"{h[1]}, {h[2]}", set=srcset(h[0]), src=art(h[0] + "spw", 1600), full=art(h[0] + "spw", 2400), **({"soon": 1} if soon(h[0]) else {})) for h in HUNTERS]
     picture = live("hero-picture").replace('class="hero-art"', 'class="hero-img"')
-    s = top(home_head(), "#how", ' class="home"')
+    s = top(home_head(), "#how", ' class="home"').replace('<body class="home">\n', '<body class="home">\n' + LOADER, 1)
     s += nav(True)
     s += f'''<main id="top">
 <section class="hero ground" id="hero" aria-label="Project Boki">
