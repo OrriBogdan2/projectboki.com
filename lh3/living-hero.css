@@ -12,3 +12,5 @@
 @media (min-width:900px) and (max-aspect-ratio:5/4) and (min-aspect-ratio:1/1){.hero-media .lh{right:-24%}}
 @media (max-width:899px) and (min-aspect-ratio:13/10){.hero-media .lh{left:auto;right:0;width:min(100%,calc(max(290px,100svh - var(--nav)) * 1.85));-webkit-mask:linear-gradient(90deg,transparent 0,#000 30%);mask:linear-gradient(90deg,transparent 0,#000 30%)}}
 @media (prefers-reduced-motion:reduce){.lh-cv{display:none}}
+/* behind the opening screen it is simply there, no second fade */
+html.ld-on .lh-cv{transition:none}

@@ -39,7 +39,8 @@
     " return c;}" +
     "void main(){" +
     " vec2 g=gpar(uv.y);vec2 p=uv+g;vec2 mp=vec2(p.x,(p.y-uGy)/(1.-uGy));" +
-    " vec4 mk=mp.y<0.?vec4(0):texture(sMk,mp).bgra;" +
+    " vec4 mk=texture(sMk,vec2(mp.x,max(mp.y,.004))).bgra*smoothstep(.004,.02,mp.y);" + // read everywhere: a read inside an "if" drew a thin line across the sky on some graphics cards
+    "" +
     " float gr=mk.b,ice=mk.g*(1.-mk.r);vec3 c=vec3(0);" +
     " if(gr<.999)c=sky(uv+uM*.0018*vec2(1.,.5*uAsp));" +
     " if(gr>.001){" +
@@ -192,10 +193,11 @@
       calm.addEventListener && calm.addEventListener("change", function () { if (calm.matches) stop(true); });
       var z; addEventListener("resize", function () { clearTimeout(z); z = setTimeout(function () { size(); if (!raf && !dead) draw(); }, 120); });
       window.LH = { frame: function (t, x, y) { tt = t; mx = x; my = y; draw(); }, stats: function () { return { t: tt, scale: scale, dead: dead, running: !!raf, w: cv.width, h: cv.height }; }, gl: gl };
-      go(); d.dispatchEvent(new Event("lh-ready"));
-    }).catch(function (e) { if (window.console) console.warn("living hero off:", e && e.message); });
+      go(); d.lhReady = 1; d.dispatchEvent(new Event("lh-ready"));
+    }).catch(function (e) { d.lhReady = 1; d.dispatchEvent(new Event("lh-ready")); if (window.console) console.warn("living hero off:", e && e.message); });
   }
   // the page first: nothing here is fetched until everything the page needs has arrived
   function later() { (window.requestIdleCallback || function (f) { setTimeout(f, 200); })(start, { timeout: 1500 }); }
-  if (d.readyState === "complete") later(); else addEventListener("load", later);
+  if (d.documentElement.classList.contains("ld-on")) start(); // the opening screen is up: it waits for this
+  else if (d.readyState === "complete") later(); else addEventListener("load", later);
 })();
