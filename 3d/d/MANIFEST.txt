@@ -1,17 +1,17 @@
 # Model Room source manifest (not secret). Stale check: build3d.py WORK --check
 ref origin/main
-commit 910c687c072c727ae3ec3e6b45e18165fbe1a974
-built 2026-12-26T20:55Z
+commit 382da2ef1070c8be3f54055ed015775e28c70122
+built 2026-12-26T21:44Z
 h_vex de7bf21079b93e71e5c04d124ee68bd4e76998e5 art/wardens/vex/vex_meshy.glb 8f9544681783 2026-12-13
 c_vex_0 bb31f8bd56d7e1750a5cd3bd5616b6e35c5667ee art/wardens/vex/vex_clips.glb clips=3
 c_vex_1 095733df34510871f66560a4e9f7a163d86282cb art/wardens/vex/vex_fidget_clips.glb clips=3
 c_vex_2 33246fb658a502c0296dc775a8ad8db151eadb02 art/wardens/vex/vex_cast_clips.glb clips=2
 c_vex_3 bc91a5b3c5bdf38e86710d377779ded695cab063 art/wardens/vex/vex_moves_clips.glb clips=5
 c_vex_4 01fd10056706c48836840821b2beecaf4d436025 art/wardens/vex/vex_loco_clips.glb clips=11
-h_breaker 07573cc2a17b9407765caea9238b109d7fcbe632 art/wardens/breaker/breaker_meshy.glb 90083c2ca852 2026-12-07
-c_breaker_0 c41b8a82131f8d27b954f249e62c974523364c5f art/wardens/breaker/breaker_clips.glb clips=8
-c_breaker_1 cc815fb87ffa9a488304a3bedb4bcd9c2c2bd81b art/wardens/breaker/breaker_fidget_clips.glb clips=4
-c_breaker_2 d3d4876ed5216c2cdf710fc84fb509e184f0074b art/wardens/breaker/breaker_moves_clips.glb clips=18
+h_breaker 69a7eca4d31d4ac7ceca8c230b7497fe78731bc7 art/wardens/breaker/breaker_meshy.glb e7453622b1fd 2026-12-26
+c_breaker_0 99d696976d5e3ed2c5d736cbde8bc63efbe792eb art/wardens/breaker/breaker_clips.glb clips=8
+c_breaker_1 7180b5f53615e335e37278f91f73bfef342ad2ea art/wardens/breaker/breaker_fidget_clips.glb clips=4
+c_breaker_2 03ca6e3843d7413c21a57d60d36b80fc2644bf0f art/wardens/breaker/breaker_moves_clips.glb clips=18
 h_claire 696cc8a3661a8164c4e72b9e8736a61b932aa65b art/wardens/claire/claire_meshy.glb 7341b82a1220 2026-12-19
 c_claire_0 4f3b68e991808a9eedd9c2f28db5ac2980165ddb art/wardens/claire/claire_clips.glb clips=12
 c_claire_1 a934bfb9c2694fcf6b487dfbe817f05384e82545 art/wardens/claire/claire_fidget_clips.glb clips=3
@@ -334,7 +334,7 @@ b_orchisloth b0722db5a78b08f2a3e6c534e7fe403b2e0d4e50 art/kin/orchisloth/orchisl
 b_umbrathere 0df740d3984e6d0e071829a6bbf67f2949d4ad1c art/kin/umbrathere/umbrathere.glb a68a9816aec5 2026-12-01
 b_wickapi 886526f458b0158a8f5068d9be80f6904877bb86 art/kin/wickapi/wickapi.glb 484ae9c4bbbf 2026-12-05
 b_caecilith 98a118a18897c23e45c7d62e803033bf9ce3c266 art/kin/caecilith/caecilith.glb a68a9816aec5 2026-12-01
-spec_warden_native.json 13340636326b30352a86953f31ce997c33fb17f3 content/rules/warden_native.json
+spec_warden_native.json 6d5382fbc2a3ccd06b807057d6a575e01151d7c2 content/rules/warden_native.json
 spec_breaker.json fbb94ebe15b1cc627405e848889adc6cdfa8dda0 content/rules/warden_anim/breaker.json
 spec_pip.json a93be497248b74733b1968d2abd33c3c62d543e5 content/rules/warden_anim/pip.json
 spec_room_clip_map.json 2abc993789925e911a9d400d715b2f3e1401e62a content/rules/room_clip_map.json
