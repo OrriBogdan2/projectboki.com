@@ -10,7 +10,7 @@ import hashlib, os, subprocess, sys
 from PIL import Image
 
 SITE = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-BACKDROP = "/home/boki/gens/spotlight-all-site-1207/work/backdrop.png"
+BACKDROP = "/home/boki/coord/art-base/backdrop.png"
 RETIRED = {"c7fccb553ce723d4f77f941c0e53f07e"}  # md5 of pictures the owner has replaced (Susu 12-23: yellow gloves)
 FACE = {"susu": (222, 220, 822, 820)}  # square around the face in the 1024 portrait; the whole portrait if not listed
 
