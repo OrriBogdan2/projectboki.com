@@ -9,9 +9,9 @@ import hashlib, html, json, os, re
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))  # site root: pages are written here
 KITS = json.load(open(os.path.join(ROOT, "assets", "hunters.json")))
-V = "59"  # glass css cache version (bump when css/glass/site.css changes)
-JV = "50"  # glass js cache version (js/glass/site.js)
-TV = "10"  # assets/topbar.js cache version
+V = "72"  # glass css cache version (bump when css/glass/site.css changes)
+JV = "56"  # glass js cache version (js/glass/site.js)
+TV = "12"  # assets/topbar.js cache version
 
 
 def read(*p):
@@ -222,7 +222,7 @@ function f(n){var e=n-t0;p+=(Math.min(goal,e/900)-p)*.14;o.style.setProperty("--
 
 # Living first screen, hunter lights and shiny cards (owner 12-25 "ship the website improvements"). Files in /lh3, asked
 # for only after the page has loaded; new version = new folder name (the CDN ignores ?v=).
-LIVING = '''<script>window.BOKI_XB="/lh3/";window.BOKI_LH={mode:"C",base:"/lh3/"};addEventListener("load",function(){var d=document,n=0,b="/lh3/",c=["living-hero.css","extras.css"],j=["living-hero.js","extras.js"];function go(){if(++n==c.length)j.forEach(function(u){var s=d.createElement("script");s.src=b+u;d.body.appendChild(s)})}c.forEach(function(u){var l=d.createElement("link");l.rel="stylesheet";l.href=b+u;l.onload=l.onerror=go;d.head.appendChild(l)})})</script>
+LIVING = '''<script>window.BOKI_XB="/lh3/";window.BOKI_LH={mode:"C",base:"/lh3/"};addEventListener("load",function(){var d=document,n=0,b="/lh3/",c=["living-hero.css","extras.css"],j=["living-hero.js","extras.js"];function go(){if(++n==c.length)j.forEach(function(u){var s=d.createElement("script");s.src=b+u+"?v=4";d.body.appendChild(s)})}c.forEach(function(u){var l=d.createElement("link");l.rel="stylesheet";l.href=b+u+"?v=4";l.onload=l.onerror=go;d.head.appendChild(l)})})</script>
 '''
 
 

@@ -64,6 +64,10 @@
   if (stage && data) {
     var img = d.getElementById("st-img"), box = stage.querySelector(".stage-art"), tiles = [].slice.call(d.querySelectorAll(".rail .tile")), cur = 0, tok = 0;
     tiles.forEach(function (t, n) { if (t.classList.contains("on")) cur = n; });
+    // The picture and its light/effect canvas (extras.js) live in one .pic box, and only that box moves (slide, drag, push-in),
+    // so the picture, the light and the effects can never be a frame apart (owner 12-26 "the character shadows in when moving
+    // between characters": they used to be separate elements with two animations kept in step by a timer).
+    var slot = d.createElement("div"); slot.className = "pic"; img.parentNode.insertBefore(slot, img); slot.appendChild(img);
     var set = function (id, v) { d.getElementById(id).textContent = v; };
     // Owner 12-06 "when doing the transitions it flashes and is bad - take the transition behavior from before": the switch
     // works like the pre-glass slider again. The name slab no longer blinks off (its wipe restarted from empty on every
@@ -81,14 +85,14 @@
       tl.textContent = h.title + " "; sp.className = "h-role"; sp.textContent = "· "; em.textContent = h.role; var rf = h.role.toLowerCase(); em.className = "r-" + (rf === "gunslinger" || rf === "sniper" ? "marksman" : rf); sp.appendChild(em); tl.appendChild(sp);
       d.getElementById("st-link").href = "hunters/" + h.id + "/"; d.getElementById("st-soon").hidden = !h.soon;
     };
-    var warm = {}, ahead = function (i) { // load a Hunter's stage picture (the size this window uses) before it is needed
+    var warm = {}, ready = {}, ahead = function (i) { // load a Hunter's stage picture (the size this window uses) before it is needed
       i = (i + data.length) % data.length; if (warm[i]) return warm[i];
       var L = data[i], p = new Image(); p.sizes = img.sizes; p.srcset = L.set; p.src = L.src;
-      return (warm[i] = (p.decode ? p.decode() : new Promise(function (r) { p.onload = p.onerror = r; })).catch(function () {}));
+      return (warm[i] = (p.decode ? p.decode() : new Promise(function (r) { p.onload = p.onerror = r; })).catch(function () {}).then(function () { ready[i] = true; }));
     };
     var land = function () { idle(function () { ahead(shown + 1); ahead(shown - 1); }); };
     var setImg = function (h, i) {
-      img.loading = "eager"; img.srcset = h.set; img.src = h.src; img.alt = data[i].alt; img.setAttribute("data-full", h.full);
+      img.loading = "eager"; img.decoding = "sync"; img.srcset = h.set; img.src = h.src; img.alt = data[i].alt; img.setAttribute("data-full", h.full);
     };
     var run = function () {
       if (busy || cur === shown) return;
@@ -96,7 +100,7 @@
       ahead(i).then(function () {
         if (my !== tok || busy) return;
         if (cur !== i) return run(); // picked on while it loaded: go straight to the newest
-        busy = true; paint(i);
+        busy = true; if (dragged) setTimeout(function () { paint(i); }, DUR / 2); else paint(i); // a swipe: the name changes as the picture crosses the middle, not 240 ms before it lands
         var old = null, quick = chain, done = function () {
           if (!busy || my !== tok) return;
           busy = false; shown = i; hurry = function () {};
@@ -106,21 +110,21 @@
         if (dragged) { // the finger already slid it in: once the settle ends, put the picture under the neighbour copy, then drop the copies
           var gd = dragged; dragged = null;
           return setTimeout(function () {
-            setImg(h, i); img.style.transition = "none"; img.style.transform = ""; // back to rest (under the neighbour copy, which shows the same picture)
-            var fin = function () { peers.forEach(function (p) { p.remove(); }); peers = []; img.style.transition = ""; done(); };
+            setImg(h, i); slot.style.transition = "none"; slot.style.transform = ""; // back to rest (under the neighbour copy, which shows the same picture and keeps its light until it goes)
+            var fin = function () { peers.forEach(function (p) { p.remove(); }); peers = []; slot.style.transition = ""; done(); };
             (img.decode ? img.decode() : Promise.reject()).then(fin, fin);
           }, gd);
         }
         if (!calm) {
-          old = img.cloneNode(false); old.removeAttribute("id"); old.className = "slide-out"; old.alt = ""; old.setAttribute("aria-hidden", "true");
-          old.loading = "eager"; old.decoding = "sync"; // the copy paints from the decoded picture at once, never a blank frame
-          old.style.setProperty("--sd", dir > 0 ? "-100%" : "100%"); img.parentNode.insertBefore(old, img.nextSibling);
+          var oi = img.cloneNode(false); oi.removeAttribute("id"); oi.alt = ""; oi.loading = "eager"; oi.decoding = "sync"; // the copy paints from the decoded picture at once, never a blank frame
+          old = d.createElement("div"); old.className = "pic slide-out"; old.setAttribute("aria-hidden", "true"); old.appendChild(oi);
+          old.style.setProperty("--sd", dir > 0 ? "-100%" : "100%"); slot.parentNode.insertBefore(old, slot.nextSibling);
         }
         setImg(h, i);
-        img.style.setProperty("--sd", dir > 0 ? "100%" : "-100%");
-        img.classList.remove("swap", "slide-in"); void img.offsetWidth; img.classList.add(calm ? "swap" : "slide-in");
-        var anims = img.getAnimations ? img.getAnimations().concat(old && old.getAnimations ? old.getAnimations() : []) : [];
-        hurry = function () { [].forEach.call(box.querySelectorAll(".hfx"), function (c) { if (c.getAnimations) anims = anims.concat(c.getAnimations()); }); anims.forEach(function (a) { try { a.updatePlaybackRate ? a.updatePlaybackRate(2.5) : (a.playbackRate = 2.5); } catch (e) {} }); };
+        slot.style.setProperty("--sd", dir > 0 ? "100%" : "-100%");
+        slot.classList.remove("swap", "slide-in"); void slot.offsetWidth; slot.classList.add(calm ? "swap" : "slide-in");
+        var anims = slot.getAnimations ? slot.getAnimations().concat(old && old.getAnimations ? old.getAnimations() : []) : [];
+        hurry = function () { anims.forEach(function (a) { try { a.updatePlaybackRate ? a.updatePlaybackRate(2.5) : (a.playbackRate = 2.5); } catch (e) {} }); };
         if (quick) hurry();
         if (anims[0]) anims[0].finished.then(done, done);
         setTimeout(done, calm ? 480 : 760); // (no Web Animations: the slide's own length)
@@ -150,14 +154,16 @@
     // (DUR) from where the finger left it and step the Hunter; else spring back. Not with two fingers or a pinch-zoomed page.
     var DUR = calm ? 0 : 240, drag = null, springT = 0;
     var peer = function (i) {
-      var p = new Image(); p.alt = ""; p.setAttribute("aria-hidden", "true"); p.loading = "eager"; p.decoding = "sync";
-      var L = data[i]; p.sizes = img.sizes; p.srcset = L.set; p.src = L.src; p.style.objectPosition = img.style.objectPosition; p.style.pointerEvents = "none"; /* a finger must never land on a copy: removed mid-touch, its events stop reaching the box */ img.parentNode.appendChild(p); return p;
+      var p = new Image(), w = d.createElement("div"); w.className = "pic"; w.setAttribute("aria-hidden", "true"); p.alt = ""; p.loading = "eager"; p.decoding = "sync";
+      var L = data[i]; p.sizes = img.sizes; p.srcset = L.set; p.src = L.src; p.style.objectPosition = img.style.objectPosition; w.style.pointerEvents = "none";
+      if (!ready[i]) { w.style.visibility = "hidden"; ahead(i).then(function () { w.style.visibility = ""; }); } /* not decoded yet (cold load): never a half-drawn neighbour in the drag */
+      /* a finger must never land on a copy: removed mid-touch, its events stop reaching the box */ w.appendChild(p); slot.parentNode.appendChild(w); return w;
     };
     var put = function (x, ms, w) { // x px from rest for the stage picture; the neighbours follow a width either side
-      var els = [img].concat(peers), off = [0, -w, w];
+      var els = [slot].concat(peers), off = [0, -w, w];
       els.forEach(function (el, n) { el.style.transition = ms ? "transform " + ms + "ms cubic-bezier(.22,.8,.25,1)" : "none"; el.style.transform = "translate3d(" + (x + off[n]) + "px,0,0)"; });
     };
-    var rest = function () { peers.forEach(function (p) { p.remove(); }); peers = []; img.style.transition = img.style.transform = ""; };
+    var rest = function () { peers.forEach(function (p) { p.remove(); }); peers = []; slot.style.transition = slot.style.transform = ""; };
     var lift = function (cancel) {
       var g = drag; drag = null;
       if (!g || g.ax !== 1) return;
@@ -176,7 +182,7 @@
       } else { put(0, calm ? 0 : 200, g.w); springT = setTimeout(rest, 220); }
     };
     box.addEventListener("touchstart", function (e) {
-      drag = null;
+      drag = null; ahead(cur + 1); ahead(cur - 1); // the neighbours are decoded before the finger needs them
       if (e.touches.length !== 1 || (window.visualViewport && visualViewport.scale > 1.01)) return;
       var p = e.touches[0]; drag = { x: p.clientX, y: p.clientY, w: box.clientWidth, ax: 0, dx: 0, f: 0, s: [[performance.now(), 0]], late: busy || cur !== shown };
     }, { passive: true });
@@ -554,6 +560,19 @@
     lbPut(r[0], r[1], 0);
     lb.querySelector(".lb-x").focus({ preventScroll: true });
   };
+  d.addEventListener("touchstart", function () {}, { passive: true }); // iOS Safari only applies :active (the pressed look) to a page that listens for touches
+  // FAQ (owner 12-26 "opening an FAQ thing on PC or mobile should close the other one"): one question open at a time (the
+  // markup's details[name] does it natively; this also covers older browsers) and the question you pressed stays exactly under
+  // the finger / cursor: the answer that closes above it would pull the page up, so the page is moved back by that amount
+  // before the next paint.
+  var qa = d.querySelector(".qa");
+  if (qa) qa.addEventListener("click", function (e) {
+    var sm = e.target.closest("summary"), me = sm && sm.parentNode; if (!me || me.parentNode !== qa) return;
+    var y = sm.getBoundingClientRect().top;
+    if (!me.open) [].forEach.call(qa.querySelectorAll("details[open]"), function (o) { if (o !== me) o.open = false; });
+    requestAnimationFrame(function () { var dy = sm.getBoundingClientRect().top - y; if (dy) scrollBy({ top: dy, behavior: "instant" }); });
+  });
+
   // Owner 12-06 "i sometimes press on the full image instead of dragging by accident on mobile. make it contained to that one
   // box top right": on touch / pen only the "View full art" chip opens the viewer; a tap on the art does nothing. A mouse
   // click on the art still opens it (deliberate on desktop).

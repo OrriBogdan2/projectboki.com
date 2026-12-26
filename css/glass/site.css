@@ -81,15 +81,15 @@ body::before{content:"";position:absolute;inset:0;z-index:-2;pointer-events:none
 /* ---------- buttons: her APPLY / BUY slab (parallelogram, key cap inside) and the hint-style ghost ---------- */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:48px;padding:6px 26px 4px 22px;border:0;background:var(--acid);color:var(--ink);font:700 clamp(19px,1.4vw,24px)/1 var(--bs);letter-spacing:.07em;text-transform:uppercase;text-decoration:none;white-space:nowrap;cursor:pointer;clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%);transition:transform .12s var(--out),background-color .12s}
 .btn .cap{height:26px;min-width:0;font-size:13px;border-width:1.5px}
-.btn:hover{background:var(--bone);transform:translate(-2px,-2px)}
+@media (hover:hover) and (pointer:fine){.btn:hover{background:var(--bone);transform:translate(-2px,-2px)}}
 .btn:active{transform:translate(2px,2px)}
 .btn svg{width:22px;height:22px;fill:currentColor}
 .btn-solid{background:var(--acid);color:var(--ink)}
 .btn-sm{min-height:42px;font-size:20px}
 .btn-ink{background:var(--ink);color:var(--acid)}
-.btn-ink:hover{background:var(--pen);color:var(--bone)}
+@media (hover:hover) and (pointer:fine){.btn-ink:hover{background:var(--pen);color:var(--bone)}}
 .btn-ghost{background:none;color:var(--bone);clip-path:none;border:1.5px solid rgba(241,233,220,.8)}
-.btn-ghost:hover{background:none;color:var(--acid);border-color:var(--acid)}
+@media (hover:hover) and (pointer:fine){.btn-ghost:hover{background:none;color:var(--acid);border-color:var(--acid)}}
 
 
 /* ---------- sign-up: her PLAY bar (acid brush slab) holding the field; the submit is the ink ENTER button ---------- */
@@ -100,7 +100,7 @@ body::before{content:"";position:absolute;inset:0;z-index:-2;pointer-events:none
 .su-row input:focus{border-bottom-color:var(--ink)}
 .su-row input::placeholder{color:rgba(9,10,30,.55)}
 .su-row .btn{min-height:48px;font-size:21px;padding:4px 20px 2px 16px}
-.su-row .btn:hover{transform:none}
+@media (hover:hover) and (pointer:fine){.su-row .btn:hover{transform:none}}
 .su-row .btn-solid{background:var(--ink);color:var(--acid)}
 .sd-row{background:var(--acid)}
 .su-done{text-align:center;color:var(--bone)}
@@ -197,20 +197,47 @@ html.su-signed .su-perk,html.su-signed .faq-join{display:none}
 .pin-run{display:none}
 .pin-on>.stage{position:sticky;top:max(var(--nav),(100svh - var(--sh,0px)) / 2)} /* centred on the whole screen: the bar has slid away by the stop (owner 12-06) */
 .pin-on>.pin-run{display:block;height:75svh}
-.pin-on .stage-art img{scale:calc(1 + .04 * var(--pin-p,0))}
+.pin-on .stage-art .pic{scale:calc(var(--hz) * (1 + .04 * var(--pin-p,0)))}
+.stage-art .pic:has(img[src*="grimblespw"]){--hz:1.06} /* his cape runs into the name block at the shared zoom */
 .pin-on .stage-info{transform:translateY(calc((1 - var(--pin-p,0)) * 18px));opacity:calc(.82 + .18 * var(--pin-p,0))}
 .stage-art{position:relative;aspect-ratio:16/9;width:100%}
 .stage-art img{position:absolute;inset:0}
-.stage-art img.swap{animation:fxArt .42s var(--out) both}
+/* the picture and its light canvas (extras.js) are one box: this is the only thing that slides, drags or pushes in */
+/* owner 12-26 "make the Choose your Hunter stage bigger": ONE zoom for every Hunter. --hz scales picture, light and effects together (it is
+   on the .pic box they all live in) from the top-right corner, so a head, a raised weapon or the right edge is never pushed out of the
+   frame and only the bottom (legs) and the empty left of the splash are cropped. 1.15 = bigger, 1.3 = biggest; the shipped value is the
+   first line. Tall enough Hunters at 1.3 start to touch the text column (Grimble, Kael), see the test sheets in the PR. */
+:root{--hz:1.15}
+.stage-art .pic{position:absolute;inset:0;will-change:transform;transform-origin:100% 0;scale:var(--hz)}
+.stage-art .pic.swap{animation:fxArt .42s var(--out) both}
 .stage-art{overflow:hidden;touch-action:pan-y pinch-zoom} /* the drag follows the finger (site.js); vertical scroll and pinch stay the browser's */
 /* the roster slide (site.js): the old picture leaves one side as the new one comes in from the other */
-.stage-art img.slide-in{animation:stSlide .7s cubic-bezier(.65,0,.35,1) both}
-.stage-art img.slide-out{z-index:1;pointer-events:none;animation:stSlide .7s cubic-bezier(.65,0,.35,1) reverse both}
+.stage-art .pic.slide-in{animation:stSlide .7s cubic-bezier(.65,0,.35,1) both}
+.stage-art .pic.slide-out{z-index:1;pointer-events:none;animation:stSlide .7s cubic-bezier(.65,0,.35,1) reverse both}
 @keyframes stSlide{from{translate:var(--sd,100%) 0}to{translate:0 0}}
 @media (min-width:900px){
   .stage{grid-template-columns:4fr 9fr}
   /* owner 12-05 "bigger, show more": the art runs out to the window edge at full 16:9 (no side crop) */
-  .stage-art{aspect-ratio:16/9;width:auto;margin-right:calc(-1 * var(--gut) - max(0px,(100vw - 1680px) / 2))}
+  /* owner 12-26: the picture area is as tall as the window under the bar (a little air under it) and runs behind the text column,
+     the empty left of the splash is where the text sits; capped at 66vw so a tall narrow window never crops the Hunters at the sides */
+  .stage-art{grid-column:1/-1;grid-row:1;aspect-ratio:auto;width:auto;height:min(calc(100svh - var(--nav) - 24px),66vw);margin-right:calc(-1 * var(--gut) - max(0px,(100vw - 1680px) / 2))}
+  .stage-info{grid-column:1;grid-row:1}
+  .stage-art .blend img{object-position:100% 0!important}
+  @media (min-height:1000px){.stage-art{height:min(calc(100svh - var(--nav) - 96px),66vw)}} /* a tall window (1920x1080): room under the rail for the ALL HUNTERS button */
+  /* owner 12-26: the Hunter rail stays on screen with the big stage: it lies over the bottom of the picture on a soft dark fade
+     (the picture keeps its full size; the name block and buttons sit above the rail). --dia is the diamond size, --railh the rail height. */
+  .roster{--dia:clamp(46px,calc((min(100vw,1680px) - 2 * var(--gut) - 164px) / 15 - 16px),78px);--railh:calc(var(--dia) + 52px)}
+  .roster .stage-art .blend{--fb:linear-gradient(to top,transparent 0,#000 calc(var(--railh) * .95))} /* the picture melts into the page under the rail: no hard bottom edge */
+  .roster .rail-row{position:relative;z-index:3;height:var(--railh);margin-top:calc(-1 * var(--railh));align-items:end}
+  .roster .rail-row::before{content:"";position:absolute;z-index:-1;inset:-30px 0 0 0;pointer-events:none;background:linear-gradient(to top,rgba(9,10,30,.4) 0,rgba(9,10,30,.7) 38%,rgba(9,10,30,0));-webkit-mask-image:linear-gradient(to right,transparent,#000 18%,#000 82%,transparent);mask-image:linear-gradient(to right,transparent,#000 18%,#000 82%,transparent)}
+  .roster .rail-row .rail{padding:0 0 8px;gap:0 4px}
+  .roster .rail-row .rail-go{align-self:end;margin-bottom:6px;padding:4px}
+  .roster .rail-row .rail-go .cap{height:48px;min-width:52px;font-size:26px}
+  .roster .tile{width:calc(var(--dia) + 12px);gap:4px;padding:2px 0}
+  .roster .dia{width:var(--dia);height:var(--dia)}
+  .roster .tile .nm{font-size:clamp(12px,.9vw,16px)}
+  .roster .stage-info{padding-bottom:var(--railh)}
+  .roster .expand{top:auto;bottom:calc(var(--railh) + 4px)}
 }
 .roster{overflow-x:clip}
 @media (max-width:899px){.stage-art{order:-1;width:auto;margin-inline:calc(-1 * var(--gut))}}
@@ -218,13 +245,13 @@ html.su-signed .su-perk,html.su-signed .faq-join{display:none}
 .arrows{display:flex;gap:10px;margin-top:18px}
 .arrow{display:inline-flex;padding:6px;border:0;background:none;color:var(--bone);cursor:pointer}
 .arrow .cap{height:40px;min-width:48px;font-size:20px}
-.arrow:hover{color:var(--acid)}
+@media (hover:hover) and (pointer:fine){.arrow:hover{color:var(--acid)}}
 .arrows .arrow:first-child{margin-left:-6px}
 img[data-zoom]{cursor:zoom-in}
 /* owner 12-06: the corner button sat on hunters' feet (Tenzo's foot) and weapon tips; art tops and top-right corners are sky/background on all 13 splashes, so it lives top-right now */
 .expand{position:absolute;right:12px;top:12px;z-index:3;display:inline-flex;align-items:center;gap:8px;padding:8px 12px 6px;border:1.5px solid var(--bone);background:var(--ink);color:var(--bone);font:700 15px/1 var(--bs);letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
 .expand svg{width:16px;height:16px}
-.expand:hover{color:var(--acid);border-color:var(--acid)}
+@media (hover:hover) and (pointer:fine){.expand:hover{color:var(--acid);border-color:var(--acid)}}
 .all-h{display:flex;justify-content:center;margin:24px 0 0}
 .lb{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:clamp(12px,3vw,40px);background:rgba(9,10,30,.97);cursor:zoom-out}
 .lb img{width:100%;height:100%;min-height:0;object-fit:contain;animation:fxArt .32s var(--out) both}
@@ -257,7 +284,7 @@ html.lb-open{overflow:hidden}
 .dia img{position:absolute;inset:4px;width:calc(100% - 8px);height:calc(100% - 8px);object-fit:cover;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);background:var(--night)}
 .tile .nm{font:700 16px/1 var(--bs);letter-spacing:.1em;text-transform:uppercase;opacity:.8}
 .tile .nm::after{content:"";display:inline-block;width:8px;height:8px;margin-left:7px;background:var(--acid);transform:rotate(45deg) translateY(-2px);opacity:0}
-.tile:hover .dia{background:var(--pink);transform:translateY(-3px)}
+@media (hover:hover) and (pointer:fine){.tile:hover .dia{background:var(--pink);transform:translateY(-3px)}}
 .tile.on .dia{background:var(--acid)}
 .tile.on .nm{opacity:1}
 .tile.on .nm::after{opacity:1}
@@ -275,9 +302,10 @@ html.lb-open{overflow:hidden}
 .rail-row .rail li{scroll-snap-align:start;scroll-snap-stop:always;flex:none}
 .rail-go{display:inline-flex;padding:8px;border:0;background:none;color:var(--bone);cursor:pointer}
 .rail-go .cap{height:64px;min-width:76px;font-size:32px;border-width:2px;transition:background-color .12s,color .12s,transform .2s var(--out)}
-.rail-go:hover .cap,.rail-go:focus-visible .cap{background:var(--acid);border-color:var(--acid);color:var(--ink)}
-.rail-go.prev:hover .cap{transform:translateX(-4px)}
-.rail-go.next:hover .cap{transform:translateX(4px)}
+.rail-go:focus-visible .cap{background:var(--acid);border-color:var(--acid);color:var(--ink)}
+@media (hover:hover) and (pointer:fine){.rail-go:hover .cap{background:var(--acid);border-color:var(--acid);color:var(--ink)}}
+@media (hover:hover) and (pointer:fine){.rail-go.prev:hover .cap{transform:translateX(-4px)}}
+@media (hover:hover) and (pointer:fine){.rail-go.next:hover .cap{transform:translateX(4px)}}
 @media (max-width:899px){.rail-row{display:block;margin-top:0}.rail-row .rail{margin:12px calc(-1 * var(--gut)) 0;padding:6px var(--gut) 12px;justify-content:flex-start}.rail-go{display:none}}
 
 /* ---------- heist: her bone paper sheet (the social page) ---------- */
@@ -299,20 +327,23 @@ html.lb-open{overflow:hidden}
 .bk.sil img{opacity:.9;filter:drop-shadow(0 0 1.5px var(--bone)) drop-shadow(0 0 8px var(--pink))}
 .bk figcaption{position:absolute;left:50%;top:100%;translate:-50% 0;white-space:nowrap;padding:6px 0 0;font:700 17px/1 var(--bs);letter-spacing:.08em;text-transform:uppercase}
 @media (max-width:599px){.bk figcaption{font-size:14px}}
-.bk:hover{z-index:300!important}.bk:hover img{scale:1.1}
+@media (hover:hover) and (pointer:fine){.bk:hover{z-index:300!important}}
+@media (hover:hover) and (pointer:fine){.bk:hover img{scale:1.1}}
 @keyframes bob{from{transform:translateY(-9px) rotate(-2.5deg)}to{transform:translateY(9px) rotate(2.5deg)}}
 .wall .bk-more{position:absolute;left:var(--x);top:var(--y);translate:-50% -50%;width:calc(var(--u) * .8);z-index:400;aspect-ratio:1;container-type:inline-size}
 .wall .bk-more-n{font-size:max(15px,21cqi)}.wall .bk-more-t{font-size:max(9px,9cqi)}
 .wall .bk-more::before,.wall .bk-more::after{content:"";position:absolute;inset:6% 8%;background:var(--bone);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
 .wall .bk-more::after{inset:calc(6% + 3px) calc(8% + 3px);background:#241a52}
-.wall .bk-more:hover::before{background:var(--bone)}.wall .bk-more:hover::after{background:var(--violet)}
+@media (hover:hover) and (pointer:fine){.wall .bk-more:hover::before{background:var(--bone)}}
+@media (hover:hover) and (pointer:fine){.wall .bk-more:hover::after{background:var(--violet)}}
 .wall-foot{margin:40px 0 0}
 .bk-more{min-width:0;text-decoration:none;color:var(--bone)}
 .bk-more::before{background:#241a52}
 .bk-more-box{position:relative;z-index:1;width:100%;aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
 .bk-more-n{font:800 clamp(24px,3vw,44px)/1 var(--bs)}
 .bk-more-t{font:700 clamp(11px,1.1vw,15px)/1 var(--bs);letter-spacing:.14em;text-transform:uppercase}
-.bk-more:hover::before,.bk-more:focus-visible::before{background:var(--violet)}
+.bk-more:focus-visible::before{background:var(--violet)}
+@media (hover:hover) and (pointer:fine){.bk-more:hover::before{background:var(--violet)}}
 .boki-2{margin-top:clamp(72px,8vw,128px)}
 .pillars{display:grid;gap:clamp(28px,3vw,48px)}
 @media (min-width:900px){.pillars{grid-template-columns:1fr 1fr}}
@@ -354,7 +385,7 @@ html.lb-open{overflow:hidden}
 .qa summary{position:relative;isolation:isolate;display:flex;align-items:baseline;gap:16px;padding:16px 56px 12px 12px;font:700 clamp(23px,2.1vw,34px)/1.1 var(--bs);letter-spacing:.04em;text-transform:uppercase;cursor:pointer;list-style:none;transition:color .12s}
 .qa summary::-webkit-details-marker{display:none}
 .qa summary::after{content:"";position:absolute;right:20px;top:50%;width:14px;height:14px;margin-top:-7px;border:1.5px solid currentColor;transform:rotate(45deg)}
-.qa summary:hover{color:var(--acid)}
+@media (hover:hover) and (pointer:fine){.qa summary:hover{color:var(--acid)}}
 .qa .qn{flex:none;width:1.4em;font:700 22px/1 var(--bc);letter-spacing:.08em;color:var(--acid)}
 .qa details[open] .qn{color:var(--ink)}
 .qa details[open] summary{color:var(--ink)}
@@ -362,6 +393,8 @@ html.lb-open{overflow:hidden}
 .qa details[open] summary::after{background:var(--ink)}
 .qa details p{margin:0;padding:14px 16px 22px;max-width:68ch;font:500 21px/1.45 var(--bc);opacity:.92}
 .qa details p a{color:var(--acid)}
+@media (prefers-reduced-motion:no-preference){.qa details[open] .a{animation:qaIn .3s var(--out)}}
+@keyframes qaIn{from{opacity:0;transform:translateY(-6px)}}
 .faq-join{display:flex;justify-content:center;margin:40px 0 0}
 .faq-art { position: relative; width: min(100%, 300px); margin: 6px 0 4px -14px; }
 /* phones: a smaller Bubblisk leaves room to throw him around and bounce him off the screen edges (at 300px on a 390 screen he had
@@ -387,7 +420,7 @@ html.lb-open{overflow:hidden}
 @keyframes bub-ring { 0% { opacity: .9; transform: scale(.6); } 100% { opacity: 0; transform: scale(2.6); } }
 .bub-gl{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .bub-wrap.gl>.bub-base,.bub-wrap.gl .bub img{opacity:0}
-.bub-wrap.gl .bub:hover{filter:none}
+@media (hover:hover) and (pointer:fine){.bub-wrap.gl .bub:hover{filter:none}}
 .bub-wrap.gl{animation:none;pointer-events:none;will-change:transform;transform-origin:50% 55%}
 .bub-wrap.gl .bub{pointer-events:auto}
 .bub-grab{position:absolute;left:22%;top:20%;width:60%;height:62%;border-radius:50%;pointer-events:auto;cursor:grab;touch-action:none;-webkit-tap-highlight-color:transparent}
@@ -415,9 +448,11 @@ html.lb-open{overflow:hidden}
 /* the stage's own dark blue under the picture: the pink is only the edge line, never what shows while a picture loads (owner 12-25 "red flash each time") */
 .card-art .crop{position:absolute;inset:0;overflow:hidden;background:#0a0c33;clip-path:polygon(0 0,100% 0,100% calc(88% - 6px),0 calc(100% - 6px))}
 .card-art .crop img{clip-path:none;max-width:none;width:167%;height:167%;left:-60%;top:-8%}
-.card:hover .slab,.card:focus-visible .slab{color:var(--ink)}
-.card:hover .slab .bd,.card:focus-visible .slab .bd{clip-path:inset(0 -8% 0 0)}
-.card:hover .dia{background:var(--acid)}
+.card:focus-visible .slab{color:var(--ink)}
+@media (hover:hover) and (pointer:fine){.card:hover .slab{color:var(--ink)}}
+.card:focus-visible .slab .bd{clip-path:inset(0 -8% 0 0)}
+@media (hover:hover) and (pointer:fine){.card:hover .slab .bd{clip-path:inset(0 -8% 0 0)}}
+@media (hover:hover) and (pointer:fine){.card:hover .dia{background:var(--acid)}}
 .card .h-title{margin-top:.15em;font-size:clamp(19px,1.4vw,23px)}
 
 /* ---------- hunter page: her roster page (wedge art, name slab, kit with key caps, hints) ---------- */
@@ -437,7 +472,7 @@ html.lb-open{overflow:hidden}
 .ab p{margin:4px 0 0;font:italic 600 clamp(19px,1.3vw,22px)/1.25 var(--cg);opacity:.92}
 .pn{display:flex;flex-wrap:wrap;gap:14px 32px;margin-top:clamp(24px,3vw,40px)}
 .pn a{display:inline-flex;align-items:center;gap:10px;font:500 15px/1 var(--bc);letter-spacing:.3em;text-transform:uppercase;text-decoration:none}
-.pn a:hover{color:var(--acid)}
+@media (hover:hover) and (pointer:fine){.pn a:hover{color:var(--acid)}}
 @media (max-width:899px){
   .h-roster{display:block;min-height:0}
   .h-art{position:relative;width:100%;aspect-ratio:16/9;max-height:none}
@@ -483,7 +518,7 @@ html.lb-open{overflow:hidden}
 .foot-wm img{width:100%;height:auto}
 .foot nav{display:flex;flex-wrap:wrap;gap:12px 26px}
 .foot nav a{font:600 14px/1.4 var(--bc);letter-spacing:.3em;text-transform:uppercase;text-decoration:none;opacity:.85}
-.foot nav a:hover{color:var(--acid);opacity:1}
+@media (hover:hover) and (pointer:fine){.foot nav a:hover{color:var(--acid);opacity:1}}
 .foot-c{margin:32px 0 0;font:italic 500 18px var(--cg);opacity:.7}
 .consent{position:fixed;left:16px;right:16px;bottom:16px;z-index:60;max-width:620px;margin:0 0 0 auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;background:var(--ink);border-top:1px solid var(--bone);border-bottom:1px solid var(--bone);color:var(--bone);font:500 18px/1.3 var(--bc);opacity:0;transform:translateY(12px);transition:opacity .2s var(--out),transform .3s var(--out)}
 .consent.show{opacity:1;transform:none}
@@ -527,8 +562,10 @@ html.lb-open{scrollbar-gutter:stable}
    splashes; a tap anywhere on the splash opens the art too, so the glyph is only the hint */
 .expand{gap:0;padding:7px;background:rgba(9,10,30,.5);border-color:rgba(241,233,220,.35);color:rgba(241,233,220,.85);font-size:13px;transition:color .12s,border-color .12s,background-color .12s}
 .expand span{max-width:0;overflow:hidden;white-space:nowrap;transition:max-width .22s var(--out),margin .22s var(--out)}
-.expand:hover,.expand:focus-visible{background:var(--ink);color:var(--acid);border-color:var(--acid)}
-.expand:hover span,.expand:focus-visible span{max-width:10em;margin-left:8px}
+.expand:focus-visible{background:var(--ink);color:var(--acid);border-color:var(--acid)}
+@media (hover:hover) and (pointer:fine){.expand:hover{background:var(--ink);color:var(--acid);border-color:var(--acid)}}
+.expand:focus-visible span{max-width:10em;margin-left:8px}
+@media (hover:hover) and (pointer:fine){.expand:hover span{max-width:10em;margin-left:8px}}
 .stage-art:has(img[data-zoom]){cursor:zoom-in}
 /* owner 12-06 target screenshot: on desktop the full-art chip sits, labelled and solid, just under the art's bottom-right corner, above the roster
    (it was top-right over the opponent; inside the art it touched Tenzo's toe and Motley's mask, so it sits off the art; .blend clips the image); phones keep the top-right glyph below */
@@ -538,15 +575,6 @@ html.lb-open{scrollbar-gutter:stable}
   .expand svg{width:14px;height:14px}
   .expand span{display:none}
   .expand::after{content:"";position:absolute;inset:-10px} /* a 48 px tap target around the small glyph */
-}
-/* touch screens: a tap leaves no stuck hover (the diamond stayed pink, a card's slab stayed wiped on) */
-@media (hover:none){
-  .tile:hover .dia{background:rgba(241,233,220,.85);transform:none}
-  .tile.on:hover .dia{background:var(--acid)}
-  .card:hover .slab{color:var(--bone)}
-  .card:hover .slab .bd{clip-path:inset(0 100% 0 0)}
-  .rail-go:hover .cap{background:none;border-color:currentColor;color:var(--bone);transform:none}
-  .arrow:hover{color:var(--bone)}
 }
 /* owner 12-06: closed beta section has no hunter art now; the header, Discord button, egg perk and signup sit centered */
 .join{display:block;min-height:0;padding-block:clamp(72px,9vw,140px)}
@@ -559,7 +587,10 @@ html.lb-open{scrollbar-gutter:stable}
 
 /* owner 12-06 "too much stacked up high": phone hunter showcase in one screen (art, name, Enter + arrows, roster). Taller splash, the count + name overlap its fade, text tight, Enter and arrows on one row. Desktop untouched. */
 @media (max-width:760px){
-  .stage-art{aspect-ratio:auto;height:clamp(100vw,calc(100svh - 390px),125vw)}
+  /* owner 12-26 bigger stage: --hz drives the phone height too (1.15 adds 90 px, 1.3 adds 180 px). The splash already fills the 390 px width
+     here, so on a phone the zoom is the taller box, not a scale (a scale would cut the sides). */
+  .stage-art{aspect-ratio:auto;height:clamp(100vw,calc(100svh - 390px + (var(--hz) - 1) * 600px),160vw)}
+  .stage-art .pic,.pin-on .stage-art .pic{scale:calc(1 + .04 * var(--pin-p,0))}
   .stage-info{display:grid;grid-template-columns:1fr auto;align-items:center;margin-top:-124px}
   .stage-info>:not(.btn,.arrows){grid-column:1/-1}
   .stage-info>.slab{justify-self:start}
@@ -676,3 +707,20 @@ button,a,[role="button"],.arrow,.arrows,.rail-go{touch-action:manipulation}
 @media (max-width:899px){.kit-list .is-passive .cap{font-size:11.5px;letter-spacing:.01em}}
 /* phones (owner 12-25): the consent bar is one slim strip, and footer links are big enough for a thumb */
 @media (max-width:599px){.consent{left:8px;right:8px;bottom:8px;flex-wrap:nowrap;gap:10px;padding:8px 10px;font-size:14px}.consent-b{gap:6px;flex:none}.consent .btn{min-height:40px;font-size:16px;padding:4px 11px 2px}.foot nav{gap:0 22px}.foot nav a{padding:12px 0}}
+
+/* ---------- touch feel (owner 12-26 "make sure the selection / lingering of clicks makes sense and feels good for phone") ----------
+   Hover looks only exist under (hover:hover) and (pointer:fine) (wrapped above), so a tap never leaves one stuck. Taps show a
+   short pressed state instead (transform / opacity only; site.js adds a no-op touchstart so iOS Safari applies :active), no grey
+   tap flash, no focus ring after a touch or a mouse press (the ring stays for the keyboard: :focus-visible), and nothing that is
+   a control, a card or the stage picture gets selected, dragged or long-press-called-out by a tap or a drag. Body text stays selectable. */
+html{-webkit-tap-highlight-color:transparent}
+a,button,summary,label,.tile,.card,.bk,.rare-egg{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.btn,.arrow,.rail-go,.tile,.card,.expand,.bk,.bk-more,.qa summary,.nav a,.nav button,.pn a,.foot nav a,.stage,.rail,.band-tick,.consent,.hint,.cap,.lb,.rare-egg,.bub-grab{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.stage-art img,.card-art img,.tile img,.bk img,.hero-media img,.lb img,.nav img{-webkit-user-drag:none;-webkit-touch-callout:none}
+:focus:not(:focus-visible){outline:none}
+.arrow .cap,.card-art,.expand{transition:transform .12s var(--out)}
+.expand:active{transform:scale(.94)}
+.arrow:active .cap,.rail-go:active .cap{transform:scale(.92)}
+.tile:active .dia{transform:scale(.93)}
+.card:active .card-art{transform:scale(.985)}
+.qa summary:active,.nav-links a:active,.pn a:active,.foot nav a:active{opacity:.65}

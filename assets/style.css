@@ -753,7 +753,8 @@ a, button, summary { -webkit-tap-highlight-color: transparent; }
 .h-skip { all: unset; display: none; box-sizing: border-box; cursor: pointer; align-items: center; gap: 6px; height: 38px; padding: 0 14px 0 18px; border-radius: 999px; font-family: "Lilita"; font-size: 16px; letter-spacing: .03em; color: #0b0f1c; background: #fff;
   box-shadow: 0 0 0 0 rgba(170,130,255,.55), 0 8px 24px -10px rgba(0,0,0,.7); animation: skip-pulse 2.6s ease-out infinite; transition: transform .2s ease, background-color .2s ease; }
 .h-skip svg { width: 16px; height: 16px; transition: transform .25s ease; }
-.h-skip:hover { transform: translateY(-1px); background: #f1ecff; } .h-skip:hover svg { transform: translateY(2px); }
+@media (hover: hover) and (pointer: fine) { .h-skip:hover { transform: translateY(-1px); background: #f1ecff; } .h-skip:hover svg { transform: translateY(2px); } }
+.h-skip:active { transform: translateY(0) scale(.97); }
 @keyframes skip-pulse { 0% { box-shadow: 0 0 0 0 rgba(170,130,255,.55), 0 8px 24px -10px rgba(0,0,0,.7); } 70%, 100% { box-shadow: 0 0 0 12px rgba(170,130,255,0), 0 8px 24px -10px rgba(0,0,0,.7); } }
 @media (prefers-reduced-motion: reduce) { .h-skip { animation: none; } .bub-wrap { animation: none; } }
 .h-skip:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
@@ -1235,7 +1236,9 @@ html.su-signed .bk-cta { display: none; } /* already in: no second "Join the bet
 .nav .brand img { width: 34px; height: 34px; border-radius: 9px; box-shadow: 0 0 0 1px rgba(255,255,255,.16); }
 .nav .links { flex: none; font-size: 15px; font-weight: 600; letter-spacing: .01em; }
 .nav .links a { opacity: 1; color: rgba(255,255,255,.8); }
-.nav .links a:hover, .nav .links a:focus-visible, .nav .links a[aria-current] { color: #fff; }
+.nav .links a:focus-visible, .nav .links a[aria-current] { color: #fff; }
+@media (hover: hover) and (pointer: fine) { .nav .links a:hover { color: #fff; } }
+.nav .links a:active { opacity: .65; }
 .nav .links a[aria-current]::after { transform: scaleX(1); }
 .nav:not(.scrolled) .links a, .nav:not(.scrolled) .brand span { text-shadow: 0 1px 14px rgba(4,7,14,.75); }
 .nav .icon-btn { border-color: rgba(255,255,255,.22); }
@@ -1726,3 +1729,9 @@ html:not(.tb-site-on):not(.tb-late) #nav .nav-cta { visibility: hidden; }
 html.h-snap { scroll-snap-type: y proximity; }
 .h-track { position: relative; }
 .h-snapmark { position: absolute; left: 0; width: 1px; height: 1px; pointer-events: none; scroll-snap-align: start; scroll-snap-stop: always; }
+
+/* touch feel (owner 12-26): no focus ring after a tap or mouse press (keyboard keeps :focus-visible), no selection/callout on controls, short pressed look */
+:focus:not(:focus-visible) { outline: none; }
+.btn, .icon-btn, .nav a, .nav button, .bk-arrow, .h-skip, .h-more, .h-expand, .pick button, .bw-card, .foot nav a { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.btn:active, .icon-btn:active { transform: scale(.96); }
+.bw-card:active, .pick button:active, .h-more:active { transform: scale(.98); }

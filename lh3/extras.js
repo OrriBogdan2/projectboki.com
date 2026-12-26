@@ -27,8 +27,8 @@
   };
   var st = d.getElementById("st-img"), H = window.BOKI_HUNTERS;
   if (st && H) (function () {
-    var box = st.parentNode, g, mask = {}, vis = false, raf = 0, W = 0, HH = 0, k = 1, last = 0, t = 0, phone = innerWidth < 900, blob = {};
-    // Every Hunter picture on the stage has its own light layer; it stays still and fades (see sync). Three are enough: the one shown and a neighbour each side.
+    var box = st.closest(".blend"), g, mask = {}, vis = false, raf = 0, W = 0, HH = 0, k = 1, last = 0, t = 0, phone = innerWidth < 900, blob = {};
+    // Every Hunter picture on the stage has its own light layer (in the picture's .pic box, which is zoomed with it, see --hz); it never travels, it fades (see sync). Three are enough: the one shown and a neighbour each side.
     var pool = [0, 1, 2].map(function () { var c = d.createElement("canvas"); c.className = "hfx"; c.style.display = "none"; c.style.opacity = 0; box.appendChild(c); return { cv: c, g: c.getContext("2d"), id: "", P: [], im: null }; });
     function soft(c) { if (blob[c]) return blob[c]; var b = d.createElement("canvas"); b.width = b.height = 64; var x = b.getContext("2d"), q = x.createRadialGradient(32, 32, 0, 32, 32, 32); q.addColorStop(0, c); q.addColorStop(.35, c + "99"); q.addColorStop(1, c + "00"); x.fillStyle = q; x.fillRect(0, 0, 64, 64); return blob[c] = b; }
     function seed(p) { p.a = rnd(); p.b = rnd(); p.c = rnd(); p.e = rnd(); return p; }
@@ -43,9 +43,10 @@
       Object.keys(want).forEach(function (id) { var l = pool.filter(function (q) { return !q.im; })[0]; if (l) { fill(l, id); l.im = want[id]; fresh = true; } });
       // The effects never travel (owner 12-25 "i hate how the vfx moved"): while the picture slides or is dragged they are
       // faded out in place, and the new Hunter's fade in once the picture has settled.
-      var moving = !!st.style.transform || [].some.call(box.getElementsByTagName("img"), function (im) { return im !== st; });
+      var moving = !!st.parentNode.style.transform || box.querySelectorAll(".pic").length > 1; // dragged, or a second picture is there (sliding in/out, drag neighbours)
       pool.forEach(function (l) {
         var s = l.cv.style, on = l.im === st && !moving; s.display = l.im ? "" : "none";
+        var to = l.im ? l.im.parentNode : box; if (l.cv.parentNode !== to) to.appendChild(l.cv); // the layer sits inside its picture's .pic box (zoomed and moved with it)
         s.transition = "opacity " + (on ? ".6s ease .05s" : ".18s linear"); s.opacity = on ? 1 : 0;
       });
       if (fresh && W) frame();

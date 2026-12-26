@@ -8,7 +8,7 @@
   var TOKEN_KEY = "boki_admin_token", wantOpen = false, busy = false, ratings = {}, filter = "todo", panel = null, BAR = 8.5, drafts = {}, unlocked = {}, kindF = "all", sortF = "name", qF = "", shown = 40, keyfn = null, lb = null, lbList = [], lbI = 0, bar = null;
   var css = ".bxo-btn{position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:1000;font:700 14px system-ui,sans-serif;" +
     "padding:10px 18px;border-radius:999px;border:0;background:#e8562a;color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.35);opacity:1;cursor:pointer}" +
-    ".bxo-btn:hover{opacity:1}.bxo-ov{position:fixed;inset:0;z-index:80;background:var(--bg,#fafafa);color:var(--ink,#111);overflow:auto;-webkit-overflow-scrolling:touch;font:15px/1.4 system-ui,sans-serif}" +
+    "@media (hover:hover) and (pointer:fine){.bxo-btn:hover{opacity:1}}.bxo-ov{position:fixed;inset:0;z-index:80;background:var(--bg,#fafafa);color:var(--ink,#111);overflow:auto;-webkit-overflow-scrolling:touch;font:15px/1.4 system-ui,sans-serif}" +
     ".bxo-top{position:sticky;top:0;z-index:2;display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 14px;background:var(--panel,#fff);border-bottom:1px solid var(--line,#ddd)}" +
     ".bxo-top h2{margin:0;font-size:1.05rem;flex:1;min-width:120px}.bxo-top select,.bxo-top button{font:inherit;padding:6px 10px;border-radius:8px;border:1px solid var(--line,#ccc);background:var(--bg,#fff);color:inherit}" +
     ".bxo-top a{color:var(--mute,#666);cursor:pointer;text-decoration:underline;font-size:.85rem}" +

@@ -67,14 +67,15 @@ if "Swipe left / right on an open entry" not in s:
 #     bare header, a, .brand, .btn, .wrap), so only the bar's own rules apply (not SVG children: `all` also resets the `d` property that draws a <path>). --tbo is the bar height, 0 while it is slid away;
 #     the page's sticky header and filter bar use it as their top offset (assets/topbar.js). The bar sits under the entry sheet
 #     (#detail is z-index 40), as the old bar did, and is solid ink (the page behind it is light; on the home page it is the dark hero).
-GLASS_FONTS = "https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;700;900&family=Grenze+Gotisch:wght@800&family=Barlow+Condensed:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@1,500;1,600&display=swap"
+# owner 12-26 "match the bokidex top bar": these are the families css/glass/topbar.css names (Pirata One for the mark, Bebas Neue for the links) and the same URL as the home page
+GLASS_FONTS = "https://fonts.googleapis.com/css2?family=Pirata+One&family=Bebas+Neue&family=Barlow+Condensed:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@1,500;1,600&display=swap"
 TB_STYLE = ('<style id="tbdex">@layer dex,dexbar;@layer dexbar{.nav,.nav :not(svg *),.nav :not(svg *)::before,.nav :not(svg *)::after{all:revert}}'
             'html.tb-dex{--tbh:72px;--tbo:var(--tbh)}@media (max-width:480px){html.tb-dex{--tbh:64px}}html.tb-dex.tb-hide{--tbo:0px}'
             'html.tb-dex #nav{z-index:35;background:var(--ink)}</style>\n')
 TB_HEAD = ('<!-- Shared top bar (site repo: tools/bokidex/patch.py + css/glass/topbar.css + assets/topbar.js). -->\n'
            '<script>document.documentElement.classList.add("tb-dex")</script>\n'
            '<link rel="stylesheet" href="' + GLASS_FONTS + '">\n'
-           '<link rel="stylesheet" href="/css/glass/topbar.css?v=1">\n' + TB_STYLE)
+           '<link rel="stylesheet" href="/css/glass/topbar.css?v=2">\n' + TB_STYLE)
 
 # 4. shared top bar: a head-side layout reserve (no jump while the script loads) and the script itself
 if "tb-dex" not in s:
@@ -82,7 +83,7 @@ if "tb-dex" not in s:
 if "<script src=\"/assets/topbar.js" not in s:
     at = s.find('<script src="owner.js')
     if at < 0: at = s.rfind("</body>")
-    s = s[:at] + '<script src="/assets/topbar.js?v=11" defer></script>\n' + s[at:]
+    s = s[:at] + '<script src="/assets/topbar.js?v=12" defer></script>\n' + s[at:]
 
 # 5. UI fixes (11-11). Markers: "bx-fix-1111" (css + click script), "site fix 11-11" (badge + card label + sex toggle).
 SVG_M = '<svg class="sxg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="14" r="5.5"/><path d="M14 10l6-6M15 4h5v5"/></svg>'
@@ -453,8 +454,40 @@ s = re.sub(r'<style>@layer dex\{html\.tb-dex\{--tbh:72px;.*?\}</style>\n', "", s
 if 'id="tbdex"' in s:
     s = re.sub(r'<style id="tbdex">.*?</style>\n', lambda m: TB_STYLE, s, count=1, flags=re.S)
 else:
-    s = s.replace("</head>", '<link rel="stylesheet" href="' + GLASS_FONTS + '">\n<link rel="stylesheet" href="/css/glass/topbar.css?v=1">\n' + TB_STYLE + "</head>", 1)
-s = s.replace("topbar.js?v=5", "topbar.js?v=11")
+    s = s.replace("</head>", '<link rel="stylesheet" href="' + GLASS_FONTS + '">\n<link rel="stylesheet" href="/css/glass/topbar.css?v=2">\n' + TB_STYLE + "</head>", 1)
+s = s.replace("topbar.js?v=5", "topbar.js?v=12")
+
+# 13. touch feel (owner 12-26): hover looks only for a mouse ((hover:hover) and (pointer:fine)) so a tap never leaves one stuck; a short
+#     pressed look instead; no grey tap flash, no focus ring after a tap, no text selection or callout on controls and cards.
+#     Rules that are a whole line at column 0 are moved out of the cascade's reach of touch: mixed lists (:hover + :focus-visible) are split.
+TOUCH_MARK = "/*touch-1226*/"
+def _guard_line(line):
+    if line.startswith(("@", " ", "\t")) or ":hover" not in line or not line.rstrip().endswith("}"): return line
+    parts = re.findall(r"([^{}]+)\{([^{}]*)\}", line)
+    if "".join(a + "{" + b + "}" for a, b in parts) != line.rstrip(): return line
+    keep, hov = [], []
+    for sel, body in parts:
+        if ":hover" not in sel: keep.append(sel + "{" + body + "}"); continue
+        sels = [x for x in re.split(r",(?![^(]*\))", sel)]
+        nh = [x for x in sels if ":hover" not in x]
+        if nh: keep.append(",".join(nh) + "{" + body + "}")
+        hov.append(",".join(x for x in sels if ":hover" in x) + "{" + body + "}")
+    return "".join(keep) + "@media (hover:hover) and (pointer:fine){" + "".join(hov) + "}"
+if TOUCH_MARK not in s:
+    _a, _b = s.find("<style"), s.find("</head>")
+    head = s[:_b]
+    head = "\n".join(_guard_line(l) for l in head.split("\n"))
+    TOUCH = (TOUCH_MARK + "html{-webkit-tap-highlight-color:transparent}"
+             "a,button,summary,label,.dcard,.chip,.tbtn,.btn,.mnav,.vnav,select{-webkit-tap-highlight-color:transparent;touch-action:manipulation}"
+             ".btn,.tbtn,.chip,.mnav,.vnav,.mclose,.ibtn,.seg button,.mtabs button,.dtabs a,.dcard,.nav a,.nav button,.themebtn{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}"
+             ".dcard img{-webkit-user-drag:none}"
+             ":focus:not(:focus-visible){outline:none}"
+             ".btn:active,.tbtn:active,.chip:active,.mclose:active,.ibtn:active{transform:scale(.96)}.mnav:active,.vnav:active{transform:translateY(-50%) scale(.94)}.mnav:active{transform:scale(.94)}"
+             ".dcard:active{transform:scale(.985)}.seg button:active,.mtabs button:active,.dtabs a:active{opacity:.65}")
+    head = head.replace("</style>\n<link", "</style>\n<link", 1)
+    at = head.rfind("</style>")
+    head = head[:at] + "@layer dex{" + TOUCH + "}" + head[at:]
+    s = head + s[_b:]
 
 
 if s != before:

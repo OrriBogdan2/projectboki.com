@@ -15,6 +15,10 @@ The site is dressed in Glass's UI pack, "Project Arcanepunk, direction III Hard 
 
 Home, top to bottom: hero, tick band, 01 Roster stage + diamond rail, gameplay footage, 02 heist on her bone paper sheet, 03 Boki wall on diamonds, 04 the two pillar pictures, 05 closed beta over the aurora, 06 FAQ as her settings rows beside Bubblisk, footer.
 
+Roster stage size: one CSS variable, `--hz` (top of `css/glass/site.css`), zooms every Hunter picture, its light and its effects together from the top-right corner (heads and raised weapons never leave the frame; the legs and the empty left of the splash are what get cropped). 1.15 = bigger (shipped), 1.3 = biggest (Grimble's cape reaches the name slab, Sable's blade leaves the bottom edge). On PC the picture area is the window height under the bar (capped at 66vw) and runs behind the text column; on a phone `--hz` adds to the taller picture box instead of scaling (the splash already fills the width). Change the one value, rebuild, bump `V` in build.py.
+
+On a PC window (900 px and up) the Hunter rail lies over the bottom of that stage on a soft dark fade (`.roster .rail-row` in `css/glass/site.css`, sizes from `--dia` and `--railh`), so the big picture and the rail are on screen together at 1920x1080 and 1366x768; the name block keeps clear of it (`padding-bottom: var(--railh)`). Phones keep the rail under the buttons.
+
 ## Tokens (from her `:root`)
 
 | Token | Value | Use |

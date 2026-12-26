@@ -20,7 +20,7 @@
 }
 /* the beta button is the page's .btn (css/glass/site.css); this is the same slab for pages that do not have it */
 .nav .btn{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:48px;padding:6px 26px 4px 22px;border:0;background:var(--acid);color:var(--ink);font:700 clamp(19px,1.4vw,24px)/1 var(--bs);letter-spacing:.07em;text-transform:uppercase;text-decoration:none;white-space:nowrap;cursor:pointer;clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%);transition:transform .12s var(--out),background-color .12s}
-.nav .btn:hover{background:var(--bone);transform:translate(-2px,-2px)}
+@media (hover:hover) and (pointer:fine){.nav .btn:hover{background:var(--bone);transform:translate(-2px,-2px)}}
 .nav .btn:active{transform:translate(2px,2px)}
 .nav .btn svg{width:22px;height:22px;fill:currentColor}
 /* ---------- nav: the pack's page chrome (eyebrow + blackletter mark, Big Shoulders menu, acid brush tab on the current page) ---------- */
@@ -34,7 +34,7 @@
 .nav .brand small span{display:block}
 .nav-links{display:flex;gap:clamp(10px,1.8vw,30px);margin-left:auto}
 .nav-links a{position:relative;isolation:isolate;padding:6px 8px 2px;font:700 21px/1 var(--bs);letter-spacing:.06em;text-transform:uppercase;text-decoration:none;white-space:nowrap;transition:color .12s}
-.nav-links a:hover{color:var(--acid)}
+@media (hover:hover) and (pointer:fine){.nav-links a:hover{color:var(--acid)}}
 .nav-links a[aria-current]{color:var(--ink)}
 .nav-links a[aria-current]::before{content:"";position:absolute;inset:-2px -8px;z-index:-1;background:var(--acid);-webkit-mask:var(--brush3) center/100% 100% no-repeat;mask:var(--brush3) center/100% 100% no-repeat}
 .nav-cta{position:relative;display:flex;align-items:center;gap:12px;flex:none;margin-left:auto}
@@ -42,7 +42,7 @@
 .nav-cta>.btn{min-height:42px;font-size:20px}
 .nav .icon-btn{display:grid;place-items:center;width:42px;height:42px;border:1.5px solid rgba(241,233,220,.45);flex:none}
 .nav .icon-btn svg{width:22px;height:22px;fill:currentColor}
-.nav .icon-btn:hover{color:var(--acid);border-color:var(--acid)}
+@media (hover:hover) and (pointer:fine){.nav .icon-btn:hover{color:var(--acid);border-color:var(--acid)}}
 .nav-su{position:absolute;top:calc(100% + 16px);right:0;width:420px;padding:18px 18px 14px;background:var(--ink);border-top:1px solid var(--bone);border-bottom:1px solid var(--bone);opacity:0;transform:translateY(-8px);transition:opacity .2s var(--out),transform .26s var(--out)}
 .nav-su.show{opacity:1;transform:none}
 .nav-su-t{margin:0 0 12px;font:italic 600 21px/1.2 var(--cg)}
@@ -63,3 +63,8 @@ header.nav.tb-site.tb-open{background:var(--ink)}
   header.nav.tb-site .tb-burger[aria-expanded=true] i:nth-child(1),header.nav.tb-site .tb-burger[aria-expanded=true] i:nth-child(3){top:17px}
 }
 @media (max-width:340px){.brand-t{display:none}}
+
+/* touch feel (owner 12-26): same rules as the home page, so a tap on the bar never selects, flashes or leaves a ring */
+.nav a,.nav button{-webkit-tap-highlight-color:transparent;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.nav :focus:not(:focus-visible){outline:none}
+.nav .links a:active,.nav .btn:active,.nav .icon-btn:active{opacity:.65}
