@@ -724,3 +724,9 @@ a,button,summary,label,.tile,.card,.bk,.rare-egg{-webkit-tap-highlight-color:tra
 .tile:active .dia{transform:scale(.93)}
 .card:active .card-art{transform:scale(.985)}
 .qa summary:active,.nav-links a:active,.pn a:active,.foot nav a:active{opacity:.65}
+
+/* spotlight crop on phones: these two stand further left / wider than the shared focal point (80% 30%) */
+@media (max-width: 899px) {
+  img[srcset*="motleyspw"], img[src*="motleyspw"]:not([srcset]) { object-position: 67.7% 30% !important }
+  img[srcset*="kaelspw"], img[src*="kaelspw"]:not([srcset]) { object-position: 72.6% 30% !important }
+}

@@ -58,7 +58,7 @@
         var home = l.wr.parentNode !== to; if (home) to.appendChild(l.wr);
         if (!l.im) return;
         if (home || fresh) {
-          var sc = parseFloat(getComputedStyle(to).scale) || 1, op = l.im.style.objectPosition || getComputedStyle(l.im).objectPosition; c.setProperty("--is", 1 / sc);
+          var sc = parseFloat(getComputedStyle(to).scale) || 1, op = getComputedStyle(l.im).objectPosition; c.setProperty("--is", 1 / sc);
           if (win) dress(l);
         }
         if (win) { // a drag writes the picture's transform; the canvas takes the opposite in the same frame
