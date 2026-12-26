@@ -104,6 +104,7 @@
         var old = null, quick = chain, done = function () {
           if (!busy || my !== tok) return;
           busy = false; shown = i; hurry = function () {};
+          slot.classList.remove("slide-in"); // at rest: effects joining this box later must not replay the slide
           if (old) old.remove();
           chain = cur !== shown; if (chain) run(); else land();
         };
@@ -123,8 +124,9 @@
         setImg(h, i);
         slot.style.setProperty("--sd", dir > 0 ? "100%" : "-100%");
         slot.classList.remove("swap", "slide-in"); void slot.offsetWidth; slot.classList.add(calm ? "swap" : "slide-in");
+        if (window.HFX_SYNC) window.HFX_SYNC(); // the effects move to their pictures now, so they start (and hurry) together
         var anims = slot.getAnimations ? slot.getAnimations().concat(old && old.getAnimations ? old.getAnimations() : []) : [];
-        hurry = function () { anims.forEach(function (a) { try { a.updatePlaybackRate ? a.updatePlaybackRate(2.5) : (a.playbackRate = 2.5); } catch (e) {} }); };
+        hurry = function () { var all = anims; [slot, old].forEach(function (e) { if (e && e.getAnimations) all = all.concat(e.getAnimations({ subtree: true }).filter(function (a) { return all.indexOf(a) < 0; })); }); /* the effects in them keep pace */ all.forEach(function (a) { try { a.updatePlaybackRate ? a.updatePlaybackRate(2.5) : (a.playbackRate = 2.5); } catch (e) {} }); };
         if (quick) hurry();
         if (anims[0]) anims[0].finished.then(done, done);
         setTimeout(done, calm ? 480 : 760); // (no Web Animations: the slide's own length)

@@ -29,8 +29,12 @@
   var st = d.getElementById("st-img"), H = window.BOKI_HUNTERS;
   if (st && H) (function () {
     var box = st.closest(".blend"), g, mask = {}, vis = false, raf = 0, W = 0, HH = 0, k = 1, last = 0, t = 0, phone = innerWidth < 900, blob = {};
-    // Every Hunter picture on the stage has its own light layer (in the picture's .pic box, which is zoomed with it, see --hz); it never travels, it fades (see sync). Three are enough: the one shown and a neighbour each side.
-    var pool = [0, 1, 2].map(function () { var c = d.createElement("canvas"); c.className = "hfx"; c.style.display = "none"; c.style.opacity = 0; box.appendChild(c); return { cv: c, g: c.getContext("2d"), id: "", P: [], im: null }; });
+    // Every Hunter picture on the stage has its own light layer. Owner 12-26 "i still don't like how the effects turn off and on
+    // when swiping": they never stop, fade or travel now. The wrapper (.hfw) moves with its picture and hides the effects where
+    // the Hunter is; the canvas inside moves back by the same amount, so every petal, ember and light stays where it is on the
+    // stage and the pictures slide past it like windows. Three layers are enough: the one shown and a neighbour each side.
+    var win = window.CSS && CSS.supports && (CSS.supports("mask-composite", "exclude") || CSS.supports("-webkit-mask-composite", "xor"));
+    var pool = [0, 1, 2].map(function () { var c = d.createElement("canvas"); c.className = "hfx"; var w = d.createElement("div"); w.className = "hfw"; w.style.display = "none"; w.appendChild(c); box.appendChild(w); return { wr: w, cv: c, g: c.getContext("2d"), id: "", P: [], im: null }; });
     function soft(c) { if (blob[c]) return blob[c]; var b = d.createElement("canvas"); b.width = b.height = 64; var x = b.getContext("2d"), q = x.createRadialGradient(32, 32, 0, 32, 32, 32); q.addColorStop(0, c); q.addColorStop(.35, c + "99"); q.addColorStop(1, c + "00"); x.fillStyle = q; x.fillRect(0, 0, 64, 64); return blob[c] = b; }
     function seed(p) { p.a = rnd(); p.b = rnd(); p.c = rnd(); p.e = rnd(); return p; }
     var key = function (u) { return (/([a-z]+)spw-/.exec(u) || [])[1]; }, who = {}; H.forEach(function (h) { who[key(h.src)] = h.id; });
@@ -38,17 +42,29 @@
     function fill(l, id) {
       l.id = id; l.P = []; FX[id].slice(1).forEach(function (e) { var n = phone && e[1] > 6 ? Math.round(e[1] * .55) : e[1]; for (var i = 0; i < n; i++) l.P.push(seed({ k: e[0], col: e[2][i % e[2].length], x: e[3], y: e[4], i: i })); });
     }
+    // The window: the picture's own place, a soft edge outside it (desktop) so two lights blend where two pictures meet, minus the Hunter.
+    function dress(l) {
+      if (!W) return; var w = l.wr.style, F = fit(), e = phone ? 0 : .18 * W / k, p = function (v) { return (v / k).toFixed(1) + "px"; };
+      w.setProperty("--fig", 'url("' + new URL((window.BOKI_XB || "lh/") + "h/" + l.id + ".webp", location.href).href + '")');
+      w.setProperty("--fp", (F[0] / k + e).toFixed(1) + "px " + p(F[1])); w.setProperty("--fs", p(F[2]) + " " + p(F[3]));
+      w.setProperty("--ex", (/^\s*-/.test(l.im.parentNode.style.getPropertyValue("--sd")) ? -e : e).toFixed(1) + "px");
+    }
     function sync() { // match the layers to the pictures that are there now, and move each one exactly as its picture moves
       var want = {}, fresh = false; [].forEach.call(box.getElementsByTagName("img"), function (im) { var id = who[key(im.src)]; if (FX[id] && (!want[id] || im === st)) want[id] = im; });
       pool.forEach(function (l) { l.im = want[l.id] || null; if (l.im) delete want[l.id]; });
       Object.keys(want).forEach(function (id) { var l = pool.filter(function (q) { return !q.im; })[0]; if (l) { fill(l, id); l.im = want[id]; fresh = true; } });
-      // The effects never travel (owner 12-25 "i hate how the vfx moved"): while the picture slides or is dragged they are
-      // faded out in place, and the new Hunter's fade in once the picture has settled.
-      var moving = !!st.parentNode.style.transform || box.querySelectorAll(".pic").length > 1; // dragged, or a second picture is there (sliding in/out, drag neighbours)
       pool.forEach(function (l) {
-        var s = l.cv.style, on = l.im === st && !moving; s.display = l.im ? "" : "none";
-        var to = l.im ? l.im.parentNode : box; if (l.cv.parentNode !== to) to.appendChild(l.cv); // the layer sits inside its picture's .pic box (zoomed and moved with it)
-        s.transition = "opacity " + (on ? ".6s ease .05s" : ".18s linear"); s.opacity = on ? 1 : 0;
+        var to = l.im ? l.im.parentNode : box, w = l.wr.style, c = l.cv.style; w.display = l.im ? "" : "none";
+        var home = l.wr.parentNode !== to; if (home) to.appendChild(l.wr);
+        if (!l.im) return;
+        if (home || fresh) {
+          var sc = parseFloat(getComputedStyle(to).scale) || 1, op = l.im.style.objectPosition || getComputedStyle(l.im).objectPosition; c.setProperty("--is", 1 / sc);
+          if (win) dress(l);
+        }
+        if (win) { // a drag writes the picture's transform; the canvas takes the opposite in the same frame
+          var x = /translate3d\((-?[\d.e-]+)px/.exec(to.style.transform); c.transition = to.style.transition; c.transform = x ? "translate3d(" + -x[1] + "px,0,0)" : "";
+        }
+        var m = cut(l.id), ok = m.complete && m.naturalWidth; w.opacity = ok ? 1 : 0; if (!ok) m.onload = sync;
       });
       if (fresh && W) frame();
     }
@@ -96,14 +112,15 @@
         }
       });
       // cut the Hunter out: the light is behind them, never on them
-      g.globalAlpha = 1; g.globalCompositeOperation = "destination-out"; var m = cut(id); if (m.complete && m.naturalWidth) g.drawImage(m, X, Y, w, h); else g.clearRect(0, 0, W, HH);
+      if (win) return; g.globalAlpha = 1; g.globalCompositeOperation = "destination-out"; var m = cut(id); if (m.complete && m.naturalWidth) g.drawImage(m, X, Y, w, h); else g.clearRect(0, 0, W, HH);
     }
     function loop(n) { raf = 0; if (!vis || d.hidden) return; raf = requestAnimationFrame(loop); if (n - last < (phone ? 30 : 15)) return; last = n; frame(); }
-    function run() { size(); if (!REC && !raf) raf = requestAnimationFrame(loop); if (REC && W) frame(); }
+    function run() { size(); pool.forEach(function (l) { if (win && l.im) dress(l); }); if (!REC && !raf) raf = requestAnimationFrame(loop); if (REC && W) frame(); }
+    window.HFX_SYNC = function () { if (W) sync(); }; // site.js calls it the moment a slide starts, so picture and effects start in the same frame
     window.HFX = function () { size(); frame(); };
-    new MutationObserver(function (q) { if (q.some(function (x) { return x.target.tagName !== "CANVAS"; })) sync(); }).observe(box, { childList: true, subtree: true, attributes: true, attributeFilter: ["src", "class", "style"] });
+    new MutationObserver(function (q) { if (q.some(function (x) { return x.target.tagName !== "CANVAS" && x.target.className !== "hfw"; })) sync(); }).observe(box, { childList: true, subtree: true, attributes: true, attributeFilter: ["src", "class", "style"] });
     new IntersectionObserver(function (e) { vis = e[0].isIntersecting; if (vis) { H.forEach(function (h) { cut(h.id); }); sync(); run(); } }, { rootMargin: "80px" }).observe(box);
-    addEventListener("resize", function () { phone = innerWidth < 900; size(); }); d.addEventListener("visibilitychange", function () { if (!d.hidden && vis) run(); });
+    addEventListener("resize", function () { phone = innerWidth < 900; size(); pool.forEach(function (l) { if (win && l.im) dress(l); }); }); d.addEventListener("visibilitychange", function () { if (!d.hidden && vis) run(); });
   })();
 
   /* ---------- F ---------- */
