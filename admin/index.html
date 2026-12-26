@@ -878,6 +878,24 @@ function usageRows(us){ return (us||[]).map(u => { const v = usageV(u); return `
 const srvV = s => !s.online ? 'bad' : s.disk >= 92 ? 'bad' : s.disk >= 85 ? 'watch' : 'good';
 function srvCell(s){ const v = srvV(s);
   return `<a href="#servers"><b><span class="dot ${v==='good'?'good':v==='watch'?'warning':'critical'}"></span><span class="ell" title="${esc(s.name)}">${esc(s.name)}</span></b><small>${s.online ? (s.kind==='owner-gpu' ? (s.job ? 'busy: '+esc(s.job) : 'idle') : `load ${s.load!=null?s.load.toFixed(1):'—'}/${s.cpus??'—'} · <span class="${v!=='good'?'vc v-'+v:''}">disk ${pct(s.disk)}</span>${s.gpu!=null?' · gpu '+s.gpu+'%':''}${s.running?' · '+s.running+' job'+(s.running>1?'s':''):''}`) : '<span class="vc v-bad">offline</span>'}</small></a>`; }
+// ---------- tokens burned card (home, owner 12-21)
+function tokF(n){ n = n||0; const u = [[1e12,'T'],[1e9,'B'],[1e6,'M'],[1e3,'k']]; for (const [d,s] of u) if (n >= d) return (n/d).toFixed(n/d >= 100 ? 0 : 1) + s; return String(n); }
+function tokensCard(t){
+  if (!t || !t.claude) return `<div class="card" style="margin-bottom:14px"><h3>Tokens burned</h3><div class="sub muted">Not collected yet: the hourly token-burn report has not written its first file.</div></div>`;
+  const c = t.claude, L = c.lifetime, ai = t.ai || {}, ACCN = ['a1','a2','a3','a4','a5','a6','other'];
+  const col = (title, w) => `<div style="flex:1;min-width:120px"><div class="small muted">${title}</div><div class="kpi">${tokF(w.all)}</div><div class="small ink2">${tokF(w.in + w.out)} new · ${tokF(w.cache_write)} cache write · ${tokF(w.cache_read)} cache read</div></div>`;
+  const acc = ACCN.filter(a => L.by_account[a]).map(a => ({label: a === 'other' ? 'not labelled' : a, v: L.by_account[a].all, fmt: tokF(L.by_account[a].all)}));
+  const mod = ['fable','opus','sonnet','haiku','other'].filter(m => L.by_model[m]).map(m => ({label: m[0].toUpperCase() + m.slice(1), v: L.by_model[m].all, fmt: tokF(L.by_model[m].all)}));
+  const row = (name, v, unit) => v ? `<div class="row small" style="margin-top:4px"><span style="width:150px">${name}</span><span class="num grow">${tokF(v.lifetime)} ${unit}</span><span class="num muted">7d ${tokF(v.d7)} · today ${tokF(v.today)}</span></div>` : '';
+  const hosts = Object.entries(c.by_host || {}).filter(([h,v]) => v).map(([h,v]) => `${esc(h)} ${tokF(v)}`).join(' · ');
+  return `<div class="card" style="margin-bottom:14px"><h3>Tokens burned <span class="small muted" style="font-weight:400">· Claude, every account, since ${esc(t.first_day)}</span></h3>
+    <div class="row" style="gap:18px;flex-wrap:wrap;align-items:flex-start">${col('Lifetime', L)}${col('Last 7 days', c.d7)}${col('Today (ET)', c.today)}
+      <div style="flex:1.4;min-width:220px"><div class="small muted">Tokens per day, last 30 days</div>${sparkline(c.days.map(d => d.all), 'var(--accent)', 420, 44)}</div></div>
+    <div class="grid cols2" style="margin-top:10px"><div><div class="small muted">By account</div>${hbars(acc)}</div><div><div class="small muted">By model</div>${hbars(mod)}</div></div>
+    <div style="margin-top:8px"><div class="small muted">Other AI (Gemini, OpenAI images, Meshy)</div>${row('Gemini code review', ai.neon_tokens, 'tokens')}${row('Gemini / Nano Banana images', ai.vertex_images, 'images')}${row('OpenAI images', ai.openai_images, 'images')}${row('Meshy 3D', ai.meshy_credits, 'credits')}</div>
+    <div class="small muted" style="margin-top:8px">A token is a small piece of text, about three-quarters of a word. "New" = what we typed in plus what the AI wrote. "Cache read" = text the AI re-read from memory each turn; it is cheap, but it is the biggest number. ${hosts ? 'Machines: ' + hosts + '. ' : ''}${(c.not_reached || []).length ? 'Not reached last time: ' + esc(c.not_reached.join(', ')) + '. ' : ''}Counted from the chat logs; updated ${esc(ago(t.generated))}.</div></div>`;
+}
+
 VIEWS.home = (o, el) => {
   const h = o.health || {}, r = o.running || {}, lp = o.last_patch, sp = o.spend || {}, a24 = o.agents24, mgp = o.merge_gap;
   const gw = gateWords(o.gate, o.sources && o.sources.gate);
@@ -913,7 +931,7 @@ VIEWS.home = (o, el) => {
   const us = o.usage || [], hot = us.filter(u => usageV(u) !== 'good'), uv = us.some(u => usageV(u) === 'bad') ? 'bad' : hot.length ? 'watch' : 'good';
   const srvs = o.servers || [], att = srvs.filter(s => srvV(s) !== 'good'), sv = att.some(s => srvV(s) === 'bad') ? 'bad' : att.length ? 'watch' : 'good', on = srvs.filter(s => s.online).length;
   const feed = (o.feed||[]).slice(0,30).map(f => `<div data-id="${esc(f.id||'')}" data-kind="${f.kind}"><span class="t">${esc(tShort(f.t))}</span><span class="ell">${f.status?badge(f.status)+' ':''}<span class="muted">${esc(FEEDK[f.kind] || f.kind)}</span> · ${esc(String(f.text || '').replace(/\\(.)/g, '$1').replace(/^(merged|released) /, ''))}</span></div>`);
-  el.innerHTML = srcLine(o.sources) + hero + `
+  el.innerHTML = srcLine(o.sources) + tokensCard(o.tokens) + hero + `
   <div class="grid tiles t3" style="margin-top:var(--s3)">${tiles.filter(Boolean).join('')}</div>
   <div class="grid cols2" style="margin-top:var(--s3)">
     <div class="card v-${uv}"><h3>Claude usage this week</h3><div class="verdict">${vd(uv, uv==='good'?'Using its week':'Needs a look')}<span>${hot.length ? `${hot.length} of ${us.length} accounts: ${Object.entries(hot.reduce((g, u) => { const w = usageWord(u).toLowerCase(); (g[w] = g[w] || []).push(u.label.replace(/^corybogdan$/, 'Cory')); return g; }, {})).map(([w, ls]) => `${esc(ls.join(', '))} (${esc(w)})`).join('; ')}` : 'every worker account is using its week; nothing to do'}</span></div>
