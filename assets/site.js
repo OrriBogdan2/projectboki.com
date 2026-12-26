@@ -201,9 +201,9 @@ const ART_ID = { tenzo: "tarek", sparkle: "ryzz", meeko: "pip", albert: "breaker
 const artUrl = (id, w) => { const k = `${id.replace(/^[a-z]+?(?=spw?$|$)/, (b) => ART_ID[b] || b)}-${w}`; return ART_H[k] ? `assets/img/hunters/h/${k}.${ART_H[k]}.webp` : `assets/img/hunters/${k}.webp?v=${ART_V}`; };
 // order 12-07 owner: Meeko between Kael and Cinder (Lace faces the same way as Meeko, so Lace sits after Grimble instead). 11-15 owner (r3: Grimble before Cinder): Kael Lace Albert = kingsguard trio (Cinder is not kingsguard); Sable last so Gill splits the purples (Motley/Sable)
 const HUNTERS = [
-  ["susu", "Susu", "The Magic Baker", false, "Support"],
-  ["tenzo", "Tenzo", "The Stone Seer", true, "Brawler"],
   ["sparkle", "Sparkle", "The Storm Chaser", true, "Skirmisher"],
+  ["tenzo", "Tenzo", "The Stone Seer", true, "Brawler"],
+  ["susu", "Susu", "The Magic Baker", false, "Support"],
   ["meeko", "Meeko", "The Dawnfox", true, "Support"],
   ["kael", "Kael", "The Unbroken", true, "Bruiser"],
   ["motley", "Motley", "The Void Jester", true, "Controller"],
