@@ -12,7 +12,7 @@ import argparse, json, os, re, subprocess
 
 SITE = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 SITE_ID = {"Vex": "vex", "Albert": "albert", "Neve": "neve", "Kael": "kael", "Cinder": "cinder", "Tenzo": "tenzo",
-           "Sparkle": "sparkle", "Grimble": "grimble", "Meeko": "meeko", "Sable": "sable", "Lace": "lace", "Motley": "motley", "Kessa": "kessa", "Susu": "susu"}
+           "Sparkle": "sparkle", "Grimble": "grimble", "Meeko": "meeko", "Sable": "sable", "Lace": "lace", "Motley": "motley", "Kessa": "kessa", "Susu": "susu", "Hollis": "hollis"}
 ap = argparse.ArgumentParser(); ap.add_argument("--game", required=True); ap.add_argument("--ref", default="origin/main")
 ap.add_argument("--only", metavar="ID", help="update this one Hunter, leave every other entry of assets/hunters.json as it is")
 a = ap.parse_args()
@@ -53,6 +53,14 @@ for f in git("ls-tree", "--name-only", a.ref, "content/archetypes/").split():
 # Hunters on the site that aren't in the game yet: their proposed kits, kept until the game has them.
 EXTRA = {"gil": {"color": "#3f8fe0", "style": "Fence up close and throw vials to stun enemies.", "kit": [{"key": "LMB", "kind": "Weapon", "name": "Swordfish", "line": "Thrust twice, then lunge. The lunge slows."}, {"key": "", "kind": "Passive", "name": "Fish Out of Water", "line": "Hit an enemy with 3 different vial effects in 5s to stun them."}, {"key": "Shift", "kind": "Dash", "name": "Deep End", "line": "Swim 6m underground. Surface near enemies to knock them up."}, {"key": "RMB", "kind": "Ability", "name": "Grab Bag", "line": "Throw the next vial from your bag. Each vial has a different effect."}, {"key": "E", "kind": "Ability", "name": "Spin Cycle", "line": "Spin to hit nearby enemies, then send a waterspout that knocks them up."}, {"key": "R", "kind": "Ultimate", "name": "Surf's Up", "line": "Surf a wave 14m. It knocks up and slows enemies it hits."}]}}
 # "soon": True on a Hunter would mark them Upcoming on the site. Susu lost it 12-25 (owner). No passive: she has none yet.
+H = OURS["hollis"]
+EXTRA["hollis"] = {"color": "#9a6cff", "style": H["style"], "kit": [
+    {"key": "LMB", "kind": "Weapon", "name": "Keeper's Lantern", "line": H["lmb"]},
+    {"key": "Shift", "kind": "Dash", "name": "Blink", "line": H["dash"]},
+    {"key": "RMB", "kind": "Ability", "name": "Send", "line": H["rmb"]},
+    {"key": "E", "kind": "Ability", "name": "Lifeline", "line": H["e"]},
+    {"key": "R", "kind": "Ultimate", "name": "Undertow", "line": H["x"]},
+]}
 S = OURS["susu"]
 EXTRA["susu"] = {"color": "#ff7ab8", "style": S["style"], "kit": [
     {"key": "LMB", "kind": "Weapon", "name": "Explosive Sprinkles", "line": S["lmb"]},

@@ -23,7 +23,8 @@
     grimble: ["#e6b53c", ["mote", 56, ["#ffe08a", "#fff3c0", "#d99a2a"]]],
     sable: ["#b79aff", ["smoke", 12, ["#120a26", "#2b1a52", "#43307a"]], ["mote", 14, ["#e6dcff"]]],
     albert: ["#35b6e6", ["bubble", 30, ["#bdf0ff", "#6fd9ff"]]],
-    kessa: ["#4aa3ff", ["mote", 12, ["#d6efff"]]]
+    kessa: ["#4aa3ff", ["mote", 12, ["#d6efff"]]],
+    hollis: ["#8a5cff", ["smoke", 12, ["#0d2c30", "#164a4c", "#2a1b52"]], ["mote", 26, ["#c9a2ff", "#7fe0d0"]]]
   };
   var st = d.getElementById("st-img"), H = window.BOKI_HUNTERS;
   if (st && H) (function () {

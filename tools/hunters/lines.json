@@ -124,5 +124,13 @@
   "rmb": "Your ring stretches out and pops off a cupcake. Tap to slow, hold for damage, aim at a teammate to heal.",
   "e": "Point to stretch your ring along a line. It leaves an icing wall that only stops enemies.",
   "x": "Your ring widens around you into an 8m dome for 6s. Allies get speed and a shield. Enemies are slowed."
+ },
+ "hollis": {
+  "style": "Set down your lantern, fight from it, and pull your team to safety.",
+  "lmb": "Bolts of violet fire from your lantern.",
+  "dash": "Swap places with your lantern. With it at your side, blink a short way.",
+  "rmb": "Send your lantern to a spot. Your bolts and pulls come from there.",
+  "e": "Pull an ally to your lantern and shield them.",
+  "x": "Smoke turns under your lantern, then it pulls in every enemy near it."
  }
 }

@@ -622,5 +622,41 @@
     "line": "Your ring widens around you into an 8m dome for 6s. Allies get speed and a shield. Enemies are slowed."
    }
   ]
+ },
+ "hollis": {
+  "color": "#9a6cff",
+  "style": "Set down your lantern, fight from it, and pull your team to safety.",
+  "kit": [
+   {
+    "key": "LMB",
+    "kind": "Weapon",
+    "name": "Keeper's Lantern",
+    "line": "Bolts of violet fire from your lantern."
+   },
+   {
+    "key": "Shift",
+    "kind": "Dash",
+    "name": "Blink",
+    "line": "Swap places with your lantern. With it at your side, blink a short way."
+   },
+   {
+    "key": "RMB",
+    "kind": "Ability",
+    "name": "Send",
+    "line": "Send your lantern to a spot. Your bolts and pulls come from there."
+   },
+   {
+    "key": "E",
+    "kind": "Ability",
+    "name": "Lifeline",
+    "line": "Pull an ally to your lantern and shield them."
+   },
+   {
+    "key": "R",
+    "kind": "Ultimate",
+    "name": "Undertow",
+    "line": "Smoke turns under your lantern, then it pulls in every enemy near it."
+   }
+  ]
  }
 }
