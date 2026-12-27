@@ -730,3 +730,15 @@ a,button,summary,label,.tile,.card,.bk,.rare-egg{-webkit-tap-highlight-color:tra
   img[srcset*="motleyspw"], img[src*="motleyspw"]:not([srcset]) { object-position: 67.7% 30% !important }
   img[srcset*="kaelspw"], img[src*="kaelspw"]:not([srcset]) { object-position: 72.6% 30% !important }
 }
+
+/* The key box says Passive on a computer; without the box the word moves next to the name. */
+.kit-list .is-passive h3 small{display:none}
+
+/* Phones and touch screens have no keyboard: no key labels on buttons or abilities.
+   The arrow boxes stay, they are the buttons themselves. */
+@media (max-width:899px),(hover:none) and (pointer:coarse){
+  .btn .cap,.pn a:nth-child(3) .cap{display:none}
+  .ab{display:block}
+  .ab .cap,.kit-list .is-passive .cap{display:none}
+  .kit-list .is-passive h3 small{display:inline}
+}

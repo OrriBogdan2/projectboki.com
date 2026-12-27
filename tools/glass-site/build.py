@@ -9,7 +9,7 @@ import hashlib, html, json, os, re
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))  # site root: pages are written here
 KITS = json.load(open(os.path.join(ROOT, "assets", "hunters.json")))
-V = "73"  # glass css cache version (bump when css/glass/site.css changes)
+V = "74"  # glass css cache version (bump when css/glass/site.css changes)
 JV = "56"  # glass js cache version (js/glass/site.js)
 TV = "12"  # assets/topbar.js cache version
 
@@ -444,7 +444,7 @@ def hunter(i):
     abil = []
     for n, a in enumerate(k["kit"]):
         key = a.get("key") or "Passive"
-        kind = f"<small>{e(a['kind'])}</small>" if a.get("key") else ""  # the box already says Passive
+        kind = f"<small>{e(a['kind'] if a.get('key') else 'Passive')}</small>"  # Passive shows on phones only: on a computer the box says it
         abil.append(f'<li class="ab{'' if a.get("key") else ' is-passive'}" style="--fi:{n}">{cap(key)}<div><h3>{e(a["name"])}{kind}</h3><p>{e(a["line"])}</p></div></li>')
     s = top(page_head(f"{name}, {title}: Project Boki", ("Upcoming Hunter, not in the game yet. " if soon(hid) else "") + k["style"], f"hunters/{hid}/", preload(hid, ART_SIZES)), "#main", ' data-sec="hunters"')
     s += nav()
