@@ -1,11 +1,11 @@
 # Model Room source manifest (not secret). Stale check: build3d.py WORK --check
 ref origin/main
-commit a363f5b707c723c85762d2bd3e71d2e6d14c6e22
-built 2026-12-27T10:46Z
+commit 89773158b65728fa881e01213eb1530deac9516e
+built 2026-12-27T15:36Z
 h_vex cef4d15e3ff5a2860b844c3dc293e26d5337a46a art/wardens/vex/vex_meshy.glb 5b84f6e780fc 2026-12-27
 c_vex_0 4e4539410e0ee722ecbef8284924627eb99fb922 art/wardens/vex/vex_clips.glb clips=3
 c_vex_1 24356fca4887f0ee0d08af71296864a67e2cb0c3 art/wardens/vex/vex_fidget_clips.glb clips=3
-c_vex_2 2a67de7fe81de9df2bdf77ffd58112b514830cbd art/wardens/vex/vex_moves_clips.glb clips=10
+c_vex_2 57ddcd92a0d75ae41855b362773b5e94540e7ceb art/wardens/vex/vex_moves_clips.glb clips=10
 c_vex_3 b5d16e7443ca8a251a5d4b410e2e21769dc22976 art/wardens/vex/vex_loco_clips.glb clips=14
 h_breaker 69a7eca4d31d4ac7ceca8c230b7497fe78731bc7 art/wardens/breaker/breaker_meshy.glb e7453622b1fd 2026-12-26
 c_breaker_0 99d696976d5e3ed2c5d736cbde8bc63efbe792eb art/wardens/breaker/breaker_clips.glb clips=8
@@ -337,7 +337,7 @@ b_orchisloth a5e4f2e900ece606b30355de7977f3bda89e6082 art/kin/orchisloth/orchisl
 b_umbrathere 4c984f28e3cbb3cfd7f99e4a5c9c03db0b23cb9d art/kin/umbrathere/umbrathere.glb 38436e0be3b7 2026-12-23
 b_wickapi 459424e22cb73cd67f6f12bae40e02c2f4d4381b art/kin/wickapi/wickapi.glb 38436e0be3b7 2026-12-23
 b_caecilith d4b7363e84dc983e4ccac384acea3d6b30c3464e art/kin/caecilith/caecilith.glb 38436e0be3b7 2026-12-23
-spec_warden_native.json 00711244c6027e27d0dbe10fbd9933435007b91c content/rules/warden_native.json
+spec_warden_native.json 6908fde327c02b21261f03982cfbabf1d98a3f70 content/rules/warden_native.json
 spec_breaker.json fbb94ebe15b1cc627405e848889adc6cdfa8dda0 content/rules/warden_anim/breaker.json
 spec_pip.json a93be497248b74733b1968d2abd33c3c62d543e5 content/rules/warden_anim/pip.json
 spec_room_clip_map.json 353f7ca1035034137005b735d325853c1e53bda1 content/rules/room_clip_map.json
