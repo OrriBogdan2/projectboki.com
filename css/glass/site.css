@@ -14,7 +14,9 @@
 }
 @media (max-width:480px){:root{--gut:16px;--nav:64px}}
 *,*::before,*::after{box-sizing:border-box}
-html{scroll-behavior:smooth;scroll-padding-top:var(--nav);overflow-x:clip}
+/* gutter always kept: with it Chrome sizes vw without the scrollbar, so a scroll lock (opening, splash viewer, Hunter stop) that set it
+   only while on resized the whole page when it let go (owner 12-27 "it adjusts the website to fit") */
+html{scroll-padding-top:var(--nav);overflow-x:clip;scrollbar-gutter:stable}
 body{margin:0;background:var(--ink);color:var(--bone);font:500 19px/1.45 var(--bc);overflow-x:clip;-webkit-font-smoothing:antialiased}
 img{max-width:100%;display:block}
 a{color:inherit}
@@ -536,6 +538,8 @@ html.lb-open{overflow:hidden}
 @keyframes fxArt{from{translate:48px 0}}
 .js [data-r]:not(.in){opacity:0}
 .js [data-r].in{animation:fxRow .46s var(--out) both;animation-delay:calc(var(--fi,0) * 60ms)}
+/* owner 12-27 "first time you scroll on the Hunters it has a flash": the stage and its button are simply there, no fade */
+.js .stage[data-r],.js .stage[data-r].in,.js .all-h[data-r],.js .all-h[data-r].in{opacity:1;animation:none}
 /* phones: the Hunter cards are simply there while you scroll, no slide-in (owner 12-25 "so it's smooth") */
 @media (max-width:699px){.js .grid-h .card[data-r],.js .grid-h .card[data-r].in{opacity:1;animation:none}}
 .js .slab .bd,.js .su-row .bd,.js .band-tick .bd{animation:fxSlab .32s var(--out) .12s both}

@@ -249,7 +249,7 @@
     var top = el.getBoundingClientRect().top + (window.pageYOffset || root.scrollTop || 0), cur = window.pageYOffset || root.scrollTop || 0;
     var nav = bar.getBoundingClientRect().height || 72, to = top > cur + 1 ? top : top - nav;
     e.preventDefault(); try { history.pushState(null, "", u.hash); } catch (x) {}
-    window.scrollTo({ top: Math.max(0, Math.round(to)), behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    window.scrollTo({ top: Math.max(0, Math.round(to)), behavior: "instant" });
   });
 
   /* ---------- assemble ---------- */

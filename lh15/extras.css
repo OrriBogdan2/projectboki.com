@@ -7,10 +7,11 @@
 .pic.slide-in .hfx{animation:hfStay .7s cubic-bezier(.65,0,.35,1) both}
 .pic.slide-out .hfx{animation:hfStay .7s cubic-bezier(.65,0,.35,1) reverse both}
 @media (min-width:900px){
-/* a soft edge outside the picture, so two lights blend where two pictures meet (a plain gradient, nothing to do with the Hunter) */
-.hfw{left:-18%;right:-18%;-webkit-mask:linear-gradient(90deg,transparent,#000 13.235%,#000 86.765%,transparent) 0 0/100% 100% no-repeat;mask:linear-gradient(90deg,transparent,#000 13.235%,#000 86.765%,transparent) 0 0/100% 100% no-repeat}
+/* a soft edge outside the picture, so two lights blend where two pictures meet while one slides in (a plain gradient, nothing to do with the Hunter). It exists only during the
+   slide: at rest it is fully opaque over the canvas anyway, and a mask on a layer redrawn every frame costs the compositor a full extra pass. */
+.hfw{left:-18%;right:-18%}
 .hfx{left:13.235%;width:73.53%}
-.pic.slide-in .hfw{animation:hfEdge .7s linear both}
+.pic.slide-in .hfw{-webkit-mask:linear-gradient(90deg,transparent,#000 13.235%,#000 86.765%,transparent) 0 0/100% 100% no-repeat;mask:linear-gradient(90deg,transparent,#000 13.235%,#000 86.765%,transparent) 0 0/100% 100% no-repeat;animation:hfEdge .7s linear both}
 }
 @keyframes hfStay{from{translate:calc(var(--sd,100%) * -1 * var(--sg,1) * var(--is,1)) 0}to{translate:0 0}}
 @keyframes hfEdge{0%,75%{-webkit-mask-position:var(--ex) 0;mask-position:var(--ex) 0}100%{-webkit-mask-position:0 0;mask-position:0 0}}

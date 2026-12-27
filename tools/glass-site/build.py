@@ -9,8 +9,8 @@ import hashlib, html, json, os, re
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))  # site root: pages are written here
 KITS = json.load(open(os.path.join(ROOT, "assets", "hunters.json")))
-V = "77"  # glass css cache version (bump when css/glass/site.css changes)
-JV = "62"  # glass js cache version (js/glass/site.js)
+V = "78"  # glass css cache version (bump when css/glass/site.css changes)
+JV = "63"  # glass js cache version (js/glass/site.js)
 TV = "12"  # assets/topbar.js cache version
 
 
@@ -211,12 +211,13 @@ def foot(home=False):
 
 # Opening screen (owner 12-26 picked "the world is inside the egg"): four vault rings lock as the page's files really arrive, the egg
 # opens and the camera flies through it onto the page. Source: live/loadin.html; art: /assets/loadin/vault.bin. Every load; short on a repeat visit.
+# The page behind it never moves: the egg opens onto the page already in its final place (owner 12-27).
 LOADER = live("loadin") + "\n"
 
 
 # Living first screen, hunter lights and shiny cards (owner 12-25 "ship the website improvements"). Files in /lh5, asked
 # for only after the page has loaded; new version = new folder name (the CDN ignores ?v=).
-LIVING = '''<script>window.BOKI_XB="/lh15/";window.BOKI_LH={mode:"C",base:"/lh15/"};(function(f){document.documentElement.classList.contains("ld-on")||document.readyState==="complete"?f():addEventListener("load",f)})(function(){var d=document,n=0,b="/lh15/",c=["living-hero.css","extras.css"],j=["living-hero.js","extras.js"];function go(){if(++n==c.length)j.forEach(function(u){var s=d.createElement("script");s.src=b+u+"?v=10";d.body.appendChild(s)})}c.forEach(function(u){var l=d.createElement("link");l.rel="stylesheet";l.href=b+u+"?v=10";l.onload=l.onerror=go;d.head.appendChild(l)})})</script>
+LIVING = '''<script>window.BOKI_XB="/lh15/";window.BOKI_LH={mode:"C",base:"/lh15/"};(function(f){document.documentElement.classList.contains("ld-on")||document.readyState==="complete"?f():addEventListener("load",f)})(function(){var d=document,n=0,b="/lh15/",c=["living-hero.css","extras.css"],j=["living-hero.js","extras.js"];function go(){if(++n==c.length)j.forEach(function(u){var s=d.createElement("script");s.src=b+u+"?v=11";d.body.appendChild(s)})}c.forEach(function(u){var l=d.createElement("link");l.rel="stylesheet";l.href=b+u+"?v=11";l.onload=l.onerror=go;d.head.appendChild(l)})})</script>
 '''
 
 
