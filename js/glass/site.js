@@ -112,7 +112,7 @@
           var gd = dragged; dragged = null;
           return setTimeout(function () {
             setImg(h, i); slot.style.transition = "none"; slot.style.transform = ""; // back to rest (under the neighbour copy, which shows the same picture and keeps its light until it goes)
-            var fin = function () { peers.forEach(function (p) { p.remove(); }); peers = []; slot.style.transition = ""; done(); };
+            var fin = function () { requestAnimationFrame(function () { requestAnimationFrame(function () { /* the picture and its light have painted under the copy */ peers.forEach(function (p) { p.remove(); }); peers = []; slot.style.transition = ""; done(); }); }); };
             (img.decode ? img.decode() : Promise.reject()).then(fin, fin);
           }, gd);
         }

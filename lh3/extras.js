@@ -34,7 +34,7 @@
     // the Hunter is; the canvas inside moves back by the same amount, so every petal, ember and light stays where it is on the
     // stage and the pictures slide past it like windows. Three layers are enough: the one shown and a neighbour each side.
     var win = window.CSS && CSS.supports && (CSS.supports("mask-composite", "exclude") || CSS.supports("-webkit-mask-composite", "xor"));
-    var pool = [0, 1, 2].map(function () { var c = d.createElement("canvas"); c.className = "hfx"; var w = d.createElement("div"); w.className = "hfw"; w.style.display = "none"; w.appendChild(c); box.appendChild(w); return { wr: w, cv: c, g: c.getContext("2d"), id: "", P: [], im: null }; });
+    var pool = [0, 1, 2].map(function () { var c = d.createElement("canvas"); c.className = "hfx"; var w = d.createElement("div"); w.className = "hfw"; w.style.display = "none"; w.appendChild(c); box.appendChild(w); return { wr: w, cv: c, g: c.getContext("2d"), id: "", P: [], im: null, sig: "" }; });
     function soft(c) { if (blob[c]) return blob[c]; var b = d.createElement("canvas"); b.width = b.height = 64; var x = b.getContext("2d"), q = x.createRadialGradient(32, 32, 0, 32, 32, 32); q.addColorStop(0, c); q.addColorStop(.35, c + "99"); q.addColorStop(1, c + "00"); x.fillStyle = q; x.fillRect(0, 0, 64, 64); return blob[c] = b; }
     function seed(p) { p.a = rnd(); p.b = rnd(); p.c = rnd(); p.e = rnd(); return p; }
     var key = function (u) { return (/([a-z]+)spw-/.exec(u) || [])[1]; }, who = {}; H.forEach(function (h) { who[key(h.src)] = h.id; });
@@ -44,36 +44,39 @@
     }
     // The window: the picture's own place, a soft edge outside it (desktop) so two lights blend where two pictures meet, minus the Hunter.
     function dress(l) {
-      if (!W) return; var w = l.wr.style, F = fit(), e = phone ? 0 : .18 * W / k, p = function (v) { return (v / k).toFixed(1) + "px"; };
+      if (!W) return; var w = l.wr.style, F = fit(l.im), e = phone ? 0 : .18 * W / k, p = function (v) { return (v / k).toFixed(1) + "px"; }, neg = /^\s*-/.test(l.im.parentNode.style.getPropertyValue("--sd"));
+      var sig = [l.id, W, neg].concat(F).join(); if (l.sig === sig) return; l.sig = sig;
       w.setProperty("--fig", 'url("' + new URL((window.BOKI_XB || "lh/") + "h/" + l.id + ".webp", location.href).href + '")');
       w.setProperty("--fp", (F[0] / k + e).toFixed(1) + "px " + p(F[1])); w.setProperty("--fs", p(F[2]) + " " + p(F[3]));
-      w.setProperty("--ex", (/^\s*-/.test(l.im.parentNode.style.getPropertyValue("--sd")) ? -e : e).toFixed(1) + "px");
+      w.setProperty("--ex", (neg ? -e : e).toFixed(1) + "px");
     }
+    // One layer per picture, and a layer never moves to another picture while both are up: moving it made phones redraw its cut-out late, so
+    // the Hunter's outline flashed (owner 12-26). A second picture of the same Hunter gets the same particles, so nothing jumps.
     function sync() { // match the layers to the pictures that are there now, and move each one exactly as its picture moves
-      var want = {}, fresh = false; [].forEach.call(box.getElementsByTagName("img"), function (im) { var id = who[key(im.src)]; if (FX[id] && (!want[id] || im === st)) want[id] = im; });
-      pool.forEach(function (l) { l.im = want[l.id] || null; if (l.im) delete want[l.id]; });
-      Object.keys(want).forEach(function (id) { var l = pool.filter(function (q) { return !q.im; })[0]; if (l) { fill(l, id); l.im = want[id]; fresh = true; } });
+      var fresh = false, seeds = {}, ims = [].filter.call(box.getElementsByTagName("img"), function (im) { return FX[who[key(im.src)]]; }).sort(function (a, b) { return (b === st) - (a === st); });
+      pool.forEach(function (l) { if (l.id) seeds[l.id] = l.P; if (l.im && ims.indexOf(l.im) < 0) l.im = null; });
+      ims.forEach(function (im) {
+        var id = who[key(im.src)], l = pool.filter(function (q) { return q.im === im; })[0] || pool.filter(function (q) { return !q.im; })[0]; if (!l) return;
+        l.im = im; if (l.id !== id) { fill(l, id); if (seeds[id]) l.P = seeds[id]; fresh = true; }
+      });
       pool.forEach(function (l) {
         var to = l.im ? l.im.parentNode : box, w = l.wr.style, c = l.cv.style; w.display = l.im ? "" : "none";
-        var home = l.wr.parentNode !== to; if (home) to.appendChild(l.wr);
         if (!l.im) return;
-        if (home || fresh) {
-          var sc = parseFloat(getComputedStyle(to).scale) || 1, op = getComputedStyle(l.im).objectPosition; c.setProperty("--is", 1 / sc);
-          if (win) dress(l);
-        }
+        if (l.wr.parentNode !== to) { to.appendChild(l.wr); fresh = true; }
+        if (fresh) c.setProperty("--is", 1 / (parseFloat(getComputedStyle(to).scale) || 1));
         if (win) { // a drag writes the picture's transform; the canvas takes the opposite in the same frame
-          var x = /translate3d\((-?[\d.e-]+)px/.exec(to.style.transform); c.transition = to.style.transition; c.transform = x ? "translate3d(" + -x[1] + "px,0,0)" : "";
+          dress(l); var x = /translate3d\((-?[\d.e-]+)px/.exec(to.style.transform); c.transition = to.style.transition; c.transform = x ? "translate3d(" + -x[1] + "px,0,0)" : "";
         }
         var m = cut(l.id), ok = m.complete && m.naturalWidth; w.opacity = ok ? 1 : 0; if (!ok) m.onload = sync;
       });
       if (fresh && W) frame();
     }
     function size() { var r = box.getBoundingClientRect(); k = Math.min(devicePixelRatio || 1, phone ? 1.25 : 1.5, 1400 / (r.width || 1)); W = Math.round(r.width * k); HH = Math.round(r.height * k); pool.forEach(function (l) { if (l.cv.width !== W || l.cv.height !== HH) { l.cv.width = W; l.cv.height = HH; } }); }
-    // the picture's place in the box, same rule as object-fit: cover
-    function fit() { var iw = st.naturalWidth || 1600, ih = st.naturalHeight || 900, s = Math.max(W / iw, HH / ih), o = getComputedStyle(st).objectPosition.split(" "); return [(W - iw * s) * parseFloat(o[0]) / 100, (HH - ih * s) * parseFloat(o[1]) / 100, iw * s, ih * s]; }
+    // the picture's place in the box, same rule as object-fit: cover. Always asked of that picture: on phones Kael and Motley have their own crop
+    function fit(im) { var iw = im.naturalWidth || 1600, ih = im.naturalHeight || 893, s = Math.max(W / iw, HH / ih), o = getComputedStyle(im).objectPosition.split(" "); return [(W - iw * s) * parseFloat(o[0]) / 100, (HH - ih * s) * parseFloat(o[1]) / 100, iw * s, ih * s]; }
     function frame() { t = now(); pool.forEach(function (l) { if (l.im) draw(l); }); }
     function draw(l0) {
-      var id = l0.id, P = l0.P; g = l0.g; var F = fit(), X = F[0], Y = F[1], w = F[2], h = F[3], hit = 0, u = w / 1600, f = FX[id], col = f[0];
+      var id = l0.id, P = l0.P; g = l0.g; var F = fit(l0.im), X = F[0], Y = F[1], w = F[2], h = F[3], hit = 0, u = w / 1600, f = FX[id], col = f[0];
       var px = function (v) { return X + v * w; }, py = function (v) { return Y + v * h; }, blur = function (c, x, y, r, a) { g.globalAlpha = Math.max(0, Math.min(1, a)); g.drawImage(soft(c), x - r, y - r, r * 2, r * 2); };
       g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = "source-over"; g.globalAlpha = 1; g.clearRect(0, 0, W, HH);
       var fl = id === "cinder" ? .82 + .18 * Math.sin(t * 9.1) * Math.sin(t * 5.3 + 1) : id === "sparkle" ? .8 + .5 * Math.max(0, Math.sin(t * 2.1) * Math.sin(t * 7.7)) : .9 + .1 * Math.sin(t * 1.4);
