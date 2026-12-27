@@ -10,7 +10,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))  # site root: pages are written here
 KITS = json.load(open(os.path.join(ROOT, "assets", "hunters.json")))
 V = "78"  # glass css cache version (bump when css/glass/site.css changes)
-JV = "68"  # glass js cache version (js/glass/site.js)
+JV = "69"  # glass js cache version (js/glass/site.js)
 TV = "12"  # assets/topbar.js cache version
 
 
@@ -259,6 +259,20 @@ def figset(hid):
     return ", ".join(f"/lh15/h/{a}spw-{w}.webp {w}w" for w in (960, 1600, 2400)), f"/lh15/h/{a}spw-1600.webp"
 
 
+def mist(hid):
+    """owner 12-27 "make sure the mist flows": Albert's collar mist is a looping picture the size of his stage picture, clear everywhere but the well"""
+    a = ART_ID.get(hid, hid)
+    if not os.path.exists(os.path.join(ROOT, "assets", "img", "hunters", a + "mist-1600.webp")):
+        return {}
+    v = [f"/{art_file(a + 'mist', w)}" for w in (960, 1600)]
+    return dict(mset=f"{v[0]} 960w, {v[1]} 1600w", msrc=v[1])
+
+
+def art_file(stem, w):
+    f = f"assets/img/hunters/{stem}-{w}.webp"
+    return f + "?m=" + hashlib.md5(open(os.path.join(ROOT, f), "rb").read()).hexdigest()[:8]
+
+
 def srcset(hid):
     return f"{art(hid + 'spw', 960)} 960w, {art(hid + 'spw', 1600)} 1600w, {art(hid + 'spw', 2400)} 2400w"
 
@@ -323,7 +337,7 @@ def home():
     vex = HUNTERS[0]
     k0 = KITS[vex[0]]
     data = [dict(id=h[0], name=h[1], title=h[2], role=h[3], color=KITS[h[0]]["color"], style=KITS[h[0]]["style"],
-                 alt=f"{h[1]}, {h[2]}", set=srcset(h[0]), src=art(h[0] + "spw", 1600), full=art(h[0] + "spw", 2400), fset=figset(h[0])[0], fsrc=figset(h[0])[1], **({"soon": 1} if soon(h[0]) else {})) for h in HUNTERS]
+                 alt=f"{h[1]}, {h[2]}", set=srcset(h[0]), src=art(h[0] + "spw", 1600), full=art(h[0] + "spw", 2400), fset=figset(h[0])[0], fsrc=figset(h[0])[1], **mist(h[0]), **({"soon": 1} if soon(h[0]) else {})) for h in HUNTERS]
     picture = live("hero-picture").replace('class="hero-art"', 'class="hero-img"')
     s = top(home_head(), "#how", ' class="home"').replace('<body class="home">\n', '<body class="home">\n' + LOADER, 1)
     s += nav(True)

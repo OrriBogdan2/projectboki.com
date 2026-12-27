@@ -74,6 +74,14 @@
     // a Hunter. It takes the picture's own sizes, so the browser picks the same file size for both, and moves with its box.
     var fig = function (L, im) { var f = new Image(); f.className = "hfig"; f.alt = ""; f.setAttribute("aria-hidden", "true"); f.loading = "eager"; f.decoding = "sync"; f.sizes = im.sizes; f.srcset = L.fset; f.src = L.fsrc; f.style.objectPosition = im.style.objectPosition; return f; };
     var mine = slot.appendChild(fig(data[cur], img));
+    // Albert's mist flows (owner 12-27): a looping picture in the same box and size, above his figure, so it slides with him. Eases in once loaded.
+    var mist = function (L, bx) {
+      var o = bx.querySelector(".hmist"); if (o) o.remove(); if (calm || !L.mset) return;
+      var f = fig({ fset: L.mset, fsrc: L.msrc }, img); f.className = "hfig hmist"; f.decoding = "async";
+      if (!f.complete) { f.style.opacity = 0; f.style.transition = "opacity .5s"; f.onload = function () { f.style.opacity = 1; }; }
+      bx.appendChild(f);
+    };
+    mist(data[cur], slot);
     var set = function (id, v) { d.getElementById(id).textContent = v; };
     // Owner 12-06 "when doing the transitions it flashes and is bad - take the transition behavior from before": the switch
     // works like the pre-glass slider again. The name slab no longer blinks off (its wipe restarted from empty on every
@@ -105,7 +113,7 @@
     var land = function () { idle(function () { ahead(shown + 1); ahead(shown - 1); }); if (!calm) copy(); };
     var setImg = function (h, i) {
       img.loading = "eager"; img.decoding = "sync"; img.srcset = h.set; img.src = h.src; img.alt = data[i].alt; img.setAttribute("data-full", h.full);
-      mine.srcset = h.fset; mine.src = h.fsrc; // the figure changes in the same step as its picture
+      mine.srcset = h.fset; mine.src = h.fsrc; mist(h, slot); // the figure changes in the same step as its picture
     };
     var run = function () {
       if (busy || cur === shown) return;
@@ -131,7 +139,7 @@
           }, gd);
         }
         if (!calm) {
-          old = d.createElement("div"); old.className = "pic slide-out"; old.setAttribute("aria-hidden", "true"); old.appendChild(oi); old.appendChild(oi.f);
+          old = d.createElement("div"); old.className = "pic slide-out"; old.setAttribute("aria-hidden", "true"); old.appendChild(oi); old.appendChild(oi.f); mist(data[shown], old);
           old.style.setProperty("--sd", dir > 0 ? "-100%" : "100%"); slot.parentNode.insertBefore(old, slot.nextSibling);
         }
         setImg(h, i);
@@ -172,7 +180,7 @@
       var p = new Image(), w = d.createElement("div"); w.className = "pic"; w.setAttribute("aria-hidden", "true"); p.alt = ""; p.loading = "eager"; p.decoding = "sync";
       var L = data[i]; p.sizes = img.sizes; p.srcset = L.set; p.src = L.src; p.style.objectPosition = img.style.objectPosition; w.style.pointerEvents = "none";
       if (!ready[i]) { w.style.visibility = "hidden"; ahead(i).then(function () { w.style.visibility = ""; }); } /* not decoded yet (cold load): never a half-drawn neighbour in the drag */
-      /* a finger must never land on a copy: removed mid-touch, its events stop reaching the box */ w.appendChild(p); w.appendChild(fig(L, img)); slot.parentNode.appendChild(w); return w;
+      /* a finger must never land on a copy: removed mid-touch, its events stop reaching the box */ w.appendChild(p); w.appendChild(fig(L, img)); mist(L, w); slot.parentNode.appendChild(w); return w;
     };
     var gap = function () { return (parseFloat(getComputedStyle(d.documentElement).getPropertyValue("--hz")) || 1) * (1 + .04 * (parseFloat(getComputedStyle(box).getPropertyValue("--pin-p")) || 0)); }; // neighbours sit one DRAWN width away (site.css --sg)
     var put = function (x, ms, w) { // x px from rest for the stage picture; the neighbours follow a width either side
