@@ -216,7 +216,7 @@ LOADER = live("loadin") + "\n"
 
 # Living first screen, hunter lights and shiny cards (owner 12-25 "ship the website improvements"). Files in /lh5, asked
 # for only after the page has loaded; new version = new folder name (the CDN ignores ?v=).
-LIVING = '''<script>window.BOKI_XB="/lh6/";window.BOKI_LH={mode:"C",base:"/lh6/"};(function(f){document.documentElement.classList.contains("ld-on")||document.readyState==="complete"?f():addEventListener("load",f)})(function(){var d=document,n=0,b="/lh6/",c=["living-hero.css","extras.css"],j=["living-hero.js","extras.js"];function go(){if(++n==c.length)j.forEach(function(u){var s=d.createElement("script");s.src=b+u+"?v=10";d.body.appendChild(s)})}c.forEach(function(u){var l=d.createElement("link");l.rel="stylesheet";l.href=b+u+"?v=10";l.onload=l.onerror=go;d.head.appendChild(l)})})</script>
+LIVING = '''<script>window.BOKI_XB="/lh7/";window.BOKI_LH={mode:"C",base:"/lh7/"};(function(f){document.documentElement.classList.contains("ld-on")||document.readyState==="complete"?f():addEventListener("load",f)})(function(){var d=document,n=0,b="/lh7/",c=["living-hero.css","extras.css"],j=["living-hero.js","extras.js"];function go(){if(++n==c.length)j.forEach(function(u){var s=d.createElement("script");s.src=b+u+"?v=10";d.body.appendChild(s)})}c.forEach(function(u){var l=d.createElement("link");l.rel="stylesheet";l.href=b+u+"?v=10";l.onload=l.onerror=go;d.head.appendChild(l)})})</script>
 '''
 
 
