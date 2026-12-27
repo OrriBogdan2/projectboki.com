@@ -101,7 +101,7 @@ main{min-width:0;padding:0 32px 64px;max-width:1440px}
 .topbar .stamp.stale{color:var(--crit)}
 .fresh{font-size:13px;color:var(--ink2);white-space:nowrap;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:0 10px;line-height:24px}
 .fresh.stale{color:#fff;background:var(--crit);border-color:var(--crit);font-weight:650}
-.freshstrip{margin:0 0 var(--s4);padding:10px 14px;border-radius:var(--r-sm);font-size:13px;color:var(--crit);background:color-mix(in srgb,var(--crit) 10%,transparent)}
+.freshstrip{margin:0 0 var(--s3);font-size:13px;color:var(--muted)}.freshstrip.bad{padding:10px 14px;border-radius:var(--r-sm);color:var(--crit);background:color-mix(in srgb,var(--crit) 10%,transparent)}
 .user{font-size:var(--t-sm);color:var(--ink2);margin-left:4px}
 .toplink{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line2);border-radius:var(--r-sm);padding:6px 12px;background:var(--surface);color:var(--ink);font-weight:600}.toplink:hover{background:var(--surface2);text-decoration:none}.toplink svg{width:15px;height:15px;stroke:var(--accent);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 nav.bottom{display:none}
@@ -311,11 +311,13 @@ ul.bul,ol.bul{margin:2px 0 0;padding-left:18px;font-size:var(--t-sm);line-height
 .mini{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0 8px}.mini b{display:block;font-size:var(--t-xl);font-weight:650;letter-spacing:-.01em;line-height:1.1;font-variant-numeric:tabular-nums}.mini span{font-size:13px;color:var(--muted)}
 .deltas{display:flex;gap:14px;flex-wrap:wrap;color:var(--muted)}
 .hero .kpi{margin-top:2px}.hero .meter{max-width:420px}
-.hlist{display:grid;gap:var(--s2)}
-.hcard{padding:0}.hsum{display:flex;align-items:center;gap:var(--s3);padding:12px var(--s4);cursor:pointer;border-radius:var(--r)}.hsum:hover{background:var(--surface2)}.hsum:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
-.hwho{display:flex;gap:8px;align-items:center;flex-wrap:wrap;flex:1 1 200px;min-width:0}.hname{font-size:var(--t-lg)}
-.hstats{display:grid;grid-template-columns:repeat(5,96px);gap:4px}.hstats>div{display:flex;flex-direction:column;line-height:1.2}.hstats b{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}.hstats span{font-size:13px;color:var(--muted)}
-.hchev{color:var(--muted);font-size:20px;transition:transform .15s;flex:none}.hcard.open .hchev{transform:rotate(90deg)}
+.hlist{display:grid;gap:var(--s3);grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+.hcard{padding:0;overflow:hidden}.hsum{cursor:pointer;display:block}.hsum:hover{background:var(--surface2)}.hsum:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.hsite{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;background:var(--surface2)}.hmeta{padding:2px var(--s4) 12px;line-height:1.45}
+.hcard.open{grid-column:1/-1}.hcard.open .hsite{display:none}
+.hwho{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px var(--s4) 0}.hname{font-size:var(--t-lg)}
+
+.hchev{margin-left:auto;color:var(--muted);font-size:20px;transition:transform .15s;flex:none}.hcard.open .hchev{transform:rotate(90deg)}
 .hbody{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--s5);padding:var(--s2) var(--s4) var(--s4);border-top:1px solid var(--line)}
 .hwhere{margin-top:10px}
 .hnotes{margin:4px 0 0;padding-left:18px;font-size:13px;color:var(--ink2)}.hnotes li{margin:2px 0}
@@ -323,8 +325,8 @@ ul.bul,ol.bul{margin:2px 0 0;padding-left:18px;font-size:var(--t-sm);line-height
 .hbox{background:var(--surface2);border:1px solid var(--line);border-radius:var(--r-sm);aspect-ratio:1/1.1;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .hbox img{width:100%;height:100%;object-fit:contain}.hbox.hsmall{aspect-ratio:16/9;max-width:340px;margin-top:6px}
 .hpic figcaption{margin-top:4px;line-height:1.3}
-.hscores{display:flex;gap:18px;align-items:flex-end;flex-wrap:wrap;margin-top:6px}.hbadge .hnum{font-size:26px;font-weight:700;line-height:1.1}.hbadge.big .hnum{font-size:40px}
-.hnum small{font-size:14px;font-weight:500;color:var(--muted);margin-left:2px}.hnone{font-size:14px;font-weight:500;color:var(--muted)}
+
+
 .hrate{margin-top:10px;padding:8px 10px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface2)}.hform{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
 .hform .hin{width:110px}.hform .hnote{flex:1 1 180px;width:auto}.hform input{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-sm);padding:7px 10px}.hmsg{min-height:1em;margin-top:4px}
 .h3d{margin-top:12px;border-top:1px solid var(--line);padding-top:8px}.hsec{font-weight:650;font-size:14px;margin-bottom:4px}
@@ -334,14 +336,13 @@ ul.bul,ol.bul{margin:2px 0 0;padding-left:18px;font-size:var(--t-sm);line-height
 .hart-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-top:8px}.hart-t{margin:0;min-width:0}.hart-t .hbox{aspect-ratio:1/1.15;position:relative}.hart-t.old img{opacity:.45;filter:grayscale(1)}
 .hart-t figcaption{margin-top:4px;line-height:1.3;overflow-wrap:anywhere}.hart-t .hd{font-weight:650;color:var(--ink)}.hart-bd{position:absolute;left:4px;top:4px;z-index:1;font-size:11px;font-weight:700;padding:1px 6px;border-radius:999px;background:var(--surface);border:1px solid currentColor;pointer-events:none}
 .hart-leg{margin:4px 0 0}.hart-leg b{font-weight:700}
-.hspark{margin:4px 0 8px}.hfacts{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:2px}.hts b{font-size:17px}.hsvg{display:block;width:100%;max-width:520px;height:auto}.hax{font-size:13px;fill:var(--muted)}
-.hleg{margin-top:2px}.hsq,.hci{display:inline-block;width:9px;height:9px;background:var(--muted);vertical-align:baseline;margin:0 2px 0 6px}.hsq{border-radius:2px}.hci{border-radius:50%}
+
+
 .hr{display:flex;gap:10px;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--line)}.hr.live{background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 9%,transparent),transparent)}
 .hrimgs{display:flex;gap:6px;flex:0 0 auto}.hbox.hth{width:64px;height:64px;aspect-ratio:auto;flex:0 0 auto}.hrbody{flex:1 1 180px;min-width:0}.hrtop{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.hrnote{margin-top:2px;overflow-wrap:anywhere}
 .hparts{margin-top:12px;border-top:1px solid var(--line);padding-top:8px}.hptw{margin-top:4px}.hpt td{vertical-align:top}.hpt td:last-child{min-width:200px}
-.hlive .hdot{width:7px;height:7px;border-radius:50%;background:var(--accent);animation:hpulse 1.4s ease-in-out infinite}@keyframes hpulse{50%{opacity:.25}}@media (prefers-reduced-motion:reduce){.hlive .hdot{animation:none}}
 @media (max-width:999px){.hbody{grid-template-columns:minmax(0,1fr);gap:var(--s3)}}
-@media (max-width:719px){.hsum{flex-wrap:wrap;gap:6px 8px;padding:12px}.hwho{flex:1 1 0}.hstats{order:3;flex:1 1 100%;grid-template-columns:repeat(5,minmax(0,1fr))}.hstats b{font-size:16px}.hstats span{font-size:13px}.hbody{padding:var(--s2) 12px 12px}.hpt td:last-child{min-width:0}.hparts tr{background:var(--surface2);border:0}}
+@media (max-width:719px){.hlist{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.hwho{padding:8px 10px 0;gap:4px}.hname{font-size:15px}.hmeta{padding:2px 10px 10px}.hbody{padding:var(--s2) 12px 12px}.hpt td:last-child{min-width:0}.hparts tr{background:var(--surface2);border:0}}
 @media (min-width:720px){.tiles.t3{grid-template-columns:repeat(6,minmax(0,1fr))}.tiles.t3>*{grid-column:span 2}
   .tiles.t3>:nth-child(4):nth-last-child(2),.tiles.t3>:nth-child(5):last-child{grid-column:span 3}
   .tiles.t3>:first-child:nth-last-child(4),.tiles.t3>:first-child:nth-last-child(4)~*{grid-column:span 3}
@@ -462,7 +463,7 @@ const STATUS = {done:'var(--good)',running:'var(--accent)',partial:'var(--c-yell
 const AREA_LABEL = {feel:'Game feel',farm:'Farm',combat:'Combat',anim:'Animation',vfx:'VFX',sfx:'SFX',ui:'UI',tutorial:'Tutorial'};
 const st = loadState();   // {section, filters:{section:{...}}, theme}
 let token = null, me = null, cur = 'home', data = {}, loadedAt = {}, timer = null, drawerRender = null;
-let fresh = null, freshAt = 0;   // /admin/freshness result + when it was read
+let fresh = null;   // /admin/freshness result
 function loadState(){ try{ return JSON.parse(localStorage.getItem(STATE_KEY)) || {filters:{}}; }catch(e){ return {filters:{}}; } }
 function saveState(){ try{ localStorage.setItem(STATE_KEY, JSON.stringify(st)); }catch(e){} }
 function fstate(sec){ st.filters = st.filters || {}; return st.filters[sec] = st.filters[sec] || {}; }
@@ -521,7 +522,7 @@ const LEAD = {
   patches: p => { const np = p.next_patch || {}, b = (np.blockers || []).length; return `Players have <b>${esc(np.last_tag || '—')}</b>. Next, ${esc(np.version || '—')}: <b>${(np.contents || []).length}</b> changes, ${b ? `<b class="vc v-bad">${b} holding it up</b>` : 'nothing holding it up'}.`; },
   agents: a => { const L = a.last24 || {}, r = a.jobs.filter(j => j.running).length; return `<b>${r}</b> agents working now. Last 24 h: <b>${L.done ?? '—'}</b> of <b>${L.total ?? '—'}</b> jobs finished cleanly.` + legend(['running','done','partial','failed','blocked','skipped','redo','queued']); },
   progress: p => { const A = p.areas || [], act = A.filter(a => a.running).length; return `<b>${act}</b> of ${A.length} areas have an agent on them. <b>${A.reduce((x, a) => x + (a.done_24h || 0), 0)}</b> jobs finished in 24 h.` + legend(['running','queued','partial']); },
-  hunters: c => { const S = c.summary || {}; return `<b>${S.in_game ?? 0}</b> of ${S.total ?? 0} hunters have their fixed model in the public build. <b>${S.running ?? 0}</b> fix${S.running === 1 ? ' is' : 'es are'} running now.`; },
+  hunters: c => { const S = c.summary || {}, H = c.hunters || []; return `<b>${H.length}</b> Hunters, the same list, order and pictures as the website. <b>${H.filter(h => h.in_game).length}</b> have their 3D model in the game code, <b>${S.running ?? 0}</b> 3D ${S.running === 1 ? 'job is' : 'jobs are'} running now.`; },
   servers: s => { const w = s.workers || [], on = w.filter(x => x.online).length; return `<b>${on}</b> of ${w.length} worker computers online. Render jobs: <b>${s.jobq.running.length}</b> running, <b>${s.jobq.queue.length}</b> waiting.` + legend(['running','queued']); },
   capacity: c => { const u = c.cpu || {}; return u.cores ? `<b>${Math.round(u.idle_cores ?? 0)}</b> of ${u.cores} server cores are free right now. Free cores mean room for more agents.` : ''; },
   system: c => { const h = c.headline || {}; return h.score == null ? 'The system score has no data yet. It updates every hour.' : `The system found <b>${esc(h.score)}%</b> of problems before you did. The goal is 90%.`; },
@@ -650,7 +651,7 @@ function showApp(){
   if (h === 'signout') { history.replaceState(null,'',location.pathname+location.search+'#home'); return signout(false); }
   go(ENDPOINT[h] ? h : (st.section && ENDPOINT[st.section] ? st.section : defaultSec()), true);
   clearInterval(timer); timer = setInterval(() => load(cur, true), 60000);
-  clearInterval(window._freshTick); window._freshTick = setInterval(paintFresh, 15000);   // keeps "data N old" counting between loads
+  
   document.addEventListener('visibilitychange', () => { if (!document.hidden && token) load(cur, true, true); });   // a tab left in the background catches up the moment it is shown
   addEventListener('hashchange', () => { const s = location.hash.replace('#','').split('/')[0]; if (s && s !== cur && ENDPOINT[s]) go(s, true); });
   let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(rerender, 150); });
@@ -694,23 +695,22 @@ async function load(sec, quiet, force){
     if (!data[sec] && sec === cur) $('#view').innerHTML = `<div class="empty">Could not load this tab. Trying again in a minute.<br><span class="small">${esc(e.message)}</span></div>`;
     stamp.textContent = 'Update failed, retrying'; stamp.classList.add('stale'); return;
   }
-  stamp.classList.remove('stale'); stamp.textContent = 'updated ' + fmtT.format(new Date()) + ' ET';
+  stamp.classList.remove('stale'); stamp.textContent = '';
   loadFresh();
 }
 // per-panel data age (owner 11-27: every panel refreshes at least hourly and says how old its data is). /admin/freshness = source ages vs their limits.
-async function loadFresh(){ try{ fresh = await api('/admin/freshness'); freshAt = now(); }catch(e){} paintFresh(); }
+async function loadFresh(){ try{ fresh = await api('/admin/freshness'); }catch(e){} paintFresh(); }
 function paintFresh(){
   const el = $('#fresh'), strip = $('#freshstrip'); if (!el || !strip) return;
   const p = fresh && fresh.panels && fresh.panels[cur];
-  if (!p) { el.classList.add('hide'); strip.classList.add('hide'); return; }
-  const extra = now() - freshAt, srcs = p.sources || [], bad = srcs.filter(x => x.stale);
-  const hrs = a => Math.max(1, Math.floor((a + extra) / 3600)) + 'h';
-  const line = x => x.label + ' ' + (x.age_s == null ? 'never collected' : dur(x.age_s + extra));
-  el.classList.remove('hide'); el.classList.toggle('stale', !!p.stale);
-  el.textContent = p.stale ? (bad.some(x => x.age_s == null) ? 'stale' : 'stale ' + hrs(Math.max(...bad.map(x => x.age_s)))) : (p.age_s == null ? 'live' : 'data ' + dur(p.age_s + extra) + ' old');
-  el.title = srcs.map(x => line(x) + (x.stale ? ' (stale)' : '')).join('\n');
-  strip.classList.toggle('hide', !bad.length);
-  strip.textContent = bad.length ? 'Stale data: ' + bad.map(x => line(x) + ' (limit ' + Math.round(x.limit_s / 3600) + 'h)').join(' · ') : '';
+  el.classList.toggle('hide', !p); strip.classList.toggle('hide', !p); if (!p) return;
+  const every = e => 'every ' + (e < 3600 ? Math.round(e / 60) + ' min' : e === 3600 ? 'hour' : e / 3600 + ' h');
+  const at = x => { const t = fresh.at - x.age_s; return now() - t < 72000 ? fmtT.format(new Date(t * 1000)) + ' ET' : tEST(t); };
+  const line = x => x.age_s == null ? `<b>${esc(x.label)}: no data</b>` : `<span class="nowrap">${x.stale ? '<b>' : ''}${esc(x.label)} ${esc(at(x))}${x.every_s ? ', ' + every(x.every_s) : ''}${x.stale ? ' STOPPED</b>' : ''}</span>`;
+  const live = p.sources.filter(x => x.kind === 'live'), old = live.reduce((a, x) => x.age_s == null || (a.age_s != null && x.age_s > a.age_s) ? x : a, live[0]);
+  el.classList.toggle('stale', p.stale); strip.classList.toggle('bad', p.stale);
+  el.textContent = p.stale ? 'out of date' : `updated ${at(old)}, ${every(Math.max(...live.map(x => x.every_s)))}`;
+  strip.innerHTML = (p.stale ? 'Some of this tab is old: ' : 'Updated: ') + p.sources.map(line).join(' · ');
 }
 function sideCounts(o){ if(!o) return; const set=(k,v,hot)=>{ const el=$('#cnt-'+k); if(el){ el.textContent=v??''; el.classList.toggle('hot',!!hot);} };
   set('agents', o.running && o.running.count); set('alerts', o.health && o.health.alerts, o.health && o.health.level!=='good'); set('backlog', o.backlog); }
@@ -969,7 +969,6 @@ VIEWS.home = (o, el) => {
 // Focus (v2, 11-27): a living list of goals. focus-snap (cron, every 15 min) measures every number and fills "Done since" from merged PRs and
 // finished jobs; nothing here is typed by hand. Goals are set or retired with focus-note; retired ones keep a final scoreboard below.
 VIEWS.focus = (f, el) => {
-  if (f.v !== 2) return focusV1(f, el);
   const fmtV = (v,u) => v == null ? '—' : `${v}${u||''}`, goals = f.goals || [], nowT = f.now || now();
   const age = f.updated ? Math.max(0, Math.round((nowT - f.updated)/60)) : null, late = age == null || age > 30;
   const ST = {hit:'Target hit', better:'Getting better', worse:'Getting worse', flat:'No change', nodata:'No number yet'};
@@ -1016,43 +1015,6 @@ VIEWS.focus = (f, el) => {
     ${sectionH('Earlier goals', 'final numbers when each was retired')}<div class="card">${arch || '<div class="empty">Nothing yet</div>'}</div>
     ${sectionH('Notes', 'newest first')}<div class="card">${ups.length ? capped('focus-ups', ups, 4, x => `<div class="list feed wide">${x}</div>`) : '<div class="empty">Nothing yet</div>'}</div>
     <div class="note" style="margin-top:var(--s3)">How to read this: “At start” is the number when the goal was set, “Now” is the latest measurement, and the small line under each number compares with 3 days ago. Merged = changes that reached the game (GitHub count). Goals are changed by the coordinator when your focus changes; old ones move to Earlier goals with their final numbers.</div>`;
-};
-const focusV1 = (f, el) => {
-  const nowT = f.now || now(), span = (f.end||0)-(f.start||0), pc = span > 0 ? Math.max(0, Math.min(100, Math.round(100*(nowT-f.start)/span))) : 0;
-  const fmtV = (v,u) => v == null ? '—' : `${v}${u||''}`;
-  const ST = {hit:['good','Target hit'],better:['good','Better'],worse:['bad','Worse'],same:['none','No change yet'],pending:['none','Measuring']};
-  const nextCk = (f.checkins||[]).find(c => !c.past);
-  const lanesD = f.lanes || [], allM = lanesD.flatMap(l => l.metrics||[]), nHit = allM.filter(m => m.state==='hit').length, nWorse = allM.filter(m => m.state==='worse').length, nBetter = allM.filter(m => m.state==='better').length;
-  const head = `<div class="hero ${nWorse?'v-bad':nHit===allM.length&&allM.length?'v-good':'v-watch'}"><div class="hh"><b>${esc(f.title||'Focus')}</b><span class="small muted">plan updated ${esc(ago(f.updated))}</span></div>
-    ${f.owner_words ? `<div class="quote">“${esc(f.owner_words)}”</div>` : ''}
-    <div class="grid cols3" style="margin-top:var(--s3)">
-      <div><div class="lbl">Time used</div><div class="kpi">${pc}%<small>ends ${esc(ago(f.end))}</small></div><div class="ubar" style="margin-top:8px"><i style="width:${pc}%;background:var(--accent)"></i></div><div class="note" style="margin-top:6px">${esc(tEST(f.start))} → ${esc(tEST(f.end))}</div></div>
-      <div><div class="lbl">Targets</div><div class="kpi">${nHit}<small>of ${allM.length} hit</small></div><div class="verdict">${vd(nWorse?'bad':nBetter||nHit?'good':'', nWorse ? `${nWorse} worse` : nBetter ? `${nBetter} better` : 'No change yet')}<span>${nBetter && nWorse ? `${nBetter} better` : ''}</span></div></div>
-      <div><div class="lbl">Next check-in</div>${nextCk ? `<div style="font-weight:650;font-size:var(--t-lg)">${esc(tEST(nextCk.t))}</div><div class="sub">${esc(ago(nextCk.t))}: ${esc(nextCk.what)}</div>` : '<div class="sub">none scheduled</div>'}</div>
-    </div></div>`;
-  const metricRow = m => { const s = ST[m.state] || ST.pending; return `<tr><td class="lead" data-l="Measure"><span class="cell">${esc(m.label)}${m.note ? `<div class="note">${esc(m.note)}</div>` : ''}</span></td>
-    <td class="num right" data-l="Start">${fmtV(m.baseline,m.unit)}</td><td class="num right" data-l="Now"><b class="${s[0]!=='none'?'vc v-'+s[0]:''}">${fmtV(m.now,m.unit)}</b>${m.live ? ' <span class="small muted">live</span>' : ''}</td><td class="num right" data-l="Target">${fmtV(m.target,m.unit)}</td>
-    <td data-l="">${vd(s[0]==='none'?'':s[0], s[1])}</td></tr>`; };
-  const list = (title, xs, cls) => (xs||[]).length ? `<div class="lbl" style="margin-top:var(--s2)">${title}</div><ul class="bul ${cls||''}">${xs.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '';
-  const lanes = lanesD.map((l,i) => {
-    const ms = l.metrics||[], hit = ms.filter(m=>m.state==='hit').length, better = ms.filter(m=>m.state==='better').length, worse = ms.filter(m=>m.state==='worse').length;
-    const v = worse ? 'bad' : (hit === ms.length && ms.length) ? 'good' : (hit || better) ? 'good' : 'watch';
-    const nd = (l.done||[]).length, ng = (l.doing||[]).length, nn = (l.next||[]).length;
-    return `<div class="card v-${v}"><h3>${esc(l.name)}</h3><div class="sub" style="margin-top:0">${esc(l.goal||'')}</div>
-    <div class="verdict">${vd(v, worse ? `${worse} worse` : hit === ms.length && ms.length ? 'All hit' : (hit||better) ? 'Improving' : 'No change yet')}<span>${hit} of ${ms.length} targets hit · ${better} better · ${worse} worse</span></div>
-    <div class="tw" style="margin-top:var(--s3)"><table class="plain"><thead><tr><th>Measure</th><th class="right">Start</th><th class="right">Now</th><th class="right">Target</th><th></th></tr></thead><tbody>${ms.map(metricRow).join('')}</tbody></table></div>
-    ${fold('focus-l'+i, 'Work on this', `${nd} done · ${ng} doing · ${nn} next`, list('Doing now', l.doing) + list('Next', l.next) + list('Done', l.done, 'ok'), {plain:true})}</div>`; }).join('');
-  const np = (f.not_paused||[]).map(x => `<div class="kvrow"><b>${esc(x.what)}</b><span>${esc(x.status || x.note || '')}${x.status && x.note ? ` <span class="muted">(${esc(x.note)})</span>` : ''}</span></div>`).join('');
-  const rules = (f.rules||[]).length ? `<ol class="bul">${f.rules.map(r=>`<li>${esc(r)}</li>`).join('')}</ol>` : '<div class="note">Draft due with the baseline (~7 AM ET). They show here once they are in force.</div>';
-  const ups = (f.updates||[]).map(u => `<div><span class="t">${esc(tEST(u.t))}</span><span>${esc(u.text)}</span></div>`);
-  const cks = (f.checkins||[]).map(c => `<div class="kvrow"><b class="${c.past?'muted':''}">${c.past ? '✓' : '○'} ${esc(tEST(c.t))}</b><span class="${c.past?'muted':''}">${esc(c.what)}</span></div>`).join('');
-  el.innerHTML = head + `<div class="grid cols2" style="margin-top:var(--s3);align-items:start">${lanes}</div>
-    <div class="grid cols2" style="margin-top:var(--s3);align-items:start">
-      <div class="card"><h3>Still moving (not paused)</h3>${np || '<div class="empty">Nothing listed</div>'}</div>
-      <div><div class="card"><h3>Check-ins</h3>${cks || '<div class="empty">No check-ins yet</div>'}</div><div class="card" style="margin-top:var(--s3)"><h3>Rules going forward</h3>${rules}</div></div>
-    </div>
-    ${sectionH('Updates', 'newest first')}<div class="card">${ups.length ? capped('focus-ups', ups, 4, x => `<div class="list feed wide">${x}</div>`) : '<div class="empty">Nothing yet</div>'}</div>
-    <div class="note" style="margin-top:var(--s3)">Live numbers refresh every minute (merge numbers every 15 min${f.live_at && f.live_at.merge_metrics ? `, last ${esc(ago(f.live_at.merge_metrics))}` : ''}).</div>`;
 };
 // 12-08 "Your changes": one row per outside-collaborator push (data: collab-status.json, written by collab-autosync --watch every 3 min).
 const collabCard = cs => {
@@ -1870,7 +1832,7 @@ VIEWS.money = (m, el) => {
     ${stat({label:'All costs so far today ('+hrsTxt+', since midnight EST '+W.today.from+')', value: mc(T.today,0), unit: `pace ${mc(T.pace_day,0)} / day`, sub:`${mc(T.d7,0)} in the last 7 days · ${mc(T.month,0)} this month (from ${esc(W.month.from)})`})}
     ${stat({label:'All costs per day', value: mc(T.per_day_3d,0), unit:'/ day, last 3 days', sub:`${mc(T.per_day_7d,0)} / day over the last 7 days`})}
     ${stat({label:'A full month at the 7-day rate', value: mc(T.monthly,0), v: unk.length ? 'watch' : '', word: unk.length ? `${unk.length} not counted` : '',
-      line: unk.length ? 'rows with no number yet' : '', sub:`${mc(T.estimated_monthly,0)} of it is estimated or typed in`})}
+      line: unk.length ? 'no readable bill' : '', sub:`${mc(T.estimated_monthly,0)} of it is estimated or typed in`})}
     ${stat({label:'Claude at API prices, '+`since midnight EST (${W.today.from})`, value: mc(cw.today.value,0),
       sub:`${mc(cw.d3.value_per_day,0)} / day over 3 days · ${mc(cw.d7.value_per_day,0)} / day over 7 days. Plans cost ${mc(cw.d7.paid / W.d7.days,0)} / day: ${ratioTxt(cw.d7.per_paid)} value per $ paid.`})}
     ${stat({label:'RunPod balance', value: mc(m.runpod.balance), v: rp ? (rp.level ? vOf(rp.level) : rp.auto ? 'good' : '') : '', word: rp && rp.level ? (rp.level==='critical'?'Under 24 h':'Under 48 h') : 'Funded',
@@ -1881,7 +1843,7 @@ VIEWS.money = (m, el) => {
   ${sectionH('Every cost', 'tag = where the number comes from')}
   <div class="note" style="margin-bottom:var(--s2)">Windows: since midnight EST (${esc(W.today.from)}); last 7 days = from midnight EST ${esc(W.d7.from)}; this month = from ${esc(W.month.from)}.
     $/day = the window's total / days in it, 3-day first, 7-day second. A full month = the 7-day $/day x the days in this month (RunPod: its last 3 full billed days x the days in this month; fixed prices: the price itself). So far today (N h) counts only the hours since midnight EST, so it is not comparable to a month; today's pace /day is that figure scaled to 24 h, to compare with the month rate.
-    ${unk.length ? `<b>Not counted (no number yet):</b> ${unk.map(esc).join(', ')}. Type the monthly price into admin-costs.json "other_monthly" to count one.` : ''}</div>
+    <b>Not counted, because no bill can be read here:</b> ${unk.concat(T.not_counted || []).map(esc).join(', ')}.</div>
   <div id="ml"></div>
   <div class="card" style="margin-top:var(--s2)"><div class="grid tiles t3" style="gap:var(--s2)">
     <div><h3>Total so far today, ${dayWord}</h3><div class="kpi">${mc(T.today,0)}<small>${esc(hrsTxt)} so far</small></div><div class="small muted">today's pace ${mc(T.pace_day,0)} / day</div></div>
@@ -2390,17 +2352,14 @@ function mtRender(t, el){
 VIEWS.hunters = (c, el) => {
   // Where each hunter is on the way to done. hunter-tracker writes the file; pictures need the sign-in token, so they are fetched as blobs.
   const S = c.summary, open = window._hopen = window._hopen || {}, imgs = window._himg = window._himg || {};
-  const STAGE = {'no fix yet':'var(--muted)','fix running':'var(--accent)','art-gate FAIL':'var(--crit)','art-gate PASS':'var(--good)','owner check':'var(--c-yellow)','merged':'var(--good)','in itch build':'var(--good)'};
-  const WORD = {'no fix yet':'No fix yet','fix running':'Fix running','art-gate FAIL':'Failed the art check','art-gate PASS':'Passed the art check','owner check':'Waiting for you','merged':'Merged','in itch build':'In the itch build'};
-  const chip = s => `<span class="badge" style="color:${STAGE[s] || 'var(--muted)'}">${esc(WORD[s] || s)}</span>`;
-  const src = p => imgs[p] ? `src="${imgs[p]}"` : `data-hp="${esc(p)}"`;
+  const src = p => p[0] === '/' ? `src="${esc(p)}"` : imgs[p] ? `src="${imgs[p]}"` : `data-hp="${esc(p)}"`;   // "/..." = a public website picture, the rest needs the sign-in
   const zoomBtn = (hk, p, full, label, inner) => `<button type="button" class="hzoom" data-hk="${esc(hk)}" data-full="${esc(full || p)}" aria-label="Enlarge: ${esc(label)}">${inner}</button>`;
   const pic = (p, cap, alt, hk, full) => `<figure class="hpic"><div class="hbox">${p ? zoomBtn(hk, p, full, alt, `<img alt="${esc(alt)}" ${src(p)}>`) : '<span class="small muted">no picture</span>'}</div><figcaption class="small"><b>${esc(cap[0])}</b><br><span class="muted">${esc(cap[1])}</span></figcaption></figure>`;
   const prTxt = pr => pr ? `<a href="https://github.com/OrriBogdan2/project-boki/pull/${Number(pr.number)}" target="_blank" rel="noopener">PR #${Number(pr.number)}</a> <span class="muted">${esc({draft:'draft',open:'open for review',merged:'merged',closed:'closed'}[pr.state] || pr.state)}</span>` : '<span class="muted">no PR yet</span>';
   const vWord = v => v === 'PASS' ? 'passed' : v === 'FAIL' ? 'failed' : v === 'running' ? 'still running' : 'no review yet';
   const vCol = v => v === 'PASS' ? 'var(--good)' : v === 'FAIL' ? 'var(--crit)' : v === 'running' ? 'var(--accent)' : 'var(--muted)';
   const f1 = x => Number(x).toFixed(1);
-  const sCol = x => x == null ? 'var(--muted)' : x < 6 ? 'var(--crit)' : x < S.ship_bar ? 'var(--c-yellow)' : 'var(--good)';   // red under 6, amber 6 to 8.4, green at the 8.5 ship bar
+  const sCol = x => x == null ? 'var(--muted)' : x < 7 ? 'var(--crit)' : x < 9 ? 'var(--c-yellow)' : 'var(--good)';
   const rTime = e => { if (!e) return ''; const p = {}; new Intl.DateTimeFormat('en-US', {timeZone: 'America/New_York', month: '2-digit', day: '2-digit', hour: 'numeric', minute: '2-digit'}).formatToParts(new Date(e * 1000)).forEach(x => p[x.type] = x.value); return `${p.month}-${p.day} ${p.hour}:${p.minute} ${p.dayPeriod} ET`; };
   // Full-screen picture viewer shared by every image on this tab. One instance lives on document.body so it survives re-renders.
   const LB = window._hLB || (window._hLB = (() => {
@@ -2426,6 +2385,7 @@ VIEWS.hunters = (c, el) => {
     const ptrs = new Map(); let g = null;   // g: gesture in progress
     const MAXZ = 6;
     const blob = async p => {
+      if (p[0] === '/') return p;
       if (imgs[p]) return imgs[p];
       const r = await fetch(API + '/admin/hunter-img?p=' + encodeURIComponent(p), {headers: token ? {Authorization: 'Bearer ' + token} : {}});
       if (!r.ok) throw new Error('HTTP ' + r.status);
@@ -2512,23 +2472,20 @@ VIEWS.hunters = (c, el) => {
     };
   })());
   const drafts = window._hdraft = window._hdraft || {}, msgs = window._hmsg = window._hmsg || {};
-  const badge = (sc, label, big, extra) => `<div class="hbadge${big ? ' big' : ''}"><div class="hnum" style="color:${sCol(sc && sc.score)}">${sc ? f1(sc.score) : '<span class="hnone">not scored yet</span>'}${sc ? '<small>/10</small>' : ''}</div><div class="small muted">${esc(label)}${sc ? ' ' + esc(rTime(sc.at)) : ''}</div>${extra || ''}</div>`;
-  const kindWord = k => k === 'live' ? 'live model' : 'new attempt';
   // Per-part table (owner 11-23): every part of the in-game glb scored at game view and close up, clipping pairs, flat hands; worst first. Colours: red under 7, amber 7 to 8.9, green 9+.
-  const pCol = x => x == null ? 'var(--muted)' : x < 7 ? 'var(--crit)' : x < 9 ? 'var(--c-yellow)' : 'var(--good)';
+  const pCol = sCol;
   const pNum = x => `<b style="color:${pCol(x)}">${x == null ? '—' : f1(x)}</b>`;
   const pAge = e => { if (!e) return ''; const d = Math.max(0, Date.now() / 1000 - e), D = Math.floor(d / 86400), H = Math.floor(d % 86400 / 3600); return D ? `${D} d ${H} h old` : H ? `${H} h old` : `${Math.max(1, Math.floor(d / 60))} min old`; };
   const partsBox = h => {
-    const P = h.parts; if (!P) return '';
-    const ok = P.status === 'ok', stale = P.status === 'stale', shown = open['p:' + h.key] ? P.rows : P.rows.slice(0, 6);
+    const P = h.parts; if (!P || P.status !== 'ok') return '';   // judged on an older model = not shown
+    const shown = open['p:' + h.key] ? P.rows : P.rows.slice(0, 6);
     const geo = P.geo === 'ok' ? 'geo clip numbers: measured' : P.geo === 'stale' ? 'geo: measured on an older model (stale)' : 'geo: pending';
-    const head = P.status === 'none' ? `<span class="badge" style="color:var(--muted)">not judged yet</span>` :
-      `<span class="badge" style="color:${stale ? 'var(--crit)' : 'var(--good)'}">${stale ? 'STALE: the model changed on main since this was judged' : 'judged on the model in the game now'}</span><span class="small muted">model ${esc((P.judged_blob || '').slice(0, 8))}, judged ${esc(rTime(P.judged_at))} EST, ${esc(pAge(P.judged_at))}${P.live_at ? `; glb on main since ${esc(rTime(P.live_at))}` : ''}${P.model ? ' · by ' + esc(P.model) : ''}</span>`;
+    const head = `<span class="badge" style="color:var(--good)">judged on the model in the game now</span><span class="small muted">judged ${esc(rTime(P.judged_at))}, ${esc(pAge(P.judged_at))}</span>`;
     const cl1 = c => `<span class="nw vc v-${(c.cm || 0) >= 2 || c.held ? 'bad' : 'watch'}">${esc(c.other)}${c.cm != null ? ' ' + f1(c.cm) + ' cm' : ''}</span>`;
     const cl = r => r.clips_into.length ? '<span class="clw">' + r.clips_into.slice(0, 3).map(cl1).join(', ') + (r.clips_into.length > 3 ? ` <details class="inl"><summary>+${r.clips_into.length - 3} more</summary>${r.clips_into.slice(3).map(cl1).join(', ')}</details>` : '') + '</span>' : '<span class="muted">none</span>';
     const rowsH = shown.map(r => `<tr><td class="lead"><b>${esc(r.part)}</b></td><td class="num" data-l="Game view">${pNum(r.game)}</td><td class="num" data-l="Close-up">${pNum(r.close)}</td><td class="full" data-l="Clips into">${cl(r)}</td><td class="${r.flat_hand ? '' : 'hm'}" data-l="Flat hand">${r.flat_hand == null ? '<span class="muted">—</span>' : r.flat_hand ? '<b class="vc v-bad">Yes</b>' : 'No'}</td><td class="small full">${esc(r.issue)}</td></tr>`).join('');
     const sum = P.n ? `<span class="small muted">${P.n} parts · worst ${P.worst != null ? `<b style="color:${pCol(P.worst)}">${f1(P.worst)}</b> (${esc(P.worst_part)})` : '—'} · ${P.clip_pairs} clipping ${P.clip_pairs === 1 ? 'pair' : 'pairs'} · ${P.flat_hands} flat ${P.flat_hands === 1 ? 'hand' : 'hands'} · ${esc(geo)}</span>` : '';
-    return `<div class="hparts"><div class="hsec">Parts, worst first <span class="small muted" style="font-weight:400">· red under ${f1(S.ship_bar)}, amber to ${f1((S.goal_bar || 9) - 0.1)}, green at the goal ${f1(S.goal_bar || 9)}</span></div><div class="row wrap" style="gap:6px;margin-bottom:4px">${head}</div>${sum}${P.note ? `<div class="small muted">${esc(P.note)}</div>` : ''}
+    return `<div class="hparts"><div class="hsec">Parts, worst first <span class="small muted" style="font-weight:400">· red under 7.0, amber to 8.9, green 9.0 and up</span></div><div class="row wrap" style="gap:6px;margin-bottom:4px">${head}</div>${sum}${P.note ? `<div class="small muted">${esc(P.note)}</div>` : ''}
       ${P.n ? `<div class="tw hptw"><table class="plain hpt"><thead><tr><th>Part</th><th>Game view</th><th>Close-up</th><th>Clips into</th><th>Flat hand</th><th>Issue</th></tr></thead><tbody>${rowsH}</tbody></table></div>` : ''}
       ${P.rows.length > 6 ? `<button type="button" class="more hpmore" data-hk="${esc(h.key)}">${open['p:' + h.key] ? 'Show the worst 6 only' : `Show all ${P.rows.length} parts`}</button>` : ''}
       ${P.sheet ? `<div class="hbox hsmall" style="max-width:520px;aspect-ratio:auto">${zoomBtn(h.key, P.sheet, P.sheet, h.name + ' parts sheet', `<img alt="${esc(h.name)} parts: game camera, eye level, knee level, hands and face, idle, run, attack" ${src(P.sheet)}>`)}</div>` : ''}</div>`;
@@ -2551,32 +2508,12 @@ VIEWS.hunters = (c, el) => {
   const gallery = h => {
     const out = [], seen = new Set(), p = h.pics || {}, pf = h.pics_full || {};
     const add = (t, f, cap, sub) => { const full = f || t; if (!full || seen.has(full)) return; seen.add(full); out.push({t, full, cap, sub}); };
-    add(p.master, pf.master, h.name + ' · master', 'the sculpt, before rigging');
-    add(p.ingame, pf.ingame, h.name + ' · in game now', 'what the game ships');
+    add(h.site.thumb, h.site.full, h.name + ' · website', 'on the website since ' + rTime(h.site.at));
+    add(p.ingame, pf.ingame, h.name + ' · 3D in the game', 'rendered ' + rTime(p.ingame_at));
     add(p.attempt, pf.attempt, h.name + ' · latest attempt', 'frame saved with the newest review');
     (h.rounds || []).forEach(r => rImgs(r).forEach((im, k) => add(im.t, im.f, `${h.name} · ${rTitle(r)}${rImgs(r).length > 1 ? ' · picture ' + (k + 1) : ''}`,
       [rWhen(r), stWord(r.status || r.state) + (r.verdict ? ', review ' + vWord(r.verdict) : '') + rScoreTxt(r), r.note || ''].filter(Boolean).join(' — '))));
     return out;
-  };
-  const spark = h => {
-    const KO = {live: 0, attempt: 1, round: 2}, ser = (h.trend_series || ((h.score || {}).history || []));   // old files only have score.history
-    const pts = ser.filter(x => x.score != null).slice().sort((a, b) => a.ts - b.ts || (KO[a.kind] || 0) - (KO[b.kind] || 0));   // same time: in-game first, so the line ends on the newest attempt
-    const sc0 = h.score || {}, tr = h.trend || [(sc0.ingame || {}).score, (sc0.attempt || {}).score, Math.max(...ser.map(x => x.score).filter(x => x != null), -1) >= 0 ? Math.max(...ser.map(x => x.score).filter(x => x != null)) : null], bar = S.ship_bar;
-    const W = 320, H = 96, L = 24, R = 12, T = 8, B = 8, y = v => T + (H - T - B) * (1 - v / 10), x = k => pts.length < 2 ? (L + W - R) / 2 : L + (W - L - R) * k / (pts.length - 1);
-    const num = (v, lab) => `<span class="hts"><span class="small muted">${lab}</span> <b style="color:${sCol(v)}">${v == null ? '—' : f1(v)}</b></span>`;
-    const facts = `<div class="hfacts">${num(tr[0], 'In game')}${num(tr[1], 'Newest')}${num(tr[2], 'Best')}</div>`;
-    if (!pts.length) return `<div class="hspark">${facts}<div class="small muted">No reviewer scores for this hunter yet, so there is no line to draw.</div></div>`;
-    const line = pts.map((q, k) => `${x(k).toFixed(1)},${y(q.score).toFixed(1)}`).join(' ');
-    const dots = pts.map((q, k) => { const cx = x(k).toFixed(1), cy = y(q.score).toFixed(1), col = sCol(q.score);
-      return q.kind === 'live' ? `<rect x="${cx - 5}" y="${cy - 5}" width="10" height="10" rx="2" fill="${col}" stroke="var(--ink)" stroke-width="1.5"/>` : `<circle cx="${cx}" cy="${cy}" r="4.5" fill="${col}" stroke="var(--surface)" stroke-width="1.5"/>`; }).join('');
-    const lastQ = pts[pts.length - 1], lx = x(pts.length - 1);
-    const lab = `${h.name} scores over time: ${pts.map(q => (q.kind === 'live' ? 'in game ' : 'attempt ') + f1(q.score)).join(', ')}. Ship bar ${f1(bar)}.`;
-    return `<div class="hspark">${facts}<svg viewBox="0 0 ${W} ${H}" class="hsvg" role="img" aria-label="${esc(lab)}">
-      <line x1="${L}" x2="${W - R}" y1="${y(0)}" y2="${y(0)}" stroke="var(--line2)"/><text x="${L - 4}" y="${y(0) + 3}" text-anchor="end" class="hax">0</text><text x="${L - 4}" y="${y(10) + 3}" text-anchor="end" class="hax">10</text>
-      <line x1="${L}" x2="${W - R}" y1="${y(bar)}" y2="${y(bar)}" stroke="var(--good)" stroke-width="1.5" stroke-dasharray="5 4"/><text x="${L + 2}" y="${y(bar) - 3}" class="hax" fill="var(--good)">ship bar ${f1(bar)}</text>
-      ${pts.length > 1 ? `<polyline points="${line}" fill="none" stroke="var(--muted)" stroke-width="1.5" stroke-linejoin="round"/>` : ''}${dots}
-      <text x="${Math.min(lx, W - R - 2)}" y="${Math.max(10, y(lastQ.score) - 9)}" text-anchor="middle" class="hax" fill="var(--ink)" font-weight="700">${f1(lastQ.score)}</text></svg>
-      <div class="small muted hleg"><span class="hsq"></span> in game <span class="hci"></span> attempt or round · colour: red under 6, amber 6 to ${f1(bar - 0.1)}, green ${f1(bar)}+</div></div>`;
   };
   const roundRow = (h, r) => {
     const im = rImgs(r), st = r.status || r.state, rv = r.verdict;
@@ -2587,8 +2524,6 @@ VIEWS.hunters = (c, el) => {
       ${r.note ? `<div class="small hrnote">${esc(r.note)}</div>` : ''}${rv ? notes(r.notes) : ''}</div></div>`;
   };
   const rows = (h, rs) => rs.length ? rs.map(r => roundRow(h, r)).join('') : '<div class="small muted">No 3D rounds recorded yet.</div>';
-  const sV = x => x == null ? 'none' : x < 6 ? 'bad' : x < S.ship_bar ? 'watch' : 'good', pV = x => x == null ? 'none' : x < S.ship_bar ? 'bad' : x < (S.goal_bar || 9) ? 'watch' : 'good';
-  const cell = (val, v, lab, title) => `<div title="${esc(title || lab)}"><b class="vc v-${v}">${val == null ? '—' : val}</b><span>${esc(lab)}</span></div>`;
   // Art library (owner 12-08): every hunter's ref sheets, weapons, splash, 3D renders and rounds, grouped, dated and marked current / picked / old. hunter-tracker builds the small + full webps.
   const AGRP = [['cur', 'Current picks'], ['ref', 'Ref sheets'], ['weapon', 'Weapons'], ['splash', 'Splash + spotlight'], ['r3d', '3D renders'], ['wip', 'Rounds / WIP']];
   const AWORD = {ref: 'Ref sheet', weapon: 'Weapon', splash: 'Splash / spotlight', r3d: '3D render', wip: 'Round / WIP'};
@@ -2615,49 +2550,31 @@ VIEWS.hunters = (c, el) => {
       ${vis.length ? `<div class="hart-grid">${tiles}</div>` : '<div class="small muted" style="margin-top:8px">Nothing in this group yet.</div>'}
       ${A.list.length > shown ? `<button type="button" class="more hamore" data-hk="${esc(h.key)}">Show ${Math.min(48, A.list.length - shown)} more (${A.list.length - shown} left)</button>` : ''}</div>`;
   };
+  const model = h => { const g = h.ingame_glb, R = h.release; if (!h.in_game || !g) return '3D: not in the game yet';
+    return `3D: new model ${esc(rTime(Date.parse(g.date) / 1000).split(' ')[0])}${R ? (R.has ? `, in patch ${esc(R.tag)}` : ', merged, <b class="vc v-watch">not in a patch yet</b>') : ', merged'}`; };
   const card = h => {
-    const v = h.verdict, lj = h.latest_job, p = h.pics, pf = h.pics_full || {}, ar = h.rounds.find(r => r.attempt), rn = h.running_now || [], isOpen = !!open['c:' + h.key], P = h.parts || {};
-    const attCap = ['Latest attempt', ar ? `${rTitle(ar).toLowerCase()}, ${vWord(ar.verdict)}` : 'no frame saved'];
-    const sc = h.score || {}, before = sc.before && sc.attempt ? `<div class="small muted">was ${f1(sc.before.score)}, now ${f1(sc.attempt.score)}</div>` : '';
-    const ig = sc.ingame && sc.ingame.score, at = sc.attempt && sc.attempt.score;
+    const v = h.verdict, lj = h.latest_job, p = h.pics, pf = h.pics_full || {}, w = h.site, rn = h.running_now || [], isOpen = !!open['c:' + h.key];
     const head = `<div class="hsum" data-hk="${esc(h.key)}" role="button" tabindex="0" aria-expanded="${isOpen}">
-        <div class="hwho"><b class="hname">${esc(h.name)}</b>${chip(h.stage)}${rn.length ? `<span class="badge s-running hlive" title="${esc(rn.join(', '))}"><i class="hdot"></i>running now${rn.length > 1 ? ' ×' + rn.length : ''}</span>` : ''}</div>
-        <div class="hstats">${cell(ig != null ? f1(ig) : null, sV(ig), 'In game', 'Reviewer score of the model in the game now, out of 10')}${cell(at != null ? f1(at) : null, sV(at), 'Newest try', 'Reviewer score of the newest attempt, out of 10')}${cell(P.worst != null ? f1(P.worst) : null, pV(P.worst), 'Worst part', P.worst_part ? 'Worst part: ' + P.worst_part : 'Worst part')}${cell(P.n ? P.clip_pairs : null, P.n ? (P.clip_pairs ? 'watch' : 'good') : 'none', 'Clipping', 'Pairs of parts that poke through each other')}${cell(h.rating ? f1(h.rating.score) : null, h.rating ? sV(h.rating.score) : 'none', 'Your rating')}</div>
-        <span class="hchev" aria-hidden="true">›</span></div>`;
-    if (!isOpen) return `<div class="card hcard v-${sV(ig)}">${head}</div>`;
-    const hist = ((sc.history || []).length + (h.ratings || []).length > 1) ? fold('h-hist-' + h.key, 'Score history', '', `${(sc.history || []).length ? `<div class="small"><b>Reviewer scores so far</b> <span class="muted">${sc.history.slice().reverse().map(x => `${f1(x.score)} ${kindWord(x.kind)} (${esc(rTime(x.ts))})`).join(', ')}</span></div>` : ''}${(h.ratings || []).length > 1 ? `<div class="small" style="margin-top:4px"><b>Your last ratings</b> <span class="muted">${h.ratings.map(x => `${f1(x.score)} (${esc(rTime(x.ts))})`).join(', ')}</span></div>` : ''}`, {plain: true}) : '';
-    return `<div class="card hcard open v-${sV(ig)}">${head}<div class="hbody"><div>
-      <div class="hscores">${badge(sc.ingame, 'In game now (game view)', true, (sc.ingame && h.glb_at && sc.ingame.at < Date.parse(h.glb_at) / 1000) ? `<div class="small vc v-bad">scored on an OLDER model: the game model changed ${esc(rTime(Date.parse(h.glb_at) / 1000))}; a re-score is running</div>` : '')}${badge(sc.attempt, 'Newest attempt (game view)', false, before)}${(sc.closeup || sc.closeup_live) ? `<div class="hbadge"><div class="hnum" style="color:${sCol(sc.closeup && sc.closeup.score)}">${sc.closeup ? f1(sc.closeup.score) : '—'}<small>/10</small></div><div class="small muted">Close-up check (polish list, not a blocker)${sc.closeup_live ? ' · live model ' + f1(sc.closeup_live.score) : ''}${sc.closeup ? ' ' + esc(rTime(sc.closeup.at)) : ''}</div></div>` : ''}</div>
+        <img class="hsite" alt="${esc(h.name)} on the website" ${src(w.thumb)} width="960" height="540">
+        <div class="hwho"><b class="hname">${esc(h.name)}</b>${rn.length ? `<span class="badge s-running hlive" title="${esc(rn.join(', '))}">3D job running</span>` : ''}<span class="hchev" aria-hidden="true">›</span></div>
+        <div class="small muted hmeta">Picture on the website since ${esc(rTime(w.at).split(' ')[0])}<br>${model(h)}</div></div>`;
+    if (!isOpen) return `<div class="card hcard">${head}</div>`;
+    return `<div class="card hcard open">${head}<div class="hbody"><div>
+      <div class="hstrip">${pic(w.thumb, ['Website', rTime(w.at)], h.name + ' on the website', h.key, w.full)}${pic(p.ingame, ['3D in the game', p.ingame ? 'rendered ' + rTime(p.ingame_at) : 'no render made yet'], h.name + ' in the game', h.key, pf.ingame)}${p.attempt ? pic(p.attempt, ['Latest try', 'from the newest review'], h.name + ' latest try', h.key, pf.attempt) : ''}</div>
       ${ratingBox(h)}
       <div class="hwhere">
-        <div class="small muted">Round ${h.rounds_total} so far, ${h.rounds_today} since midnight EST. ${prTxt(h.pr)}.${lj ? ` Latest try: ${esc(lj.state === 'running' ? 'running now' : lj.state)}, ${esc(tEST(lj.start))}.` : ''}${h.awaiting_review ? ' A newer try is waiting for its review.' : ''}</div>
+        <div class="small muted">${h.rounds_total} 3D rounds so far, ${h.rounds_today} since midnight EST.${h.ingame_glb && h.ingame_glb.pr ? ` Model in the game: ${prTxt({number: h.ingame_glb.pr, state: 'merged'})}.` : ''}${lj ? ` Latest job: ${esc(stWord(lj.state))}, ${esc(tEST(lj.start))}.` : ''}</div>
         ${v ? `<div class="small" style="margin-top:6px"><b style="color:${vCol(v.verdict)}">Last review ${vWord(v.verdict)}</b> <span class="muted">${esc(tEST(v.at))}</span></div>${notes(v.notes)}` : ''}
-        ${h.note ? `<div class="small" style="margin-top:6px">${esc(h.note)}</div>` : ''}
-      </div>
-      </div><div>
-      <div class="hstrip">${pic(p.master, ['Master', 'the sculpt, before rigging'], h.name + ' master', h.key, pf.master)}${pic(p.ingame, ['In game now', 'what the game ships'], h.name + ' in game', h.key, pf.ingame)}${pic(p.attempt, attCap, h.name + ' latest attempt', h.key, pf.attempt)}</div>
-      <div class="h3d"><div class="hsec">3D progress${rn.length ? ` <span class="small muted">· running: ${esc(rn.join(', '))}</span>` : ''}</div>${spark(h)}
+      </div></div><div>
+      <div class="hsec">3D rounds</div>
         <div class="hline">${rows(h, open[h.key] ? h.rounds : h.rounds.slice(0, 3))}</div>
-        ${h.rounds.length > 3 ? `<button type="button" class="more hmore" data-hk="${esc(h.key)}" aria-expanded="${open[h.key] ? 'true' : 'false'}">${open[h.key] ? 'Show fewer rounds' : `Show all ${h.rounds.length} recent rounds`}</button>` : ''}</div>
-      ${hist}</div>${artBox(h)}${partsBox(h)}</div></div>`;
+        ${h.rounds.length > 3 ? `<button type="button" class="more hmore" data-hk="${esc(h.key)}" aria-expanded="${open[h.key] ? 'true' : 'false'}">${open[h.key] ? 'Show fewer rounds' : `Show all ${h.rounds.length} recent rounds`}</button>` : ''}
+      </div>${artBox(h)}${partsBox(h)}</div></div>`;
   };
-  const hv = S.at_bar >= S.total ? 'good' : S.at_bar > 0 ? 'watch' : 'bad', anyOpen = c.hunters.some(h => open['c:' + h.key]);
-  const avgT = (label, x, sub) => stat({label, value: x != null ? f1(x) : '<span class="hnone">not scored yet</span>', unit: x != null ? 'of 10' : '', v: sV(x) === 'none' ? '' : sV(x), word: {bad:'Far from the bar', watch:'Close to the bar', good:'At the bar'}[sV(x)], line: `ship bar ${f1(S.ship_bar)}`, sub});
-  el.innerHTML = `<div class="hero v-${hv}"><div class="hh"><b>${S.at_bar} of ${S.total} hunters are good enough to ship</b>${vd(hv, hv === 'good' ? 'All at the bar' : hv === 'watch' ? 'Some at the bar' : 'None at the bar yet')}</div>
-    <div class="sub" style="margin-top:0">Ship bar is <b>${f1(S.ship_bar)}</b> of 10, the goal is <b>${f1(S.goal_bar || 9)}</b>${S.at_goal != null ? ` (${S.at_goal} there)` : ''}. Scores come from the reviewer looking at the model in the game camera. ${esc(S.eta || '')}</div>
-    <div class="note" style="margin-top:6px">Updated <b id="hupd" data-ts="${Number(c.ts) || 0}">${esc(ago(c.ts))}</b> (refreshes every 5 min) · a round is one fix attempt · done means the art check passed · <a href="${esc(c.viewer || '/3d/v95/')}" target="_blank" rel="noopener">Open in 3D viewer</a></div>
-    <div class="note chips" style="margin-top:6px"><b>Links:</b> <a href="/3d/" target="_blank" rel="noopener">3D Model Room</a> · <a href="/3d/v95/" target="_blank" rel="noopener">Model Room v95 (in game)</a> · <a href="/admin/lineup3d/" target="_blank" rel="noopener">3D lineup vs reference</a> · <a href="https://claude.ai/artifact/VJfFeKpca3Drr6vpzh2aVo" target="_blank" rel="noopener">Supervive hunters (ability catalog)</a> · <a href="https://claude.ai/artifact/LgwQYnUSubN7kPYVqoQoG3" target="_blank" rel="noopener">Supervive character design</a></div></div>
-  <div class="grid tiles" style="margin-top:var(--s3)">
-    ${avgT('In the game now (average)', S.avg_score, `${S.scored} of ${S.total} hunters scored by the reviewer`)}
-    ${avgT('Best new models (average)', S.avg_best_new, `newest candidate per hunter, not in the game yet · ${S.best_new_at_bar ?? 0} at ${f1(S.ship_bar)}`)}
-    ${stat({label:'Hunters done', value: S.done, unit:`of ${S.total}`, extra: meter(S.done, 'var(--good)', S.total), sub:`${S.at_bar} at or above ${f1(S.ship_bar)} · ${esc(S.eta)}`})}
-    ${stat({label:'In the itch build', value: S.in_game, unit:`of ${S.total}`, extra: meter(S.in_game, 'var(--good)', S.total), sub:'fixed models in the public build'})}
-    ${stat({label:'Art checks since midnight EST', value: S.passes_today, unit:'passed', v: S.passes_today ? 'good' : S.fails_today ? 'bad' : '', word: S.passes_today ? 'Passing' : 'No pass yet', line:`${S.fails_today} failed`, sub:`${S.rounds_today} fix attempts since midnight EST, ${S.running} running now · ${S.avg_rounds_per_pass != null ? 'average ' + S.avg_rounds_per_pass + ' rounds to get a pass' : 'no pass yet: each attempt is scored and retried until one passes'}`})}
-  </div>
-  <div class="section-h"><h2>Hunters</h2><span class="small muted">tap one for ref sheets, art, parts, rounds and your rating · red under 6, amber to ${f1(S.ship_bar - 0.1)}, green ${f1(S.ship_bar)}+</span><span class="grow"></span><button type="button" id="hall">${anyOpen ? 'Close all' : 'Open all'}</button></div>
-  <div class="hlist">${c.hunters.map(card).join('')}</div>
-  ${c.not_found && c.not_found.length ? `<div class="note" style="margin-top:12px">No attempt picture yet for ${esc(c.not_found.map(x => String(x).split(':')[0]).join(', '))}: the reviewer saved none with the latest round. They appear after the next round.</div>` : ''}
-  ${fold('h-how', 'About the pictures and scores', '', `<div class="note">Pictures: master and in-game are the front view of the render sheets in the 3D page folder. The latest attempt is a frame the reviewer saved with that round, so it is a game-camera check frame rather than a clean render.${c.how ? ' ' + esc(c.how[0].toUpperCase() + c.how.slice(1)) + '.' : ''}</div>`, {plain: true})}`;
+  const anyOpen = c.hunters.some(h => open['c:' + h.key]), mr = c.model_room || {};
+  el.innerHTML = `<div class="note chips"><b>3D models:</b> <a href="/3d/" target="_blank" rel="noopener">Model Room</a>${mr.built3d ? ` <span class="muted">built ${esc(rTime(Date.parse(mr.built3d) / 1000))} from the game code</span>` : ''} · <a href="/admin/lineup3d/" target="_blank" rel="noopener">3D line-up vs reference</a></div>
+  <div class="section-h"><h2>Hunters</h2><span class="small muted">same pictures and order as the website · tap one for its 3D, art, rounds and your rating</span><span class="grow"></span><button type="button" id="hall">${anyOpen ? 'Close all' : 'Open all'}</button></div>
+  <div class="hlist">${c.hunters.map(card).join('')}</div>`;
   el.querySelectorAll('.hsum').forEach(n => { const t = () => { open['c:' + n.dataset.hk] = !open['c:' + n.dataset.hk]; render(); }; n.onclick = e => { if (e.target.closest('a')) return; t(); }; n.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); t(); } }; });
   $('#hall', el).onclick = () => { c.hunters.forEach(h => open['c:' + h.key] = !anyOpen); render(); };
   el.querySelectorAll('.hform').forEach(f => {
@@ -2684,7 +2601,6 @@ VIEWS.hunters = (c, el) => {
     const g = b.dataset.art ? artView(h).list.map(it => artItem(h, it)) : gallery(h), k = g.findIndex(x => x.full === b.dataset.full);
     LB.open(k >= 0 ? g : [{t: null, full: b.dataset.full, cap: h.name}], Math.max(0, k));
   });
-  clearInterval(window._hTick); window._hTick = setInterval(() => { const u = document.getElementById('hupd'); if (!u) return clearInterval(window._hTick); u.textContent = ago(Number(u.dataset.ts)); }, 20000);
   if (window._hIO) window._hIO.disconnect();
   const io = window._hIO = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { io.unobserve(e.target); loadImg(e.target); } }), {rootMargin: '400px'}) : null;   // art tiles load as they scroll near
   const loadImg = async im => {
@@ -2703,7 +2619,7 @@ VIEWS.fyi = (f, el) => {
   const num = v => v == null || v === '-' ? '—' : esc(String(v));
   const door = dn && dn.now ? `<div class="card" style="margin-bottom:14px"><h3>Merge door, before and now</h3>
     <div class="small">Held PRs <b>${num(dn.before.held)}</b> → <b>${num(dn.now.held)}</b> · median hours held <b>${num(dn.before.median_h)}</b> → <b>${num(dn.now.median_h)}</b> · pictures made but not sent for 6+ h <b>${num(dn.before.unsent_over_6h)}</b> → <b>${num(dn.now.unsent_over_6h)}</b> · no pictures yet <b>${num(dn.before.without_pics)}</b> → <b>${num(dn.now.without_pics)}</b></div>
-    <div class="small muted">Before = ${esc(dn.before.at)}. Now = ${esc(dn.now.at)}.</div></div>` : '';
+    <div class="small muted">Before = ${esc(tEST(Date.parse(dn.before.at) / 1000))}. Now = ${esc(tEST(Date.parse(dn.now.at) / 1000))}.</div></div>` : '';
   el.innerHTML = `${door}${sectionH('FYI pictures', `${items.length} sent, newest first`)}
     <div class="small muted" style="margin-bottom:10px">Pictures of visual changes. They go out on their own once they pass the art check; nothing here waits for you. Left grey frame = the game today, right = with the change.</div>
     ${items.length ? items.map((r, i) => `<div class="card" style="margin-bottom:14px"><div class="row"><b>#${esc(String(r.pr))}</b><span class="grow"></span><span class="small" style="color:${/merged/.test(r.stage) ? 'var(--good)' : 'var(--muted)'}">${esc(r.stage || 'published')}</span></div>
