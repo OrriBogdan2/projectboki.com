@@ -9,7 +9,7 @@
   /* ---------- E ---------- */
   // glow colour, then effects: [kind, how many, colours]. x,y in the picture (0..1) where the effect is born, if it has a place.
   var FX = {
-    sparkle: ["#57e6ff", ["bolt", 1, ["#c9fbff", "#6fe3ff"], .485, .70], ["mote", 9, ["#bff7ff", "#ff9be6"]]],
+    sparkle: ["#57e6ff", ["mote", 9, ["#bff7ff", "#ff9be6"]]],
     susu: ["#ff7ab8", ["pill", 34, ["#ff8cc6", "#ffe07a", "#fff4e6", "#ff5fa2"]]],
     tenzo: ["#35c9c9", ["shard", 18, ["#5b7ea6", "#3d5a86", "#7ff0e6"]], ["mote", 18, ["#7ff0e6"]]],
     meeko: ["#ffb95c", ["petal", 30, ["#e9b3ff", "#ffc3e6", "#fff0f8"]], ["mote", 14, ["#ffe2a0"]]],
@@ -79,7 +79,7 @@
       var id = l0.id, P = l0.P; g = l0.g; var F = fit(l0.im), X = F[0], Y = F[1], w = F[2], h = F[3], hit = 0, u = w / 1600, f = FX[id], col = f[0];
       var px = function (v) { return X + v * w; }, py = function (v) { return Y + v * h; }, blur = function (c, x, y, r, a) { g.globalAlpha = Math.max(0, Math.min(1, a)); g.drawImage(soft(c), x - r, y - r, r * 2, r * 2); };
       g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = "source-over"; g.globalAlpha = 1; g.clearRect(0, 0, W, HH);
-      var fl = id === "cinder" ? .82 + .18 * Math.sin(t * 9.1) * Math.sin(t * 5.3 + 1) : id === "sparkle" ? .8 + .5 * Math.max(0, Math.sin(t * 2.1) * Math.sin(t * 7.7)) : .9 + .1 * Math.sin(t * 1.4);
+      var fl = .92 /* steady for everyone: the light never pulses or flashes (owner 12-26) */;
       // their light: a pool behind them that also tints the white beam, and a glow on the floor
       blur(col, px(.62), py(.52), 560 * u * (1 + .25 * hit), (.66 + .3 * hit) * fl); blur(col, px(.64), py(.98), 360 * u, (.6 + .3 * hit) * fl); g.globalCompositeOperation = "lighter"; blur(col, px(.62), py(.42), 330 * u, (.2 + .3 * hit) * fl);
       var add = id === "kael" || id === "motley" ? "source-over" : "lighter";
