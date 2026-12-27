@@ -1,7 +1,7 @@
 # Model Room source manifest (not secret). Stale check: build3d.py WORK --check
 ref origin/main
-commit b315b36c9b2d129aa7167000a7b285291ecc1a26
-built 2026-12-27T09:27Z
+commit 57cff1222b6b7fb71810dcad0f661a53d3ac3b72
+built 2026-12-27T10:27Z
 h_vex de7bf21079b93e71e5c04d124ee68bd4e76998e5 art/wardens/vex/vex_meshy.glb 8f9544681783 2026-12-13
 c_vex_0 bb31f8bd56d7e1750a5cd3bd5616b6e35c5667ee art/wardens/vex/vex_clips.glb clips=3
 c_vex_1 095733df34510871f66560a4e9f7a163d86282cb art/wardens/vex/vex_fidget_clips.glb clips=3
@@ -26,11 +26,11 @@ c_kael_3 4b056fdb6caf42c4239ee2d67f56e4b28d24222f art/wardens/kael/kael_moves_cl
 c_kael_4 54143d49490819db335ce2bd51feba2d91009e6a art/wardens/kael/kael_rmb_clips.glb clips=6
 c_kael_5 6cb3351d4c79509c94bfd874627748b54f625a6c art/wardens/kael/kael_carry_clips.glb clips=2
 c_kael_6 93d34133aa0e207acc9413455c809cb9decd8064 art/wardens/kael/kael_body_clips.glb clips=9
-h_cinder 715f65d0e3ea50fd8b2de9786b567449417d0841 art/wardens/cinder/cinder_meshy.glb 750e2613b2c6 2026-12-18
+h_cinder 6231a888de8f746971f3c2ec923f2a72ecd852dc art/wardens/cinder/cinder_meshy.glb 3cd92327d68b 2026-12-27
 c_cinder_0 8c3918d18e28feb2dc47f2323e7c1e7d78a8a9b7 art/wardens/cinder/cinder_clips.glb clips=9
 c_cinder_1 af742b8a3804ec924d7d1c028af54c427c0cfc1b art/wardens/cinder/cinder_fidget_clips.glb clips=1
 c_cinder_2 30ec7e9dad4d8af7afe8168fb7cd4dd459e5948d art/wardens/cinder/cinder_state_clips.glb clips=8
-c_cinder_3 e8573930f19f93a083ffbb04b55b4f9c5f01c3e4 art/wardens/cinder/cinder_move_clips.glb clips=10
+c_cinder_3 b653e376a319c75a643e79f39b4f6a51ce0a01eb art/wardens/cinder/cinder_move_clips.glb clips=10
 c_cinder_4 f30837ac861db1551b0d94c41624fd895c01b595 art/wardens/cinder/cinder_moves_clips.glb clips=4
 h_tarek b9e51b257a338131a2ba4878495a550ae56a2f1e art/wardens/tarek/tarek_meshy.glb 0ee6dde6b4eb 2026-12-26
 c_tarek_0 52ad29ec5edcf7816da9ec280b7fa3d8df3a9e8b art/wardens/tarek/tarek_clips.glb clips=14
@@ -337,7 +337,7 @@ b_orchisloth a5e4f2e900ece606b30355de7977f3bda89e6082 art/kin/orchisloth/orchisl
 b_umbrathere 4c984f28e3cbb3cfd7f99e4a5c9c03db0b23cb9d art/kin/umbrathere/umbrathere.glb 38436e0be3b7 2026-12-23
 b_wickapi 459424e22cb73cd67f6f12bae40e02c2f4d4381b art/kin/wickapi/wickapi.glb 38436e0be3b7 2026-12-23
 b_caecilith d4b7363e84dc983e4ccac384acea3d6b30c3464e art/kin/caecilith/caecilith.glb 38436e0be3b7 2026-12-23
-spec_warden_native.json a17879de9c07f52f21c43607e1cfedf494fe0bca content/rules/warden_native.json
+spec_warden_native.json 193575418ba1b3ea331b4ecfbb4944c8e43c51bd content/rules/warden_native.json
 spec_breaker.json fbb94ebe15b1cc627405e848889adc6cdfa8dda0 content/rules/warden_anim/breaker.json
 spec_pip.json a93be497248b74733b1968d2abd33c3c62d543e5 content/rules/warden_anim/pip.json
 spec_room_clip_map.json 353f7ca1035034137005b735d325853c1e53bda1 content/rules/room_clip_map.json
