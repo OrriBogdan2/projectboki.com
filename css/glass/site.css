@@ -728,7 +728,8 @@ a,button,summary,label,.tile,.card,.bk,.rare-egg{-webkit-tap-highlight-color:tra
 /* spotlight crop on phones: these two stand further left / wider than the shared focal point (80% 30%) */
 @media (max-width: 899px) {
   img[srcset*="motleyspw"], img[src*="motleyspw"]:not([srcset]) { object-position: 67.7% 30% !important }
-  img[srcset*="kaelspw"], img[src*="kaelspw"]:not([srcset]) { object-position: 72.6% 30% !important }
+  img[srcset*="kaelspw"], img[src*="kaelspw"]:not([srcset]) { object-position: 74.5% 30% !important }
+  img[srcset*="breakerspw"], img[src*="breakerspw"]:not([srcset]) { object-position: 84% 30% !important }
 }
 
 /* The key box says Passive on a computer; without the box the word moves next to the name. */
