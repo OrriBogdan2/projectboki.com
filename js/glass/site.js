@@ -68,6 +68,12 @@
     // so the picture, the light and the effects can never be a frame apart (owner 12-26 "the character shadows in when moving
     // between characters": they used to be separate elements with two animations kept in step by a timer).
     var slot = d.createElement("div"); slot.className = "pic"; img.parentNode.insertBefore(slot, img); slot.appendChild(img);
+    // The Hunter's own figure (picture x cut-out with real transparency, tools/glass-site/bakefig.py) is a second image in the same box,
+    // ABOVE the light (extras.js draws the light between the picture and the figure). Owner 12-27 "the character models glitch on my wide
+    // screen": the light used to be cut around the Hunter by a big CSS mask that the browser could redraw late; now nothing can cover
+    // a Hunter. It takes the picture's own sizes, so the browser picks the same file size for both, and moves with its box.
+    var fig = function (L, im) { var f = new Image(); f.className = "hfig"; f.alt = ""; f.setAttribute("aria-hidden", "true"); f.loading = "eager"; f.decoding = "sync"; f.sizes = im.sizes; f.srcset = L.fset; f.src = L.fsrc; f.style.objectPosition = im.style.objectPosition; return f; };
+    var mine = slot.appendChild(fig(data[cur], img));
     var set = function (id, v) { d.getElementById(id).textContent = v; };
     // Owner 12-06 "when doing the transitions it flashes and is bad - take the transition behavior from before": the switch
     // works like the pre-glass slider again. The name slab no longer blinks off (its wipe restarted from empty on every
@@ -87,23 +93,25 @@
     };
     var warm = {}, ready = {}, ahead = function (i) { // load a Hunter's stage picture (the size this window uses) before it is needed
       i = (i + data.length) % data.length; if (warm[i]) return warm[i];
-      var L = data[i], p = new Image(); p.sizes = img.sizes; p.srcset = L.set; p.src = L.src;
-      return (warm[i] = (p.decode ? p.decode() : new Promise(function (r) { p.onload = p.onerror = r; })).catch(function () {}).then(function () { ready[i] = true; }));
+      var L = data[i], p = new Image(), f = fig(L, img); p.sizes = img.sizes; p.srcset = L.set; p.src = L.src;
+      var dec = function (e) { return e.decode ? e.decode() : new Promise(function (r) { e.onload = e.onerror = r; }); };
+      return (warm[i] = Promise.all([dec(p), dec(f)]).catch(function () {}).then(function () { ready[i] = true; }));
     };
     // The leaving picture's copy is made and loaded while the stage rests: put in cold, it was an empty shape for a frame (owner 12-27)
     var spare = null, copy = function () {
-      spare = img.cloneNode(false); spare.removeAttribute("id"); spare.alt = ""; spare.loading = "eager"; spare.decoding = "sync";
-      var c = spare; c.up = c.decode ? c.decode().catch(function () {}).then(function () { c.up = 0; }) : 0;
+      spare = img.cloneNode(false); spare.removeAttribute("id"); spare.alt = ""; spare.loading = "eager"; spare.decoding = "sync"; spare.f = mine.cloneNode(false);
+      var c = spare; c.up = c.decode ? Promise.all([c.decode(), c.f.decode()]).catch(function () {}).then(function () { c.up = 0; }) : 0;
     };
     var land = function () { idle(function () { ahead(shown + 1); ahead(shown - 1); }); if (!calm) copy(); };
     var setImg = function (h, i) {
       img.loading = "eager"; img.decoding = "sync"; img.srcset = h.set; img.src = h.src; img.alt = data[i].alt; img.setAttribute("data-full", h.full);
+      mine.srcset = h.fset; mine.src = h.fsrc; // the figure changes in the same step as its picture
     };
     var run = function () {
       if (busy || cur === shown) return;
       var i = cur, dir = wantDir, h = data[i], my = ++tok, oi = null;
       if (!calm && !dragged) { if (!spare || spare.srcset !== img.srcset) copy(); oi = spare; spare = null; }
-      Promise.all([ahead(i), oi && !oi.complete && oi.up]).then(function () {
+      Promise.all([ahead(i), oi && !(oi.complete && oi.f.complete) && oi.up]).then(function () {
         if (my !== tok || busy) return;
         if (cur !== i) return run(); // picked on while it loaded: go straight to the newest
         busy = true; if (dragged) setTimeout(function () { paint(i); }, DUR / 2); else paint(i); // a swipe: the name changes as the picture crosses the middle, not 240 ms before it lands
@@ -119,11 +127,11 @@
           return setTimeout(function () {
             setImg(h, i); slot.style.transition = "none"; slot.style.transform = ""; // back to rest (under the neighbour copy, which shows the same picture and keeps its light until it goes)
             var fin = function () { requestAnimationFrame(function () { requestAnimationFrame(function () { /* the picture and its light have painted under the copy */ peers.forEach(function (p) { p.remove(); }); peers = []; slot.style.transition = ""; done(); }); }); };
-            (img.decode ? img.decode() : Promise.reject()).then(fin, fin);
+            (img.decode ? Promise.all([img.decode(), mine.decode()]) : Promise.reject()).then(fin, fin);
           }, gd);
         }
         if (!calm) {
-          old = d.createElement("div"); old.className = "pic slide-out"; old.setAttribute("aria-hidden", "true"); old.appendChild(oi);
+          old = d.createElement("div"); old.className = "pic slide-out"; old.setAttribute("aria-hidden", "true"); old.appendChild(oi); old.appendChild(oi.f);
           old.style.setProperty("--sd", dir > 0 ? "-100%" : "100%"); slot.parentNode.insertBefore(old, slot.nextSibling);
         }
         setImg(h, i);
@@ -164,7 +172,7 @@
       var p = new Image(), w = d.createElement("div"); w.className = "pic"; w.setAttribute("aria-hidden", "true"); p.alt = ""; p.loading = "eager"; p.decoding = "sync";
       var L = data[i]; p.sizes = img.sizes; p.srcset = L.set; p.src = L.src; p.style.objectPosition = img.style.objectPosition; w.style.pointerEvents = "none";
       if (!ready[i]) { w.style.visibility = "hidden"; ahead(i).then(function () { w.style.visibility = ""; }); } /* not decoded yet (cold load): never a half-drawn neighbour in the drag */
-      /* a finger must never land on a copy: removed mid-touch, its events stop reaching the box */ w.appendChild(p); slot.parentNode.appendChild(w); return w;
+      /* a finger must never land on a copy: removed mid-touch, its events stop reaching the box */ w.appendChild(p); w.appendChild(fig(L, img)); slot.parentNode.appendChild(w); return w;
     };
     var gap = function () { return (parseFloat(getComputedStyle(d.documentElement).getPropertyValue("--hz")) || 1) * (1 + .04 * (parseFloat(getComputedStyle(box).getPropertyValue("--pin-p")) || 0)); }; // neighbours sit one DRAWN width away (site.css --sg)
     var put = function (x, ms, w) { // x px from rest for the stage picture; the neighbours follow a width either side

@@ -10,7 +10,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))  # site root: pages are written here
 KITS = json.load(open(os.path.join(ROOT, "assets", "hunters.json")))
 V = "77"  # glass css cache version (bump when css/glass/site.css changes)
-JV = "60"  # glass js cache version (js/glass/site.js)
+JV = "61"  # glass js cache version (js/glass/site.js)
 TV = "12"  # assets/topbar.js cache version
 
 
@@ -216,7 +216,7 @@ LOADER = live("loadin") + "\n"
 
 # Living first screen, hunter lights and shiny cards (owner 12-25 "ship the website improvements"). Files in /lh5, asked
 # for only after the page has loaded; new version = new folder name (the CDN ignores ?v=).
-LIVING = '''<script>window.BOKI_XB="/lh13/";window.BOKI_LH={mode:"C",base:"/lh13/"};(function(f){document.documentElement.classList.contains("ld-on")||document.readyState==="complete"?f():addEventListener("load",f)})(function(){var d=document,n=0,b="/lh13/",c=["living-hero.css","extras.css"],j=["living-hero.js","extras.js"];function go(){if(++n==c.length)j.forEach(function(u){var s=d.createElement("script");s.src=b+u+"?v=10";d.body.appendChild(s)})}c.forEach(function(u){var l=d.createElement("link");l.rel="stylesheet";l.href=b+u+"?v=10";l.onload=l.onerror=go;d.head.appendChild(l)})})</script>
+LIVING = '''<script>window.BOKI_XB="/lh14/";window.BOKI_LH={mode:"C",base:"/lh14/"};(function(f){document.documentElement.classList.contains("ld-on")||document.readyState==="complete"?f():addEventListener("load",f)})(function(){var d=document,n=0,b="/lh14/",c=["living-hero.css","extras.css"],j=["living-hero.js","extras.js"];function go(){if(++n==c.length)j.forEach(function(u){var s=d.createElement("script");s.src=b+u+"?v=10";d.body.appendChild(s)})}c.forEach(function(u){var l=d.createElement("link");l.rel="stylesheet";l.href=b+u+"?v=10";l.onload=l.onerror=go;d.head.appendChild(l)})})</script>
 '''
 
 
@@ -248,6 +248,14 @@ def rail(p, on=None, go=False):
     if go:
         out += [f'<button class="rail-go next" type="button" aria-label="Next Hunter">{cap("→")}</button>', "</div>"]
     return "\n".join(out)
+
+
+def figset(hid):
+    """the Hunter's stage figure (picture x cut-out, real transparency), baked by tools/glass-site/bakefig.py; names keep the picture's stem"""
+    a = ART_ID.get(hid, hid)
+    for w in (960, 1600, 2400):
+        assert os.path.exists(os.path.join(ROOT, "lh14", "h", f"{a}spw-{w}.webp")), f"lh14/h/{a}spw-{w}.webp missing: run tools/glass-site/bakefig.py"
+    return ", ".join(f"/lh14/h/{a}spw-{w}.webp {w}w" for w in (960, 1600, 2400)), f"/lh14/h/{a}spw-1600.webp"
 
 
 def srcset(hid):
@@ -313,7 +321,7 @@ def home():
     vex = HUNTERS[0]
     k0 = KITS[vex[0]]
     data = [dict(id=h[0], name=h[1], title=h[2], role=h[3], color=KITS[h[0]]["color"], style=KITS[h[0]]["style"],
-                 alt=f"{h[1]}, {h[2]}", set=srcset(h[0]), src=art(h[0] + "spw", 1600), full=art(h[0] + "spw", 2400), **({"soon": 1} if soon(h[0]) else {})) for h in HUNTERS]
+                 alt=f"{h[1]}, {h[2]}", set=srcset(h[0]), src=art(h[0] + "spw", 1600), full=art(h[0] + "spw", 2400), fset=figset(h[0])[0], fsrc=figset(h[0])[1], **({"soon": 1} if soon(h[0]) else {})) for h in HUNTERS]
     picture = live("hero-picture").replace('class="hero-art"', 'class="hero-img"')
     s = top(home_head(), "#how", ' class="home"').replace('<body class="home">\n', '<body class="home">\n' + LOADER, 1)
     s += nav(True)
