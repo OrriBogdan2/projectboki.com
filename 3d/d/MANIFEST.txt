@@ -1,7 +1,7 @@
 # Model Room source manifest (not secret). Stale check: build3d.py WORK --check
 ref origin/main
-commit 2156b1c99746d94698f23af1edd73688468fba44
-built 2026-12-27T19:46Z
+commit b1fc061704af735e213d6035f382674e6cab237b
+built 2026-12-27T21:54Z
 h_vex cef4d15e3ff5a2860b844c3dc293e26d5337a46a art/wardens/vex/vex_meshy.glb 5b84f6e780fc 2026-12-27
 c_vex_0 4e4539410e0ee722ecbef8284924627eb99fb922 art/wardens/vex/vex_clips.glb clips=3
 c_vex_1 24356fca4887f0ee0d08af71296864a67e2cb0c3 art/wardens/vex/vex_fidget_clips.glb clips=3
@@ -25,6 +25,7 @@ c_kael_3 4b056fdb6caf42c4239ee2d67f56e4b28d24222f art/wardens/kael/kael_moves_cl
 c_kael_4 54143d49490819db335ce2bd51feba2d91009e6a art/wardens/kael/kael_rmb_clips.glb clips=6
 c_kael_5 6cb3351d4c79509c94bfd874627748b54f625a6c art/wardens/kael/kael_carry_clips.glb clips=2
 c_kael_6 82d268f85ab6c22e09d83d6298cc1388d5bb9a4f art/wardens/kael/kael_body_clips.glb clips=12
+w_kael 089bd8742027 weapon pieces
 h_cinder 43aac7802d4abecafce28e9cb7235b1f8b2be89a art/wardens/cinder/cinder_meshy.glb 5ce9f59a79ef 2026-12-27
 c_cinder_0 8c3918d18e28feb2dc47f2323e7c1e7d78a8a9b7 art/wardens/cinder/cinder_clips.glb clips=9
 c_cinder_1 af742b8a3804ec924d7d1c028af54c427c0cfc1b art/wardens/cinder/cinder_fidget_clips.glb clips=1
@@ -45,6 +46,7 @@ c_dredge_0 46e79a10a3c99fd0295be467dfee591f16d8c2f9 art/wardens/dredge/dredge_cl
 c_dredge_1 6d5a1cef3a23232d103d1f63c867cb13f83f48ca art/wardens/dredge/dredge_fidget_clips.glb clips=2
 c_dredge_2 ad6472ded033f7f5345a0878a8beacfbd198e23e art/wardens/dredge/dredge_slam_clips.glb clips=3
 c_dredge_3 36571ff46c40162760731e88d1d19314d5ca2f8f art/wardens/dredge/dredge_moves_clips.glb clips=13
+w_dredge 54e5871cf9df weapon pieces
 h_pip 6fd3b3ad89a61d414c51f680ba9a68efe7627d1a art/wardens/pip/pip_meshy.glb 6dc726132e84 2026-12-14
 c_pip_0 1f9965821beeea896112eaaa53839dd344159015 art/wardens/pip/pip_clips.glb clips=11
 c_pip_1 3dea8f72442fc1b3fc8a418f327b324dab189cb8 art/wardens/pip/pip_fidget_clips.glb clips=1
@@ -71,6 +73,10 @@ c_gil_0 fb40fbff8328cef4132317a1bf6a1c2652743df2 art/wardens/gil/gil_clips.glb c
 c_gil_1 406f4920730e02e08c25bcfd6cf35cf603620370 art/wardens/gil/gil_fidget_clips.glb clips=3
 c_gil_2 7ec6963582e95ee0893bd862c370bae8dd73301f art/wardens/gil/gil_moves_clips.glb clips=1
 c_gil_3 9bac88a2acb52b660fcd2b92e4c417ab9a0a8e66 art/wardens/gil/gil_fence_clips.glb clips=3
+w_gil bbba7adb1abf weapon pieces
+h_susu 6d8e0d94d83ad7ee9e0c16b5526fe120bf005d61 art/wardens/susu/susu_meshy.glb a41d4211b40f 2026-12-24
+c_susu_0 7a6d447844d8f67b256cc7e09d0845e12a9d026a art/wardens/susu/susu_clips.glb clips=18
+h_kessa e8c9d60ccec774b592907490651b5d884a709b5e art/wardens/kessa/kessa.glb ad390c997e01 2026-12-27
 b_cindle ed8ba5ef44117718de1f615081479c07db77caf6 art/kin/cindle/cindle.glb 38436e0be3b7 2026-12-23
 b_vespox 10e69a354095c9136f36995ce9a0c9f8f53b6b12 art/kin/vespox/vespox.glb 38436e0be3b7 2026-12-23
 b_puddlet 6eaa9838d4513e281545fcec5b6ee37d45d67ace art/kin/puddlet/puddlet.glb 38436e0be3b7 2026-12-23
@@ -354,3 +360,5 @@ clips_sable 50 slots=25/29 moves=12
 clips_hem 32 slots=20/29 moves=15
 clips_ostra 64 slots=25/29 moves=26
 clips_gil 24 slots=20/29 moves=10
+clips_susu 20 slots=18/29 moves=7
+clips_kessa 47 slots=0/29 moves=0

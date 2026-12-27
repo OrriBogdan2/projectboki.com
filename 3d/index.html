@@ -32,6 +32,8 @@ header p{margin:4px 0 0;color:var(--muted);max-width:65ch}
 #mv{width:100%;height:min(68vh,620px);min-height:340px;display:block;touch-action:pan-y}
 .spin{position:absolute;top:54px;right:12px;z-index:2;padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:color-mix(in srgb,var(--panel) 80%,transparent);color:var(--muted);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
 .spin[aria-pressed="true"]{color:var(--accent);border-color:var(--accent)}
+.spin.wpn{top:96px}
+.spin:disabled{opacity:.55;cursor:default;color:var(--muted);border-color:var(--line)}
 .cap{position:absolute;left:16px;bottom:14px;right:16px;display:flex;flex-wrap:wrap;align-items:flex-end;gap:6px 14px;pointer-events:none}
 .cap .nm{font-family:var(--display);font-weight:800;font-size:clamp(24px,4vw,36px);line-height:1}
 .cap .meta{color:var(--muted);font-size:14px}
@@ -102,7 +104,7 @@ summary{cursor:pointer;font-weight:700;font-size:14px}
 <div class="wrap" id="app" hidden>
   <header>
     <h1>Boki Model Room</h1>
-    <p>Every 3D model in the game right now: 13 heroes and the 21 Boki that have models. Drag to spin, pinch or scroll to zoom. Use the arrow keys or the buttons to step through.</p>
+    <p>Every 3D model in the game right now: 15 heroes and the 21 Boki that have models. Drag to spin, pinch or scroll to zoom. Use the arrow keys or the buttons to step through.</p>
     <nav class="tabs" aria-label="Model Room sections"><a href="./" aria-current="page">Hunters</a><a href="boki/">Boki</a><a href="v95/">v95 masters</a></nav>
     <p>The v95 masters are the new high-fidelity hunter models with judge scores and turnaround comparisons. The Boki tab spins all the new Boki models.</p>
   </header>
@@ -110,8 +112,9 @@ summary{cursor:pointer;font-weight:700;font-size:14px}
   <div class="stage">
     <canvas id="mv" aria-label="3D model viewer"></canvas>
     <div class="load" id="load"></div>
-    <div class="nav"><button id="prev" aria-label="Previous model">&larr;</button><button id="next" aria-label="Next model">&rarr;</button><button id="lineup" type="button" aria-pressed="false" title="All 13 heroes side by side at true scale">Line-up</button></div>
+    <div class="nav"><button id="prev" aria-label="Previous model">&larr;</button><button id="next" aria-label="Next model">&rarr;</button><button id="lineup" type="button" aria-pressed="false" title="All 15 heroes side by side at true scale">Line-up</button></div>
     <button id="spin" class="spin" type="button" aria-pressed="false" title="Auto-rotate the model">Auto-rotate: Off</button>
+    <button id="wpn" class="spin wpn" type="button" aria-pressed="true" title="Show or hide the weapon (remembered)">Weapon: On</button>
     <div class="cap"><span class="nm" id="nm"></span><span id="tg"></span><span class="meta" id="meta"></span></div>
   </div>
 
@@ -149,6 +152,7 @@ import {GLTFLoader} from "three/addons/loaders/GLTFLoader.js";
 import {OrbitControls} from "three/addons/controls/OrbitControls.js";
 import {RoomEnvironment} from "three/addons/environments/RoomEnvironment.js";
 import {clipKit, loadClipFile} from "./clipkit.js";
+import {weaponKit} from "./weaponkit.js";
 let all=[];
 const canvas=document.getElementById("mv"), load=document.getElementById("load");
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
@@ -165,9 +169,11 @@ function resize(){const w=canvas.clientWidth,h=canvas.clientHeight;renderer.setS
 addEventListener("resize",resize);resize();
 const moodT={value:0}; // time for the face's blink (gameLook)
 const clock=new THREE.Clock(); let lineMode=false, lineMixers=[], lineLbls=[];
-const kit=clipKit(THREE,document.getElementById("ckroot")); // game-slot clip picker (clipkit.js, shared with /3d/v95)
+const kit=clipKit(THREE,document.getElementById("ckroot"));
+const wk=weaponKit(THREE,document.getElementById("wpn")); // Weapon On/Off (weaponkit.js): one switch for every hunter, remembered
+let wEntry=null; // the weapon bookkeeping of the single model on stage // game-slot clip picker (clipkit.js, shared with /3d/v95)
 (function tick(){requestAnimationFrame(tick);const dt=clock.getDelta();
-  if(lineMode){if(!kit.paused)lineMixers.forEach(m=>m.update(dt*kit.speed));placeLabels()}else kit.update(dt);
+  if(lineMode){if(!kit.paused)lineMixers.forEach(m=>m.update(dt*kit.speed));placeLabels()}else{kit.update(dt);wk.tick(kit.playing&&kit.playing.clip&&kit.playing.clip.name)}
   moodT.value=clock.elapsedTime;controls.update();renderer.render(scene,camera)})();
 // Plays what the game plays: slots from content/rules/warden_native.json (x.a), clips borrowed from <id>_clips.glb (x.cf) merged by name.
 async function setupAnims(g,x){const spec=x&&x.a, extra=[];
@@ -213,6 +219,8 @@ function gameLook(g,src){const it=all.find(i=>i.src===src), mc=(it&&it.mc)||{};
 // textures via <img> (relative files), never fetch(blob:)
 
 let model=null, token=0; const cache=new Map();
+// a weapon piece the Meshy body lacks (Kael's sword, Gil's swordfish, Grimble's gun): its own small encrypted glb, parsed like a model
+async function loadPiece(p){const buf=await getGlb(p); const pg=await new Promise((res,rej)=>loader.parse(buf,"",res,rej)); gameLook(pg,""); return pg.scene}
 async function getGlb(src){
   if(cache.has(src))return cache.get(src);
   const buf=await decFetch(src); cache.set(src,buf); return buf}
@@ -229,7 +237,8 @@ async function setModel(src){
   try{
     const buf=await getGlb(src); if(my!==token)return;
     const g=await new Promise((res,rej)=>loader.parse(buf,"",g=>res(orient(gameLook(g,src),src)),rej)); if(my!==token)return;
-    if(model)scene.remove(model); model=g.scene; scene.add(model); await setupAnims(g,all.find(i=>i.src===src)); if(my!==token)return;
+    const xi=all.find(i=>i.src===src), wEnt=await wk.prepare(g,xi,loadPiece); if(my!==token){wk.drop(wEnt);return}
+    if(model)scene.remove(model); wk.drop(wEntry); wEntry=wEnt; wk.show(xi&&xi.kind==="h"?wEnt:null); model=g.scene; scene.add(model); await setupAnims(g,xi); if(my!==token)return;
     const box=posedBox(model);
     const size=box.getSize(new THREE.Vector3()), c=box.getCenter(new THREE.Vector3());
     const R=size.length()/2, r=Math.max(size.x,size.y,size.z);
@@ -282,7 +291,7 @@ async function buildLineup(onAdd){
       lineGroup.add(g.scene); lineRows.push(r); added=true}
     if(added){lineLayout(); onAdd()}}
   async function worker(){while(next<hs.length){const i=next++;
-    try{const buf=await getGlb(hs[i].src); got[i]=await new Promise((res,rej)=>loader.parse(buf,"",g=>res(orient(gameLook(g,hs[i].src),hs[i].src)),rej))}
+    try{const buf=await getGlb(hs[i].src); got[i]=await new Promise((res,rej)=>loader.parse(buf,"",g=>res(orient(gameLook(g,hs[i].src),hs[i].src)),rej)); await wk.prepare(got[i],hs[i],loadPiece)}
     catch(e){got[i]=null}
     done++; if(lineMode&&done<hs.length)load.textContent="Line-up: "+done+"/"+hs.length+" loaded…"; flush()}}
   await Promise.all([0,1,2].map(worker));
@@ -307,7 +316,7 @@ function leaveLineup(){if(!lineMode)return;
   lineMode=false; lineGroup.visible=false; stageEl.classList.remove("lineup","dense"); resize(); lineBtn.setAttribute("aria-pressed","false"); if(model)model.visible=true}
 async function showLineup(user){
   lineMode=true; ++token; if(model)model.visible=false; // ++token drops any single-model load still in flight
-  lineBtn.setAttribute("aria-pressed","true"); chips.forEach(c=>c.setAttribute("aria-pressed","false"));
+  wk.show("lineup"); lineBtn.setAttribute("aria-pressed","true"); chips.forEach(c=>c.setAttribute("aria-pressed","false"));
   canvas.setAttribute("aria-label","Line-up of all the heroes at true scale");
   document.getElementById("nm").textContent="Line-up"; document.getElementById("tg").innerHTML="";
   document.getElementById("meta").textContent="Heroes at true scale, idle pose, in roster order. Guides at 1 m and 2 m.";
