@@ -250,6 +250,7 @@ table.plain th{cursor:default}
   .topbar .user,.topbar #signout,.topbar .stamp:not(.stale),.topbar #toplinks span{display:none}
   .topbar #toplinks{padding:0;width:34px;height:34px;justify-content:center}
   .topbar{gap:8px}
+  .fresh .ev{display:none}
   .topbar h1{font-size:18px}
   .section-h{flex-wrap:wrap;margin-top:var(--s5)}.section-h h2{white-space:nowrap}.section-h .small{text-align:right}
 }
@@ -709,7 +710,7 @@ function paintFresh(){
   const line = x => x.age_s == null ? `<b>${esc(x.label)}: no data</b>` : `<span class="nowrap">${x.stale ? '<b>' : ''}${esc(x.label)} ${esc(at(x))}${x.every_s ? ', ' + every(x.every_s) : ''}${x.stale ? ' STOPPED</b>' : ''}</span>`;
   const live = p.sources.filter(x => x.kind === 'live'), old = live.reduce((a, x) => x.age_s == null || (a.age_s != null && x.age_s > a.age_s) ? x : a, live[0]);
   el.classList.toggle('stale', p.stale); strip.classList.toggle('bad', p.stale);
-  el.textContent = p.stale ? 'out of date' : `updated ${at(old)}, ${every(Math.max(...live.map(x => x.every_s)))}`;
+  el.innerHTML = p.stale ? 'out of date' : `updated ${esc(at(old))}<span class="ev">, ${every(Math.max(...live.map(x => x.every_s)))}</span>`;
   strip.innerHTML = (p.stale ? 'Some of this tab is old: ' : 'Updated: ') + p.sources.map(line).join(' · ');
 }
 function sideCounts(o){ if(!o) return; const set=(k,v,hot)=>{ const el=$('#cnt-'+k); if(el){ el.textContent=v??''; el.classList.toggle('hot',!!hot);} };
