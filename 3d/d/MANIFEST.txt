@@ -1,7 +1,7 @@
 # Model Room source manifest (not secret). Stale check: build3d.py WORK --check
 ref origin/main
-commit c3a7e2a5192bf62951321d102b2a7d55e1250fe2
-built 2026-12-26T22:33Z
+commit 94d7d6e07fb6fb995b0bc1ccd1ebce754f911668
+built 2026-12-27T01:13Z
 h_vex de7bf21079b93e71e5c04d124ee68bd4e76998e5 art/wardens/vex/vex_meshy.glb 8f9544681783 2026-12-13
 c_vex_0 bb31f8bd56d7e1750a5cd3bd5616b6e35c5667ee art/wardens/vex/vex_clips.glb clips=3
 c_vex_1 095733df34510871f66560a4e9f7a163d86282cb art/wardens/vex/vex_fidget_clips.glb clips=3
@@ -12,7 +12,7 @@ h_breaker 69a7eca4d31d4ac7ceca8c230b7497fe78731bc7 art/wardens/breaker/breaker_m
 c_breaker_0 99d696976d5e3ed2c5d736cbde8bc63efbe792eb art/wardens/breaker/breaker_clips.glb clips=8
 c_breaker_1 7180b5f53615e335e37278f91f73bfef342ad2ea art/wardens/breaker/breaker_fidget_clips.glb clips=4
 c_breaker_2 03ca6e3843d7413c21a57d60d36b80fc2644bf0f art/wardens/breaker/breaker_moves_clips.glb clips=18
-h_claire 696cc8a3661a8164c4e72b9e8736a61b932aa65b art/wardens/claire/claire_meshy.glb 7341b82a1220 2026-12-19
+h_claire 7d0ff6fe17f16d164e89a577ca40f48ea51ef764 art/wardens/claire/claire_meshy.glb 8203dc7f89dc 2026-12-26
 c_claire_0 4f3b68e991808a9eedd9c2f28db5ac2980165ddb art/wardens/claire/claire_clips.glb clips=12
 c_claire_1 a934bfb9c2694fcf6b487dfbe817f05384e82545 art/wardens/claire/claire_fidget_clips.glb clips=3
 c_claire_2 ed920b216a29f07c72b40791def05d25d70ac563 art/wardens/claire/claire_state_clips.glb clips=8
@@ -334,7 +334,7 @@ b_orchisloth b0722db5a78b08f2a3e6c534e7fe403b2e0d4e50 art/kin/orchisloth/orchisl
 b_umbrathere 0df740d3984e6d0e071829a6bbf67f2949d4ad1c art/kin/umbrathere/umbrathere.glb a68a9816aec5 2026-12-01
 b_wickapi 886526f458b0158a8f5068d9be80f6904877bb86 art/kin/wickapi/wickapi.glb 484ae9c4bbbf 2026-12-05
 b_caecilith 98a118a18897c23e45c7d62e803033bf9ce3c266 art/kin/caecilith/caecilith.glb a68a9816aec5 2026-12-01
-spec_warden_native.json 0483fb776fa2408219d72a31306bdfa0e0028867 content/rules/warden_native.json
+spec_warden_native.json 4b3d7974e61ba00b29637375a7d89089d1497490 content/rules/warden_native.json
 spec_breaker.json fbb94ebe15b1cc627405e848889adc6cdfa8dda0 content/rules/warden_anim/breaker.json
 spec_pip.json a93be497248b74733b1968d2abd33c3c62d543e5 content/rules/warden_anim/pip.json
 spec_room_clip_map.json 2abc993789925e911a9d400d715b2f3e1401e62a content/rules/room_clip_map.json
