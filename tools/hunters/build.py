@@ -64,9 +64,9 @@ EXTRA["hollis"] = {"color": "#9a6cff", "style": H["style"], "kit": [
 S = OURS["susu"]
 EXTRA["susu"] = {"color": "#ff7ab8", "style": S["style"], "kit": [
     {"key": "LMB", "kind": "Weapon", "name": "Explosive Sprinkles", "line": S["lmb"]},
-    {"key": "Shift", "kind": "Dash", "name": "Bunny Hop", "line": S["dash"]},
-    {"key": "RMB", "kind": "Ability", "name": "Cupcakes", "line": S["rmb"]},
-    {"key": "E", "kind": "Ability", "name": "Candy Wall", "line": S["e"]},
+    {"key": "Shift", "kind": "Dash", "name": "Hop Hop", "line": S["dash"]},
+    {"key": "RMB", "kind": "Ability", "name": "Cupcake Flight", "line": S["rmb"]},
+    {"key": "E", "kind": "Ability", "name": "Mochi Wall", "line": S["e"]},
     {"key": "R", "kind": "Ultimate", "name": "Candy World", "line": S["x"]}]}
 for k, v in EXTRA.items(): out.setdefault(k, v)
 if a.only:

@@ -600,19 +600,19 @@
    {
     "key": "Shift",
     "kind": "Dash",
-    "name": "Bunny Hop",
+    "name": "Hop Hop",
     "line": "Your ring dips and springs you into a 3m hop. Then glide unseen for 1.5s."
    },
    {
     "key": "RMB",
     "kind": "Ability",
-    "name": "Cupcakes",
+    "name": "Cupcake Flight",
     "line": "Your ring stretches out and pops off a cupcake. Tap to slow, hold for damage, aim at a teammate to heal."
    },
    {
     "key": "E",
     "kind": "Ability",
-    "name": "Candy Wall",
+    "name": "Mochi Wall",
     "line": "Point to stretch your ring along a line. It leaves an icing wall that only stops enemies."
    },
    {

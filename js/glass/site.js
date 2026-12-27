@@ -90,14 +90,20 @@
       var L = data[i], p = new Image(); p.sizes = img.sizes; p.srcset = L.set; p.src = L.src;
       return (warm[i] = (p.decode ? p.decode() : new Promise(function (r) { p.onload = p.onerror = r; })).catch(function () {}).then(function () { ready[i] = true; }));
     };
-    var land = function () { idle(function () { ahead(shown + 1); ahead(shown - 1); }); };
+    // The leaving picture's copy is made and loaded while the stage rests: put in cold, it was an empty shape for a frame (owner 12-27)
+    var spare = null, copy = function () {
+      spare = img.cloneNode(false); spare.removeAttribute("id"); spare.alt = ""; spare.loading = "eager"; spare.decoding = "sync";
+      var c = spare; c.up = c.decode ? c.decode().catch(function () {}).then(function () { c.up = 0; }) : 0;
+    };
+    var land = function () { idle(function () { ahead(shown + 1); ahead(shown - 1); }); if (!calm) copy(); };
     var setImg = function (h, i) {
       img.loading = "eager"; img.decoding = "sync"; img.srcset = h.set; img.src = h.src; img.alt = data[i].alt; img.setAttribute("data-full", h.full);
     };
     var run = function () {
       if (busy || cur === shown) return;
-      var i = cur, dir = wantDir, h = data[i], my = ++tok;
-      ahead(i).then(function () {
+      var i = cur, dir = wantDir, h = data[i], my = ++tok, oi = null;
+      if (!calm && !dragged) { if (!spare || spare.srcset !== img.srcset) copy(); oi = spare; spare = null; }
+      Promise.all([ahead(i), oi && !oi.complete && oi.up]).then(function () {
         if (my !== tok || busy) return;
         if (cur !== i) return run(); // picked on while it loaded: go straight to the newest
         busy = true; if (dragged) setTimeout(function () { paint(i); }, DUR / 2); else paint(i); // a swipe: the name changes as the picture crosses the middle, not 240 ms before it lands
@@ -117,7 +123,6 @@
           }, gd);
         }
         if (!calm) {
-          var oi = img.cloneNode(false); oi.removeAttribute("id"); oi.alt = ""; oi.loading = "eager"; oi.decoding = "sync"; // the copy paints from the decoded picture at once, never a blank frame
           old = d.createElement("div"); old.className = "pic slide-out"; old.setAttribute("aria-hidden", "true"); old.appendChild(oi);
           old.style.setProperty("--sd", dir > 0 ? "-100%" : "100%"); slot.parentNode.insertBefore(old, slot.nextSibling);
         }
@@ -161,8 +166,9 @@
       if (!ready[i]) { w.style.visibility = "hidden"; ahead(i).then(function () { w.style.visibility = ""; }); } /* not decoded yet (cold load): never a half-drawn neighbour in the drag */
       /* a finger must never land on a copy: removed mid-touch, its events stop reaching the box */ w.appendChild(p); slot.parentNode.appendChild(w); return w;
     };
+    var gap = function () { return (parseFloat(getComputedStyle(d.documentElement).getPropertyValue("--hz")) || 1) * (1 + .04 * (parseFloat(getComputedStyle(box).getPropertyValue("--pin-p")) || 0)); }; // neighbours sit one DRAWN width away (site.css --sg)
     var put = function (x, ms, w) { // x px from rest for the stage picture; the neighbours follow a width either side
-      var els = [slot].concat(peers), off = [0, -w, w];
+      var els = [slot].concat(peers), gw = w * gap(), off = [0, -gw, gw];
       els.forEach(function (el, n) { el.style.transition = ms ? "transform " + ms + "ms cubic-bezier(.22,.8,.25,1)" : "none"; el.style.transform = "translate3d(" + (x + off[n]) + "px,0,0)"; });
     };
     var rest = function () { peers.forEach(function (p) { p.remove(); }); peers = []; slot.style.transition = slot.style.transform = ""; };
@@ -178,7 +184,7 @@
       for (n = 0; n < s.length; n++) if (a[0] - s[n][0] < 120) { b = s[n]; break; }
       var v = a[0] > b[0] ? (a[1] - b[1]) / (a[0] - b[0]) : 0, dx = g.dx;
       if (!cancel && (Math.abs(dx) > g.w * 0.25 || (Math.abs(v) > 0.45 && Math.abs(dx) > 24 && v * dx > 0))) {
-        var dir = dx < 0 ? 1 : -1; box._swiped = Date.now(); dragged = DUR + 20; put(dir > 0 ? -g.w : g.w, DUR, g.w);
+        var dir = dx < 0 ? 1 : -1; box._swiped = Date.now(); dragged = DUR + 20; put((dir > 0 ? -g.w : g.w) * gap(), DUR, g.w);
         if (typeof poke === "function") poke();
         show(cur + dir, true, dir);
       } else { put(0, calm ? 0 : 200, g.w); springT = setTimeout(rest, 220); }
@@ -439,6 +445,11 @@
     }
     railKey = function (e) {
       if (typeof poke === "function" && (e.key === "ArrowRight" || e.key === "ArrowLeft") && rOn) poke();
+      if (e.key === "Enter" && rOn) { // the Abilities button says Enter (owner 12-27): it opens the Hunter on the stage, unless another link or button has the focus
+        var f = d.activeElement, ft = f && f.classList && f.classList.contains("tile");
+        if (f && f !== d.body && (ft ? tiles[cur] !== f : /^(A|BUTTON|SUMMARY)$/.test(f.tagName) && !f.classList.contains("rail-go"))) return false;
+        e.preventDefault(); d.getElementById("st-link").click(); return true;
+      }
       if (!rOn || (e.key !== "ArrowRight" && e.key !== "ArrowLeft")) return false;
       var n = e.key === "ArrowRight" ? 1 : -1, t = d.activeElement, on = t && t.classList && t.classList.contains("tile");
       e.preventDefault(); show(cur + n, true, n);

@@ -11,7 +11,7 @@
 .pic.slide-in .hfw{animation:hfEdge .7s linear both}
 }
 }
-@keyframes hfStay{from{translate:calc(var(--sd,100%) * -1 * var(--is,1)) 0}to{translate:0 0}}
+@keyframes hfStay{from{translate:calc(var(--sd,100%) * -1 * var(--sg,1) * var(--is,1)) 0}to{translate:0 0}}
 @keyframes hfEdge{0%,75%{-webkit-mask-position:var(--ex) 0,0 0,var(--fp);mask-position:var(--ex) 0,0 0,var(--fp)}100%{-webkit-mask-position:0 0,0 0,var(--fp);mask-position:0 0,0 0,var(--fp)}}
 /* F: Boki cards. The Boki itself is the page's own picture; the card is only drawn around it. */
 .wall.tcg .bk{perspective:900px;width:calc(var(--u) * .78);cursor:pointer;touch-action:pan-y;-webkit-tap-highlight-color:transparent}

@@ -214,7 +214,10 @@ html.su-signed .su-perk,html.su-signed .faq-join{display:none}
 /* the roster slide (site.js): the old picture leaves one side as the new one comes in from the other */
 .stage-art .pic.slide-in{animation:stSlide .7s cubic-bezier(.65,0,.35,1) both}
 .stage-art .pic.slide-out{z-index:1;pointer-events:none;animation:stSlide .7s cubic-bezier(.65,0,.35,1) reverse both}
-@keyframes stSlide{from{translate:var(--sd,100%) 0}to{translate:0 0}}
+/* the pictures are drawn bigger than their box (--hz), so they travel their DRAWN width: at one box width the leaving picture still lay over the
+   right 15% of the new Hunter and vanished in one frame at the end (owner 12-27: the glitch going right to left) */
+.stage-art{--sg:calc(var(--hz) * (1 + .04 * var(--pin-p,0)))}
+@keyframes stSlide{from{translate:calc(var(--sd,100%) * var(--sg,1)) 0}to{translate:0 0}}
 @media (min-width:900px){
   .stage{grid-template-columns:4fr 9fr}
   /* owner 12-05 "bigger, show more": the art runs out to the window edge at full 16:9 (no side crop) */
