@@ -10,7 +10,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))  # site root: pages are written here
 KITS = json.load(open(os.path.join(ROOT, "assets", "hunters.json")))
 V = "77"  # glass css cache version (bump when css/glass/site.css changes)
-JV = "61"  # glass js cache version (js/glass/site.js)
+JV = "62"  # glass js cache version (js/glass/site.js)
 TV = "12"  # assets/topbar.js cache version
 
 
@@ -216,7 +216,7 @@ LOADER = live("loadin") + "\n"
 
 # Living first screen, hunter lights and shiny cards (owner 12-25 "ship the website improvements"). Files in /lh5, asked
 # for only after the page has loaded; new version = new folder name (the CDN ignores ?v=).
-LIVING = '''<script>window.BOKI_XB="/lh14/";window.BOKI_LH={mode:"C",base:"/lh14/"};(function(f){document.documentElement.classList.contains("ld-on")||document.readyState==="complete"?f():addEventListener("load",f)})(function(){var d=document,n=0,b="/lh14/",c=["living-hero.css","extras.css"],j=["living-hero.js","extras.js"];function go(){if(++n==c.length)j.forEach(function(u){var s=d.createElement("script");s.src=b+u+"?v=10";d.body.appendChild(s)})}c.forEach(function(u){var l=d.createElement("link");l.rel="stylesheet";l.href=b+u+"?v=10";l.onload=l.onerror=go;d.head.appendChild(l)})})</script>
+LIVING = '''<script>window.BOKI_XB="/lh15/";window.BOKI_LH={mode:"C",base:"/lh15/"};(function(f){document.documentElement.classList.contains("ld-on")||document.readyState==="complete"?f():addEventListener("load",f)})(function(){var d=document,n=0,b="/lh15/",c=["living-hero.css","extras.css"],j=["living-hero.js","extras.js"];function go(){if(++n==c.length)j.forEach(function(u){var s=d.createElement("script");s.src=b+u+"?v=10";d.body.appendChild(s)})}c.forEach(function(u){var l=d.createElement("link");l.rel="stylesheet";l.href=b+u+"?v=10";l.onload=l.onerror=go;d.head.appendChild(l)})})</script>
 '''
 
 
@@ -254,8 +254,8 @@ def figset(hid):
     """the Hunter's stage figure (picture x cut-out, real transparency), baked by tools/glass-site/bakefig.py; names keep the picture's stem"""
     a = ART_ID.get(hid, hid)
     for w in (960, 1600, 2400):
-        assert os.path.exists(os.path.join(ROOT, "lh14", "h", f"{a}spw-{w}.webp")), f"lh14/h/{a}spw-{w}.webp missing: run tools/glass-site/bakefig.py"
-    return ", ".join(f"/lh14/h/{a}spw-{w}.webp {w}w" for w in (960, 1600, 2400)), f"/lh14/h/{a}spw-1600.webp"
+        assert os.path.exists(os.path.join(ROOT, "lh15", "h", f"{a}spw-{w}.webp")), f"lh15/h/{a}spw-{w}.webp missing: run tools/glass-site/bakefig.py"
+    return ", ".join(f"/lh15/h/{a}spw-{w}.webp {w}w" for w in (960, 1600, 2400)), f"/lh15/h/{a}spw-1600.webp"
 
 
 def srcset(hid):
@@ -307,6 +307,7 @@ SOON_TAG = '<span class="soon-tag">Upcoming</span>'
 
 
 def write(rel, s):
+    s = re.sub(r"(spw-\d+\.webp)(?![\w?])", r"\1?v=" + JV, s)  # new splash = new address: no cached old pose under a new figure
     assert chr(8212) not in s and chr(8211) not in s, "dash in " + rel
     path = os.path.join(ROOT, rel)
     os.makedirs(os.path.dirname(path), exist_ok=True)

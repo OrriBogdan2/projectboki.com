@@ -733,6 +733,8 @@ a,button,summary,label,.tile,.card,.bk,.rare-egg{-webkit-tap-highlight-color:tra
   img[srcset*="motleyspw"], img[src*="motleyspw"]:not([srcset]) { object-position: 67.7% 30% !important }
   img[srcset*="kaelspw"], img[src*="kaelspw"]:not([srcset]) { object-position: 72.2% 30% !important }
   img[srcset*="breakerspw"], img[src*="breakerspw"]:not([srcset]) { object-position: 84% 30% !important }
+  img[srcset*="hollisspw"], img[src*="hollisspw"]:not([srcset]) { object-position: 82.5% 30% !important }
+  img[srcset*="gillspw"], img[src*="gillspw"]:not([srcset]) { object-position: 82.5% 30% !important }
 }
 
 /* The key box says Passive on a computer; without the box the word moves next to the name. */
