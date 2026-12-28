@@ -9,8 +9,8 @@ import hashlib, html, json, os, re
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))  # site root: pages are written here
 KITS = json.load(open(os.path.join(ROOT, "assets", "hunters.json")))
-V = "87"  # glass css cache version (bump when css/glass/site.css changes)
-JV = "84"  # glass js cache version (js/glass/site.js)
+V = "88"  # glass css cache version (bump when css/glass/site.css changes)
+JV = "85"  # glass js cache version (js/glass/site.js)
 TV = "12"  # assets/topbar.js cache version
 
 
@@ -270,9 +270,9 @@ def mist(hid):
 
 
 # a picture that changes after it went live gets a new address (the CDN keeps the old one): folder of the figure (lh16/), of the base pair (fx1/b, fx1/f), name of the mist
-FIGV = {"kael": "h7", "breaker": "h8", "breakerphone": "h9", "grimble": "h3", "grimblephone": "h6", "tarek": "h5", "hollis": "h7"}
-PAIRV = {"kael": "10", "breaker": "12", "breakerphone": "12", "grimble": "5", "grimblephone": "6", "hollis": "7", "motley": "5", "tarek": "11", "ryzz": "11", "claire": "10", "vex": "10", "susu": "12", "pip": "11"}
-MISTV = {"breaker": "mist8", "breakerphone": "mist9"}
+FIGV = {"kael": "h7", "breaker": "h13", "breakerphone": "h9", "grimble": "h3", "grimblephone": "h6", "tarek": "h5", "hollis": "h7"}
+PAIRV = {"kael": "10", "breaker": "13", "breakerphone": "13", "grimble": "5", "grimblephone": "6", "hollis": "7", "motley": "5", "tarek": "11", "ryzz": "11", "claire": "10", "vex": "10", "susu": "12", "pip": "11"}
+MISTV = {"breaker": "mist13", "breakerphone": "mist9"}
 
 
 def living(hid):
