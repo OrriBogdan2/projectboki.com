@@ -358,6 +358,20 @@ ul.bul,ol.bul{margin:2px 0 0;padding-left:18px;font-size:var(--t-sm);line-height
 
 /* change lists (12-05) */
 .np-nums{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s2)}.np-nums div{display:flex;flex-direction:column;min-width:0}.np-nums b{font-size:28px;font-weight:650;letter-spacing:-.02em;line-height:1.1;color:var(--ink)}.np-nums span{font-size:var(--t-sm);color:var(--ink2);line-height:1.3}
+/* bake-offs in FYI pictures (12-28) */
+.bk-c{margin-bottom:14px}.bk-c h3{margin:0}.bk-q{margin:6px 0 10px}
+.bk-s{font-size:12px;font-weight:600;color:var(--muted)}.bk-s.g{color:var(--good)}.bk-s.b{color:var(--accent)}
+.bk-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;margin-bottom:10px}
+.bk-e{border:1px solid var(--line);border-radius:8px;padding:8px;min-width:0;overflow-wrap:anywhere}.bk-e.win{border:2px solid var(--good);padding:7px}
+.bk-im{display:block;width:100%;padding:0;border:0;background:var(--surface2);border-radius:6px;overflow:hidden;margin-bottom:6px;min-height:70px;cursor:zoom-in}.bk-im img{display:block;width:100%;height:auto;max-height:300px;object-fit:contain}
+.bk-im.none{display:flex;align-items:center;justify-content:center;cursor:default}
+.bk-tags{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:3px}.bk-w{font-size:11.5px;font-weight:700;padding:1px 7px;border-radius:99px;border:1px solid var(--good);color:var(--good)}.bk-w.o{border-color:var(--warn);color:var(--warn)}
+.bk-l{display:grid;grid-template-columns:130px 1fr;gap:8px;font-size:14px;padding:3px 0;overflow-wrap:anywhere}
+.bk-f{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin:14px 0}.bk-f input{width:100%;max-width:420px}.bk-lab{align-self:center;white-space:nowrap;flex:0 0 auto}
+.bk-wins h3{margin:0 0 6px}.bk-big{width:100%;height:auto;display:block;border-radius:6px;background:var(--surface2);min-height:120px}.bk-play{margin-top:6px;min-height:36px}
+.bk-t{width:100%;max-width:520px;border-collapse:collapse}.bk-t th,.bk-t td{text-align:left;padding:5px 8px 5px 0;border-bottom:1px solid var(--line)}
+@media (max-width:719px){.bk-g{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.bk-l{grid-template-columns:96px 1fr}.bk-f .seg{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}.bk-f .chip{flex:0 0 auto}
+.bk-t,.bk-t tr{border:0!important}.bk-t{display:table!important}.bk-t thead{display:table-header-group!important}.bk-t tbody{display:table-row-group!important}.bk-t tr{display:table-row!important}.bk-t th,.bk-t td{display:table-cell!important;width:auto!important}.bk-t td::before{content:none!important}}
 .seg{display:flex;gap:6px;flex-wrap:wrap}.seg .chip{cursor:pointer;font-family:inherit;min-height:34px}
 .cg-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 0 8px;flex-wrap:wrap}
 .cg-all{border:1px solid var(--line);background:var(--surface);color:var(--ink2);border-radius:999px;padding:5px 14px;font-size:13px;font-weight:500;cursor:pointer;font-family:inherit;min-height:32px}.cg-all:hover{background:var(--surface2)}
@@ -2695,8 +2709,91 @@ VIEWS.hunters = (c, el) => {
   el.querySelectorAll('img[data-hp]').forEach(im => { if (io && im.closest('.hart-grid')) io.observe(im); else loadImg(im); });
 };
 // Work flow: see wfRender (above, next to the finished-work helpers). Refreshes with the 60 s view reload.
+// Bake-offs (owner 12-28): every bake-off we ran, newest first, from the register ~/data/bakeoffs (bakeoff-add and an hourly look keep it full). Pictures load when scrolled to.
+const BK = {on: false, d: null, el: null, q: '', kind: '', by: '', all: {}, lim: 15, urls: {}, typed: 0};
+const BK_STAGE = {live: ['In the game', 'g'], site: ['On the website', 'g'], merged: ['Merged', 'b'], building: ['Being built', 'b'], notbuilt: ['Not in the game', ''], replaced: ['Replaced', ''], info: ['', '']};
+async function bkGet(f){ if (!BK.urls[f]) BK.urls[f] = fetch(API + '/admin/bakeoff-media?f=' + encodeURIComponent(f), {headers: token ? {Authorization: 'Bearer ' + token} : {}}).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.blob(); }).then(b => URL.createObjectURL(b)).catch(e => { delete BK.urls[f]; throw e; }); return BK.urls[f]; }
+function bkLoadImg(im){ const f = im.dataset.bk; im.removeAttribute('data-bk'); bkGet(f).then(u => { im.src = u; }).catch(() => im.replaceWith(Object.assign(document.createElement('span'), {className: 'small muted bk-noimg', textContent: 'picture failed to load'}))); }
+const bkSeen = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { bkSeen.unobserve(e.target); bkLoadImg(e.target); } }), {rootMargin: '400px'}) : null;
+const bkWatch = root => root.querySelectorAll('img[data-bk]').forEach(im => bkSeen ? bkSeen.observe(im) : bkLoadImg(im));
+const bkDate = d => { const [y, m, x] = d.split('-').map(Number); return new Date(y, m - 1, x).toLocaleDateString('en-US', {month: 'short', day: 'numeric', year: 'numeric'}); };
+const BK_NR = '<span class="muted">not recorded</span>';
+function bkName(e){ return [e.maker, e.title].filter(Boolean).map(esc).join(', ') || BK_NR; }
+function bkCard(r){
+  const E = r.entries, order = E.map((e, i) => i).sort((a, b) => (r.ow.includes(b) - r.ow.includes(a)) || (r.jw.includes(b) - r.jw.includes(a)) || ((E[a].place || 99) - (E[b].place || 99)));
+  const show = BK.all[r.id] ? order : order.slice(0, 8), st = BK_STAGE[r.stage] || BK_STAGE.info, any = E.some(e => e.img);
+  const tile = i => { const e = E[i], o = r.ow.includes(i), j = r.jw.includes(i);
+    return `<div class="bk-e${o || j ? ' win' : ''}">${e.img ? `<button type="button" class="bk-im" data-bkbig="${esc(e.img)}" data-t="${esc([e.maker, e.title].filter(Boolean).join(', '))}" aria-label="Show larger"><img data-bk="${esc(e.img)}" alt="${esc([e.maker, e.title].filter(Boolean).join(', ') || 'entry')}"></button>` : any ? '<div class="bk-im none small muted">no picture</div>' : ''}
+      ${o || j ? `<div class="bk-tags">${j ? `<span class="bk-w">${r.tie ? 'Shared first' : o || !r.ow.length ? 'Winner' : 'Judges\' winner'}</span>` : ''}${o ? '<span class="bk-w o">Orri\'s pick</span>' : ''}</div>` : ''}
+      <div class="bk-n">${e.letter ? `<span class="muted">${esc(e.letter)}</span> ` : ''}<b>${e.maker ? esc(e.maker) : esc(e.title || 'entry')}</b></div>
+      ${e.maker && e.title ? `<div class="small">${esc(e.title)}</div>` : ''}
+      ${e.score ? `<div class="small muted">${esc(e.score)}</div>` : ''}${e.note ? `<div class="small muted">${esc(e.note)}</div>` : ''}
+      ${e.audio ? `<button type="button" class="bk-play" data-bkplay="${esc(e.audio)}">Play</button>` : ''}</div>`; };
+  const pick = r.ow.length ? 'Orri: ' + r.ow.map(i => bkName(E[i])).join(' and ') : '', jp = r.jw.length ? (r.tie ? 'shared by ' : '') + r.jw.map(i => bkName(E[i])).join(' and ') : '';
+  const who = r.judges.length ? r.judges.map(esc).join(', ') : '', blind = r.blind === true ? 'blind AI judges' : r.blind === false ? 'judges, not blind' : 'judges';
+  const line = (k, v) => `<div class="bk-l"><span class="muted">${k}</span><span>${v}</span></div>`;
+  const noMaker = !r.one_maker && E.length && E.every(e => !e.maker);
+  return `<div class="card bk-c" id="bk-${esc(r.id)}"><div class="row wrap"><h3>${esc(r.name)}</h3><span class="grow"></span>${st[0] ? `<span class="bk-s ${st[1]}">${st[0]}</span>` : ''}</div>
+    <div class="small muted">${esc(bkDate(r.date))} · ${esc(r.kind)}</div>
+    <div class="bk-q">${r.question ? esc(r.question) : 'Question: ' + BK_NR}</div>
+    ${E.length ? `<div class="bk-g${any ? '' : ' flat'}">${show.map(tile).join('')}</div>` : `<div class="small bk-q">Entries: ${BK_NR}</div>`}
+    ${E.length > show.length ? `<button type="button" class="chip" data-bkall="${esc(r.id)}">Show all ${E.length}</button>` : ''}
+    ${line('Picked by', [pick, jp ? `${blind}: ${jp}` : '', !pick && !jp ? (E.length ? 'no winner written down' : BK_NR) : ''].filter(Boolean).join('<br>') + (r.differ ? '<br><b>Orri chose differently from the judges.</b>' : ''))}
+    ${r.owner_said ? line('Orri said', esc(r.owner_said)) : ''}
+    ${line('Judges', who || (r.ow.length && !r.jw.length ? 'no vote, Orri chose' : BK_NR))}
+    ${r.votes.length ? line('Votes', r.votes.map(v => `${esc(v.judge)}: ${esc(v.text)}`).join('<br>')) : ''}
+    ${line('Why it won', r.why ? esc(r.why) : BK_NR)}
+    ${line('What became of it', r.became ? esc(r.became) + (r.pr ? ` · <a href="${PR_URL}${Number(r.pr)}" target="_blank" rel="noopener">PR</a>` : '') : BK_NR)}
+    ${noMaker ? line('Who made them', BK_NR) : ''}${r.note ? line('Note', esc(r.note)) : ''}
+    ${r.sheets.length ? `<div class="seg" style="margin-top:8px">${r.sheets.map((s, i) => `<button type="button" class="chip" data-bkbig="${esc(s)}" data-t="${esc(r.name)}">${r.sheets.length > 1 ? 'Full picture ' + (i + 1) : 'Full picture'}</button>`).join('')}</div>` : ''}</div>`;
+}
+function bkList(){
+  const d = BK.d, box = $('#bk-list', BK.el), q = BK.q.trim().toLowerCase();
+  const hit = r => (!BK.kind || r.kind === BK.kind) && (!BK.by || (BK.by === '!' ? r.differ : BK.by === 'orri' ? r.ow.length : BK.by === '?' ? !r.ow.length && !r.jw.length : r.won_by.includes(BK.by)))
+    && (!q || [r.name, r.question, r.kind, r.why, r.became, r.note, r.owner_said, ...r.judges, ...r.entries.flatMap(e => [e.maker, e.title])].join(' ').toLowerCase().includes(q));
+  const rows = d.items.filter(hit); $('#bk-n', BK.el).textContent = `${rows.length} of ${d.items.length} bake-offs`;
+  box.innerHTML = rows.slice(0, BK.lim).map(bkCard).join('') + (rows.length > BK.lim ? `<button type="button" class="chip" data-bkmore="1">Show 15 more, ${rows.length - BK.lim} left</button>` : '') || '<div class="empty">Nothing matches.</div>'; bkWatch(box);
+  BK.el.querySelectorAll('[data-bkkind]').forEach(b => b.classList.toggle('on', b.dataset.bkkind === BK.kind)); BK.el.querySelectorAll('[data-bkby]').forEach(b => b.classList.toggle('on', b.dataset.bkby === BK.by));
+}
+function bkBuild(d){
+  BK.d = d; const w = d.wins || {rows: []}, el = BK.el = document.createElement('div'); el.id = 'bk';
+  const chip = (a, v, t) => `<button type="button" class="chip" data-${a}="${esc(v)}">${esc(t)}</button>`;
+  el.innerHTML = `<div class="card bk-wins"><h3>Wins per model</h3><table class="bk-t"><thead><tr><th>Model</th><th>Won</th><th>Took part</th><th>Won of those</th></tr></thead><tbody>${w.rows.map(x => `<tr><td>${esc(x.model)}</td><td>${x.wins}${x.shared ? ` <span class="muted">(${x.shared} shared)</span>` : ''}</td><td>${x.entered}</td><td>${Math.round(100 * x.wins / x.entered)}%</td></tr>`).join('')}</tbody></table>
+    <div class="small muted" style="margin-top:6px">Counted: the ${w.counted} bake-offs with real blind votes between two or more models. All versions of a model count together. The judges often come from the same model families as the makers.</div></div>
+    <div class="bk-f"><input type="search" id="bk-q" placeholder="Search bake-offs" aria-label="Search bake-offs" value="${esc(BK.q)}">
+      <div class="seg">${chip('bkkind', '', 'All')}${d.kinds.map(k => chip('bkkind', k, k)).join('')}</div>
+      <div class="seg"><span class="small muted bk-lab">Won by</span>${chip('bkby', '', 'Anyone')}${d.models.map(k => chip('bkby', k, k)).join('')}${chip('bkby', 'orri', 'Orri picked')}${chip('bkby', '!', 'Orri against the judges')}${chip('bkby', '?', 'No winner')}</div>
+      <div class="small muted" id="bk-n"></div></div><div id="bk-list"></div>`;
+  $('#bk-q', el).oninput = e => { BK.q = e.target.value; BK.lim = 15; BK.typed = Date.now(); clearTimeout(BK.t); BK.t = setTimeout(bkList, 180); };
+  el.onclick = e => {
+    const b = e.target.closest('button'); if (!b) return; const s = b.dataset;
+    if ('bkkind' in s) { BK.kind = s.bkkind; BK.lim = 15; bkList(); } else if ('bkby' in s) { BK.by = s.bkby; BK.lim = 15; bkList(); }
+    else if (s.bkmore) { BK.lim += 15; bkList(); }
+    else if (s.bkall) { BK.all[s.bkall] = 1; const o = b.closest('.bk-c'), t = document.createElement('div'); t.innerHTML = bkCard(d.items.find(r => r.id === s.bkall)); const n = t.firstElementChild; o.replaceWith(n); bkWatch(n); }
+    else if (s.bkbig) openDrawer(esc(s.t || 'Picture'), '', x => { x.innerHTML = '<img class="bk-big" alt="">'; const im = $('img', x); bkGet(s.bkbig).then(u => { im.src = u; }).catch(() => { x.innerHTML = '<div class="empty">The picture failed to load.</div>'; }); })
+    else if (s.bkplay) bkPlay(b);
+  };
+  bkList();
+}
+async function bkPlay(b){   // one voice at a time; the button turns into Stop
+  const a = BK.au = BK.au || new Audio(), was = BK.pb; a.pause(); if (was) { was.textContent = 'Play'; BK.pb = null; } if (was === b) return;
+  BK.pb = b; b.textContent = 'Stop'; const end = () => { b.textContent = 'Play'; if (BK.pb === b) BK.pb = null; };
+  try { a.src = await bkGet(b.dataset.bkplay); a.onended = end; await a.play(); } catch(e) { end(); b.textContent = 'Did not play, try again'; }
+}
+function bkTabs(el){
+  el.insertAdjacentHTML('afterbegin', `<div class="seg" style="margin-bottom:14px"><button type="button" class="chip${BK.on ? '' : ' on'}" data-fyi="0">Visual changes</button><button type="button" class="chip${BK.on ? ' on' : ''}" data-fyi="1">Bake-offs</button></div>`);
+  el.querySelectorAll('[data-fyi]').forEach(b => b.onclick = () => { BK.on = b.dataset.fyi === '1'; if (cur === 'fyi') render(); });
+}
+function bkShow(el){   // the built list is kept between the 60 s redraws, so pictures, search text and place on the page stay
+  const slot = document.createElement('div'); el.appendChild(slot);
+  if (BK.el) { slot.replaceWith(BK.el); if (Date.now() - BK.typed < 4000) { const q = $('#bk-q', BK.el); q.focus(); q.setSelectionRange(q.value.length, q.value.length); } } else slot.innerHTML = '<div class="empty">Loading the bake-offs…</div>';
+  if (BK.busy || (BK.at && Date.now() - BK.at < 300000)) return; BK.busy = true;
+  api('/admin/bakeoffs').then(d => { BK.at = Date.now(); const js = JSON.stringify([d.items, d.wins]); if (js === BK.js) return; BK.js = js; const old = BK.el; bkBuild(d); if (old && old.isConnected) old.replaceWith(BK.el); else if (slot.isConnected) slot.replaceWith(BK.el); else if (BK.on && cur === 'fyi') render(); })
+    .catch(e => { if (!BK.el && slot.isConnected) slot.innerHTML = `<div class="empty">Could not load the bake-offs. Trying again in a minute.<br><span class="small">${esc(e.message)}</span></div>`; }).finally(() => { BK.busy = false; });
+}
 // FYI pictures (owner 12-20, door-fix): what owner-pics-bot auto-published after art-gate PASS, newest first. No approval needed; this is the FYI.
 VIEWS.fyi = (f, el) => {
+  if (BK.on) { bkTabs(el); bkShow(el); return; }
   const items = f.items || [], dn = f.door, imgs = window._fyiImg = window._fyiImg || {};
   const num = v => v == null || v === '-' ? '—' : esc(String(v));
   const door = dn && dn.now ? `<div class="card" style="margin-bottom:14px"><h3>Merge door, before and now</h3>
@@ -2708,6 +2805,7 @@ VIEWS.fyi = (f, el) => {
       <div style="margin:4px 0 8px">${esc(r.line || r.title)}</div>
       <img data-fp="${esc(r.sheet)}" alt="Before and after for #${esc(String(r.pr))}" style="width:100%;height:auto;border-radius:8px;background:var(--line);min-height:80px">
       <div class="small muted" style="margin-top:6px">${esc(tEST(r.at))}${r.size ? ' · ' + esc(r.size) : ''}${r.url ? ` · <a href="${esc(r.url)}" target="_blank" rel="noopener">PR</a>` : ''}</div></div>`).join('') : '<div class="empty">Nothing published yet. Pictures appear here as soon as they pass the art check.</div>'}`;
+  bkTabs(el);
   el.querySelectorAll('img[data-fp]').forEach(async im => {
     const p = im.dataset.fp;
     try {
