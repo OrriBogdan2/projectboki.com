@@ -483,7 +483,7 @@ if TOUCH_MARK not in s:
              ".dcard img{-webkit-user-drag:none}"
              ":focus:not(:focus-visible){outline:none}"
              ".btn:active,.tbtn:active,.chip:active,.mclose:active,.ibtn:active{transform:scale(.96)}.mnav:active,.vnav:active{transform:translateY(-50%) scale(.94)}.mnav:active{transform:scale(.94)}"
-             ".dcard:active{transform:scale(.985)}.seg button:active,.mtabs button:active,.dtabs a:active{opacity:.65}")
+             ".dcard:active{transform:scale(.985)}@media not all and (hover:hover) and (pointer:fine){.dcard:active{transform:none}}.seg button:active,.mtabs button:active,.dtabs a:active{opacity:.65}")
     head = head.replace("</style>\n<link", "</style>\n<link", 1)
     at = head.rfind("</style>")
     head = head[:at] + "@layer dex{" + TOUCH + "}" + head[at:]

@@ -22,7 +22,7 @@
   // lands and springs back on release (the separate `scale` property, so it never fights an element's own transforms).
   d.addEventListener("dragstart", function (e) { if (e.target && e.target.closest && e.target.closest("img, svg, picture, video, canvas")) e.preventDefault(); });
   if (!calm && window.matchMedia && matchMedia("(hover: none)").matches && Element.prototype.animate) {
-    var held = null, DIP = ".tile, .arrow, .expand, .card, .btn, .qa summary, .lb-x";
+    var held = null, DIP = ".tile, .arrow, .expand, .btn, .qa summary, .lb-x";
     var up = function () { if (!held) return; held.animate([{ scale: held.style.scale || 0.96 }, { scale: 1 }], { duration: 260, easing: "cubic-bezier(.2,1.4,.4,1)" }); held.style.scale = ""; held = null; };
     addEventListener("pointerdown", function (e) {
       if (e.pointerType !== "touch") return; var el = e.target.closest(DIP); if (!el) return;
