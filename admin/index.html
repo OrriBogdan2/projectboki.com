@@ -6,6 +6,20 @@
 <meta name="robots" content="noindex">
 <meta name="color-scheme" content="light dark">
 <title>Project Boki · Control Room</title>
+<link rel="preconnect" href="https://87-99-130-182.sslip.io">
+<script>
+// 12-28 owner: "the merge queue takes way too long to load". The page used to wait for its own big script, then /me, then the data, one after the other.
+// This starts the sign-in check and the Merge queue first-paint file (a few KB, kept ready on the server) at once; api() below takes these answers instead of asking again.
+(function(){ try {
+  var Q = new URLSearchParams(location.search), A = Q.get('api'), local = !!(A && /^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?\/api$/.test(A));
+  var API = local ? A : 'https://87-99-130-182.sslip.io/api', T = (local && Q.get('token')) || localStorage.getItem('boki_admin_token');
+  if (!T || location.hash.indexOf('boki_token=') >= 0) return;
+  var E = window.__early = {t0: Date.now()};
+  var get = function(p){ return fetch(API + p, {headers: {Accept: 'application/json', Authorization: 'Bearer ' + T}}).then(function(r){ return r.json().catch(function(){ return null; }).then(function(j){ return {r: {status: r.status, ok: r.ok}, j: j}; }); }); };
+  E['/me'] = get('/me'); E['/admin/backlog/lite'] = get('/admin/backlog/lite');
+  E['/me'].catch(function(){}); E['/admin/backlog/lite'].catch(function(){});
+} catch(e) {} })();
+</script>
 <style>
 /* ================================================================== design tokens
    One calm system (12-03 redesign): warm neutrals, one accent, three verdict colours (good / watch / needs attention).
@@ -157,6 +171,7 @@ pre{background:var(--surface2);border:1px solid var(--line);border-radius:var(--
 .md p{margin:6px 0}.md ul{margin:4px 0;padding-left:18px}.md code{background:var(--surface2);padding:0 4px;border-radius:4px;font-size:13px}.md h4{margin:10px 0 2px;font-size:13px}
 .empty{color:var(--muted);padding:var(--s5) var(--s3);text-align:center;font-size:var(--t-sm)}
 .card>.empty:only-child,.card>h3+.empty{padding:var(--s3) 0}
+.stalebar{margin:0 0 var(--s3);font-size:var(--t-sm);color:var(--muted)}.stalebar.warn{color:var(--warn);background:var(--surface2);border:1px solid var(--line2);border-radius:var(--r-sm);padding:6px 10px}
 .leadline{margin:0 0 var(--s4);font-size:var(--t-md);line-height:1.5;color:var(--ink2)}.leadline b{color:var(--ink)}
 .chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .chip{border-radius:999px;padding:4px 12px;font-size:13px;font-weight:500;background:var(--surface);border:1px solid var(--line);color:var(--ink2)}
@@ -463,7 +478,8 @@ details.cg>summary:hover{background:var(--surface2)}
 const Q = new URLSearchParams(location.search);
 const LOCAL_API = /^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?\/api$/;
 const API = (Q.get('api') && LOCAL_API.test(Q.get('api'))) ? Q.get('api') : 'https://87-99-130-182.sslip.io/api';   // ?api= only for local testing
-const TOKEN_KEY = 'boki_admin_token', STATE_KEY = 'boki_cr_state';
+const TOKEN_KEY = 'boki_admin_token', STATE_KEY = 'boki_cr_state', ME_KEY = 'boki_admin_me';
+const EARLY = window.__early || {};   // answers the head script already asked for ({r, j} promises)
 const SECTIONS = [
   ['home','Home','M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z','today'],
   ['focus','Focus','M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 12h.01','today'],
@@ -618,24 +634,39 @@ function capped(key, items, n, wrap){
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-more]'); if (!b) return; FOLD['more:'+b.dataset.more] = !FOLD['more:'+b.dataset.more]; rerender(); });
 
 async function api(path, opts={}){
-  const h = {'Accept':'application/json', ...(opts.headers||{})};
-  if (token) h.Authorization = 'Bearer ' + token;
-  if (opts.body) h['Content-Type'] = 'application/json';
-  const r = await fetch(API + path, {method: opts.method || 'GET', headers: h, body: opts.body ? JSON.stringify(opts.body) : undefined});
-  let j = null; try { j = await r.json(); } catch(e) {}
+  const early = !opts.method && !opts.body && EARLY[path]; if (early) delete EARLY[path];
+  let r = null, j = null;
+  if (early && Date.now() - EARLY.t0 < 90000) { try { ({r, j} = await early); } catch(e) { r = null; } }
+  if (!r) {
+    const h = {'Accept':'application/json', ...(opts.headers||{})};
+    if (token) h.Authorization = 'Bearer ' + token;
+    if (opts.body) h['Content-Type'] = 'application/json';
+    r = await fetch(API + path, {method: opts.method || 'GET', headers: h, body: opts.body ? JSON.stringify(opts.body) : undefined});
+    j = null; try { j = await r.json(); } catch(e) {}
+  }
   if (r.status === 401 && token) { signout(false); throw new Error('signed out'); }
   if (!r.ok) throw Object.assign(new Error((j && j.error) || ('HTTP ' + r.status)), {status: r.status, body: j});
   return j;
 }
 
 // ------------------------------------------------------------------ sign-in
+const ADMIN_ROLES = ['owner','admin','team'];
+function meSave(u){ try { if (u) localStorage.setItem(ME_KEY, JSON.stringify(u)); else localStorage.removeItem(ME_KEY); } catch(e){} }
 async function boot(){
+  let saved = null; try { saved = token ? JSON.parse(localStorage.getItem(ME_KEY)) : null; } catch(e) {}
+  if (saved && saved.id != null && ADMIN_ROLES.includes(saved.role)) {   // 12-28: repeat visit: draw the app from the saved sign-in at once; the check runs behind it
+    me = saved; showApp();
+    api('/me').then(r => { const u = r && r.user;
+      if (!u || !ADMIN_ROLES.includes(u.role)) { token = null; try{localStorage.removeItem(TOKEN_KEY);}catch(e){} meSave(null); cacheClear(); return showSignin('This account is not an admin.'); }
+      meSave(u); if (u.role !== saved.role || u.id !== saved.id) location.reload(); else me = u; }).catch(() => {});
+    return;
+  }
   if (token) {
     try { me = (await api('/me')).user; } catch(e) { me = null; }
   }
   if (!me) return showSignin();
-  if (!['owner','admin','team'].includes(me.role)) { token=null; try{localStorage.removeItem(TOKEN_KEY);}catch(e){} return showSignin('This account is not an admin.'); }
-  showApp();
+  if (!ADMIN_ROLES.includes(me.role)) { token=null; try{localStorage.removeItem(TOKEN_KEY);}catch(e){} return showSignin('This account is not an admin.'); }
+  meSave(me); showApp();
 }
 async function showSignin(err){
   $('#app').classList.add('hide'); $('#signin').classList.remove('hide'); $('#signin-err').textContent = err || '';
@@ -649,11 +680,11 @@ async function showSignin(err){
   } else if (cfg) { $('#gsi-msg').textContent = 'Google sign-in is not configured on this server.'; }
 }
 async function onGoogle(resp){
-  try { const r = await api('/signin/google', {method:'POST', body:{credential: resp.credential}}); setToken(r.token); me = r.user; if(!['owner','admin','team'].includes(me.role)) return showSignin('Signed in, but this Google account is not an admin.'); showApp(); }
+  try { const r = await api('/signin/google', {method:'POST', body:{credential: resp.credential}}); setToken(r.token); me = r.user; if(!['owner','admin','team'].includes(me.role)) return showSignin('Signed in, but this Google account is not an admin.'); meSave(me); showApp(); }
   catch(e) { $('#signin-err').textContent = e.message; }
 }
 function setToken(t){ token = t; try{ localStorage.setItem(TOKEN_KEY, t); }catch(e){} }
-async function signout(call=true){ if (call) { try { await api('/signout', {method:'POST'}); } catch(e){} } token=null; me=null; try{localStorage.removeItem(TOKEN_KEY);}catch(e){} clearInterval(timer); closeDrawer(); showSignin(); }
+async function signout(call=true){ if (call) { try { await api('/signout', {method:'POST'}); } catch(e){} } token=null; me=null; try{localStorage.removeItem(TOKEN_KEY);}catch(e){} meSave(null); cacheClear(); clearInterval(timer); closeDrawer(); showSignin(); }
 $('#signout').onclick = () => signout(true);
 
 // ------------------------------------------------------------------ app shell & routing
@@ -684,6 +715,7 @@ function showApp(){
   if (h === 'signout') { history.replaceState(null,'',location.pathname+location.search+'#home'); return signout(false); }
   go(ENDPOINT[h] ? h : (st.section && ENDPOINT[st.section] ? st.section : defaultSec()), true);
   clearInterval(timer); timer = setInterval(() => load(cur, true), 60000);
+  setTimeout(() => { if (cur !== 'backlog' && !data.backlog && ENDPOINT.backlog) load('backlog', true, true); }, 300);   // 12-28: have the Merge queue ready before it is tapped
   
   document.addEventListener('visibilitychange', () => { if (!document.hidden && token) load(cur, true, true); });   // a tab left in the background catches up the moment it is shown
   addEventListener('hashchange', () => { const s = location.hash.replace('#','').split('/')[0]; if (s && s !== cur && ENDPOINT[s]) go(s, true); });
@@ -703,6 +735,7 @@ function go(sec, fromHash){
   if (!fromHash || location.hash.replace('#','').split('/')[0] !== sec) history.replaceState(null,'',location.pathname+location.search+'#'+sec);
   document.querySelectorAll('.navitem').forEach(a => a.classList.toggle('on', a.dataset.s === sec));
   $('#title').textContent = SECTIONS.find(x=>x[0]===sec)[1]; paintFresh();
+  if (!data[sec]) { const c = cacheGet(sec); if (c) { data[sec] = c.d; stale[sec] = c.t; delete staleFail[sec]; } }
   if (data[sec]) render(); else $('#view').innerHTML = '<div class="empty">Loading…</div>';
   load(sec);
   const id = location.hash.split('/')[1]; if (id && sec === 'agents') openAgent(id);
@@ -719,18 +752,53 @@ async function load(sec, quiet, force){
     else { if (!data.perf && sec === cur) $('#view').innerHTML = '<div class="empty">Could not load the performance numbers. Trying again in a minute.</div>'; return; }
     if (sec === cur) render(); return;
   }
+  if (sec === 'backlog' && (!quiet || !data.backlog || data.backlog.lite)) return loadBacklog(quiet);
   const stamp = $('#stamp'); if (!quiet) stamp.textContent = 'updating…';
   try {
-    data[sec] = await api('/admin/' + ENDPOINT[sec]); loadedAt[sec] = now();
+    data[sec] = await api('/admin/' + ENDPOINT[sec]); loadedAt[sec] = now(); delete stale[sec]; delete staleFail[sec]; cachePut(sec, data[sec]);
     if (sec === cur && !(quiet && sec === 'team' && teamTyping())) render();   // the 60 s refresh must not wipe an answer or order being typed
     if (sec === 'home') sideCounts(data.home);
   } catch(e) {
     if (!data[sec] && sec === cur) $('#view').innerHTML = `<div class="empty">Could not load this tab. Trying again in a minute.<br><span class="small">${esc(e.message)}</span></div>`;
-    stamp.textContent = 'Update failed, retrying'; stamp.classList.add('stale'); return;
+    stamp.textContent = 'Update failed, retrying'; stamp.classList.add('stale'); if (stale[sec]) { staleFail[sec] = true; paintBar(sec); } return;
   }
   stamp.classList.remove('stale'); stamp.textContent = '';
   loadFresh();
 }
+// Merge queue (12-28): the server keeps a small first-paint file ready (/admin/backlog/lite: top queue rows, work flow, merge tracker); it is drawn first,
+// the task list and the other queue rows (/admin/backlog) are asked at the same moment and filled in when they arrive.
+let QO_ALL = false, BL_BUSY = 0;
+async function loadBacklog(quiet){   // one at a time: a slow answer must not pile up a new pair of requests every minute
+  if (BL_BUSY && Date.now() - BL_BUSY < 120000) return;
+  BL_BUSY = Date.now(); try { await loadBacklog1(quiet); } finally { BL_BUSY = 0; }
+}
+async function loadBacklog1(quiet){
+  const stamp = $('#stamp'); if (!quiet) stamp.textContent = 'updating…';
+  let fullDone = false, ok = false;
+  const full = api('/admin/backlog').then(d => { fullDone = true; return d; }); full.catch(() => {});
+  try {
+    const l = await api('/admin/backlog/lite');
+    if (!fullDone && l && l.ok !== false) {
+      data.backlog = {...l, items: null}; loadedAt.backlog = now(); delete stale.backlog; delete staleFail.backlog; ok = true;
+      if (cur === 'backlog') render();
+    }
+  } catch(e) {}
+  try {
+    const f = await full; if (!f || f.ok === false) throw new Error((f && f.error) || 'no data');
+    const had = ok && cur === 'backlog' && data.backlog && data.backlog.lite && data.backlog.at === f.at && $('#bq');
+    data.backlog = f; loadedAt.backlog = now(); delete stale.backlog; delete staleFail.backlog; ok = true; cachePut('backlog', f);
+    if (cur === 'backlog') { if (had) blFill(f); else render(); }
+  } catch(e) {
+    if (ok && data.backlog && data.backlog.lite) { data.backlog.itemsErr = e.message; if (cur === 'backlog') blTable(data.backlog, $('#view')); }
+    else if (!ok) {
+      if (!data.backlog && cur === 'backlog') $('#view').innerHTML = `<div class="empty">Could not load this tab. Trying again in a minute.<br><span class="small">${esc(e.message)}</span></div>`;
+      stamp.textContent = 'Update failed, retrying'; stamp.classList.add('stale'); if (stale.backlog) { staleFail.backlog = true; paintBar('backlog'); } return;
+    }
+  }
+  stamp.classList.remove('stale'); stamp.textContent = '';
+  loadFresh();
+}
+function blFill(f){ const el = $('#view'); qoPaint(el, f); blTable(f, el); const w = $('#wsrc', el); if (w) wsrcLoad(w); paintBar('backlog'); }
 // per-panel data age (owner 11-27: every panel refreshes at least hourly and says how old its data is). /admin/freshness = source ages vs their limits.
 async function loadFresh(){ try{ fresh = await api('/admin/freshness'); }catch(e){} paintFresh(); }
 function paintFresh(){
@@ -747,8 +815,22 @@ function paintFresh(){
 }
 function sideCounts(o){ if(!o) return; const set=(k,v,hot)=>{ const el=$('#cnt-'+k); if(el){ el.textContent=v??''; el.classList.toggle('hot',!!hot);} };
   set('agents', o.running && o.running.count); set('alerts', o.health && o.health.alerts, o.health && o.health.level!=='good'); set('backlog', o.backlog); }
+// 12-28 saved copies: the last answer of each tab is kept in this browser (same device that already holds the sign-in), drawn at once on the next visit and
+// refreshed behind it. A saved copy is always marked ("Saved copy from ... Updating") until the first fresh answer replaces it. Not kept: Team (drafts), Money, Signups (emails).
+const CACHE_PFX = 'boki_admin_c_', CACHE_V = 1, CACHE_MAX = 450000, CACHE_SKIP = ['team','money','signups','links','perf'];
+const stale = {}, staleFail = {};   // tab -> epoch ms of the saved copy on screen / true when the refresh failed
+function cacheGet(sec){ try { const e = JSON.parse(localStorage.getItem(CACHE_PFX + sec)); if (e && e.v === CACHE_V && me && e.u === me.id && e.r === me.role && e.d) return e; } catch(x) {} return null; }
+function cachePut(sec, d){ if (!me || CACHE_SKIP.includes(sec)) return; try { const s = JSON.stringify({v: CACHE_V, t: Date.now(), u: me.id, r: me.role, d}); if (s.length > CACHE_MAX) localStorage.removeItem(CACHE_PFX + sec); else localStorage.setItem(CACHE_PFX + sec, s); } catch(x) { cacheClear(); } }
+function cacheClear(){ try { Object.keys(localStorage).filter(k => k.startsWith(CACHE_PFX)).forEach(k => localStorage.removeItem(k)); } catch(x) {} }
+function staleBar(sec){
+  const d = data[sec] || {};
+  if (stale[sec]) return staleFail[sec] ? `<div class="stalebar warn" id="stalebar">Could not update. This is the copy saved ${esc(ago(stale[sec] / 1000))}. Trying again in a minute.</div>` : `<div class="stalebar warn" id="stalebar">Saved copy from ${esc(ago(stale[sec] / 1000))}. Updating now…</div>`;
+  if (sec === 'backlog' && d.at) return now() - d.at > 600 ? `<div class="stalebar warn" id="stalebar">The queue on the server was last rebuilt ${esc(ago(d.at))}. The numbers below are that old.</div>` : `<div class="stalebar" id="stalebar">Queue updated ${esc(ago(d.at))}</div>`;
+  return '';
+}
+function paintBar(sec){ if (sec !== cur) return; const v = $('#view'), old = $('#stalebar', v), h = staleBar(sec); if (old) old.remove(); if (h) v.insertAdjacentHTML('afterbegin', h); }
 function rerender(){ if (data[cur]) render(); if (drawerRender) drawerRender(); }
-function render(){ const d = data[cur]; const fn = VIEWS[cur]; $('#view').innerHTML = ''; try { fn(d, $('#view')); const _l = leadLine(cur, d); if (_l && !$('#view .leadline')) $('#view').insertAdjacentHTML('afterbegin', _l); } catch(e) { $('#view').innerHTML = `<div class="empty">This tab could not be drawn. It tries again on the next update.<br><span class="small">${esc(e.message)}</span></div>`; console.error(e); } }
+function render(){ const d = data[cur]; const fn = VIEWS[cur]; $('#view').innerHTML = ''; try { fn(d, $('#view')); const _l = leadLine(cur, d); if (_l && !$('#view .leadline')) $('#view').insertAdjacentHTML('afterbegin', _l); const _b = staleBar(cur); if (_b) $('#view').insertAdjacentHTML('afterbegin', _b); } catch(e) { $('#view').innerHTML = `<div class="empty">This tab could not be drawn. It tries again on the next update.<br><span class="small">${esc(e.message)}</span></div>`; console.error(e); } }
 
 // ------------------------------------------------------------------ drawer
 function openDrawer(title, sub, renderFn){
@@ -2817,16 +2899,17 @@ VIEWS.fyi = (f, el) => {
 // "Queue order" (owner 12-09): every backlog row in the order usage-pacer starts them (queue_order.py shares the pacer's own sort). Shows the first 25; the button shows all.
 function qoRender(q, all) {
   if (!q || !q.ok) return `<div class="section-h"><h2>Queue order</h2><span class="small muted">not available</span></div><div class="empty">${esc(q && q.err || 'The queue order is not available yet.')}</div>`;
-  const rows = q.rows || [], show = all ? rows : rows.slice(0, 25);
+  const rows = q.rows || [], total = q.n != null ? q.n : rows.length, show = all ? rows : rows.slice(0, 25);
   const age = r => r.age_s == null ? '—' : (r.age_lb ? '≥ ' : '') + dur(r.age_s);
   const line = r => `<div class="qo-row ${r.status === 'held' ? 'held' : ''}"><div class="qo-n">#${r.rank}</div><div class="qo-p" title="priority">${esc(r.prio)}</div><div class="qo-c small">${esc(r.cls)}</div>
     <div class="qo-t">${esc(r.label)}${r.why ? `<span class="qo-why">${esc(r.why)}</span>` : ''}</div><div class="qo-a">${esc(age(r))}</div><div class="qo-st ${esc(r.status)}">${esc(r.status)}${r.note ? ` · ${esc(r.note)}` : ''}</div>
     ${r.source ? `<div class="qo-s">${esc(r.source)}</div>` : ''}</div>`;
-  return `<div class="section-h"><h2>Queue order</h2><span class="small muted">${rows.length} rows · #1 starts next · ${q.n_held || 0} held or priority 0 at the end</span></div>
+  return `<div class="section-h"><h2>Queue order</h2><span class="small muted">${total} rows · #1 starts next · ${q.n_held || 0} held or priority 0 at the end</span></div>
     <div class="card"><p class="qo-how">How it is calculated: ${esc(q.how || '')} Why it matters: this is the exact order the next jobs start in.</p>
     <div class="qo-row hd"><div>#</div><div>Prio</div><div>Class</div><div>Label · source</div><div>Age</div><div>Status</div></div>
-    ${show.map(line).join('')}${rows.length > show.length ? `<div style="margin-top:8px"><button class="chip" id="qo-all">Show all ${rows.length} rows</button></div>` : ''}</div>`;
+    ${show.map(line).join('')}${all && total > rows.length ? `<div class="note" style="margin-top:8px">Loading the other ${total - rows.length} rows…</div>` : total > show.length ? `<div style="margin-top:8px"><button class="chip" id="qo-all">Show all ${total} rows</button></div>` : ''}</div>`;
 }
+function qoPaint(el, b){ const box = $('#qo', el); if (!box) return; box.innerHTML = qoRender(b.queue, QO_ALL); const qb = $('#qo-all', box); if (qb) qb.onclick = () => { QO_ALL = true; qoPaint(el, data.backlog || b); }; }
 // ---------- work by source (owner ask 12-15): who had the idea, owner / team / coordinator, counts per stage, how it is calculated
 const WSRC = {f: 'all'};
 function wsrcRender(box, d) {
@@ -2852,15 +2935,21 @@ function wsrcLoad(box) {
 VIEWS.backlog = (b, el) => {
   el.innerHTML = `<div id="bq"><div id="qo">${qoRender(b.queue)}</div><div id="wf">${wfRender(b.flow, null)}</div><div id="mt" style="margin-top:var(--s3)"></div><div id="wsrc" style="margin-top:var(--s3)"></div>
     <div class="section-h"><h2>Task queue</h2><span class="small muted">#0 runs next · edits are logged</span><span class="grow"></span><button class="primary" id="add">Add task</button></div><div id="tbl"></div></div>`;
-  { const w = $('#wsrc', el); if (w) wsrcLoad(w); }
+  { const w = $('#wsrc', el); if (w && b.items) wsrcLoad(w); }
   mtData(b).then(t => { const w = $('#wf', el), m = $('#mt', el); if (w) w.innerHTML = wfRender(b.flow, t); if (m) mtRender(t, m); }).catch(e => { const w = $('#wf', el), m = $('#mt', el); if (w) w.innerHTML = wfRender(b.flow, false); if (m) m.innerHTML = `<div class="empty">The merge tracker is not available yet. ${esc(e.message)}</div>`; });
-  { const qb = $('#qo-all', el); if (qb) qb.onclick = () => { $('#qo', el).innerHTML = qoRender(b.queue, true); }; }
+  qoPaint(el, b);
   $('#add', el).onclick = () => openDrawer('Add a backlog item', 'appended at the bottom', d => {
     d.innerHTML = `<div class="grid" style="gap:10px"><input type="text" id="bl-label" placeholder="Label, e.g. [combat] Kael dash cancel window" maxlength="200"><input type="text" id="bl-role" placeholder="Role (build, deep, feel, verify, scout…)" value="build"><textarea id="bl-task" placeholder="Task text for the worker"></textarea><div class="row"><button class="primary" id="bl-go">Add</button><span class="err" id="bl-err"></span></div></div>`;
     $('#bl-go', d).onclick = async () => { try { await api('/admin/backlog/add', {method:'POST', body:{label:$('#bl-label',d).value, role:$('#bl-role',d).value, task:$('#bl-task',d).value}}); closeDrawer(); load('backlog'); } catch(e) { $('#bl-err', d).textContent = e.message; } };
   });
+  blTable(b, el);
+};
+function blTable(b, el){
+  const tb = $('#tbl', el); if (!tb) return;
+  if (!b.items) { tb.innerHTML = b.itemsErr ? `<div class="empty">The task list could not load (${esc(b.itemsErr)}). Trying again in a minute.</div>` : '<div class="empty">Loading the task list…</div>'; return; }
+  tb.innerHTML = '';
   const fs = fstate('backlog'); fs.tbl = fs.tbl || {sort:'index',dir:1};
-  table($('#tbl', el), {state: fs.tbl, rows: b.items, noun:'tasks', filters: [{k:'role',label:'Role',get:i=>i.role},{k:'area',label:'Area',get:i=>i.areas&&i.areas.length?i.areas:['none'],fmt:a=>AREA_LABEL[a]||a},{k:'kind',label:'Kind',get:i=>/^rebase /.test(i.label.replace(/^(escalate\([^)]*\)\s*)+/,''))?'Branch refresh job':'Task'}],
+  table(tb, {state: fs.tbl, rows: b.items, noun:'tasks', filters: [{k:'role',label:'Role',get:i=>i.role},{k:'area',label:'Area',get:i=>i.areas&&i.areas.length?i.areas:['none'],fmt:a=>AREA_LABEL[a]||a},{k:'kind',label:'Kind',get:i=>/^rebase /.test(i.label.replace(/^(escalate\([^)]*\)\s*)+/,''))?'Branch refresh job':'Task'}],
     cols: [{k:'index',label:'#',get:i=>i.index,num:true,w:'52px'},{k:'label',label:'Label',get:i=>i.label,lead:true,render:i=>`<div class="ell" title="${esc(i.label)}">${esc(i.label)}</div><div class="small muted ell">${esc(i.preview||'')}</div>`},{k:'role',label:'Role',get:i=>i.role},{k:'model',label:'Model',hm:true,get:i=>i.model||'',render:i=>`<span class="small">${esc((i.model||'').replace('claude-',''))}${i.effort?' · '+esc(i.effort):''}</span>`},{k:'area',label:'Area',get:i=>(i.areas||[]).join(','),render:i=>(i.areas||[]).map(a=>AREA_LABEL[a]||a).join(', ')},{k:'task_len',label:'Task',hm:true,get:i=>i.task_len,num:true,render:i=>i.task_len+' ch'}],
     onRow: it => openDrawer(esc(it.label), `#${it.index} · ${esc(it.role)} · ${esc(it.model||'')} ${esc(it.effort||'')}`, d => {
       d.innerHTML = `<div class="row wrap" style="margin-bottom:12px"><button data-to="top">Move to top</button><button data-to="bottom">Move to bottom</button><input type="text" id="mv-to" placeholder="to #" style="width:80px"><button id="mv-go">Move</button><span class="grow"></span><button class="danger" id="rm">Remove</button></div><div class="err" id="bl-err"></div><h3>Task preview</h3><pre>${esc(it.preview||'')}</pre><div class="small muted" style="margin-top:6px">${it.task_len} characters</div>`;
