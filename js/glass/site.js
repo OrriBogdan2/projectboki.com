@@ -114,13 +114,17 @@
       tl.textContent = h.title + " "; sp.className = "h-role"; sp.textContent = "· "; em.textContent = h.role; var rf = h.role.toLowerCase(); em.className = "r-" + (rf === "gunslinger" || rf === "sniper" ? "marksman" : rf); sp.appendChild(em); tl.appendChild(sp);
       d.getElementById("st-link").href = "hunters/" + h.id + "/"; d.getElementById("st-soon").hidden = !h.soon;
     };
-    var warm = {}, ready = {}, ahead = function (i) { // load a Hunter's stage picture (the size this window uses) before it is needed
+    // A picture loaded ahead is also HELD (pair): let go, the browser may drop it, and the new box slid in empty for a moment (owner 12-28 "flash")
+    var pair = {}, warm = {}, ready = {}, ahead = function (i) { // load a Hunter's stage picture (the size this window uses) before it is needed
       i = (i + data.length) % data.length; if (warm[i]) return warm[i];
-      var L = data[i], dec = function (e) { return e.decode ? e.decode() : new Promise(function (r) { e.onload = e.onerror = r; }); };
+      var L = data[i];
       return (warm[i] = lvArm(L).then(function () {
-        var p = new Image(), f = fig(L, img); p.sizes = img.sizes; p.srcset = L.set; p.src = L.src; return Promise.all([dec(p), dec(f)]);
+        var get = function (more) { var p = new Image(), f = fig(L, img); p.sizes = img.sizes; p.srcset = L.set; p.src = L.src; return Promise.all([dec(p), dec(f)]).then(function () { pair[i] = [p, f]; }, function () { if (more) return new Promise(function (r) { setTimeout(r, 700); }).then(function () { return get(more - 1); }); delete warm[i]; }); };
+        return get(2); // a file that failed to come is asked for again; the old Hunter stays until then
       }).catch(function () {}).then(function () { ready[i] = true; }));
     };
+    var dec = function (e) { return e.decode ? e.decode() : e.complete ? Promise.resolve() : new Promise(function (r) { e.onload = e.onerror = r; }); };
+    var fresh = function (i) { return ahead(i).then(function () { return pair[(i + data.length) % data.length] && Promise.all(pair[(i + data.length) % data.length].map(dec)).catch(function () {}); }); }; // unpacked again right before the switch
     // The leaving picture's copy is made and loaded while the stage rests: put in cold, it was an empty shape for a frame (owner 12-27)
     var spare = null, copy = function () {
       spare = img.cloneNode(false); spare.removeAttribute("id"); spare.alt = ""; spare.loading = "eager"; spare.decoding = "sync"; spare.f = mine.cloneNode(false);
@@ -128,14 +132,17 @@
     };
     var land = function () { idle(function () { ahead(shown + 1); ahead(shown - 1); }); if (!calm) copy(); };
     var setImg = function (h, i) {
-      img.loading = "eager"; img.decoding = "sync"; img.srcset = h.set; img.src = h.src; img.alt = data[i].alt; img.setAttribute("data-full", h.full);
-      mine.srcset = h.fset; mine.src = h.fsrc; mist(h, slot); [].forEach.call(slot.querySelectorAll(".hlive, .hold"), function (e) { e.remove(); }); lvAdd(h, slot, img); // the figure and its living part change in the same step as its picture
+      var q = pair[i]; // the very pictures that were loaded and unpacked ahead go on the page: nothing is asked for again, so nothing can be missing (owner 12-28 "flash")
+      if (q && q[0].naturalWidth && q[1].naturalWidth && q[0] !== img && img.replaceWith) {
+        img.removeAttribute("id"); q[0].id = "st-img"; q[0].width = 1600; q[0].height = 893; q[0].style.objectPosition = img.style.objectPosition; img.replaceWith(q[0]); mine.replaceWith(q[1]); img = q[0]; mine = q[1];
+      } else { img.srcset = h.set; img.src = h.src; mine.srcset = h.fset; mine.src = h.fsrc; }
+      img.loading = "eager"; img.decoding = "sync"; img.alt = data[i].alt; img.setAttribute("data-full", h.full); mist(h, slot); [].forEach.call(slot.querySelectorAll(".hlive, .hold"), function (e) { e.remove(); }); lvAdd(h, slot, img); // the figure and its living part change in the same step as its picture
     };
     var run = function () {
       if (busy || cur === shown) return;
       var i = cur, dir = wantDir, h = data[i], my = ++tok, oi = null;
       if (!calm && !dragged) { if (!spare || spare.srcset !== img.srcset) copy(); oi = spare; spare = null; }
-      Promise.all([ahead(i), oi && !(oi.complete && oi.f.complete) && oi.up]).then(function () {
+      Promise.all([fresh(i), oi && !(oi.complete && oi.f.complete) && oi.up]).then(function () {
         if (my !== tok || busy) return;
         if (cur !== i) return run(); // picked on while it loaded: go straight to the newest
         busy = true; if (dragged) setTimeout(function () { paint(i); }, DUR / 2); else paint(i); // a swipe: the name changes as the picture crosses the middle, not 240 ms before it lands
@@ -155,8 +162,9 @@
           }, gd);
         }
         if (!calm) {
-          old = d.createElement("div"); old.className = "pic slide-out"; old.setAttribute("aria-hidden", "true"); old.appendChild(oi); old.appendChild(oi.f); mist(data[shown], old); if (slot.querySelector(".hlive")) lvAdd(data[shown], old, oi);
+          old = d.createElement("div"); old.className = "pic slide-out"; old.setAttribute("aria-hidden", "true"); old.appendChild(oi); old.appendChild(oi.f); mist(data[shown], old);
           old.style.setProperty("--sd", dir > 0 ? "-100%" : "100%"); slot.parentNode.insertBefore(old, slot.nextSibling);
+          if (slot.querySelector(".hlive")) lvAdd(data[shown], old, oi); // once it is on the page: before that it has no size and its moving part stayed empty for a frame
         }
         setImg(h, i);
         slot.style.setProperty("--sd", dir > 0 ? "100%" : "-100%");
