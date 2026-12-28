@@ -1,7 +1,7 @@
 # Model Room source manifest (not secret). Stale check: build3d.py WORK --check
 ref origin/main
-commit a33535be82401d6a80c09783bc9a13aa907dcd1b
-built 2026-12-28T00:16Z
+commit aae6acecf2c835127e9d0470a09f09372bcb0e75
+built 2026-12-28T01:46Z
 h_vex cef4d15e3ff5a2860b844c3dc293e26d5337a46a art/wardens/vex/vex_meshy.glb 5b84f6e780fc 2026-12-27
 c_vex_0 4e4539410e0ee722ecbef8284924627eb99fb922 art/wardens/vex/vex_clips.glb clips=3
 c_vex_1 24356fca4887f0ee0d08af71296864a67e2cb0c3 art/wardens/vex/vex_fidget_clips.glb clips=3
@@ -16,7 +16,7 @@ c_claire_0 4f3b68e991808a9eedd9c2f28db5ac2980165ddb art/wardens/claire/claire_cl
 c_claire_1 a934bfb9c2694fcf6b487dfbe817f05384e82545 art/wardens/claire/claire_fidget_clips.glb clips=3
 c_claire_2 ed920b216a29f07c72b40791def05d25d70ac563 art/wardens/claire/claire_state_clips.glb clips=8
 c_claire_3 7145683d5375cd614416b8e62ef78ba59368f7d3 art/wardens/claire/claire_moves_clips.glb clips=7
-c_claire_4 e2ede5e6258304e59a5ad4f3cd899be1ad1e4771 art/wardens/claire/claire_stance_clips.glb clips=6
+c_claire_4 54b318e472f36d1f8e6f8795b914eeea6b134030 art/wardens/claire/claire_stance_clips.glb clips=6
 h_kael 57a5444688d76e477efffdf533ebc40ab0850b45 art/wardens/kael/kael_meshy.glb 7eef414aed42 2026-12-27
 c_kael_0 9151de65fea51309f1fc093f987aae9da43c7f76 art/wardens/kael/kael_clips.glb clips=23
 c_kael_1 03e38c2aba25d8ee5bb2f2d55b62c91d4872ce8c art/wardens/kael/kael_fidget_clips.glb clips=1
