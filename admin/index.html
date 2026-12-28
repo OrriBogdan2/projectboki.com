@@ -2573,7 +2573,7 @@ VIEWS.hunters = (c, el) => {
       </div>${artBox(h)}${partsBox(h)}</div></div>`;
   };
   const anyOpen = c.hunters.some(h => open['c:' + h.key]), mr = c.model_room || {};
-  el.innerHTML = `<div class="note chips"><b>3D models:</b> <a href="/3d/" target="_blank" rel="noopener">Model Room</a>${mr.built3d ? ` <span class="muted">built ${esc(rTime(Date.parse(mr.built3d) / 1000))} from the game code</span>` : ''} · <a href="/admin/lineup3d/" target="_blank" rel="noopener">3D line-up vs reference</a></div>
+  el.innerHTML = `<div class="note chips"><b>3D models:</b> <a href="/3d/" target="_blank" rel="noopener">Model Room</a>${mr.built3d ? ` <span class="muted">built ${esc(rTime(Date.parse(mr.built3d) / 1000))} from the game code</span>` : ''}</div>
   <div class="section-h"><h2>Hunters</h2><span class="small muted">same pictures and order as the website · tap one for its 3D, art, rounds and your rating</span><span class="grow"></span><button type="button" id="hall">${anyOpen ? 'Close all' : 'Open all'}</button></div>
   <div class="hlist">${c.hunters.map(card).join('')}</div>`;
   el.querySelectorAll('.hsum').forEach(n => { const t = () => { open['c:' + n.dataset.hk] = !open['c:' + n.dataset.hk]; render(); }; n.onclick = e => { if (e.target.closest('a')) return; t(); }; n.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); t(); } }; });
@@ -2769,7 +2769,6 @@ const LINK_GROUPS = [
   ['/3d/','Model Room','Every 3D model, with animations.','Google or room password'],
   ['/3d/v95/','Model Room v95','The current 60k-triangle hunter models used in game.','Google or room password'],
   ['/3d/boki/','Boki 3D','The Boki creature models, in their own room.','Google or room password'],
-  ['/admin/lineup3d/','3D lineup','Our hunters in 3D, side by side at true height with the reference hunters.','Admin sign-in'],
   ['/2d/','2D art','Hunter splashes and 2D art, current set.'],
   ['/2d/old.html','2D art (old page)','The earlier 2D art page, kept for reference.'],
   ['/bokidex/','Bokidex','All Boki creatures, art and dex text. Admins get rating tools here.'],
