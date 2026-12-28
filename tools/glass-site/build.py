@@ -9,8 +9,8 @@ import hashlib, html, json, os, re
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))  # site root: pages are written here
 KITS = json.load(open(os.path.join(ROOT, "assets", "hunters.json")))
-V = "83"  # glass css cache version (bump when css/glass/site.css changes)
-JV = "80"  # glass js cache version (js/glass/site.js)
+V = "84"  # glass css cache version (bump when css/glass/site.css changes)
+JV = "81"  # glass js cache version (js/glass/site.js)
 TV = "12"  # assets/topbar.js cache version
 
 
@@ -217,7 +217,7 @@ LOADER = live("loadin") + "\n"
 
 # Living first screen, hunter lights and shiny cards (owner 12-25 "ship the website improvements"). Files in /lh5, asked
 # for only after the page has loaded; new version = new folder name (the CDN ignores ?v=).
-LIVING = '''<script>window.BOKI_XB="/lh15/";window.BOKI_LH={mode:"C",base:"/lh15/"};(function(f){document.documentElement.classList.contains("ld-on")||document.readyState==="complete"?f():addEventListener("load",f)})(function(){var d=document,n=0,b="/lh15/",c=["living-hero.css","extras.css","../lh17/card.css"],j=["/lh15/living-hero.js","/lh18/extras.js","/lh17/card.js"];function go(){if(++n==c.length)j.forEach(function(u){var s=d.createElement("script");s.src=u+"?v=12";d.body.appendChild(s)})}c.forEach(function(u){var l=d.createElement("link");l.rel="stylesheet";l.href=b+u+"?v=11";l.onload=l.onerror=go;d.head.appendChild(l)})})</script>
+LIVING = '''<script>window.BOKI_XB="/lh15/";window.BOKI_LH={mode:"C",base:"/lh15/"};(function(f){document.documentElement.classList.contains("ld-on")||document.readyState==="complete"?f():addEventListener("load",f)})(function(){var d=document,n=0,b="/lh15/",c=["living-hero.css","extras.css","../lh17/card.css"],j=["/lh15/living-hero.js","/lh19/extras.js","/lh17/card.js"];function go(){if(++n==c.length)j.forEach(function(u){var s=d.createElement("script");s.src=u+"?v=12";d.body.appendChild(s)})}c.forEach(function(u){var l=d.createElement("link");l.rel="stylesheet";l.href=b+u+"?v=11";l.onload=l.onerror=go;d.head.appendChild(l)})})</script>
 '''
 
 
@@ -271,7 +271,7 @@ def mist(hid):
 
 # a picture that changes after it went live gets a new address (the CDN keeps the old one): folder of the figure (lh16/), of the base pair (fx1/b, fx1/f), name of the mist
 FIGV = {"kael": "h7", "breaker": "h8", "breakerphone": "h9", "grimble": "h3", "grimblephone": "h6", "tarek": "h5", "hollis": "h7"}
-PAIRV = {"kael": "10", "breaker": "8", "breakerphone": "9", "grimble": "5", "grimblephone": "6", "hollis": "7", "motley": "5", "tarek": "5", "ryzz": "10", "claire": "10"}
+PAIRV = {"kael": "10", "breaker": "10", "breakerphone": "10", "grimble": "5", "grimblephone": "6", "hollis": "7", "motley": "5", "tarek": "10", "ryzz": "10", "claire": "10", "vex": "10", "susu": "10", "pip": "10"}
 MISTV = {"breaker": "mist8", "breakerphone": "mist9"}
 
 
