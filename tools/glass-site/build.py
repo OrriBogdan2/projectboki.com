@@ -9,8 +9,8 @@ import hashlib, html, json, os, re
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))  # site root: pages are written here
 KITS = json.load(open(os.path.join(ROOT, "assets", "hunters.json")))
-V = "91"  # glass css cache version (bump when css/glass/site.css changes)
-JV = "87"  # glass js cache version (js/glass/site.js)
+V = "93"  # glass css cache version (bump when css/glass/site.css changes)
+JV = "89"  # glass js cache version (js/glass/site.js)
 VV = "1"  # version of js/glass/voice.js alone: JV also names pictures, a new voice script must not fetch those again
 TV = "12"  # assets/topbar.js cache version
 
@@ -272,7 +272,7 @@ def mist(hid):
 
 # a picture that changes after it went live gets a new address (the CDN keeps the old one): folder of the figure (lh16/), of the base pair (fx1/b, fx1/f), name of the mist
 FIGV = {"kael": "h7", "breaker": "h13", "breakerphone": "h9", "grimble": "h3", "grimblephone": "h6", "tarek": "h5", "hollis": "h7"}
-PAIRV = {"kael": "11", "breaker": "13", "breakerphone": "13", "grimble": "5", "grimblephone": "6", "hollis": "11", "motley": "5", "tarek": "11", "ryzz": "11", "claire": "11", "vex": "11", "susu": "12", "pip": "11", "cinder": "11", "lisette": "11"}
+PAIRV = {"kael": "11", "breaker": "13", "breakerphone": "13", "grimble": "11", "grimblephone": "11", "hollis": "12", "motley": "11", "tarek": "11", "ryzz": "11", "claire": "11", "vex": "12", "susu": "12", "pip": "11", "cinder": "12", "lisette": "12", "kessa": "11", "gill": "11", "sable": "11"}
 MISTV = {"breaker": "mist13", "breakerphone": "mist9"}
 
 
