@@ -1,0 +1,452 @@
+{
+ "sparkle": [
+  {
+   "f": "sparkle-1.1e62f91c.mp3",
+   "t": "I know every spell! Okay, two. I know two.",
+   "ms": 3240,
+   "on": 40,
+   "top": 50
+  },
+  {
+   "f": "sparkle-2.86af3174.mp3",
+   "t": "Coming down!",
+   "ms": 1120,
+   "on": 30,
+   "top": 460
+  },
+  {
+   "f": "sparkle-3.0992f9bc.mp3",
+   "t": "I read half the rules!",
+   "ms": 1540,
+   "on": 50,
+   "top": 1020
+  },
+  {
+   "f": "sparkle-4.108da43e.mp3",
+   "t": "No, wait. My bubble!",
+   "ms": 1410,
+   "on": 20,
+   "top": 110
+  }
+ ],
+ "hollis": [
+  {
+   "f": "hollis-1.7f131009.mp3",
+   "t": "There's room in the lantern.",
+   "ms": 1920,
+   "on": 70,
+   "top": 240
+  },
+  {
+   "f": "hollis-2.51218483.mp3",
+   "t": "Everybody in.",
+   "ms": 1557,
+   "on": 20,
+   "top": 200
+  },
+  {
+   "f": "hollis-3.5465d35d.mp3",
+   "t": "Careful, I'd hate to keep you.",
+   "ms": 2364,
+   "on": 20,
+   "top": 100
+  },
+  {
+   "f": "hollis-4.fe57b2df.mp3",
+   "t": "My guests are getting out.",
+   "ms": 1868,
+   "on": 70,
+   "top": 360
+  }
+ ],
+ "vex": [
+  {
+   "f": "vex-1.8b8e89d8.mp3",
+   "t": "I named every bullet. Want to meet them?",
+   "ms": 3180,
+   "on": 70,
+   "top": 2740
+  },
+  {
+   "f": "vex-2.ff5821fe.mp3",
+   "t": "Oh, she's awake!",
+   "ms": 1476,
+   "on": 80,
+   "top": 890
+  },
+  {
+   "f": "vex-3.bb780eb3.mp3",
+   "t": "Ooh, she likes that one!",
+   "ms": 2030,
+   "on": 60,
+   "top": 1300
+  },
+  {
+   "f": "vex-4.d5641e92.mp3",
+   "t": "Who shot me?",
+   "ms": 1130,
+   "on": 40,
+   "top": 430
+  }
+ ],
+ "neve": [
+  {
+   "f": "neve-1.0928ac00.mp3",
+   "t": "I'm Neve. Seen me skate?",
+   "ms": 1770,
+   "on": 40,
+   "top": 70
+  },
+  {
+   "f": "neve-2.7f2424f6.mp3",
+   "t": "Off my rink!",
+   "ms": 1383,
+   "on": 40,
+   "top": 90
+  },
+  {
+   "f": "neve-3.f19fe059.mp3",
+   "t": "If I freeze, it's on purpose.",
+   "ms": 1956,
+   "on": 60,
+   "top": 190
+  },
+  {
+   "f": "neve-4.435aaee2.mp3",
+   "t": "Too slow on ice!",
+   "ms": 1630,
+   "on": 70,
+   "top": 700
+  }
+ ],
+ "kael": [
+  {
+   "f": "kael-1.e988d923.mp3",
+   "t": "Rhaegar's hungry. Time to feast.",
+   "ms": 3250,
+   "on": 70,
+   "top": 1920
+  },
+  {
+   "f": "kael-2.0f6f4ead.mp3",
+   "t": "You can't touch me!",
+   "ms": 2033,
+   "on": 210,
+   "top": 1110
+  },
+  {
+   "f": "kael-3.6bee492c.mp3",
+   "t": "Blame the arm.",
+   "ms": 1150,
+   "on": 40,
+   "top": 200
+  },
+  {
+   "f": "kael-4.da5670ac.mp3",
+   "t": "Grab the other arm.",
+   "ms": 1680,
+   "on": 40,
+   "top": 480
+  }
+ ],
+ "meeko": [
+  {
+   "f": "meeko-1.ace0eadb.mp3",
+   "t": "I'm small. Good thing I have Mr. Sun and Mrs. Cloud!",
+   "ms": 4540,
+   "on": 60,
+   "top": 3920
+  },
+  {
+   "f": "meeko-2.0c3e72dc.mp3",
+   "t": "Cloud, make it rain!",
+   "ms": 1450,
+   "on": 40,
+   "top": 150
+  },
+  {
+   "f": "meeko-3.2642a9e4.mp3",
+   "t": "Don't run off without Sun!",
+   "ms": 1726,
+   "on": 60,
+   "top": 820
+  },
+  {
+   "f": "meeko-4.c4e17c76.mp3",
+   "t": "Carry me now!",
+   "ms": 1400,
+   "on": 80,
+   "top": 300
+  }
+ ],
+ "tenzo": [
+  {
+   "f": "tenzo-1.3bd37560.mp3",
+   "t": "Don't wave. Just say hello.",
+   "ms": 2341,
+   "on": 70,
+   "top": 110
+  },
+  {
+   "f": "tenzo-2.4772cb50.mp3",
+   "t": "Ground, stand up!",
+   "ms": 1180,
+   "on": 60,
+   "top": 140
+  },
+  {
+   "f": "tenzo-3.72d289eb.mp3",
+   "t": "I heard you blink.",
+   "ms": 1030,
+   "on": 30,
+   "top": 540
+  },
+  {
+   "f": "tenzo-4.a4607af1.mp3",
+   "t": "Step light. I'm counting feet.",
+   "ms": 2094,
+   "on": 210,
+   "top": 230
+  }
+ ],
+ "cinder": [
+  {
+   "f": "cinder-1.d2c082e0.mp3",
+   "t": "I used to be court alchemist. I prefer queen.",
+   "ms": 3188,
+   "on": 50,
+   "top": 1930
+  },
+  {
+   "f": "cinder-2.8138e573.mp3",
+   "t": "Melt for me!",
+   "ms": 1160,
+   "on": 40,
+   "top": 180
+  },
+  {
+   "f": "cinder-3.a70bd739.mp3",
+   "t": "You burn nicely.",
+   "ms": 1520,
+   "on": 30,
+   "top": 150
+  },
+  {
+   "f": "cinder-4.4fbd491a.mp3",
+   "t": "Horns first.",
+   "ms": 1096,
+   "on": 70,
+   "top": 140
+  }
+ ],
+ "gil": [
+  {
+   "f": "gil-1.a124b5db.mp3",
+   "t": "I grew legs! I'm Gil!",
+   "ms": 2442,
+   "on": 70,
+   "top": 420
+  },
+  {
+   "f": "gil-2.c601debc.mp3",
+   "t": "I'm surfing!",
+   "ms": 1380,
+   "on": 50,
+   "top": 140
+  },
+  {
+   "f": "gil-3.9802c152.mp3",
+   "t": "These ankles are new!",
+   "ms": 1679,
+   "on": 40,
+   "top": 910
+  },
+  {
+   "f": "gil-4.61c3c8d0.mp3",
+   "t": "I'm on my side!",
+   "ms": 1560,
+   "on": 70,
+   "top": 470
+  }
+ ],
+ "motley": [
+  {
+   "f": "motley-1.468fca36.mp3",
+   "t": "I was hoping it'd be you.",
+   "ms": 2760,
+   "on": 130,
+   "top": 270
+  },
+  {
+   "f": "motley-2.3a92cff3.mp3",
+   "t": "You better run!",
+   "ms": 1842,
+   "on": 180,
+   "top": 340
+  },
+  {
+   "f": "motley-3.cc80a4fe.mp3",
+   "t": "Take a bow. They can't.",
+   "ms": 2570,
+   "on": 110,
+   "top": 330
+  },
+  {
+   "f": "motley-2.3a92cff3.mp3",
+   "t": "You better run!",
+   "ms": 1842,
+   "on": 180,
+   "top": 340
+  }
+ ],
+ "kessa": [
+  {
+   "f": "kessa-1.e1efcb2d.mp3",
+   "t": "Nobody's lost on my watch.",
+   "ms": 2160,
+   "on": 70,
+   "top": 370
+  },
+  {
+   "f": "kessa-2.4148e603.mp3",
+   "t": "Light's on you!",
+   "ms": 1260,
+   "on": 40,
+   "top": 420
+  },
+  {
+   "f": "kessa-3.de0b17bf.mp3",
+   "t": "Leave a light on for us.",
+   "ms": 1680,
+   "on": 40,
+   "top": 310
+  },
+  {
+   "f": "kessa-4.4b07f14c.mp3",
+   "t": "Lens steady.",
+   "ms": 1130,
+   "on": 30,
+   "top": 140
+  }
+ ],
+ "grimble": [
+  {
+   "f": "grimble-1.97ee777e.mp3",
+   "t": "Don't ask what's in the coat.",
+   "ms": 3023,
+   "on": 210,
+   "top": 780
+  },
+  {
+   "f": "grimble-2.ac7fde6c.mp3",
+   "t": "Time's up!",
+   "ms": 1560,
+   "on": 70,
+   "top": 190
+  },
+  {
+   "f": "grimble-3.5326975d.mp3",
+   "t": "More for the hoard!",
+   "ms": 1470,
+   "on": 110,
+   "top": 620
+  },
+  {
+   "f": "grimble-4.ff64211b.mp3",
+   "t": "Not my pockets!",
+   "ms": 1500,
+   "on": 70,
+   "top": 490
+  }
+ ],
+ "lace": [
+  {
+   "f": "lace-1.52f6aaa5.mp3",
+   "t": "Someone has to sew them shut.",
+   "ms": 2152,
+   "on": 210,
+   "top": 360
+  },
+  {
+   "f": "lace-2.6a118a68.mp3",
+   "t": "You will tear.",
+   "ms": 1320,
+   "on": 70,
+   "top": 360
+  },
+  {
+   "f": "lace-3.a1a49d93.mp3",
+   "t": "My shadow is poorly stitched.",
+   "ms": 2033,
+   "on": 40,
+   "top": 120
+  },
+  {
+   "f": "lace-4.dce22c95.mp3",
+   "t": "Mind the pins.",
+   "ms": 971,
+   "on": 30,
+   "top": 230
+  }
+ ],
+ "sable": [
+  {
+   "f": "sable-1.ba5d7fd5.mp3",
+   "t": "I don't rob friends... Often.",
+   "ms": 3006,
+   "on": 40,
+   "top": 220
+  },
+  {
+   "f": "sable-2.bea30471.mp3",
+   "t": "Count the knives.",
+   "ms": 1490,
+   "on": 20,
+   "top": 120
+  },
+  {
+   "f": "sable-3.0a10ddf4.mp3",
+   "t": "I've counted the exits.",
+   "ms": 1374,
+   "on": 60,
+   "top": 330
+  },
+  {
+   "f": "sable-4.9dcc5971.mp3",
+   "t": "I stole nothing.",
+   "ms": 1300,
+   "on": 30,
+   "top": 680
+  }
+ ],
+ "susu": [
+  {
+   "f": "susu-1.85cdcde1.mp3",
+   "t": "Ooh, cake time!",
+   "ms": 1525,
+   "on": 10,
+   "top": 660
+  },
+  {
+   "f": "susu-2.2ac5b1c4.mp3",
+   "t": "Was that too much?",
+   "ms": 2095,
+   "on": 10,
+   "top": 930
+  },
+  {
+   "f": "susu-3.236ab360.mp3",
+   "t": "They loved it!",
+   "ms": 1085,
+   "on": 20,
+   "top": 60
+  },
+  {
+   "f": "susu-4.520443b0.mp3",
+   "t": "Woah, it's all sticky!",
+   "ms": 2210,
+   "on": 30,
+   "top": 150
+  }
+ ]
+}
