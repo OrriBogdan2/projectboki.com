@@ -734,16 +734,21 @@ a,button,summary,label,.tile,.card,.bk,.rare-egg{-webkit-tap-highlight-color:tra
 .card:active .card-art{transform:scale(.985)}
 .qa summary:active,.nav-links a:active,.pn a:active,.foot nav a:active{opacity:.65}
 
-/* spotlight crop on phones: these two stand further left / wider than the shared focal point (80% 30%) */
+/* Where each Hunter stands on phones. A bigger number moves him LEFT, 80% is the shared place.
+   --sq: on a square stage (most phones). --tl: on the tallest stage (long phones). Sizes in between glide from one to the other: --tall (0 to 1) is set in site.js.
+   Every layer of a Hunter (stage, figure, glow, mist, moving parts, light) reads this one place, so nothing can drift apart. */
 @media (max-width: 899px) {
-  img[srcset*="motleyspw"], img[src*="motleyspw"]:not([srcset]) { object-position: 67.7% 30% !important }
-  img[srcset*="kaelspw"], img[src*="kaelspw"]:not([srcset]) { object-position: 72.2% 30% !important }
-  img[srcset*="breakerspw"], img[src*="breakerspw"]:not([srcset]) { object-position: 81% 30% !important }
-  img[srcset*="breakerphone"] { object-position: 81% 30% !important }
-  img[srcset*="kessaspw"], img[src*="kessaspw"]:not([srcset]) { object-position: 76.5% 30% !important }
-  img[srcset*="grimblespw"], img[src*="grimblespw"]:not([srcset]) { object-position: 73% 30% !important }
-  img[srcset*="hollisspw"], img[src*="hollisspw"]:not([srcset]) { object-position: 82.5% 30% !important }
-  img[srcset*="gillspw"], img[src*="gillspw"]:not([srcset]) { object-position: 82.5% 30% !important }
+  img[srcset*="motleyspw"], img[src*="motleyspw"]:not([srcset]) { --sq: 67.7%; --tl: 67.7% }
+  img[srcset*="kaelspw"], img[src*="kaelspw"]:not([srcset]) { --sq: 92%; --tl: 81% }
+  img[srcset*="breakerspw"], img[src*="breakerspw"]:not([srcset]) { --sq: 81%; --tl: 81% }
+  img[srcset*="breakerphone"], img[src*="breakerphone"]:not([srcset]) { --sq: 80%; --tl: 80% }
+  img[srcset*="kessaspw"], img[src*="kessaspw"]:not([srcset]) { --sq: 76.5%; --tl: 76.5% }
+  img[srcset*="grimblespw"], img[src*="grimblespw"]:not([srcset]) { --sq: 73%; --tl: 73% }
+  img[srcset*="grimblephone"], img[src*="grimblephone"]:not([srcset]) { --sq: 86.5%; --tl: 71% }
+  img[srcset*="hollisspw"], img[src*="hollisspw"]:not([srcset]) { --sq: 82.5%; --tl: 82.5% }
+  img[srcset*="gillspw"], img[src*="gillspw"]:not([srcset]) { --sq: 82.5%; --tl: 82.5% }
+  img[srcset*="lisettespw"], img[src*="lisettespw"]:not([srcset]) { --sq: 80%; --tl: 75.5% }
+  .stage-art img, img[srcset*="spw"], img[src*="spw"]:not([srcset]) { object-position: calc(var(--sq, 80%) + (var(--tl, var(--sq, 80%)) - var(--sq, 80%)) * var(--tall, 0)) 30% !important }
 }
 
 /* The key box says Passive on a computer; without the box the word moves next to the name. */

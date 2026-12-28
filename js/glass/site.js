@@ -65,6 +65,9 @@
     // Owner 12-28 "albert needs to be zoomed out, especially on mobile": a Hunter too wide for a phone has a second, smaller painting for it (L.ph)
     if (window.matchMedia && matchMedia("(max-width: 899px)").matches) data.forEach(function (L) { for (var k in L.ph) L[k] = L.ph[k]; });
     var img = d.getElementById("st-img"), box = stage.querySelector(".stage-art"), tiles = [].slice.call(d.querySelectorAll(".rail .tile")), cur = 0, tok = 0;
+    // how tall the stage is (0 square, 1 the tallest phone): the crop table in site.css moves each Hunter with it
+    var tall = function () { var w = box.clientWidth; if (w) box.style.setProperty("--tall", Math.max(0, Math.min(1, (box.clientHeight / w - 1) / 0.395)).toFixed(3)); };
+    tall(); window.addEventListener("resize", tall);
     tiles.forEach(function (t, n) { if (t.classList.contains("on")) cur = n; });
     // The picture and its light/effect canvas (extras.js) live in one .pic box, and only that box moves (slide, drag, push-in),
     // so the picture, the light and the effects can never be a frame apart (owner 12-26 "the character shadows in when moving
