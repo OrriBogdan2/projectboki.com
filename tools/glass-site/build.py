@@ -9,8 +9,9 @@ import hashlib, html, json, os, re
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))  # site root: pages are written here
 KITS = json.load(open(os.path.join(ROOT, "assets", "hunters.json")))
-V = "90"  # glass css cache version (bump when css/glass/site.css changes)
+V = "91"  # glass css cache version (bump when css/glass/site.css changes)
 JV = "87"  # glass js cache version (js/glass/site.js)
+VV = "1"  # version of js/glass/voice.js alone: JV also names pictures, a new voice script must not fetch those again
 TV = "12"  # assets/topbar.js cache version
 
 
@@ -221,12 +222,12 @@ LIVING = '''<script>window.BOKI_XB="/lh15/";window.BOKI_LH={mode:"C",base:"/lh15
 '''
 
 
-def tail(extra=""):
+def tail(extra="", after=""):
     return f'''{live("symbols")}
 {extra}<script src="{signup_ref()}"></script>
 <script src="/assets/topbar.js?v={TV}" defer></script>
 <script src="/js/glass/site.js?v={JV}" defer></script>
-</body>
+{after}</body>
 </html>
 '''
 
@@ -367,11 +368,23 @@ ART_SIZES = "(min-width:900px) 70vw, 100vw"  # 12-05: bigger blended stage/roste
 
 
 # ------------------------------------------------------------------ home
+# the Hunters speak (js/glass/voice.js; lines and clips: tools/glass-site/voices.py). A Hunter without lines has no icon.
+SAID = json.loads(read("tools", "glass-site", "voices.json"))
+VOICE = ('<button class="vo" type="button" aria-label="Hear {}" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.4v5.2h3.4l4.8 4V5.4l-4.8 4z"/>'
+         '<path class="arc-s" d="M15.6 9a4.3 4.3 0 0 1 0 6M18.3 6.5a7.9 7.9 0 0 1 0 11"/></svg><i></i><i></i><i></i><i></i></button><p class="vo-say" aria-live="off"></p>')
+
+VOICE_JS = f'<script src="/js/glass/voice.js?v={VV}" defer></script>\n'
+
+
+def said(hid):
+    return {"say": SAID[hid]} if hid in SAID else {}
+
+
 def home():
     vex = HUNTERS[0]
     k0 = KITS[vex[0]]
     data = [dict(id=h[0], name=h[1], title=h[2], role=h[3], color=KITS[h[0]]["color"], style=KITS[h[0]]["style"],
-                 alt=f"{h[1]}, {h[2]}", set=srcset(h[0]), src=art(h[0] + "spw", 1600), full=art(h[0] + "spw", 2400), fset=figset(h[0])[0], fsrc=figset(h[0])[1], **mist(h[0]), **living(h[0]), **phone(h[0]), **({"soon": 1} if soon(h[0]) else {})) for h in HUNTERS]
+                 alt=f"{h[1]}, {h[2]}", set=srcset(h[0]), src=art(h[0] + "spw", 1600), full=art(h[0] + "spw", 2400), fset=figset(h[0])[0], fsrc=figset(h[0])[1], **mist(h[0]), **living(h[0]), **phone(h[0]), **({"soon": 1} if soon(h[0]) else {}), **said(h[0])) for h in HUNTERS]
     picture = live("hero-picture").replace('class="hero-art"', 'class="hero-img"')
     s = top(home_head(), "#how", ' class="home"').replace('<body class="home">\n', '<body class="home">\n' + LOADER, 1)
     s += nav(True)
@@ -397,7 +410,7 @@ def home():
 <div class="stage" id="stage" style="--hc:{k0["color"]}" data-r>
 <div class="stage-info" aria-live="polite">
 <p class="st-count"><span class="st-lab">Hunter</span> <b id="st-no">01</b><span class="st-of">/ {len(HUNTERS)}</span></p>
-<h3 class="slab" id="st-slab"><span class="bd" aria-hidden="true"></span><span id="st-name">{e(vex[1])}</span></h3>
+<div class="vo-row"><h3 class="slab" id="st-slab"><span class="bd" aria-hidden="true"></span><span id="st-name">{e(vex[1])}</span></h3>{VOICE.format(vex[1])}</div>
 <p class="h-title" id="st-title">{role_line(vex[3], vex[2])}</p>
 <p class="soon" id="st-soon"{"" if soon(vex[0]) else " hidden"}>{SOON}</p>
 <p class="h-style" id="st-style">{e(k0["style"])}</p>
@@ -459,7 +472,7 @@ def home():
 </main>
 '''
     s += foot(True)
-    s += tail("<script>window.BOKI_HUNTERS=" + json.dumps(data, separators=(",", ":")) + "</script>\n")
+    s += tail("<script>window.BOKI_HUNTERS=" + json.dumps(data, separators=(",", ":")) + "</script>\n", VOICE_JS)
     s = s.replace('<script src="/js/glass/site.js', f'<script src="/js/glass/live.js?v={JV}" defer></script>\n<script src="/js/glass/site.js', 1)  # the Hunters' living parts, before the stage that uses them
     s = s.replace("</body>", LIVING + "</body>")
     write("index.html", s)
@@ -513,7 +526,7 @@ def hunter(i):
 <div class="wrap h-in">
 <div class="dos">
 <p class="pre">Roster · {i + 1:02d} / {len(HUNTERS)}</p>
-<h1 class="slab"><span class="bd" aria-hidden="true"></span><span>{e(name)}</span></h1>
+<div class="vo-row" data-who="{e(json.dumps(dict(id=hid, name=name, fig=figset(hid)[0].split(" ")[0], **said(hid)), separators=(",", ":")))}"><h1 class="slab"><span class="bd" aria-hidden="true"></span><span>{e(name)}</span></h1>{VOICE.format(name)}</div>
 <p class="h-title">{role_line(role, title)}</p>{chr(10) + '<p class="soon">' + SOON + "</p>" if soon(hid) else ""}
 <p class="h-style">{e(k["style"])}</p>
 <p class="pre kit-pre">Abilities</p>
@@ -536,7 +549,7 @@ def hunter(i):
 {join()}
 </main>
 '''
-    s += foot() + tail()
+    s += foot() + tail("", VOICE_JS)
     write(f"hunters/{hid}/index.html", s)
 
 
