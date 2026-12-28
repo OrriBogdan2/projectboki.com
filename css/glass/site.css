@@ -211,6 +211,8 @@ html.su-signed .su-perk,html.su-signed .faq-join{display:none}
    first line. Tall enough Hunters at 1.3 start to touch the text column (Grimble, Kael), see the test sheets in the PR. */
 :root{--hz:1.15}
 .stage-art .pic{position:absolute;inset:0;will-change:transform;transform-origin:100% 0;scale:var(--hz)}
+.stage-art .hlive{position:absolute;z-index:5;pointer-events:none;display:block} /* the Hunter's living part (js/glass/live.js) */
+.stage-art .hfig.hold{z-index:6;transition:opacity .8s ease-in-out}
 .stage-art .pic.swap{animation:fxArt .42s var(--out) both}
 .stage-art{overflow:hidden;touch-action:pan-y pinch-zoom} /* the drag follows the finger (site.js); vertical scroll and pinch stay the browser's */
 /* the roster slide (site.js): the old picture leaves one side as the new one comes in from the other */
@@ -736,7 +738,10 @@ a,button,summary,label,.tile,.card,.bk,.rare-egg{-webkit-tap-highlight-color:tra
 @media (max-width: 899px) {
   img[srcset*="motleyspw"], img[src*="motleyspw"]:not([srcset]) { object-position: 67.7% 30% !important }
   img[srcset*="kaelspw"], img[src*="kaelspw"]:not([srcset]) { object-position: 72.2% 30% !important }
-  img[srcset*="breakerspw"], img[srcset*="breakermist"], img[src*="breakerspw"]:not([srcset]) { object-position: 84% 30% !important }
+  img[srcset*="breakerspw"], img[src*="breakerspw"]:not([srcset]) { object-position: 81% 30% !important }
+  img[srcset*="breakerphone"] { object-position: 81% 30% !important }
+  img[srcset*="kessaspw"], img[src*="kessaspw"]:not([srcset]) { object-position: 76.5% 30% !important }
+  img[srcset*="grimblespw"], img[src*="grimblespw"]:not([srcset]) { object-position: 73% 30% !important }
   img[srcset*="hollisspw"], img[src*="hollisspw"]:not([srcset]) { object-position: 82.5% 30% !important }
   img[srcset*="gillspw"], img[src*="gillspw"]:not([srcset]) { object-position: 82.5% 30% !important }
 }

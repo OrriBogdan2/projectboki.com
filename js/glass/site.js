@@ -62,6 +62,8 @@
   // Roster stage: a diamond, the arrows or a swipe picks the Hunter; the button goes to the Hunter page
   var stage = d.getElementById("stage"), data = window.BOKI_HUNTERS, step = null, railKey = null, stageNow = null;
   if (stage && data) {
+    // Owner 12-28 "albert needs to be zoomed out, especially on mobile": a Hunter too wide for a phone has a second, smaller painting for it (L.ph)
+    if (window.matchMedia && matchMedia("(max-width: 899px)").matches) data.forEach(function (L) { for (var k in L.ph) L[k] = L.ph[k]; });
     var img = d.getElementById("st-img"), box = stage.querySelector(".stage-art"), tiles = [].slice.call(d.querySelectorAll(".rail .tile")), cur = 0, tok = 0;
     tiles.forEach(function (t, n) { if (t.classList.contains("on")) cur = n; });
     // The picture and its light/effect canvas (extras.js) live in one .pic box, and only that box moves (slide, drag, push-in),
@@ -80,6 +82,16 @@
       var f = fig({ fset: L.mset, fsrc: L.msrc }, img); f.className = "hfig hmist"; f.decoding = "async";
       if (!f.complete) { f.style.opacity = 0; f.style.transition = "opacity .5s"; f.onload = function () { f.style.opacity = 1; }; }
       bx.appendChild(f);
+    };
+    // Every Hunter has one living thing (owner 12-27; js/glass/live.js): Kael's dark fire, Meeko's sun, Vex's barrels. Its canvas joins the
+    // picture's box like the mist, already drawn, so it is there from the first frame of a slide and leaves with its Hunter. Where the moving
+    // part leaves its painted spot, the stage uses a base picture without it (L.lset/L.lfset): swapped in once, when the part can be drawn.
+    var LV = !calm && window.BOKI_LIVE, lvArt = function (L) { return (/([a-z]+)spw-/.exec(L.src) || [])[1]; };
+    var lvAdd = function (L, bx, im, soft) { if (LV && (L.on || !L.lset)) LV.attach(lvArt(L), bx, im, soft); };
+    var lvArm = function (L) { // resolves when this Hunter's part can be drawn; from then on L names the base pictures
+      if (!LV || !L.lv) return Promise.resolve();
+      var late = 0, go = LV.load(lvArt(L)).then(function (ok) { if (ok && L.lset && !late) { L.on = 1; L.set = L.lset; L.src = L.lsrc; L.fset = L.lfset; L.fsrc = L.lfsrc; } else if (ok && late) delete warm[data.indexOf(L)]; /* came too late for this visit: the next look loads the pair */ });
+      return Promise.race([go, new Promise(function (r) { setTimeout(function () { late = !L.on; r(); }, 2500); })]); // a slow line never holds the switch for the effect
     };
     mist(data[cur], slot);
     var set = function (id, v) { d.getElementById(id).textContent = v; };
@@ -101,9 +113,10 @@
     };
     var warm = {}, ready = {}, ahead = function (i) { // load a Hunter's stage picture (the size this window uses) before it is needed
       i = (i + data.length) % data.length; if (warm[i]) return warm[i];
-      var L = data[i], p = new Image(), f = fig(L, img); p.sizes = img.sizes; p.srcset = L.set; p.src = L.src;
-      var dec = function (e) { return e.decode ? e.decode() : new Promise(function (r) { e.onload = e.onerror = r; }); };
-      return (warm[i] = Promise.all([dec(p), dec(f)]).catch(function () {}).then(function () { ready[i] = true; }));
+      var L = data[i], dec = function (e) { return e.decode ? e.decode() : new Promise(function (r) { e.onload = e.onerror = r; }); };
+      return (warm[i] = lvArm(L).then(function () {
+        var p = new Image(), f = fig(L, img); p.sizes = img.sizes; p.srcset = L.set; p.src = L.src; return Promise.all([dec(p), dec(f)]);
+      }).catch(function () {}).then(function () { ready[i] = true; }));
     };
     // The leaving picture's copy is made and loaded while the stage rests: put in cold, it was an empty shape for a frame (owner 12-27)
     var spare = null, copy = function () {
@@ -113,7 +126,7 @@
     var land = function () { idle(function () { ahead(shown + 1); ahead(shown - 1); }); if (!calm) copy(); };
     var setImg = function (h, i) {
       img.loading = "eager"; img.decoding = "sync"; img.srcset = h.set; img.src = h.src; img.alt = data[i].alt; img.setAttribute("data-full", h.full);
-      mine.srcset = h.fset; mine.src = h.fsrc; mist(h, slot); // the figure changes in the same step as its picture
+      mine.srcset = h.fset; mine.src = h.fsrc; mist(h, slot); [].forEach.call(slot.querySelectorAll(".hlive, .hold"), function (e) { e.remove(); }); lvAdd(h, slot, img); // the figure and its living part change in the same step as its picture
     };
     var run = function () {
       if (busy || cur === shown) return;
@@ -139,7 +152,7 @@
           }, gd);
         }
         if (!calm) {
-          old = d.createElement("div"); old.className = "pic slide-out"; old.setAttribute("aria-hidden", "true"); old.appendChild(oi); old.appendChild(oi.f); mist(data[shown], old);
+          old = d.createElement("div"); old.className = "pic slide-out"; old.setAttribute("aria-hidden", "true"); old.appendChild(oi); old.appendChild(oi.f); mist(data[shown], old); if (slot.querySelector(".hlive")) lvAdd(data[shown], old, oi);
           old.style.setProperty("--sd", dir > 0 ? "-100%" : "100%"); slot.parentNode.insertBefore(old, slot.nextSibling);
         }
         setImg(h, i);
@@ -166,6 +179,22 @@
       if (move && tiles[i] && rl.scrollWidth > rl.clientWidth) rl.scrollTo({ left: rl.scrollLeft + tiles[i].parentNode.getBoundingClientRect().left - rl.getBoundingClientRect().left - (parseFloat(getComputedStyle(rl).scrollPaddingLeft) || 0), behavior: calm ? "auto" : "smooth" });
     };
     if (!calm) addEventListener("load", function () { idle(function () { ahead(cur + 1); ahead(cur - 1); }); });
+    // The first Hunter is on the page as the plain painting; its part joins at rest from the painted pose (soft) with the base picture under it
+    // With the base goes a copy of the painted figure that fades off it, so nothing on the page can jump at that moment.
+    var lvWake = function () {
+      var i = shown, L = data[i];
+      ahead(i).then(function () {
+        if (cur !== i || busy || slot.querySelector(".hlive") || !LV.has(lvArt(L))) return;
+        if (dragged || peers.length) return setTimeout(lvWake, 800);
+        if (L.on) {
+          var hold = mine.cloneNode(false); hold.className = "hfig hold"; slot.appendChild(hold);
+          img.srcset = L.set; img.src = L.src; mine.srcset = L.fset; mine.src = L.fsrc;
+          setTimeout(function () { hold.style.opacity = 0; setTimeout(function () { hold.remove(); }, 900); }, 60);
+        }
+        lvAdd(L, slot, img, true); copy();
+      });
+    };
+    if (LV) { LV.look(stage); addEventListener("load", function () { setTimeout(lvWake, 300); }); }
     step = function (dir) { show(cur + dir, true, dir); return [data[cur].full, data[cur].alt]; };
     stageNow = function () { return [data[cur].full, data[cur].alt]; };
     d.getElementById("h-prev").addEventListener("click", function () { show(cur - 1, true, -1); });
@@ -180,7 +209,7 @@
       var p = new Image(), w = d.createElement("div"); w.className = "pic"; w.setAttribute("aria-hidden", "true"); p.alt = ""; p.loading = "eager"; p.decoding = "sync";
       var L = data[i]; p.sizes = img.sizes; p.srcset = L.set; p.src = L.src; p.style.objectPosition = img.style.objectPosition; w.style.pointerEvents = "none";
       if (!ready[i]) { w.style.visibility = "hidden"; ahead(i).then(function () { w.style.visibility = ""; }); } /* not decoded yet (cold load): never a half-drawn neighbour in the drag */
-      /* a finger must never land on a copy: removed mid-touch, its events stop reaching the box */ w.appendChild(p); w.appendChild(fig(L, img)); mist(L, w); slot.parentNode.appendChild(w); return w;
+      /* a finger must never land on a copy: removed mid-touch, its events stop reaching the box */ w.appendChild(p); w.appendChild(fig(L, img)); mist(L, w); lvAdd(L, w, p); slot.parentNode.appendChild(w); return w;
     };
     var gap = function () { return (parseFloat(getComputedStyle(d.documentElement).getPropertyValue("--hz")) || 1) * (1 + .04 * (parseFloat(getComputedStyle(box).getPropertyValue("--pin-p")) || 0)); }; // neighbours sit one DRAWN width away (site.css --sg)
     var put = function (x, ms, w) { // x px from rest for the stage picture; the neighbours follow a width either side

@@ -9,8 +9,8 @@ import hashlib, html, json, os, re
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))  # site root: pages are written here
 KITS = json.load(open(os.path.join(ROOT, "assets", "hunters.json")))
-V = "78"  # glass css cache version (bump when css/glass/site.css changes)
-JV = "69"  # glass js cache version (js/glass/site.js)
+V = "79"  # glass css cache version (bump when css/glass/site.css changes)
+JV = "70"  # glass js cache version (js/glass/site.js)
 TV = "12"  # assets/topbar.js cache version
 
 
@@ -217,7 +217,7 @@ LOADER = live("loadin") + "\n"
 
 # Living first screen, hunter lights and shiny cards (owner 12-25 "ship the website improvements"). Files in /lh5, asked
 # for only after the page has loaded; new version = new folder name (the CDN ignores ?v=).
-LIVING = '''<script>window.BOKI_XB="/lh15/";window.BOKI_LH={mode:"C",base:"/lh15/"};(function(f){document.documentElement.classList.contains("ld-on")||document.readyState==="complete"?f():addEventListener("load",f)})(function(){var d=document,n=0,b="/lh15/",c=["living-hero.css","extras.css"],j=["living-hero.js","extras.js"];function go(){if(++n==c.length)j.forEach(function(u){var s=d.createElement("script");s.src=b+u+"?v=11";d.body.appendChild(s)})}c.forEach(function(u){var l=d.createElement("link");l.rel="stylesheet";l.href=b+u+"?v=11";l.onload=l.onerror=go;d.head.appendChild(l)})})</script>
+LIVING = '''<script>window.BOKI_XB="/lh15/";window.BOKI_LH={mode:"C",base:"/lh15/"};(function(f){document.documentElement.classList.contains("ld-on")||document.readyState==="complete"?f():addEventListener("load",f)})(function(){var d=document,n=0,b="/lh15/",c=["living-hero.css","extras.css"],j=["/lh15/living-hero.js","/lh16/extras.js"];function go(){if(++n==c.length)j.forEach(function(u){var s=d.createElement("script");s.src=u+"?v=12";d.body.appendChild(s)})}c.forEach(function(u){var l=d.createElement("link");l.rel="stylesheet";l.href=b+u+"?v=11";l.onload=l.onerror=go;d.head.appendChild(l)})})</script>
 '''
 
 
@@ -255,22 +255,49 @@ def figset(hid):
     """the Hunter's stage figure (picture x cut-out, real transparency), baked by tools/glass-site/bakefig.py; names keep the picture's stem"""
     a = ART_ID.get(hid, hid)
     for w in (960, 1600, 2400):
-        assert os.path.exists(os.path.join(ROOT, "lh15", "h", f"{a}spw-{w}.webp")), f"lh15/h/{a}spw-{w}.webp missing: run tools/glass-site/bakefig.py"
-    return ", ".join(f"/lh15/h/{a}spw-{w}.webp {w}w" for w in (960, 1600, 2400)), f"/lh15/h/{a}spw-1600.webp"
+        assert os.path.exists(os.path.join(ROOT, "lh16", "h", f"{a}spw-{w}.webp")), f"lh16/h/{a}spw-{w}.webp missing: run tools/glass-site/bakefig.py"
+    return ", ".join(f"/lh16/h/{a}spw-{w}.webp {w}w" for w in (960, 1600, 2400)), f"/lh16/h/{a}spw-1600.webp"
 
 
 def mist(hid):
     """owner 12-27 "make sure the mist flows": Albert's collar mist is a looping picture the size of his stage picture, clear everywhere but the well"""
     a = ART_ID.get(hid, hid)
-    if not os.path.exists(os.path.join(ROOT, "assets", "img", "hunters", a + "mist-1600.webp")):
+    if not os.path.exists(os.path.join(ROOT, "assets", "img", "hunters", a + "mist2-1600.webp")):
         return {}
-    v = [f"/{art_file(a + 'mist', w)}" for w in (960, 1600)]
+    v = [f"/{art_file(a + 'mist2', w)}" for w in (960, 1600)]
     return dict(mset=f"{v[0]} 960w, {v[1]} 1600w", msrc=v[1])
+
+
+def living(hid):
+    """owner 12-27 "the same for Kael's dark sword, Meeko's sun": each Hunter's living part (js/glass/live.js draws fx1/<art>-s/-m.webp).
+    Where the part moves off its painted spot there is a base picture and figure without it (fx1/b, fx1/f): the stage swaps to those once
+    the part can be drawn; the painting itself stays the fallback (reduced motion, no WebGL2, a missing file)."""
+    a = ART_ID.get(hid, hid)
+    if not os.path.exists(os.path.join(ROOT, "fx1", f"{a}-s.webp")):
+        return {}
+    d = {"lv": 1}
+    if os.path.exists(os.path.join(ROOT, "fx1", "b", f"{a}spw-1600.webp")):
+        for k, p in (("l", "b"), ("lf", "f")):
+            for w in (960, 1600, 2400):
+                assert os.path.exists(os.path.join(ROOT, "fx1", p, f"{a}spw-{w}.webp")), f"fx1/{p}/{a}spw-{w}.webp missing"
+            d[k + "set"] = ", ".join(f"/fx1/{p}/{a}spw-{w}.webp {w}w" for w in (960, 1600, 2400))
+            d[k + "src"] = f"/fx1/{p}/{a}spw-1600.webp"
+    return d
 
 
 def art_file(stem, w):
     f = f"assets/img/hunters/{stem}-{w}.webp"
     return f + "?m=" + hashlib.md5(open(os.path.join(ROOT, f), "rb").read()).hexdigest()[:8]
+
+
+def phone(hid):
+    """owner 12-28 "albert needs to be zoomed out, especially on mobile": a second, smaller painting for phones, so hammer, ears and shield are all in
+    the picture (<art>phonespw / lh16/h/<art>phonespw / <art>phonemist2 / fx1/<art>phone); site.js puts these fields over the wide ones on a phone."""
+    a = ART_ID.get(hid, hid) + "phone"
+    if not os.path.exists(os.path.join(ROOT, "assets", "img", "hunters", a + "spw-1600.webp")):
+        return {}
+    s, f = srcset(a), figset(a)
+    return {"ph": dict(set=s, src=art(a + "spw", 1600), fset=f[0], fsrc=f[1], **mist(a))}
 
 
 def srcset(hid):
@@ -337,7 +364,7 @@ def home():
     vex = HUNTERS[0]
     k0 = KITS[vex[0]]
     data = [dict(id=h[0], name=h[1], title=h[2], role=h[3], color=KITS[h[0]]["color"], style=KITS[h[0]]["style"],
-                 alt=f"{h[1]}, {h[2]}", set=srcset(h[0]), src=art(h[0] + "spw", 1600), full=art(h[0] + "spw", 2400), fset=figset(h[0])[0], fsrc=figset(h[0])[1], **mist(h[0]), **({"soon": 1} if soon(h[0]) else {})) for h in HUNTERS]
+                 alt=f"{h[1]}, {h[2]}", set=srcset(h[0]), src=art(h[0] + "spw", 1600), full=art(h[0] + "spw", 2400), fset=figset(h[0])[0], fsrc=figset(h[0])[1], **mist(h[0]), **living(h[0]), **phone(h[0]), **({"soon": 1} if soon(h[0]) else {})) for h in HUNTERS]
     picture = live("hero-picture").replace('class="hero-art"', 'class="hero-img"')
     s = top(home_head(), "#how", ' class="home"').replace('<body class="home">\n', '<body class="home">\n' + LOADER, 1)
     s += nav(True)
@@ -426,6 +453,7 @@ def home():
 '''
     s += foot(True)
     s += tail("<script>window.BOKI_HUNTERS=" + json.dumps(data, separators=(",", ":")) + "</script>\n")
+    s = s.replace('<script src="/js/glass/site.js', f'<script src="/js/glass/live.js?v={JV}" defer></script>\n<script src="/js/glass/site.js', 1)  # the Hunters' living parts, before the stage that uses them
     s = s.replace("</body>", LIVING + "</body>")
     write("index.html", s)
 
