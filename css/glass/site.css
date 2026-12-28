@@ -737,7 +737,7 @@ a,button,summary,label,.tile,.card,.bk,.rare-egg{-webkit-tap-highlight-color:tra
 .expand:active{transform:scale(.94)}
 .arrow:active .cap,.rail-go:active .cap{transform:scale(.92)}
 .tile:active .dia{transform:scale(.93)}
-.card:active .card-art{transform:scale(.985)}
+@media (hover:hover) and (pointer:fine){.card:active .card-art{transform:scale(.985)}}
 .qa summary:active,.nav-links a:active,.pn a:active,.foot nav a:active{opacity:.65}
 
 /* Where each Hunter stands on phones. A bigger number moves him LEFT, 80% is the shared place.
