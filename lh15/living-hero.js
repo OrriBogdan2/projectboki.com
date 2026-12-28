@@ -96,11 +96,19 @@
 
   var gl, cv, wrap, P = {}, T = {}, cfg, key, vis = true, raf = 0, dead = false, t0 = 0, tt = 12, last = 0, mx = 0, my = 0, tx = 0, ty = 0, scale = 1, slow = 0, cnt = 0, bad = 0, parts = {}, dpr = 1, phone = false, W = 0, H = 0;
 
-  function sh(ty, src) { var s = gl.createShader(ty); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; }
+  function sh(ty, src) { var s = gl.createShader(ty); gl.shaderSource(s, src); gl.compileShader(s); return s; }
   function prog(v, f) {
     var p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, v)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, f));
-    gl.bindAttribLocation(p, 0, v === VS ? "q" : "s"); gl.bindAttribLocation(p, 1, "e"); gl.linkProgram(p);
-    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+    gl.bindAttribLocation(p, 0, v === VS ? "q" : "s"); gl.bindAttribLocation(p, 1, "e"); gl.linkProgram(p); return p;
+  }
+  // The graphics chip compiles the three programs by itself; asking for a result early would hold the page until it is done (0.8 s on a phone), so ask only once it says so.
+  function ready(ps) {
+    var x = gl.getExtension("KHR_parallel_shader_compile"), end = Date.now() + 4000;
+    return new Promise(function (ok) { (function look() { if (x && Date.now() < end && !gl.isContextLost() && !ps.every(function (p) { return gl.getProgramParameter(p, x.COMPLETION_STATUS_KHR); })) setTimeout(look, 16); else ok(); })(); });
+  }
+  function breathe() { return new Promise(function (ok) { setTimeout(ok, 0); }); }
+  function linked(p) {
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error([gl.getProgramInfoLog(p)].concat(gl.getAttachedShaders(p).map(function (s) { return gl.getShaderInfoLog(s); })).join(" "));
     var u = {}, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); for (var i = 0; i < n; i++) { var a = gl.getActiveUniform(p, i); u[a.name] = gl.getUniformLocation(p, a.name); }
     return { p: p, u: u };
   }
@@ -171,11 +179,14 @@
   function build(a, pic0) {
     gl = cv.getContext("webgl2", { failIfMajorPerformanceCaveat: !REC && !O.soft, alpha: true, premultipliedAlpha: true, antialias: false, powerPreference: "high-performance", preserveDrawingBuffer: REC });
     if (!gl) throw new Error("no webgl2");
-    P.bg = prog(VS, BG); P.fig = prog(VS, FIG); P.pt = prog(PV, PF);
+    var ps = [prog(VS, BG), prog(VS, FIG), prog(PV, PF)];
+    return ready(ps).then(function () { P.bg = linked(ps[0]); P.fig = linked(ps[1]); P.pt = linked(ps[2]); return breathe(); }).then(function () { return fill(a, pic0); });
+  }
+  function fill(a, pic0) {
     var maps = { bg: { sSky: 0, sGr: 1, sMk: 2 }, fig: { sIm: 3, sFg: 4, sEd: 5, sFx: 6 } };
     for (var k in maps) { gl.useProgram(P[k].p); for (var n in maps[k]) if (P[k].u[n]) gl.uniform1i(P[k].u[n], maps[k][n]); }
     gl.useProgram(P.bg.p); gl.uniform1f(P.bg.u.uSky, cfg.sky); gl.uniform1f(P.bg.u.uGy, cfg.gy);
-    tex(0, a[0]); tex(1, a[1], 1); tex(2, a[2], 1); tex(4, a[3], 1); if (mode !== "A") { tex(3, pic0, 1); tex(5, a[4]); } if (mode === "C") tex(6, a[5]);
+    var jobs = [[0, a[0]], [1, a[1], 1], [2, a[2], 1], [4, a[3], 1]]; if (mode !== "A") jobs.push([3, pic0, 1], [5, a[4]]); if (mode === "C") jobs.push([6, a[5]]);
     var v = gl.createVertexArray(), b = gl.createBuffer(); gl.bindVertexArray(v); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); parts.q = v;
     var N = phone ? [70, 26, 6] : [150, 62, 13];
     N.forEach(function (n, z) { var l = []; for (var i = 0; i < n; i++) l.push(R(), R(), R(), R(), z, 0, 0, 0); pts("s" + z, l); });
@@ -183,13 +194,15 @@
       var g = []; cfg.g.forEach(function (q, i) { g.push(q[0], q[1], R(), R(), i >= cfg.g.length - 3 ? 2.1 : 1, cfg.feet[0], 0, 0); }); pts("gl", g);
       var s = []; cfg.spray.forEach(function (q) { for (var i = 0; i < (phone ? 16 : 34); i++) s.push(R(), R(), R(), R(), q[0], q[1], q[2], q[3]); }); pts("sp", s);
     }
+    return jobs.reduce(function (q, j) { return q.then(function () { tex(j[0], j[1], j[2]); return breathe(); }); }, Promise.resolve()); // one picture at a time, the page can answer a finger in between
   }
   function start() {
     // same test as the page's own <source media>: the tall picture or the wide one
     phone = innerWidth < 900; key = matchMedia("(max-width: 899px) and (max-aspect-ratio: 13/10), (max-aspect-ratio: 1/1)").matches ? "p" : "d";
     var need = ["sky", "ground", "mask", "fig"]; if (mode !== "A") need.push("edge"); if (mode === "C") need.push("fx");
     Promise.all([fetch(base + key + ".json?v=4").then(function (r) { return r.json(); }), (img.decode ? img.decode().catch(function () { }) : Promise.resolve()).then(function () { return load(img.currentSrc || img.src); }).catch(function () { return img; })].concat(need.map(function (n) { return load(base + key + "-" + n + ".webp?v=4"); }))).then(function (r) {
-      cfg = r[0]; wrap = d.createElement("div"); wrap.className = "lh"; cv = d.createElement("canvas"); cv.className = "lh-cv"; build(r.slice(2), r[1]);
+      cfg = r[0]; wrap = d.createElement("div"); wrap.className = "lh"; cv = d.createElement("canvas"); cv.className = "lh-cv"; return build(r.slice(2), r[1]);
+    }).then(function () {
       pic.parentNode.insertBefore(wrap, pic.nextSibling); wrap.appendChild(cv); /* the picture itself is never touched, so it still counts as painted when it was */ size(); draw();
       cv.addEventListener("webglcontextlost", function () { stop(true); });
       requestAnimationFrame(function () { wrap.classList.add("lh-on"); setTimeout(function () { if (!dead) media.classList.add("lh-full"); }, 950); });
