@@ -1,6 +1,6 @@
 # /3d NEW side (not secret). Built by next_build.py
-sig 5fc83fd15858ffd5
-main edc63ba7a3a
+sig 8dbae0d0d6bf0f15
+main 4d32d319c3d
 new_vex 1ec8843529b from=4341 updated=2026-12-28T21:04Z file=1633364139c55d92.bin kb=5043
 new_breaker 5d43075fa84 from=4138 updated=2026-12-28T09:41Z file=d45179f1ae44ffb3.bin kb=3447
 same_claire 7d0ff6fe17f
@@ -16,4 +16,4 @@ new_ostra 6037c604a8b from=4197 updated=2026-12-28T04:50Z file=fa8584501e4edda3.
 new_gil ffa145eaf60 from=4126 updated=2026-12-27T18:15Z file=fc67e9fcd70dbd80.bin kb=3655
 new_susu 0277f7faacf from=4426 updated=2026-12-28T21:00Z file=f2832aa58a568109.bin kb=6808
 new_kessa f5624e93b63 from=hand-off kessa pr=4394 updated=2026-12-28T19:27Z file=e012dda1e2645732.bin kb=3116
-new_hollis f6629826f49 from=ext/hollis-face-1228 updated=2026-12-28T17:27Z file=3ff9de35d0bbfa55.bin kb=3788
+new_hollis 313d3d8402c from=ext/hollis-face-1228 updated=2026-12-28T21:51Z file=9a1564edcec8a735.bin kb=3783
