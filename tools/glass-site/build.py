@@ -305,7 +305,7 @@ def phone(hid):
     if not os.path.exists(os.path.join(ROOT, "assets", "img", "hunters", a + "spw-1600.webp")):
         return {}
     s, f = srcset(a), figset(a)
-    return {"ph": dict(set=s, src=art(a + "spw", 1600), fset=f[0], fsrc=f[1], **mist(a), **living(a))}
+    return {"ph": dict(set=s, src=art(a + "spw", 1600), fset=f[0], fsrc=f[1], **mist(a), **living(a), **hit(a))}
 
 
 def srcset(hid):
@@ -376,6 +376,14 @@ VOICE = ('<button class="vo" type="button" aria-label="Hear {}" aria-pressed="fa
 VOICE_JS = f'<script src="/js/glass/voice.js?v={VV}" defer></script>\n'
 
 
+def hit(a):
+    """where the Hunter stands in the picture, for the tap on the Hunter (tools/glass-site/tapmask.py)"""
+    m = json.loads(read("tools", "glass-site", "tapmask.json")).get(a)
+    if not m or m[0] != FIGV.get(a, "h"):
+        print(f"{a}: new figure, run tools/glass-site/tapmask.py")
+    return {"hit": m[1]} if m else {}
+
+
 def said(hid):
     return {"say": SAID[hid]} if hid in SAID else {}
 
@@ -384,7 +392,7 @@ def home():
     vex = HUNTERS[0]
     k0 = KITS[vex[0]]
     data = [dict(id=h[0], name=h[1], title=h[2], role=h[3], color=KITS[h[0]]["color"], style=KITS[h[0]]["style"],
-                 alt=f"{h[1]}, {h[2]}", set=srcset(h[0]), src=art(h[0] + "spw", 1600), full=art(h[0] + "spw", 2400), fset=figset(h[0])[0], fsrc=figset(h[0])[1], **mist(h[0]), **living(h[0]), **phone(h[0]), **({"soon": 1} if soon(h[0]) else {}), **said(h[0])) for h in HUNTERS]
+                 alt=f"{h[1]}, {h[2]}", set=srcset(h[0]), src=art(h[0] + "spw", 1600), full=art(h[0] + "spw", 2400), fset=figset(h[0])[0], fsrc=figset(h[0])[1], **mist(h[0]), **living(h[0]), **phone(h[0]), **({"soon": 1} if soon(h[0]) else {}), **hit(ART_ID.get(h[0], h[0])), **said(h[0])) for h in HUNTERS]
     picture = live("hero-picture").replace('class="hero-art"', 'class="hero-img"')
     s = top(home_head(), "#how", ' class="home"').replace('<body class="home">\n', '<body class="home">\n' + LOADER, 1)
     s += nav(True)
@@ -526,7 +534,7 @@ def hunter(i):
 <div class="wrap h-in">
 <div class="dos">
 <p class="pre">Roster · {i + 1:02d} / {len(HUNTERS)}</p>
-<div class="vo-row" data-who="{e(json.dumps(dict(id=hid, name=name, fig=figset(hid)[0].split(" ")[0], **said(hid)), separators=(",", ":")))}"><h1 class="slab"><span class="bd" aria-hidden="true"></span><span>{e(name)}</span></h1>{VOICE.format(name)}</div>
+<div class="vo-row" data-who="{e(json.dumps(dict(id=hid, name=name, **hit(ART_ID.get(hid, hid)), **said(hid)), separators=(",", ":")))}"><h1 class="slab"><span class="bd" aria-hidden="true"></span><span>{e(name)}</span></h1>{VOICE.format(name)}</div>
 <p class="h-title">{role_line(role, title)}</p>{chr(10) + '<p class="soon">' + SOON + "</p>" if soon(hid) else ""}
 <p class="h-style">{e(k["style"])}</p>
 <p class="pre kit-pre">Abilities</p>

@@ -9,7 +9,7 @@
   var d = document, stage = d.getElementById("stage"), zone = stage || d.querySelector(".h-roster"); if (!zone) return;
   var row = zone.querySelector(".vo-row"), btn = row.querySelector(".vo"), say = row.querySelector(".vo-say"), all = window.BOKI_HUNTERS;
   var KIND = ["pick", "ult", "fun", "fast"], AC = window.AudioContext || window.webkitAudioContext, art = zone.querySelector(".stage-art, .h-art");
-  // who is on show: { id, name, say: [{f, t, ms, on, top}] }
+  // who is on show: { id, name, hit, say: [{f, t, ms, on, top}] }
   var who = function () { return stage ? all.filter(function (h) { return h.name === d.getElementById("st-name").textContent; })[0] : JSON.parse(row.getAttribute("data-who")); };
   var me = who(), next = 0, tok = 0, live = null, endT = 0, restT = 0, asked = false, ctx = null, files = {};
 
@@ -26,11 +26,10 @@
     files[f].catch(function () { delete files[f]; }); // a lost connection: the next tap tries again
     return files[f];
   };
-  var rest = function () { clearTimeout(restT); restT = setTimeout(function () { if (ctx) ctx.suspend(); }, 4000); }; // at rest the page holds no sound device
   var hush = function (ms) { // fades out whatever is said
     tok++; clearTimeout(endT); btn.setAttribute("aria-pressed", "false"); row.classList.remove("on", "wave");
     if (live) { var t = ctx.currentTime, g = live.g.gain; g.setValueAtTime(1, t); g.linearRampToValueAtTime(0, t + ms / 1000); live.s.stop(t + ms / 1000); live = null; }
-    rest();
+    clearTimeout(restT); restT = setTimeout(function () { if (ctx) ctx.suspend(); }, 4000); // at rest the page holds no sound device
   };
   var speak = function (n) { // resolves when the voice starts (false: no sound came, the words show alone)
     var L = me.say[n]; hush(60); wake(); btn.setAttribute("aria-pressed", "true");
@@ -48,7 +47,7 @@
   btn.addEventListener("click", function (e) {
     if (e.shiftKey) return poke(.5, .5, e.timeStamp); // the keyboard's way to the easter egg: Shift + Enter on the icon
     if (btn.getAttribute("aria-pressed") === "true") return hush(160);
-    asked = true; speak(0);
+    asked = true; next = next || 1; speak(0); // the first tap on the Hunter then says something else
   });
 
   // ---- a tap on the Hunter
@@ -60,31 +59,17 @@
     d.dispatchEvent(new CustomEvent("boki:tap", { detail: { id: me.id, n: n + 1, kind: KIND[n], ms: l.ms, on: l.on, top: l.top, x: x, y: y, start: start } }));
     if (L && ctx) start.then(function () { load(L[next].f).catch(function () {}); }); // the next line is ready for the next tap
   };
-  // The Hunter's own outline, read small from the figure's real transparency (the stage has the figure; a Hunter page names its file)
-  var masks = {}, W = 96, H = 54, mask = function (src) {
-    return masks[src] = masks[src] || new Promise(function (ok, no) {
-      var im = new Image(); im.onload = function () {
-        var c = d.createElement("canvas"); c.width = W; c.height = H; var g = c.getContext("2d"); g.drawImage(im, 0, 0, W, H); ok(g.getImageData(0, 0, W, H).data);
-      }; im.onerror = no; im.src = src;
-    });
-  };
   var down = null, moved = -900;
   zone.addEventListener("pointerdown", function (e) { down = e.isPrimary && !e.button ? { x: e.clientX, y: e.clientY, t: e.timeStamp } : null; }, { passive: true });
   zone.addEventListener("click", function (e) {
     var p = down; down = null;
     if (!p || e.timeStamp - p.t > 500 || Math.abs(e.clientX - p.x) + Math.abs(e.clientY - p.y) > 12 || e.timeStamp - moved < 900 || e.target.closest("a, button, .stage-info, .dos")) return;
-    var im = art.querySelector(".pic:not(.slide-out) > img:not(.hfig), .blend > img"), fig = art.querySelector(".pic:not(.slide-out) > .hfig"), r = im.getBoundingClientRect(), a = 1600 / 893;
-    // where in the painting: it covers its box (object-fit), placed by object-position
-    var w = Math.max(r.width, r.height * a), h = w / a, at = getComputedStyle(im).objectPosition.split(" "), x = (e.clientX - r.left - (r.width - w) * parseFloat(at[0]) / 100) / w, y = (e.clientY - r.top - (r.height - h) * parseFloat(at[1]) / 100) / h;
+    var r = art.querySelector(".pic:not(.slide-out) > img, .blend > img"), at = getComputedStyle(r).objectPosition.split(" "); r = r.getBoundingClientRect();
     if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) return;
-    if (me.say) wake(); // inside the tap itself: later the browser would not allow sound any more
-    mask(fig ? fig.currentSrc || fig.src : me.fig).then(function (m) {
-      for (var j = -1; j < 2; j++) for (var i = -1; i < 2; i++) { // a finger's width of kindness round the outline
-        var X = Math.floor(x * W) + i, Y = Math.floor(y * H) + j;
-        if (X >= 0 && Y >= 0 && X < W && Y < H && m[(Y * W + X) * 4 + 3] > 100) return poke(x, y, e.timeStamp);
-      }
-      if (!live) rest(); // beside the Hunter: nothing
-    }, function () {});
+    // where in the painting: it covers its box (object-fit), placed by object-position; and is the Hunter there (tools/glass-site/tapmask.py)?
+    var w = Math.max(r.width, r.height * 1600 / 893), h = w * 893 / 1600, x = (e.clientX - r.left - (r.width - w) * parseFloat(at[0]) / 100) / w, y = (e.clientY - r.top - (r.height - h) * parseFloat(at[1]) / 100) / h;
+    var n = Math.floor(y * 18) * 32 + Math.floor(x * 32);
+    if (atob(me.hit || "").charCodeAt(n >> 3) >> (7 - (n & 7)) & 1) poke(x, y, e.timeStamp);
   });
 
   // ---- another Hunter: the voice fades out the moment one is picked; icon and lines follow with the name

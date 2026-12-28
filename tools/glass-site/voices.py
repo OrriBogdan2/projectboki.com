@@ -43,7 +43,7 @@ LINES = {  # site id: (id in the game, pick, ultimate, character, tapped too fas
 }
 # Susu's lines are her own recordings and not in the game's folder yet. Her ultimate ("Welcome to Candy World!") waits for the
 # owner's choice of version: her second line stands in for it.
-SUSU = (("ooh_cake_time", "Ooh, cake time!"), ("was_that_too_much", "Was that too much?"), ("they_loved_it", "They loved it!"), ("woah_its_all_sticky", "Woah, it's all sticky!"))
+SUSU = (("ooh_cake_time", "Ooh, cake time!"), ("was_that_too_much", "Mmm, was that too much?"), ("they_loved_it", "They loved it!"), ("woah_its_all_sticky", "Woah, it's all sticky!"))
 
 
 def ff(*a):

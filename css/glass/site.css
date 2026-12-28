@@ -774,10 +774,10 @@ a,button,summary,label,.tile,.card,.bk,.rare-egg{-webkit-tap-highlight-color:tra
 .vo[hidden]{display:none}
 .vo svg{width:26px;height:26px;fill:currentColor;transition:opacity .2s}
 .vo .arc-s{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;transition:opacity .2s}
-.vo i{position:absolute;left:calc(50% + 3px);top:50%;width:2.5px;height:16px;margin-top:-8px;border-radius:2px;background:currentColor;opacity:0;scale:1 .3;transition:opacity .2s}
+.vo i{position:absolute;left:50%;top:50%;width:2.5px;height:16px;margin-top:-8px;border-radius:2px;background:currentColor;opacity:0;scale:1 .3;transition:opacity .2s}
 .vo i:nth-of-type(2){margin-left:5px}.vo i:nth-of-type(3){margin-left:10px}.vo i:nth-of-type(4){margin-left:15px}
 .vo[aria-pressed="true"]{color:var(--acid)}
-.on .vo[aria-pressed="true"] svg{translate:-4px 0}
+.on .vo[aria-pressed="true"] svg{translate:-6px 0}
 .wave .vo .arc-s{opacity:0}
 .wave .vo i{opacity:1;animation:voWave .72s ease-in-out infinite alternate}
 .wave .vo i:nth-of-type(1){animation-delay:-.2s}.wave .vo i:nth-of-type(2){animation-delay:-.62s}.wave .vo i:nth-of-type(3){animation-delay:-.38s;animation-duration:.58s}.wave .vo i:nth-of-type(4){animation-delay:-.1s;animation-duration:.86s}
