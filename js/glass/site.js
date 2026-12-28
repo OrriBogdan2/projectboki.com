@@ -214,10 +214,10 @@
       if (!ready[i]) { w.style.visibility = "hidden"; ahead(i).then(function () { w.style.visibility = ""; }); } /* not decoded yet (cold load): never a half-drawn neighbour in the drag */
       /* a finger must never land on a copy: removed mid-touch, its events stop reaching the box */ w.appendChild(p); w.appendChild(fig(L, img)); mist(L, w); lvAdd(L, w, p); slot.parentNode.appendChild(w); return w;
     };
-    var gap = function () { return (parseFloat(getComputedStyle(d.documentElement).getPropertyValue("--hz")) || 1) * (1 + .04 * (parseFloat(getComputedStyle(box).getPropertyValue("--pin-p")) || 0)); }; // neighbours sit one DRAWN width away (site.css --sg)
+    var gap = function () { return parseFloat(getComputedStyle(slot).scale) || 1; }; // how much bigger than its box the picture is drawn (phones: 1); a transform is scaled with the box, so put() divides by it
     var put = function (x, ms, w) { // x px from rest for the stage picture; the neighbours follow a width either side
-      var els = [slot].concat(peers), gw = w * gap(), off = [0, -gw, gw];
-      els.forEach(function (el, n) { el.style.transition = ms ? "transform " + ms + "ms cubic-bezier(.22,.8,.25,1)" : "none"; el.style.transform = "translate3d(" + (x + off[n]) + "px,0,0)"; });
+      var els = [slot].concat(peers), k = gap(), off = [0, -w, w];
+      els.forEach(function (el, n) { el.style.transition = ms ? "transform " + ms + "ms cubic-bezier(.22,.8,.25,1)" : "none"; el.style.transform = "translate3d(" + (x / k + off[n]) + "px,0,0)"; });
     };
     var rest = function () { peers.forEach(function (p) { p.remove(); }); peers = []; slot.style.transition = slot.style.transform = ""; };
     var lift = function (cancel) {

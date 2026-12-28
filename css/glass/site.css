@@ -221,6 +221,9 @@ html.su-signed .su-perk,html.su-signed .faq-join{display:none}
 /* the pictures are drawn bigger than their box (--hz), so they travel their DRAWN width: at one box width the leaving picture still lay over the
    right 15% of the new Hunter and vanished in one frame at the end (owner 12-27: the glitch going right to left) */
 .stage-art{--sg:calc(var(--hz) * (1 + .04 * var(--pin-p,0)))}
+/* the leaving Hunter takes the same soft edge for their light as the coming one (extras.css): without it the light ended in a hard coloured slab */
+@media (min-width:900px){.stage-art .pic.slide-out .hfw{-webkit-mask:linear-gradient(90deg,transparent,#000 13.235%,#000 86.765%,transparent) 0 0/100% 100% no-repeat;mask:linear-gradient(90deg,transparent,#000 13.235%,#000 86.765%,transparent) 0 0/100% 100% no-repeat}
+.stage-art .pic.slide-out::before,.stage-art .pic.slide-out::after{content:"";position:absolute;z-index:7;top:0;bottom:0;left:-9%;width:18%;pointer-events:none;background:linear-gradient(90deg,rgba(13,15,62,0),rgba(13,15,62,.5) 28%,rgba(13,15,62,.9) 47%,rgba(13,15,62,.9) 53%,rgba(13,15,62,.5) 72%,rgba(13,15,62,0))}.stage-art .pic.slide-out::after{left:91%}} /* a soft fold where two pictures meet, only while one slides in: no straight edge */
 @keyframes stSlide{from{translate:calc(var(--sd,100%) * var(--sg,1)) 0}to{translate:0 0}}
 @media (min-width:900px){
   .stage{grid-template-columns:4fr 9fr}
@@ -600,6 +603,7 @@ html.lb-open{scrollbar-gutter:stable}
      here, so on a phone the zoom is the taller box, not a scale (a scale would cut the sides). */
   .stage-art{aspect-ratio:auto;height:clamp(100vw,calc(100svh - 390px + (var(--hz) - 1) * 600px),160vw)}
   .stage-art .pic,.pin-on .stage-art .pic{scale:calc(1 + .04 * var(--pin-p,0))}
+  .stage-art{--sg:calc(1 + .04 * var(--pin-p,0))} /* phones do not zoom the picture, so it travels its own width: a plain blue slab opened between two Hunters */
   .stage-info{display:grid;grid-template-columns:1fr auto;align-items:center;margin-top:-124px}
   .stage-info>:not(.btn,.arrows){grid-column:1/-1}
   .stage-info>.slab{justify-self:start}
