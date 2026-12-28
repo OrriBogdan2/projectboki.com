@@ -312,20 +312,19 @@ ul.bul,ol.bul{margin:2px 0 0;padding-left:18px;font-size:var(--t-sm);line-height
 .mini{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0 8px}.mini b{display:block;font-size:var(--t-xl);font-weight:650;letter-spacing:-.01em;line-height:1.1;font-variant-numeric:tabular-nums}.mini span{font-size:13px;color:var(--muted)}
 .deltas{display:flex;gap:14px;flex-wrap:wrap;color:var(--muted)}
 .hero .kpi{margin-top:2px}.hero .meter{max-width:420px}
-.hlist{display:grid;gap:var(--s3);grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+.hlist{display:grid;gap:var(--s4);grid-template-columns:minmax(0,1fr)}
 .hcard{padding:0;overflow:hidden}.hsum{cursor:pointer;display:block}.hsum:hover{background:var(--surface2)}.hsum:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
-.hsite{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;background:var(--surface2)}.hmeta{padding:2px var(--s4) 12px;line-height:1.45}
-.hcard.open{grid-column:1/-1}.hcard.open .hsite{display:none}
+/* master and latest, 2D and 3D: always visible, big (owner 12-28). Mid grey behind them, so dark and light see-through paintings both read. */
+.hnow{display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));gap:var(--s3);padding:10px var(--s4) 12px}.hslot{margin:0;min-width:0}.hslot .hbox{aspect-ratio:1/1.1;background:#8b8f96}.hslot .hbox.none{background:var(--surface2);padding:12px;text-align:center}
+.hslot figcaption{margin-top:6px;line-height:1.35;overflow-wrap:anywhere}.hslot .hk{display:block;font-weight:700;font-size:13px;letter-spacing:.04em}.hslot .hw{display:block;font-size:15px}
 .hwho{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px var(--s4) 0}.hname{font-size:var(--t-lg)}
 
-.hchev{margin-left:auto;color:var(--muted);font-size:20px;transition:transform .15s;flex:none}.hcard.open .hchev{transform:rotate(90deg)}
+.hchev-t{margin-left:auto}.hchev{color:var(--muted);font-size:20px;transition:transform .15s;flex:none}.hcard.open .hchev{transform:rotate(90deg)}
 .hbody{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--s5);padding:var(--s2) var(--s4) var(--s4);border-top:1px solid var(--line)}
 .hwhere{margin-top:10px}
 .hnotes{margin:4px 0 0;padding-left:18px;font-size:13px;color:var(--ink2)}.hnotes li{margin:2px 0}
-.hstrip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}.hpic{margin:0;min-width:0}
 .hbox{background:var(--surface2);border:1px solid var(--line);border-radius:var(--r-sm);aspect-ratio:1/1.1;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .hbox img{width:100%;height:100%;object-fit:contain}.hbox.hsmall{aspect-ratio:16/9;max-width:340px;margin-top:6px}
-.hpic figcaption{margin-top:4px;line-height:1.3}
 
 
 .hrate{margin-top:10px;padding:8px 10px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface2)}.hform{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
@@ -343,7 +342,7 @@ ul.bul,ol.bul{margin:2px 0 0;padding-left:18px;font-size:var(--t-sm);line-height
 .hrimgs{display:flex;gap:6px;flex:0 0 auto}.hbox.hth{width:64px;height:64px;aspect-ratio:auto;flex:0 0 auto}.hrbody{flex:1 1 180px;min-width:0}.hrtop{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.hrnote{margin-top:2px;overflow-wrap:anywhere}
 .hparts{margin-top:12px;border-top:1px solid var(--line);padding-top:8px}.hptw{margin-top:4px}.hpt td{vertical-align:top}.hpt td:last-child{min-width:200px}
 @media (max-width:999px){.hbody{grid-template-columns:minmax(0,1fr);gap:var(--s3)}}
-@media (max-width:719px){.hlist{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.hwho{padding:8px 10px 0;gap:4px}.hname{font-size:15px}.hmeta{padding:2px 10px 10px}.hbody{padding:var(--s2) 12px 12px}.hpt td:last-child{min-width:0}.hparts tr{background:var(--surface2);border:0}}
+@media (max-width:719px){.hnow{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 8px;padding:8px 10px 10px}.hslot .hw{font-size:14px}.hwho{padding:8px 10px 0;gap:4px}.hname{font-size:17px}.hbody{padding:var(--s2) 12px 12px}.hpt td:last-child{min-width:0}.hparts tr{background:var(--surface2);border:0}}
 @media (min-width:720px){.tiles.t3{grid-template-columns:repeat(6,minmax(0,1fr))}.tiles.t3>*{grid-column:span 2}
   .tiles.t3>:nth-child(4):nth-last-child(2),.tiles.t3>:nth-child(5):last-child{grid-column:span 3}
   .tiles.t3>:first-child:nth-last-child(4),.tiles.t3>:first-child:nth-last-child(4)~*{grid-column:span 3}
@@ -523,7 +522,7 @@ const LEAD = {
   patches: p => { const np = p.next_patch || {}, b = (np.blockers || []).length; return `Players have <b>${esc(np.last_tag || '—')}</b>. Next, ${esc(np.version || '—')}: <b>${(np.contents || []).length}</b> changes, ${b ? `<b class="vc v-bad">${b} holding it up</b>` : 'nothing holding it up'}.`; },
   agents: a => { const L = a.last24 || {}, r = a.jobs.filter(j => j.running).length; return `<b>${r}</b> agents working now. Last 24 h: <b>${L.done ?? '—'}</b> of <b>${L.total ?? '—'}</b> jobs finished cleanly.` + legend(['running','done','partial','failed','blocked','skipped','redo','queued']); },
   progress: p => { const A = p.areas || [], act = A.filter(a => a.running).length; return `<b>${act}</b> of ${A.length} areas have an agent on them. <b>${A.reduce((x, a) => x + (a.done_24h || 0), 0)}</b> jobs finished in 24 h.` + legend(['running','queued','partial']); },
-  hunters: c => { const H = c.hunters || [], R = H.filter(h => (h.running_now || []).length).length; return `<b>${H.length}</b> Hunters, the same list, order and pictures as the website. <b>${H.filter(h => h.in_game).length}</b> have their 3D model in the game code, <b>${R}</b> ${R === 1 ? 'has a 3D job' : 'have 3D jobs'} running now.`; },
+  hunters: c => { const H = c.hunters || [], R = H.filter(h => (h.running_now || []).length).length; return `<b>${H.length}</b> Hunters, same list and order as the website, each with its master and its latest picture, 2D and 3D. <b>${H.filter(h => h.in_game).length}</b> have their 3D model in the game code, <b>${R}</b> ${R === 1 ? 'has a 3D job' : 'have 3D jobs'} running now.`; },
   servers: s => { const w = s.workers || [], on = w.filter(x => x.online).length; return `<b>${on}</b> of ${w.length} worker computers online. Render jobs: <b>${s.jobq.running.length}</b> running, <b>${s.jobq.queue.length}</b> waiting.` + legend(['running','queued']); },
   capacity: c => { const u = c.cpu || {}; return u.cores ? `<b>${Math.round(u.idle_cores ?? 0)}</b> of ${u.cores} server cores are free right now. Free cores mean room for more agents.` : ''; },
   system: c => { const h = c.headline || {}; return h.score == null ? 'The system score has no data yet. It updates every hour.' : `The system found <b>${esc(h.score)}%</b> of problems before you did. The goal is 90%.`; },
@@ -2355,7 +2354,6 @@ VIEWS.hunters = (c, el) => {
   const S = c.summary, open = window._hopen = window._hopen || {}, imgs = window._himg = window._himg || {};
   const src = p => p[0] === '/' ? `src="${esc(p)}"` : imgs[p] ? `src="${imgs[p]}"` : `data-hp="${esc(p)}"`;   // "/..." = a public website picture, the rest needs the sign-in
   const zoomBtn = (hk, p, full, label, inner) => `<button type="button" class="hzoom" data-hk="${esc(hk)}" data-full="${esc(full || p)}" aria-label="Enlarge: ${esc(label)}">${inner}</button>`;
-  const pic = (p, cap, alt, hk, full) => `<figure class="hpic"><div class="hbox">${p ? zoomBtn(hk, p, full, alt, `<img alt="${esc(alt)}" ${src(p)}>`) : '<span class="small muted">no picture</span>'}</div><figcaption class="small"><b>${esc(cap[0])}</b><br><span class="muted">${esc(cap[1])}</span></figcaption></figure>`;
   const prTxt = pr => pr ? `<a href="https://github.com/OrriBogdan2/project-boki/pull/${Number(pr.number)}" target="_blank" rel="noopener">PR #${Number(pr.number)}</a> <span class="muted">${esc({draft:'draft',open:'open for review',merged:'merged',closed:'closed'}[pr.state] || pr.state)}</span>` : '<span class="muted">no PR yet</span>';
   const vWord = v => v === 'PASS' ? 'passed' : v === 'FAIL' ? 'failed' : v === 'running' ? 'still running' : 'no review yet';
   const vCol = v => v === 'PASS' ? 'var(--good)' : v === 'FAIL' ? 'var(--crit)' : v === 'running' ? 'var(--accent)' : 'var(--muted)';
@@ -2472,6 +2470,24 @@ VIEWS.hunters = (c, el) => {
       isOpen: () => root.classList.contains('on'), close
     };
   })());
+  // Master and latest, 2D and 3D (hunter_art.slots; the locks live in coord/hunter-masters.json). A slot is never blank: it has a picture or says why not.
+  const nDay = e => { if (!e) return ''; const now = new Date(), y = d => new Intl.DateTimeFormat('en-US', {timeZone: 'America/New_York', year: 'numeric'}).format(d), d = new Date(e * 1000); return new Intl.DateTimeFormat('en-US', {timeZone: 'America/New_York', month: 'short', day: 'numeric', ...(y(d) !== y(now) ? {year: 'numeric'} : {})}).format(d); };
+  const SLOTS = [['m2', 'MASTER 2D'], ['l2', 'LATEST 2D'], ['m3', 'MASTER 3D'], ['l3', 'LATEST 3D']];
+  const slotWords = (h, k, x) => {
+    const R = h.release, d = nDay(x.d);
+    if (x.stage === 'game') return `${R && R.has ? `in the game (${R.tag})` : 'merged, not in a patch yet'}${d ? ', model from ' + d : ''}`;
+    if (x.stage === 'locked') return 'you locked it ' + d;
+    if (/since$/.test(x.stage || '')) return x.stage + ' ' + d;
+    return [x.stage, d].filter(Boolean).join(', ');
+  };
+  const slotList = h => { const N = h.now || {}, L = SLOTS.map(([k, w]) => [k, w, N[k] || {missing: 'not checked yet'}]); (N.also || []).forEach(x => L.splice(1, 0, ['also', 'MASTER 2D, ' + String(x.label).toUpperCase(), x])); return L; };
+  const slotBox = (h, k, w, x) => {
+    const cap = `${h.name} ${w.toLowerCase().replace(/\b([23])d\b/g, '$1D')}`, m = k === 'l2' ? '2D' : '3D';
+    const box = x.t ? `<div class="hbox">${zoomBtn(h.key, x.t, x.f, cap, `<img alt="${esc(cap)}" ${src(x.t)}>`)}</div>`
+      : `<div class="hbox none"><span class="small"${x.wait ? '' : ' style="color:var(--crit)"'}>${esc(x.missing || 'no picture')}</span></div>`;
+    return `<figure class="hslot">${box}<figcaption><span class="hk">${esc(w)}</span><span class="hw">${x.same ? `<b>Same as master</b>, no newer ${m}` : esc(slotWords(h, k, x))}</span>${!x.same && x.note ? `<span class="small muted">${esc(x.note)}</span>` : ''}</figcaption></figure>`;
+  };
+  const nowRow = h => { const L = slotList(h); return `<div class="hnow" style="--n:${L.length}">${L.map(([k, w, x]) => slotBox(h, k, w, x)).join('')}</div>`; };
   const drafts = window._hdraft = window._hdraft || {}, msgs = window._hmsg = window._hmsg || {};
   // Per-part table (owner 11-23): every part of the in-game glb scored at game view and close up, clipping pairs, flat hands; worst first. Colours: red under 7, amber 7 to 8.9, green 9+.
   const pCol = sCol;
@@ -2509,9 +2525,9 @@ VIEWS.hunters = (c, el) => {
   const gallery = h => {
     const out = [], seen = new Set(), p = h.pics || {}, pf = h.pics_full || {};
     const add = (t, f, cap, sub) => { const full = f || t; if (!full || seen.has(full)) return; seen.add(full); out.push({t, full, cap, sub}); };
+    slotList(h).forEach(([k, w, x]) => { if (x.t && !x.same) add(x.t, x.f, h.name + ' · ' + w, [slotWords(h, k, x), x.note].filter(Boolean).join(' · ')); });
     add(h.site.thumb, h.site.full, h.name + ' · website', 'on the website since ' + rTime(h.site.at));
-    add(p.ingame, pf.ingame, h.name + ' · 3D in the game', 'rendered ' + rTime(p.ingame_at));
-    add(p.attempt, pf.attempt, h.name + ' · latest attempt', 'frame saved with the newest review');
+    add(p.attempt, pf.attempt, h.name + ' · latest try', 'frame saved with the newest review');
     (h.rounds || []).forEach(r => rImgs(r).forEach((im, k) => add(im.t, im.f, `${h.name} · ${rTitle(r)}${rImgs(r).length > 1 ? ' · picture ' + (k + 1) : ''}`,
       [rWhen(r), stWord(r.status || r.state) + (r.verdict ? ', review ' + vWord(r.verdict) : '') + rScoreTxt(r), r.note || ''].filter(Boolean).join(' — '))));
     return out;
@@ -2526,9 +2542,9 @@ VIEWS.hunters = (c, el) => {
   };
   const rows = (h, rs) => rs.length ? rs.map(r => roundRow(h, r)).join('') : '<div class="small muted">No 3D rounds recorded yet.</div>';
   // Art library (owner 12-08): every hunter's ref sheets, weapons, splash, 3D renders and rounds, grouped, dated and marked current / picked / old. hunter-tracker builds the small + full webps.
-  const AGRP = [['cur', 'Current picks'], ['ref', 'Ref sheets'], ['weapon', 'Weapons'], ['splash', 'Splash + spotlight'], ['r3d', '3D renders'], ['wip', 'Rounds / WIP']];
+  const AGRP = [['cur', 'Your picks'], ['ref', 'Ref sheets'], ['weapon', 'Weapons'], ['splash', 'Splash + spotlight'], ['r3d', '3D renders'], ['wip', 'Rounds / WIP']];
   const AWORD = {ref: 'Ref sheet', weapon: 'Weapon', splash: 'Splash / spotlight', r3d: '3D render', wip: 'Round / WIP'};
-  const ASTAT = {cur: ['CURRENT', 'var(--good)', 'used by the game or the site now'], pick: ['PICKED', 'var(--accent)', 'your pick, not replaced yet'], old: ['OLD', 'var(--muted)', 'replaced or rejected: do not use as a ref']};
+  const ASTAT = {pick: ['PICKED', 'var(--accent)', 'your pick at that time'], old: ['OLD', 'var(--muted)', 'replaced or rejected: do not use as a ref']};
   const aDate = e => { if (!e) return ''; const p = {}; new Intl.DateTimeFormat('en-US', {timeZone: 'America/New_York', month: '2-digit', day: '2-digit'}).formatToParts(new Date(e * 1000)).forEach(x => p[x.type] = x.value); return `${p.month}-${p.day}`; };
   const aIn = (it, f) => f === 'all' ? true : f === 'cur' ? (it.st === 'cur' || it.st === 'pick') : it.g === f;
   const artView = h => {
@@ -2539,29 +2555,24 @@ VIEWS.hunters = (c, el) => {
   const artItem = (h, it) => ({t: `${h.key}/art/${it.i}-t.webp`, full: `${h.key}/art/${it.i}-f.webp`, cap: `${h.name} · ${it.l}`,
     sub: [aDate(it.d), AWORD[it.g], it.st && ASTAT[it.st] ? ASTAT[it.st][0] + ': ' + ASTAT[it.st][2] : '', it.s].filter(Boolean).join(' · '), dl: `${h.key}-${it.g}-${aDate(it.d)}-${String(it.l).replace(/[^A-Za-z0-9]+/g, '-').slice(0, 30)}.webp`, st: it.st, date: aDate(it.d), label: it.l});
   const artBox = h => {
-    const A = artView(h); if (!A.all.length) return `<div class="hart"><div class="hsec">Ref sheets and art</div><div class="small muted">No art found for ${esc(h.name)} yet.</div></div>`;
+    const A = artView(h); if (!A.all.length) return `<div class="hart"><div class="hsec">Older and tries</div><div class="small muted">No other art found for ${esc(h.name)} yet.</div></div>`;
     const cnt = k => A.all.filter(x => aIn(x, k)).length, shown = open['n:' + h.key] || 24, vis = A.list.slice(0, shown);
     const chips = [['all', 'All']].concat(AGRP).filter(([k]) => k === 'all' || cnt(k)).map(([k, w]) => `<button type="button" class="hach${A.f === k ? ' on' : ''}" data-hk="${esc(h.key)}" data-f="${k}" aria-pressed="${A.f === k}">${w} <span class="small">${cnt(k)}</span></button>`).join('');
     const tiles = vis.map(it => { const a = artItem(h, it), S2 = it.st && ASTAT[it.st];
       return `<figure class="hart-t${it.st === 'old' ? ' old' : ''}"><div class="hbox">${S2 ? `<span class="hart-bd" style="color:${S2[1]}">${S2[0]}</span>` : ''}<button type="button" class="hzoom" data-art="1" data-hk="${esc(h.key)}" data-full="${esc(a.full)}" aria-label="Enlarge: ${esc(a.cap)}"><img alt="${esc(a.cap)}" ${src(a.t)}></button></div>
         <figcaption class="small"><span class="hd">${esc(a.date)}</span> <span class="muted">${esc(AWORD[it.g])}</span><br>${esc(it.l)}${it.st === 'old' ? '<br><span class="muted">old: not a ref</span>' : ''}</figcaption></figure>`; }).join('');
-    return `<div class="hart"><div class="hsec">Ref sheets and art <span class="small muted">· ${A.all.length} pictures · tap one for full size and a download link</span></div>
+    return `<div class="hart"><div class="hsec">Older and tries <span class="small muted">· ${A.all.length} pictures, none of them is the master or the latest · tap one for full size and a download link</span></div>
       <div class="hart-bar" role="group" aria-label="Filter ${esc(h.name)} art">${chips}<span class="sp"></span><button type="button" class="srt hasort" data-hk="${esc(h.key)}" aria-label="Sort order, now ${A.asc ? 'oldest' : 'newest'} first">${A.asc ? 'Oldest first' : 'Newest first'} ⇅</button></div>
-      <div class="small muted hart-leg"><b style="color:var(--good)">CURRENT</b> game or site uses it now · <b style="color:var(--accent)">PICKED</b> your pick, not replaced yet · <b>OLD</b> greyed: replaced or rejected, do not use as a ref · no badge: a round or candidate, not confirmed</div>
+      <div class="small muted hart-leg"><b style="color:var(--accent)">PICKED</b> your pick at that time · <b>OLD</b> greyed: replaced or rejected, do not use as a ref · no badge: a round or candidate, not confirmed</div>
       ${vis.length ? `<div class="hart-grid">${tiles}</div>` : '<div class="small muted" style="margin-top:8px">Nothing in this group yet.</div>'}
       ${A.list.length > shown ? `<button type="button" class="more hamore" data-hk="${esc(h.key)}">Show ${Math.min(48, A.list.length - shown)} more (${A.list.length - shown} left)</button>` : ''}</div>`;
   };
-  const model = h => { const g = h.ingame_glb, R = h.release; if (!h.in_game || !g) return '3D: not in the game yet';
-    return `3D: new model ${esc(rTime(Date.parse(g.date) / 1000).split(' ')[0])}${R ? (R.has ? `, in patch ${esc(R.tag)}` : ', merged, <b class="vc v-watch">not in a patch yet</b>') : ', merged'}`; };
   const card = h => {
-    const v = h.verdict, lj = h.latest_job, p = h.pics, pf = h.pics_full || {}, w = h.site, rn = h.running_now || [], isOpen = !!open['c:' + h.key];
+    const v = h.verdict, lj = h.latest_job, rn = h.running_now || [], isOpen = !!open['c:' + h.key];
     const head = `<div class="hsum" data-hk="${esc(h.key)}" role="button" tabindex="0" aria-expanded="${isOpen}">
-        <img class="hsite" alt="${esc(h.name)} on the website" ${src(w.thumb)} width="960" height="540">
-        <div class="hwho"><b class="hname">${esc(h.name)}</b>${rn.length ? `<span class="badge s-running hlive" title="${esc(rn.join(', '))}">3D job running</span>` : ''}<span class="hchev" aria-hidden="true">›</span></div>
-        <div class="small muted hmeta">Picture on the website since ${esc(rTime(w.at).split(' ')[0])}<br>${model(h)}</div></div>`;
+        <div class="hwho"><b class="hname">${esc(h.name)}</b>${rn.length ? `<span class="badge s-running hlive" title="${esc(rn.join(', '))}">3D job running</span>` : ''}<span class="small muted hchev-t">${isOpen ? 'Close' : 'Older and tries, 3D rounds, your rating'}</span><span class="hchev" aria-hidden="true">›</span></div></div>${nowRow(h)}`;
     if (!isOpen) return `<div class="card hcard">${head}</div>`;
     return `<div class="card hcard open">${head}<div class="hbody"><div>
-      <div class="hstrip">${pic(w.thumb, ['Website', rTime(w.at)], h.name + ' on the website', h.key, w.full)}${pic(p.ingame, ['3D in the game', p.ingame ? 'rendered ' + rTime(p.ingame_at) : 'no render made yet'], h.name + ' in the game', h.key, pf.ingame)}${p.attempt ? pic(p.attempt, ['Latest try', 'from the newest review'], h.name + ' latest try', h.key, pf.attempt) : ''}</div>
       ${ratingBox(h)}
       <div class="hwhere">
         <div class="small muted">${h.rounds_total} 3D rounds so far, ${h.rounds_today} since midnight EST.${h.ingame_glb && h.ingame_glb.pr ? ` Model in the game: ${prTxt({number: h.ingame_glb.pr, state: 'merged'})}.` : ''}${lj ? ` Latest job: ${esc(stWord(lj.state))}, ${esc(tEST(lj.start))}.` : ''}</div>
@@ -2574,7 +2585,7 @@ VIEWS.hunters = (c, el) => {
   };
   const anyOpen = c.hunters.some(h => open['c:' + h.key]), mr = c.model_room || {};
   el.innerHTML = `<div class="note chips"><b>3D models:</b> <a href="/3d/" target="_blank" rel="noopener">Model Room</a>${mr.built3d ? ` <span class="muted">built ${esc(rTime(Date.parse(mr.built3d) / 1000))} from the game code</span>` : ''}</div>
-  <div class="section-h"><h2>Hunters</h2><span class="small muted">same pictures and order as the website · tap one for its 3D, art, rounds and your rating</span><span class="grow"></span><button type="button" id="hall">${anyOpen ? 'Close all' : 'Open all'}</button></div>
+  <div class="section-h"><h2>Hunters</h2><span class="small muted">Updated ${esc(rTime(c.ts))}, refreshes every 15 minutes</span><span class="grow"></span><button type="button" id="hall">${anyOpen ? 'Close all' : 'Open all'}</button></div>
   <div class="hlist">${c.hunters.map(card).join('')}</div>`;
   el.querySelectorAll('.hsum').forEach(n => { const t = () => { open['c:' + n.dataset.hk] = !open['c:' + n.dataset.hk]; render(); }; n.onclick = e => { if (e.target.closest('a')) return; t(); }; n.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); t(); } }; });
   $('#hall', el).onclick = () => { c.hunters.forEach(h => open['c:' + h.key] = !anyOpen); render(); };
