@@ -391,6 +391,24 @@ details.cg>summary:hover{background:var(--surface2)}
   .pf-t td:not(.pf-set):not(.pf-none):not(.pf-miss):not(.pf-nil){display:flex;flex-wrap:wrap;align-items:baseline;gap:0 10px;padding:4px 0}.pf-lab{display:block;flex:0 0 100%;color:var(--ink2);font-size:var(--t-sm)}
   .pf-rent>div{grid-template-columns:1fr}
 }
+/* where the work goes (Home): one colour per area, greys for running the system itself; checked for colour-blind readers on both themes */
+.ws{--w-h2d:#257de0;--w-h3d:#f47230;--w-game:#00b894;--w-farm:#f2a600;--w-voice:#ee7fac;--w-site:#008a17;--w-video:#6a4ce2;--w-tools:#6f6e72;--w-chat:#98979b;--w-none:#c4c3c6}
+:root[data-theme=dark] .ws{--w-h2d:#338ced;--w-h3d:#e76624;--w-game:#00a888;--w-farm:#d28e05;--w-voice:#e24d8b;--w-site:#0aac23;--w-video:#9887ef;--w-tools:#8d8c91;--w-chat:#6b6a70;--w-none:#4b4a50}
+.ws-bar{display:flex;gap:2px;height:28px;margin:4px 0 2px}.ws-bar button{all:unset;box-sizing:border-box;min-width:2px;border-radius:4px;cursor:pointer;overflow:hidden;white-space:nowrap;font-size:13px;font-weight:600;line-height:28px;padding-left:6px;color:#0b0b0b}
+.ws-bar button.sm{padding:0}.ws-bar button[data-ws=site],.ws-bar button[data-ws=video],.ws-bar button[data-ws=tools]{color:#fff}
+:root[data-theme=dark] .ws-bar button{color:#0b0b0b}:root[data-theme=dark] .ws-bar button[data-ws=chat],:root[data-theme=dark] .ws-bar button[data-ws=none]{color:#fff}
+.ws-bar button:hover{filter:brightness(1.08)}.ws-bar button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.ws-t{width:100%;border-collapse:collapse;margin-top:var(--s3)}.ws-t th{font-size:var(--t-sm);font-weight:500;color:var(--muted);text-align:right;padding:4px 6px;vertical-align:bottom}.ws-t th:first-child{text-align:left;padding-left:0}
+.ws-t td{padding:7px 6px;border-top:1px solid var(--line);text-align:right;vertical-align:top;font-variant-numeric:tabular-nums}.ws-t td:first-child{text-align:left;padding-left:0}.ws-t td:last-child,.ws-t th:last-child{padding-right:0}
+.ws-t td:not(:first-child){white-space:nowrap}
+@media (max-width:719px){.ws table.ws-t{display:table}.ws .ws-t thead{display:table-header-group}.ws .ws-t tbody{display:table-row-group}.ws .ws-t tr{display:table-row;border:0;padding:0;margin:0;background:none}
+  .ws .ws-t th,.ws .ws-t td{display:table-cell;padding:8px 0 8px 10px}.ws .ws-t td{border-top:1px solid var(--line);font-size:var(--t-md)}.ws .ws-t td::before{content:none;display:none}.ws .ws-t th:first-child,.ws .ws-t td:first-child{padding-left:0}}
+.ws-t tbody tr[data-ws]{cursor:pointer}.ws-t tbody tr[data-ws]:hover{background:var(--surface2)}.ws-t button{all:unset;cursor:pointer;display:flex;gap:8px;align-items:baseline}.ws-t button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.ws-dot{flex:none;width:10px;height:10px;border-radius:3px;display:inline-block}
+@media (prefers-color-scheme:dark){
+:root:not([data-theme=light]) .ws{--w-h2d:#338ced;--w-h3d:#e76624;--w-game:#00a888;--w-farm:#d28e05;--w-voice:#e24d8b;--w-site:#0aac23;--w-video:#9887ef;--w-tools:#8d8c91;--w-chat:#6b6a70;--w-none:#4b4a50}
+:root:not([data-theme=light]) .ws-bar button{color:#0b0b0b}:root:not([data-theme=light]) .ws-bar button[data-ws=chat],:root:not([data-theme=light]) .ws-bar button[data-ws=none]{color:#fff}
+}
 </style>
 </head>
 <body>
@@ -460,7 +478,8 @@ const phone = () => innerWidth < 720;
 const ENDPOINT = {home:'overview',focus:'focus',patches:'patches',fyi:'fyi',agents:'agents',team:'team',progress:'progress',perf:'(static)',servers:'servers',capacity:'capacity',system:'system',hunters:'hunters',money:'money',usage:'usage/data',backlog:'backlog',alerts:'alerts',site:'traffic',signups:'signups',links:'(local)'};   // links is drawn in the page, no API call
 const ACC = {Cory:'var(--c-cory)',GC:'var(--c-gc)',OrriB:'var(--c-orrib)',ProjectBoki:'var(--c-coord)',corybogdan:'var(--c-cory)','Outlook 1':'var(--c-yellow)','Outlook 2':'var(--c-magenta)',acct:'var(--muted)'};
 const STATUS = {done:'var(--good)',running:'var(--accent)',partial:'var(--c-yellow)',failed:'var(--crit)',blocked:'var(--crit)',skipped:'var(--muted)',other:'var(--muted)',redo:'var(--muted)'};
-const AREA_LABEL = {feel:'Game feel',farm:'Farm',combat:'Combat',anim:'Animation',vfx:'VFX',sfx:'SFX',ui:'UI',tutorial:'Tutorial'};
+const AREA_LABEL = {feel:'Game feel',farm:'Farm and Boki',combat:'Combat',anim:'Animation',vfx:'VFX',sfx:'SFX',ui:'UI',tutorial:'Tutorial',
+  h2d:'Hunters 2D art',h3d:'Hunters 3D and animation',game:'Game (Arena, Expedition)',voice:'Voices and sound',site:'Website',tools:'Admin, tools and servers',video:'Video and marketing',chat:'Coordinator chat',none:'Unsorted'};
 const st = loadState();   // {section, filters:{section:{...}}, theme}
 let token = null, me = null, cur = 'home', data = {}, loadedAt = {}, timer = null, drawerRender = null;
 let fresh = null;   // /admin/freshness result
@@ -916,6 +935,57 @@ function tokensCard(t){
     <div class="small muted" style="margin-top:8px">A token is a small piece of text, about three-quarters of a word. "New" = what we typed in plus what the AI wrote. "Cache read" = text the AI re-read from memory each turn; it is cheap, but it is the biggest number. ${hosts ? 'Machines: ' + hosts + '. ' : ''}${(c.not_reached || []).length ? 'Not reached last time: ' + esc(c.not_reached.join(', ')) + '. ' : ''}Counted from the chat logs; updated ${esc(ago(t.generated))}.</div></div>`;
 }
 
+// ------------------------------------------------------------------ where the work goes (12-28 owner ask): share of Claude usage and of money by area
+const WS_WIN = {today:['Today','yesterday'], d7:['Last 7 days','the 7 days before'], month:['This month','last month']};
+const wsName = n => esc(String(n || '').replace(/-(try\d+|r\d+|g\d+|\d{4}|relaunch)(?=-|$)/g, '').replace(/^(owner|ask)-/, '').replace(/[-_]+/g, ' ').trim() || 'no name');
+const wsDay = d => d ? new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', {month:'short', day:'numeric', timeZone:'UTC'}) : 'recently';
+const wsP = v => v == null ? '' : v > 0 && v < 1 ? 'under 1%' : Math.round(v) + '%';
+function wsCard(w){
+  if (!w || isTeam()) return '';
+  if (!w.windows) return `<div class="card" style="margin-bottom:14px"><h3>Where the work goes</h3><div class="sub muted">Not counted yet. It tries again on the next update.</div></div>`;
+  const key = WS_WIN[FOLD['seg:ws']] ? FOLD['seg:ws'] : 'd7', x = w.windows[key], A = x.areas, ks = w.areas.map(a => a.key), was = WS_WIN[key][1];
+  const bar = (f, tot, what) => `<div class="ws-bar" role="group" aria-label="${what} by area">${ks.filter(k => A[k][f+'_pct'] >= .05).map(k => { const p = A[k][f+'_pct'], v = f === 'use' ? A[k].use : A[k].paid;
+    return `<button type="button" data-ws="${k}" class="${p < 7 ? 'sm' : ''}" style="flex:${p} 1 0;background:var(--w-${k})" title="${esc(AREA_LABEL[k])}: ${wsP(p)} (${money(v,0)})" aria-label="${esc(AREA_LABEL[k])} ${wsP(p)}, ${money(v,0)}">${p < 7 ? '' : Math.round(p) + '%'}</button>`; }).join('')}</div>`;
+  const cell = (p, b, v) => `<b>${wsP(p) || '0%'}</b><div class="small muted">${money(v,0)}</div>${b == null ? '' : `<div class="small muted">was ${wsP(b) || '0%'}</div>`}`;
+  const rows = ks.filter(k => A[k].use || A[k].paid).sort((a, b) => (a === 'none') - (b === 'none') || A[b].use_pct - A[a].use_pct).map(k => `<tr data-ws="${k}"><td><button type="button"><span class="ws-dot" style="background:var(--w-${k})"></span><span>${esc(AREA_LABEL[k])}</span></button></td>
+    <td>${cell(A[k].use_pct, A[k].use_was, A[k].use)}</td><td>${cell(A[k].paid_pct, A[k].paid_was, A[k].paid)}</td></tr>`).join('');
+  const art = f => Math.round(A.h2d[f] + A.h3d[f]), rf = w.records_from || {}, un = x.unnamed || {};
+  const how = [
+    ['Claude usage', 'What each finished job and chat would cost at Anthropic’s list prices. This was not paid: our plans have a fixed price. The total is the same as on the Money tab. Days start at midnight ET.'],
+    ['Money', 'What we really pay: Claude plans, servers, pictures, 3D models. Same total as the Money tab. ElevenLabs, Kling and fal.ai send us no bill we can read, so they are missing.'],
+    ['How a job gets its area', 'By its name, then by the first lines of its task. Fixing, checking and merging finished work counts as Admin, tools and servers, whatever it was about. Hunter pictures on the website count as Hunters 2D art.'],
+    ['How Claude plans are split', 'The plans are one fixed price, so each area gets the same share of it as its share of Claude usage. This split is worked out, not billed.'],
+    ['How servers are split', 'By how long each area’s jobs ran on them. The time spent testing and merging goes to Admin, tools and servers. Graphics servers only keep 3 days of names, so older days use the average of the days we have.'],
+    ['How pictures and 3D are split', `By the job that made them.${Object.entries(un).filter(e => e[1] > 0).map(([k, v]) => ` ${v >= 99 ? 'All' : v + '%'} of the ${({openai:'OpenAI', vertex:'Google', meshy:'Meshy'})[k]} spend has no job name and is spread like the rest.`).join('')} Meshy is paid in packs, so it counts on the day a pack is bought. The price of a single buy comes from our own list of calls, not from a bill.`],
+    ['The coordinator’s helpers', 'Helpers count for the area they worked on when we can read what they did; otherwise they stay under Coordinator chat.'],
+    ['Checks of pictures', 'Every picture is looked at by a second Claude before you see it. That is a big part of the usage. Before Dec 29 a day’s cost of these checks is split by how many checks each area had; from now on each check has its own cost.'],
+    ['Older days', `${rf.servers ? `RunPod server bills start on ${esc(wsDay(rf.servers))}. ` : ''}${rf.vertex ? `Google picture costs before ${esc(wsDay(rf.vertex))} are not in this month’s money, the same as on the Money tab.` : ''}`],
+  ];
+  return `<div class="card ws" id="ws" style="margin-bottom:14px"><h3>Where the work goes</h3>
+    <div class="seg" role="group" aria-label="Time window">${Object.entries(WS_WIN).map(([k, v]) => `<button type="button" class="chip${k === key ? ' on' : ''}" aria-pressed="${k === key}" data-seg="ws" data-val="${k}">${v[0]}</button>`).join('')}</div>
+    <p style="margin:var(--s3) 0">Hunter art (2D and 3D) is <b>${art('use_pct')}%</b> of Claude usage and <b>${art('paid_pct')}%</b> of the money.</p>
+    <div class="row"><b class="grow">Claude usage</b><span class="small muted">worth ${money(x.use,0)}, not paid</span></div>${bar('use', x.use, 'Claude usage')}
+    <div class="row" style="margin-top:var(--s3)"><b class="grow">Money</b><span class="small muted">${money(x.paid,0)} really paid</span></div>${bar('paid', x.paid, 'Money')}
+    <table class="ws-t"><thead><tr><th>Area</th><th>Claude usage<br>(not paid)</th><th>Money<br>(paid)</th></tr></thead><tbody>${rows}</tbody></table>
+    <div class="note" style="margin-top:8px">Tap an area for its biggest jobs and buys. “Was” is ${was}.${x.reviews_missing && ks.every(k => A[k].use_was == null) ? ` Claude usage has no “was” here: the cost of picture checks was not recorded on ${x.reviews_missing[2]} days (${esc(wsDay(x.reviews_missing[0]))} to ${esc(wsDay(x.reviews_missing[1]))}), so the two would not compare.` : ''} Counted ${esc(ago(w.at))}.</div>
+    ${fold('ws-how', 'How this is measured', '', `<div class="uhow">${how.map(h => `<div><b>${h[0]}</b><span>${h[1]}</span></div>`).join('')}</div>`, {plain:true})}</div>`;
+}
+function wsDrawer(k){
+  openDrawer(esc(AREA_LABEL[k] || k), 'Where the work goes', el => {
+    const w = data.home && data.home.work_split; if (!w || !w.windows) return;
+    const key = WS_WIN[FOLD['seg:ws']] ? FOLD['seg:ws'] : 'd7', x = w.windows[key], a = x.areas[k];
+    const line = (n, v, extra) => `<div class="row" style="padding:7px 0;border-top:1px solid var(--line);align-items:baseline"${extra || ''}><span class="grow">${n}</span><b class="num">${v}</b></div>`;
+    const src = {openai:'OpenAI pictures', vertex:'Google pictures', meshy:'Meshy 3D'};
+    el.innerHTML = `<div class="small muted">${WS_WIN[key][0]}</div>
+      <p><b>${wsP(a.use_pct) || '0%'}</b> of Claude usage, worth ${money(a.use,0)} at list prices (not paid).<br><b>${wsP(a.paid_pct) || '0%'}</b> of the money, ${money(a.paid,0)} paid.</p>
+      <h3>Biggest jobs</h3>${a.jobs.length ? a.jobs.map(j => line(`${wsName(j.n)}${j.runs > 1 ? ` <span class="small muted">${j.runs} ${j.n === 'Picture reviews' ? 'days' : 'runs'}</span>` : ''}`, money(j.usd, 0), j.id ? ` data-job="${esc(j.id)}" style="cursor:pointer" tabindex="0"` : '')).join('') + '<div class="small muted">Worth at list prices, not paid. Tap a job to open it.</div>' : '<div class="empty">None in this time</div>'}
+      <h3 style="margin-top:var(--s4)">Biggest buys</h3>${a.buys.length ? a.buys.map(j => line(`${wsName(j.n)} <span class="small muted">${j.from.map(f => src[f] || f).join(', ')}</span>`, money(j.usd, j.usd < 10 ? 2 : 0))).join('') : '<div class="empty">No pictures or 3D models bought in this time</div>'}
+      <h3 style="margin-top:var(--s4)">Money paid, by kind</h3>${Object.entries(a.by).sort((p, q) => q[1] - p[1]).map(([g, v]) => line(esc(w.groups[g] || g), money(v, v < 10 ? 2 : 0))).join('') || '<div class="empty">None</div>'}`;
+    el.querySelectorAll('[data-job]').forEach(n => { n.onclick = () => openAgent(n.dataset.job); n.onkeydown = e => { if (e.key === 'Enter') openAgent(n.dataset.job); }; });
+  });
+}
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#ws [data-ws]'); if (b) wsDrawer(b.dataset.ws); });
+
 VIEWS.home = (o, el) => {
   const h = o.health || {}, r = o.running || {}, lp = o.last_patch, sp = o.spend || {}, a24 = o.agents24, mgp = o.merge_gap;
   const gw = gateWords(o.gate, o.sources && o.sources.gate);
@@ -951,7 +1021,7 @@ VIEWS.home = (o, el) => {
   const us = o.usage || [], hot = us.filter(u => usageV(u) !== 'good'), uv = us.some(u => usageV(u) === 'bad') ? 'bad' : hot.length ? 'watch' : 'good';
   const srvs = o.servers || [], att = srvs.filter(s => srvV(s) !== 'good'), sv = att.some(s => srvV(s) === 'bad') ? 'bad' : att.length ? 'watch' : 'good', on = srvs.filter(s => s.online).length;
   const feed = (o.feed||[]).slice(0,30).map(f => `<div data-id="${esc(f.id||'')}" data-kind="${f.kind}"><span class="t">${esc(tShort(f.t))}</span><span class="ell">${f.status?badge(f.status)+' ':''}<span class="muted">${esc(FEEDK[f.kind] || f.kind)}</span> · ${esc(String(f.text || '').replace(/\\(.)/g, '$1').replace(/^(merged|released) /, ''))}</span></div>`);
-  el.innerHTML = srcLine(o.sources) + tokensCard(o.tokens) + hero + `
+  el.innerHTML = srcLine(o.sources) + wsCard(o.work_split) + tokensCard(o.tokens) + hero + `
   <div class="grid tiles t3" style="margin-top:var(--s3)">${tiles.filter(Boolean).join('')}</div>
   <div class="grid cols2" style="margin-top:var(--s3)">
     <div class="card v-${uv}"><h3>Claude usage this week</h3><div class="verdict">${vd(uv, uv==='good'?'Using its week':'Needs a look')}<span>${hot.length ? `${hot.length} of ${us.length} accounts: ${Object.entries(hot.reduce((g, u) => { const w = usageWord(u).toLowerCase(); (g[w] = g[w] || []).push(u.label.replace(/^corybogdan$/, 'Cory')); return g; }, {})).map(([w, ls]) => `${esc(ls.join(', '))} (${esc(w)})`).join('; ')}` : 'every worker account is using its week; nothing to do'}</span></div>
