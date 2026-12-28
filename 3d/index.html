@@ -215,9 +215,10 @@ let wEntry=null; // the weapon bookkeeping of the single model on stage // game-
 const tmpV=new THREE.Vector3(), camAt=new THREE.Vector3(), tgtAt=new THREE.Vector3();
 // Face view: the camera rides with the head (each side with its own), so a breathing idle never carries the face out of the picture
 function headAt(sl,out){return sl.head.bone.localToWorld(out.copy(sl.head.at))}
-function shoot(sl){ if(faceOn&&sl&&sl.head){headAt(sl,tmpV).sub(faceRef); if(!sl.lag)sl.lag=tmpV.clone(); else sl.lag.lerp(tmpV,0.12); camera.position.copy(camAt).add(sl.lag)} else camera.position.copy(camAt);
+function shoot(sl){ if(faceOn&&sl&&sl.head){headAt(sl,tmpV).sub(faceRef); if(!sl.lag)sl.lag=tmpV.clone(); else sl.lag.lerp(tmpV,lagK); camera.position.copy(camAt).add(sl.lag)} else camera.position.copy(camAt);
   camera.updateMatrixWorld(); tgtAt.copy(controls.target); if(faceOn&&sl&&sl.lag)tgtAt.add(sl.lag); tk.tick(clock.elapsedTime,camera,tgtAt); renderer.render(scene,camera); camera.position.copy(camAt)}
-(function tick(){requestAnimationFrame(tick);const dt=clock.getDelta();
+let lagK=0.12; // by time, not by frame: on a slow phone the face must not drift out of the picture
+(function tick(){requestAnimationFrame(tick);const dt=clock.getDelta();lagK=1-Math.exp(-dt*7.5);
   if(lineMode){if(!kit.paused)lineMixers.forEach(m=>m.update(dt*kit.speed));placeLabels()}else{kit.update(dt);if(view==="both")kit2.update(dt);wk.tick(kit.playing&&kit.playing.clip&&kit.playing.clip.name)}
   moodT.value=clock.elapsedTime;controls.update();camAt.copy(camera.position);
   const w=canvas.clientWidth,h=canvas.clientHeight;
@@ -287,7 +288,7 @@ async function makeSlot(item){const g=await parse(await getGlb(item.src)); orien
   const ent=await wk.prepare(g,item,loadPiece(item.look,g.scene)), extra=await setupAnims(g,item);
   const sl={scene:g.scene,item,ent,anims:g.animations||[],extra}; sl.scene.visible=false; return sl}
 function dropSlots(){for(const k of ["live","new"])if(slots[k]){scene.remove(slots[k].scene);wk.drop(slots[k].ent);
-  slots[k].scene.traverse(o=>{if(o.isMesh){o.geometry.dispose();for(const m of [].concat(o.material)){for(const t of [m.map,m.normalMap,m.emissiveMap,...(m.uniforms?["tCol","tNrm","tEmi"].map(n=>m.uniforms[n].value):[])])if(t)t.dispose();m.dispose()}}});slots[k]=null}}
+  slots[k].scene.traverse(o=>{if(o.isMesh){o.geometry.dispose();for(const m of [].concat(o.material)){for(const t of [m.map,m.normalMap,m.emissiveMap,...(m.uniforms?["tCol","tNrm","tEmi"].map(n=>m.uniforms[n]?.value):[])])if(t)t.dispose();m.dispose()}}});slots[k]=null}}
 // where the face is: the middle of what the head bone moves, kept in the bone's own space so it can be followed while a clip plays
 function findHead(sl){let bone=null; sl.scene.traverse(o=>{if(!bone&&o.isBone&&/^(mixamorig:?)?head$/i.test(o.name))bone=o}); if(!bone)sl.scene.traverse(o=>{if(!bone&&o.isBone&&/head/i.test(o.name)&&!/(top|end|hair)/i.test(o.name))bone=o});
   if(!bone)return null; const pts=[], v=new THREE.Vector3(); sl.scene.updateMatrixWorld(true);
