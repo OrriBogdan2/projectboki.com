@@ -21,7 +21,7 @@
     try { ctx = ctx || new AC(); if (navigator.audioSession) navigator.audioSession.type = asked ? "playback" : "ambient"; if (ctx.state !== "running") ctx.resume().catch(function () {}); } catch (e) { ctx = null; }
   };
   var load = function (f) {
-    if (!files[f]) files[f] = fetch("/assets/voice/" + f).then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); })
+    if (!files[f]) files[f] = fetch("/assets/voice/" + f, { priority: "high" }).then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); })
       .then(function (b) { return new Promise(function (ok, no) { ctx.decodeAudioData(b, ok, no); }); });
     files[f].catch(function () { delete files[f]; }); // a lost connection: the next tap tries again
     return files[f];
