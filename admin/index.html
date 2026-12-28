@@ -2570,7 +2570,7 @@ VIEWS.hunters = (c, el) => {
   const card = h => {
     const v = h.verdict, lj = h.latest_job, rn = h.running_now || [], isOpen = !!open['c:' + h.key];
     const head = `<div class="hsum" data-hk="${esc(h.key)}" role="button" tabindex="0" aria-expanded="${isOpen}">
-        <div class="hwho"><b class="hname">${esc(h.name)}</b>${rn.length ? `<span class="badge s-running hlive" title="${esc(rn.join(', '))}">3D job running</span>` : ''}<span class="small muted hchev-t">${isOpen ? 'Close' : 'Older and tries, 3D rounds, your rating'}</span><span class="hchev" aria-hidden="true">›</span></div></div>${nowRow(h)}`;
+        <div class="hwho"><b class="hname">${esc(h.name)}</b>${rn.length ? `<span class="badge s-running hlive" title="${esc(rn.join(', '))}">3D job running</span>` : ''}<span class="small muted hchev-t">${isOpen ? 'Close' : 'Older and tries'}</span><span class="hchev" aria-hidden="true">›</span></div></div>${nowRow(h)}`;
     if (!isOpen) return `<div class="card hcard">${head}</div>`;
     return `<div class="card hcard open">${head}<div class="hbody"><div>
       ${ratingBox(h)}
