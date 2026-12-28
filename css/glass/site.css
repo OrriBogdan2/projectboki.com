@@ -230,23 +230,32 @@ html.su-signed .su-perk,html.su-signed .faq-join{display:none}
   /* owner 12-05 "bigger, show more": the art runs out to the window edge at full 16:9 (no side crop) */
   /* owner 12-26: the picture area is as tall as the window under the bar (a little air under it) and runs behind the text column,
      the empty left of the splash is where the text sits; capped at 66vw so a tall narrow window never crops the Hunters at the sides */
-  .stage-art{grid-column:1/-1;grid-row:1;aspect-ratio:auto;width:auto;height:min(calc(100svh - var(--nav) - 24px),66vw);margin-right:calc(-1 * var(--gut) - max(0px,(100vw - 1680px) / 2))}
+  /* owner 12-28 "more of their legs on the Mac": every Hunter is drawn 6% smaller (one zoom for all, so faces and eye lines still match; Grimble keeps his ratio),
+     the frame is 16px taller than the picture box (--pich) and the Hunter row is lower and smaller, all 16 in one row */
+  .stage-art .pic{--hz:1.08}
+  .stage-art{--hz:1.08;--pich:min(calc(100svh - var(--nav) - 24px),66vw);grid-column:1/-1;grid-row:1;aspect-ratio:auto;width:auto;--fh:calc(var(--pich) + 16px);height:var(--fh);margin-right:calc(-1 * var(--gut) - max(0px,(100vw - 1680px) / 2))}
+  .stage-art .pic{bottom:auto;height:var(--pich)}
+  .stage-art .pic:has(img[src*="grimblespw"]){--hz:0.995}
   .stage-info{grid-column:1;grid-row:1}
   .stage-art .blend img{object-position:100% 0!important}
-  @media (min-height:1000px){.stage-art{height:min(calc(100svh - var(--nav) - 96px),66vw)}} /* a tall window (1920x1080): room under the rail for the ALL HUNTERS button */
+  @media (min-height:1000px){.stage-art{--pich:min(calc(100svh - var(--nav) - 96px),66vw);--fh:calc(var(--pich) + 24px)}.roster .all-h{margin-top:8px}} /* a tall window (1920x1080): room under the rail for the ALL HUNTERS button */
   /* owner 12-26: the Hunter rail stays on screen with the big stage: it lies over the bottom of the picture on a soft dark fade
      (the picture keeps its full size; the name block and buttons sit above the rail). --dia is the diamond size, --railh the rail height. */
-  .roster{--dia:clamp(46px,calc((min(100vw,1680px) - 2 * var(--gut) - 164px) / 15 - 16px),78px);--railh:calc(var(--dia) + 52px)}
-  .roster .stage-art .blend{--fb:linear-gradient(to top,transparent 0,#000 calc(var(--railh) * .95))} /* the picture melts into the page under the rail: no hard bottom edge */
-  .roster .rail-row{position:relative;z-index:3;height:var(--railh);margin-top:calc(-1 * var(--railh));align-items:end}
-  .roster .rail-row::before{content:"";position:absolute;z-index:-1;inset:-30px 0 0 0;pointer-events:none;background:linear-gradient(to top,rgba(9,10,30,.4) 0,rgba(9,10,30,.7) 38%,rgba(9,10,30,0));-webkit-mask-image:linear-gradient(to right,transparent,#000 18%,#000 82%,transparent);mask-image:linear-gradient(to right,transparent,#000 18%,#000 82%,transparent)}
-  .roster .rail-row .rail{padding:0 0 8px;gap:0 4px}
-  .roster .rail-row .rail-go{align-self:end;margin-bottom:6px;padding:4px}
-  .roster .rail-row .rail-go .cap{height:48px;min-width:52px;font-size:26px}
-  .roster .tile{width:calc(var(--dia) + 12px);gap:4px;padding:2px 0}
+  .roster{--dia:clamp(42px,calc((min(100vw,1680px) - 2 * var(--gut) - 180px) / 16 - 18px),58px);--railh:calc(var(--dia) + 26px)}
+  .roster .stage-art .blend{--fb:linear-gradient(to top,transparent 0,#000 calc(var(--railh) * .82))} /* the picture melts into the page under the rail: no hard bottom edge */
+  /* the painting's floor (dots, brush edge) fades out above the row; the Hunter on top of it (.hfig, .hlive) stays */
+  .roster .stage-art .pic>img:not(.hfig){--g:linear-gradient(to bottom,#000 calc((var(--fh) - var(--railh) * 2.3) / var(--hz)),transparent calc((var(--fh) - var(--railh) * 1.15) / var(--hz)));-webkit-mask:var(--g);mask:var(--g)}
+  :where(.roster .rail-row) .rail-go .cap{background:rgba(9,10,30,.8)}
+  .roster .rail-row{position:relative;z-index:3;height:var(--railh);margin-top:calc(-1 * var(--railh));align-items:end;grid-template-columns:auto minmax(0,auto) auto;justify-content:center}
+  .roster .rail-row::before{content:"";position:absolute;z-index:-1;inset:0;pointer-events:none;background:linear-gradient(to top,rgba(9,10,30,.4) 0,rgba(9,10,30,.7) 38%,rgba(9,10,30,0));-webkit-mask-image:linear-gradient(to right,transparent,#000 18%,#000 82%,transparent);mask-image:linear-gradient(to right,transparent,#000 18%,#000 82%,transparent)}
+  .roster .rail-row .rail{padding:0 0 4px;gap:0 4px}
+  .roster .rail-row .rail-go{align-self:end;margin-bottom:2px;padding:4px}
+  .roster .rail-row .rail-go .cap{height:44px;min-width:48px;font-size:22px}
+  .roster .tile{width:calc(var(--dia) + 14px);gap:3px;padding:1px 0}
   .roster .dia{width:var(--dia);height:var(--dia)}
-  .roster .tile .nm{font-size:clamp(12px,.9vw,16px)}
-  .roster .stage-info{padding-bottom:var(--railh)}
+  .roster .tile .nm{position:relative;font-size:clamp(13px,1vw,16px);line-height:15px;letter-spacing:.06em;white-space:nowrap}
+  .roster .tile .nm::after{position:absolute;left:100%;top:4px;width:6px;height:6px;margin-left:3px;transform:rotate(45deg)}
+  .roster .stage-info{padding-bottom:calc(var(--railh) + 44px)} /* keeps the name block where it was */
   .roster .expand{top:auto;bottom:calc(var(--railh) + 4px)}
 }
 .roster{overflow-x:clip}
@@ -604,10 +613,11 @@ html.lb-open{scrollbar-gutter:stable}
   .stage-art{aspect-ratio:auto;height:clamp(100vw,calc(100svh - 390px + (var(--hz) - 1) * 600px),160vw)}
   .stage-art .pic,.pin-on .stage-art .pic{scale:calc(1 + .04 * var(--pin-p,0))}
   .stage-art{--sg:calc(1 + .04 * var(--pin-p,0))} /* phones do not zoom the picture, so it travels its own width: a plain blue slab opened between two Hunters */
-  .stage-info{display:grid;grid-template-columns:1fr auto;align-items:center;margin-top:-124px}
+  .stage-info{display:grid;grid-template-columns:1fr auto;align-items:center;margin-top:-76px} /* owner 12-28: only the name lies over the picture now, the counter sits beside the swipe line */
   .stage-info>:not(.btn,.arrows){grid-column:1/-1}
   .stage-info>.slab{justify-self:start}
-  .st-count{margin-bottom:4px}
+  .stage-info>.st-count{position:absolute;left:0;top:calc(100% + 5px);margin:0;padding:5px 10px 3px;font-size:26px}
+  .stage-info>.st-count .st-lab{font-size:15px;letter-spacing:.2em}
   .stage-info .h-title{margin-top:6px}
   .stage .h-style{display:none}  /* owner 12-06 4:00 PM EST: no ability blurb on phones */
   .stage-info .btn{margin-top:10px}
@@ -618,7 +628,11 @@ html.lb-open{scrollbar-gutter:stable}
   .arrows{margin-top:10px;gap:0}
   .arrows .arrow:first-child{margin-left:0}
   .swipe{margin-top:10px}
+  .roster .swipe{display:flex;justify-content:flex-end;align-items:center;height:34px;margin-top:5px;font-size:14px;letter-spacing:.3em}
   .rail{margin-top:2px}
+  .roster .rail-row .rail{margin-top:6px}
+  .roster .tile{width:88px}
+  .roster .dia{width:68px;height:68px}
   .all-h{margin-top:8px}
 }
 /* owner 12-07: tapping the arrows on a phone often zoomed the page (a quick second tap = double-tap zoom). manipulation keeps
