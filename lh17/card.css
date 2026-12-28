@@ -1,0 +1,1819 @@
+html.bcard-open {
+  overflow: hidden !important;
+  overscroll-behavior: none;
+  scroll-behavior: auto !important;
+}
+
+html.bcard-open #wall .bcd-still {
+  animation-play-state: paused !important;
+  transition: none !important;
+}
+
+html.bcard-open #wall .bcd-origin {
+  opacity: 0 !important;
+}
+
+html.bcard-open #wall .bk,
+html.bcard-open .bub-wrap {
+  animation-play-state: paused;
+}
+
+html.bcard-rest #wall {
+  opacity: 0;
+}
+
+/* On a phone nothing hovers, so each wall card is one flat sheet (same size and place as before). It scrolls and dims far cheaper. */
+
+@media (hover: none) {
+  .wall.tcg .bk-c {
+    -webkit-transform-style: flat;
+    transform-style: flat;
+  }
+
+  .wall.tcg .bk-c img {
+    transform-origin: 50% 60.1%;
+    transform: scale(1.0441);
+  }
+
+  .wall.tcg .bk-c figcaption {
+    transform-origin: 50% calc(100% - var(--u) * .4525);
+    transform: scale(1.025);
+  }
+
+  .wall.tcg .bk-c .shine {
+    transform: none;
+  }
+}
+
+/* A small, permanent-for-this-visit dab of pigment. */
+
+#wall .bcd-mark {
+  position: absolute;
+  z-index: 12;
+  top: 5%;
+  right: 5%;
+  width: 19%;
+  min-width: 13px;
+  max-width: 29px;
+  aspect-ratio: 1.38;
+  pointer-events: none;
+  transform: rotate(-24deg);
+  filter: drop-shadow(0 1px 1px #090a1e99);
+}
+
+#wall .bcd-mark::before,
+#wall .bcd-mark::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+#wall .bcd-mark::before {
+  background: var(--bcd-mark-color);
+  -webkit-mask: url("/css/glass/ui/brush5.webp") center / 100% 100% no-repeat;
+  mask: url("/css/glass/ui/brush5.webp") center / 100% 100% no-repeat;
+}
+
+#wall .bcd-mark::after {
+  inset: 15% 33%;
+  background: #17122e;
+  clip-path: polygon(
+    50% 0, 62% 37%, 100% 50%, 62% 63%,
+    50% 100%, 38% 63%, 0 50%, 38% 37%
+  );
+}
+
+/* The stage. */
+
+.bcd-layer,
+.bcd-layer *,
+.bcd-layer *::before,
+.bcd-layer *::after {
+  box-sizing: border-box;
+}
+
+.bcd-layer {
+  --bcd-bone: var(--bone, #f1e9dc);
+  --bcd-ink: var(--ink, #090a1e);
+  --bcd-ease: cubic-bezier(.16, 1, .3, 1);
+  --bcd-turn: cubic-bezier(.45, .035, .16, 1);
+  position: fixed;
+  z-index: 2000;
+  inset: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  padding: 8px;
+  padding-top: max(8px, env(safe-area-inset-top, 0px));
+  padding-right: max(8px, env(safe-area-inset-right, 0px));
+  padding-bottom: max(8px, env(safe-area-inset-bottom, 0px));
+  padding-left: max(8px, env(safe-area-inset-left, 0px));
+  isolation: isolate;
+  overflow: hidden;
+  overscroll-behavior: none;
+  touch-action: none;
+  color: var(--bcd-bone);
+  font: 500 16px/1.2 var(--bc, "Barlow Condensed"), sans-serif;
+  text-align: left;
+  text-transform: none;
+  letter-spacing: normal;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.bcd-layer [hidden] {
+  display: none !important;
+}
+
+.bcd-layer svg {
+  display: block;
+  flex-shrink: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.bcd-layer img {
+  display: block;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  -webkit-user-drag: none;
+  pointer-events: none;
+}
+
+.bcd-dim,
+.bcd-dim::before,
+.bcd-dim::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  pointer-events: none;
+}
+
+.bcd-dim {
+  background:
+    radial-gradient(
+      ellipse at 50% 43%,
+      #2a1a48 0%,
+      #120c2b 58%,
+      #080719 100%
+    );
+}
+
+.bcd-dim::before {
+  background: url("/lh17/paint_v.webp") center / cover;
+  mix-blend-mode: screen;
+  opacity: .29;
+}
+
+.bcd-dim::after {
+  background: url("/css/glass/ui/dust.webp") center / cover;
+  mix-blend-mode: screen;
+  opacity: .43;
+}
+
+/* An upright screen shows only the middle of the dust, so it loads only the middle: the same look, a third to unpack. */
+
+@media (max-aspect-ratio: 2/3) {
+  .bcd-dim::after {
+    background-image: url("/lh17/dust.webp");
+  }
+}
+
+.bcd-space {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.bcd-stage {
+  position: absolute;
+  width: var(--bcd-w);
+  height: var(--bcd-h);
+  left: var(--bcd-left);
+  top: var(--bcd-top);
+}
+
+.bcd-pack,
+.bcd-book,
+.bcd-face,
+.bcd-rest,
+.bcd-tilt {
+  position: absolute;
+  inset: 0;
+}
+
+.bcd-pack {
+  --bcd-reveal: 780ms;
+  --bcd-settle: 820ms;
+  --bcd-rim-hi: #f6f2eb;
+  --bcd-rim: #b5c4db;
+  --bcd-rim-lo: #657595;
+  --bcd-art-top: -7.7%;
+  --bcd-art-height: 73.8%;
+  --bcd-art-width: 115%;
+  --bcd-art-left: -7.5%;
+  transform-origin: calc(var(--bcd-cover-w) * .5) 50%;
+  -webkit-perspective: 1350px;
+  perspective: 1350px;
+  cursor: pointer;
+}
+
+.bcd-pack.bcd-dealt {
+  --bcd-reveal: 430ms;
+  --bcd-settle: 460ms;
+}
+
+.bcd-pack.bcd-legend {
+  --bcd-rim-hi: #fff1be;
+  --bcd-rim: #dfa94d;
+  --bcd-rim-lo: #946031;
+  --bcd-art-top: -10.5%;
+  --bcd-art-height: 76.7%;
+  --bcd-art-width: 121%;
+  --bcd-art-left: -10.5%;
+}
+
+.bcd-book {
+  -webkit-transform-style: preserve-3d;
+  transform-style: preserve-3d;
+  transform: rotateY(0deg);
+  transition: transform .57s var(--bcd-turn);
+}
+
+.bcd-turned .bcd-book {
+  transform: rotateY(180deg);
+}
+
+.bcd-closing .bcd-book {
+  transition-duration: .24s;
+}
+
+/* Safari may ignore backface-visibility under masks and filters: each face also leaves by itself, edge on, at the half turn. */
+
+.bcd-pack:not(.bcd-turned) .bcd-notes,
+.bcd-turned .bcd-cover {
+  visibility: hidden;
+}
+
+.bcd-cover,
+.bcd-notes {
+  transition: visibility 0s linear 0.199s;
+}
+
+.bcd-closing .bcd-cover,
+.bcd-closing .bcd-notes {
+  transition-delay: 0.084s;
+}
+
+.bcd-spread .bcd-pack .bcd-cover,
+.bcd-spread .bcd-pack .bcd-notes {
+  visibility: visible;
+}
+
+.bcd-face {
+  border-radius: calc(4.5 * var(--bcd-u));
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+
+.bcd-cover {
+  width: var(--bcd-cover-w);
+  transform: rotateY(0deg);
+  -webkit-perspective: 1050px;
+  perspective: 1050px;
+}
+
+.bcd-rest {
+  border-radius: inherit;
+  -webkit-transform-style: preserve-3d;
+  transform-style: preserve-3d;
+  animation: bcd-rest 10s ease-in-out var(--bcd-settle) infinite;
+}
+
+.bcd-tilt {
+  border-radius: inherit;
+  transform-origin: 50% 52%;
+  transform: rotateX(0deg) rotateY(0deg);
+  transition: transform .58s var(--bcd-ease);
+}
+
+.bcd-lit .bcd-tilt {
+  transition-duration: .23s;
+}
+
+.bcd-print,
+.bcd-notes {
+  overflow: hidden;
+  isolation: isolate;
+  box-shadow:
+    0 29px 55px -14px #02020ce6,
+    0 8px 16px -5px #040315bf;
+}
+
+.bcd-print {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: #11132e;
+}
+
+.bcd-notes {
+  transform: rotateY(180deg);
+  background: #eee4d1;
+  color: #241931;
+}
+
+.bcd-spread .bcd-pack {
+  cursor: default;
+}
+
+.bcd-spread .bcd-book {
+  -webkit-transform-style: flat;
+  transform-style: flat;
+  transform: none;
+  transition: none;
+}
+
+.bcd-spread .bcd-cover,
+.bcd-spread .bcd-notes {
+  transform: none;
+}
+
+.bcd-spread .bcd-cover {
+  right: auto;
+  border-top-right-radius: 7px;
+  border-bottom-right-radius: 7px;
+}
+
+.bcd-spread .bcd-notes {
+  left: auto;
+  width: var(--bcd-page-w);
+  border-top-left-radius: 7px;
+  border-bottom-left-radius: 7px;
+}
+
+/* Engraved metalwork. */
+
+.bcd-frame,
+.bcd-trace {
+  position: absolute;
+  z-index: 20;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  -webkit-mask:
+    linear-gradient(#fff 0 0) padding-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#fff 0 0) padding-box,
+    linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+}
+
+.bcd-frame {
+  border: max(2px, calc(.95 * var(--bcd-u))) solid transparent;
+  background:
+    linear-gradient(
+      135deg,
+      var(--bcd-rim-hi),
+      var(--bcd-rim) 17%,
+      var(--bcd-rim-hi) 31%,
+      var(--bcd-rim-lo) 49%,
+      var(--bcd-rim-hi) 70%,
+      var(--bcd-rim) 92%,
+      var(--bcd-rim-hi)
+    ) border-box;
+}
+
+.bcd-inlay {
+  position: absolute;
+  z-index: 18;
+  inset: calc(2.35 * var(--bcd-u));
+  border: 1px solid var(--bcd-rim);
+  border-radius: calc(2.65 * var(--bcd-u));
+  opacity: .78;
+  pointer-events: none;
+}
+
+.bcd-notes .bcd-inlay {
+  border-color: #65506a;
+  opacity: .52;
+}
+
+.bcd-corners {
+  pointer-events: none;
+}
+
+.bcd-corner {
+  position: absolute;
+  z-index: 19;
+  top: calc(1.45 * var(--bcd-u));
+  left: calc(1.45 * var(--bcd-u));
+  width: calc(10.5 * var(--bcd-u));
+  height: calc(10.5 * var(--bcd-u));
+  color: var(--bcd-rim-hi);
+}
+
+.bcd-notes .bcd-corner {
+  color: #735b75;
+}
+
+.bcd-corner:nth-child(2) {
+  left: auto;
+  right: calc(1.45 * var(--bcd-u));
+  transform: scaleX(-1);
+}
+
+.bcd-corner:nth-child(3) {
+  top: auto;
+  bottom: calc(1.45 * var(--bcd-u));
+  transform: scaleY(-1);
+}
+
+.bcd-corner:nth-child(4) {
+  top: auto;
+  left: auto;
+  right: calc(1.45 * var(--bcd-u));
+  bottom: calc(1.45 * var(--bcd-u));
+  transform: scale(-1);
+}
+
+.bcd-trace {
+  z-index: 22;
+  border: calc(3.1 * var(--bcd-u)) solid transparent;
+  overflow: hidden;
+}
+
+.bcd-comet {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: calc(46 * var(--bcd-u));
+  height: calc(46 * var(--bcd-u));
+  margin: calc(-23 * var(--bcd-u));
+  opacity: 0;
+  background: radial-gradient(
+    circle closest-side,
+    #fffef8 0%,
+    #fff8ce 8%,
+    #ffd774ec 22%,
+    #ffca5f70 46%,
+    transparent 100%
+  );
+}
+
+/* The print is clipped. The animal is not. */
+
+.bcd-sky,
+.bcd-pigment,
+.bcd-grain,
+.bcd-veil,
+.bcd-shade,
+.bcd-stars,
+.bcd-sparks,
+.bcd-lustre {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.bcd-sky {
+  background:
+    radial-gradient(
+      ellipse 88% 49% at 50% 34%,
+      var(--bcd-sky-light) 0%,
+      var(--bcd-mid) 51%,
+      transparent 95%
+    ),
+    linear-gradient(
+      175deg,
+      #0d0b27,
+      var(--bcd-deep) 38%,
+      var(--bcd-deep) 64%,
+      #100c25 86%
+    );
+}
+
+.bcd-pigment {
+  background: url("/lh17/paint_v.webp") center / auto 100%;
+  opacity: .2;
+}
+
+.bcd-grain {
+  z-index: 12;
+  background:
+    url("/lh17/paint_b.webp") center / auto 100%;
+  opacity: .05;
+}
+
+.bcd-stars {
+  color: #fff9e7;
+}
+
+/* Night over the whole scene: the moon already glows through it behind him, then it lifts. */
+
+.bcd-veil {
+  z-index: 7;
+  background:
+    radial-gradient(
+      ellipse 74% 45% at 50% 33%,
+      #0b0a251f 0%,
+      #0b0a2560 46%,
+      #0a0922e0 100%
+    );
+  opacity: 0;
+  animation: bcd-daybreak var(--bcd-reveal) ease both;
+}
+
+.bcd-revealed .bcd-veil {
+  display: none;
+}
+
+.bcd-stars svg,
+.bcd-land svg,
+.bcd-dial svg,
+.bcd-floor svg {
+  width: 100%;
+  height: 100%;
+}
+
+.bcd-orbit {
+  position: absolute;
+  z-index: 3;
+  width: calc(119 * var(--bcd-u));
+  height: calc(119 * var(--bcd-u));
+  left: 50%;
+  top: 32%;
+  margin: calc(-59.5 * var(--bcd-u));
+  pointer-events: none;
+  transition: transform .62s var(--bcd-ease);
+}
+
+.bcd-disc {
+  position: absolute;
+  inset: 16.5%;
+  border-radius: 50%;
+  overflow: hidden;
+  background:
+    linear-gradient(
+      151deg,
+      #fff9e6 3%,
+      var(--bcd-moon) 56%,
+      var(--bcd-sky-light)
+    );
+  box-shadow:
+    inset 0 0 0 1px #fff8d9b3,
+    inset 0 0 0 5px #fff7db30;
+}
+
+.bcd-disc::before,
+.bcd-disc::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.bcd-disc::before {
+  background: url("/lh17/paint_b.webp") 30% 50% / auto 100%;
+  mix-blend-mode: multiply;
+  opacity: .82;
+}
+
+.bcd-disc::after {
+  inset: 4%;
+  border: 1px solid #fffbe18c;
+  border-radius: 50%;
+}
+
+.bcd-eclipse .bcd-disc::after {
+  inset: -3% 8% 9% -3%;
+  border: 1px solid #cabcff;
+  background:
+    radial-gradient(circle at 44% 40%, #2b1c43, #100d29 80%);
+}
+
+.bcd-dial {
+  position: absolute;
+  inset: 0;
+  color: var(--bcd-moon);
+}
+
+.bcd-dial svg {
+  animation: bcd-clock 130s linear infinite;
+}
+
+.bcd-legend .bcd-dial {
+  color: #ffe6a0;
+}
+
+.bcd-land {
+  position: absolute;
+  pointer-events: none;
+  width: 112%;
+  height: 73%;
+  left: -6%;
+  top: 0;
+  transition: transform .55s var(--bcd-ease);
+}
+
+.bcd-far {
+  z-index: 4;
+}
+
+.bcd-near {
+  z-index: 5;
+}
+
+.bcd-floor {
+  position: absolute;
+  z-index: 6;
+  top: 60%;
+  left: 9%;
+  width: 82%;
+  height: 9%;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse closest-side, #07071bd9, #09092470 58%, transparent);
+}
+
+.bcd-floor svg {
+  color: var(--bcd-moon);
+  opacity: .58;
+}
+
+.bcd-sparks {
+  z-index: 7;
+  color: var(--bcd-moon);
+}
+
+.bcd-mote {
+  position: absolute;
+  width: calc(4.3 * var(--bcd-u));
+  height: calc(4.3 * var(--bcd-u));
+  opacity: 0;
+}
+
+.bcd-revealed .bcd-mote {
+  animation: bcd-mote 5.5s ease-in-out infinite both;
+}
+
+.bcd-revealed .bcd-mote:nth-child(2) {
+  animation-delay: .5s;
+}
+
+.bcd-revealed .bcd-mote:nth-child(3) {
+  animation-delay: 1.6s;
+}
+
+.bcd-revealed .bcd-mote:nth-child(4) {
+  animation-delay: 2.7s;
+}
+
+.bcd-shade {
+  z-index: 8;
+  background:
+    linear-gradient(180deg, #08091e45, transparent 19%),
+    linear-gradient(0deg, #0c0b22 5%, #0c0b22b8 23%, transparent 40%),
+    radial-gradient(ellipse at 50% 33%, transparent 44%, #0a09254d 89%);
+}
+
+.bcd-sign {
+  position: absolute;
+  z-index: 9;
+  inset: 64% 0 0;
+  pointer-events: none;
+  background: linear-gradient(0deg, #0f0c25 0%, #11102c 70%, transparent);
+}
+
+.bcd-sign::before,
+.bcd-sign::after {
+  content: "";
+  position: absolute;
+}
+
+.bcd-sign::before {
+  width: 116%;
+  height: 37%;
+  left: -8%;
+  top: 5%;
+  background: #100e29;
+  -webkit-mask: url("/css/glass/ui/brush1.webp") center / 100% 100% no-repeat;
+  mask: url("/css/glass/ui/brush1.webp") center / 100% 100% no-repeat;
+  transform: rotate(-3deg);
+}
+
+.bcd-sign::after {
+  inset: 24% 0 0;
+  background: url("/lh17/paint_v.webp") center / cover;
+  opacity: .34;
+  mix-blend-mode: screen;
+}
+
+/* The ink proof and the colour impression share exactly the same box. */
+
+.bcd-hero {
+  position: absolute;
+  z-index: 25;
+  left: var(--bcd-art-left);
+  top: var(--bcd-art-top);
+  width: var(--bcd-art-width);
+  height: var(--bcd-art-height);
+  pointer-events: none;
+  transition: transform .56s var(--bcd-ease);
+}
+
+.bcd-lift,
+.bcd-breathe,
+.bcd-cast,
+.bcd-ink,
+.bcd-art,
+.bcd-colour {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.bcd-lift {
+  animation: bcd-arrive var(--bcd-reveal) ease-out both;
+}
+
+.bcd-breathe {
+  animation: bcd-breathe 6.8s ease-in-out var(--bcd-settle) infinite;
+}
+
+.bcd-ink,
+.bcd-art {
+  object-fit: contain;
+  object-position: 50% 50%;
+}
+
+.bcd-ink {
+  animation: bcd-ink-away var(--bcd-reveal) linear both;
+}
+
+.bcd-wipe {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -20%;
+  bottom: 0;
+  overflow: hidden;
+  animation: bcd-wipe var(--bcd-reveal) cubic-bezier(.36, .3, .4, 1) both;
+}
+
+.bcd-colour {
+  animation: bcd-counterwipe var(--bcd-reveal) cubic-bezier(.36, .3, .4, 1) both;
+}
+
+.bcd-colour .bcd-art {
+  top: 16.666667%;
+  height: 83.333333%;
+}
+
+/* The line of light rides on the edge of the colour and hides it. */
+
+.bcd-edge {
+  position: absolute;
+  left: -4%;
+  right: -4%;
+  top: -20%;
+  bottom: 0;
+  animation: bcd-wipe var(--bcd-reveal) cubic-bezier(.36, .3, .4, 1) both;
+}
+
+.bcd-band {
+  position: absolute;
+  left: 0;
+  top: -8%;
+  width: 100%;
+  height: 16%;
+  animation: bcd-band var(--bcd-reveal) linear both;
+}
+
+.bcd-revealed .bcd-ink,
+.bcd-revealed .bcd-edge {
+  display: none;
+}
+
+.bcd-revealed .bcd-wipe {
+  overflow: visible;
+}
+
+.bcd-revealed .bcd-wipe,
+.bcd-revealed .bcd-colour,
+.bcd-revealed .bcd-lift {
+  animation: none;
+  transform: none;
+}
+
+.bcd-lit .bcd-orbit,
+.bcd-lit .bcd-land,
+.bcd-lit .bcd-hero {
+  transition-duration: .25s;
+}
+
+/* The varnish is independent of the three-dimensional book. */
+
+.bcd-lustre {
+  z-index: 28;
+  overflow: hidden;
+  border-radius: inherit;
+}
+
+.bcd-sheen {
+  position: absolute;
+  width: 53%;
+  height: 140%;
+  top: -20%;
+  left: -79%;
+  background:
+    linear-gradient(
+      90deg,
+      transparent,
+      #faf5d807 20%,
+      #fff8e51c 43%,
+      #fffcf52c 48%,
+      #b6e2fa10 55%,
+      transparent 82%
+    );
+  transform: translate3d(0, 0, 0) skewX(-23deg);
+  animation: bcd-sweep 11s ease-in-out 1.1s infinite;
+}
+
+.bcd-touchlight {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(91 * var(--bcd-u));
+  height: calc(91 * var(--bcd-u));
+  margin: calc(-45.5 * var(--bcd-u));
+  background:
+    radial-gradient(
+      ellipse closest-side,
+      #fffce747,
+      #e5d8ff1e 46%,
+      transparent 100%
+    );
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    transform .22s var(--bcd-ease),
+    opacity .38s ease;
+}
+
+.bcd-lit .bcd-touchlight {
+  opacity: .86;
+}
+
+.bcd-turned .bcd-rest,
+.bcd-turned .bcd-dial svg,
+.bcd-turned .bcd-breathe,
+.bcd-turned .bcd-mote,
+.bcd-turned .bcd-sheen,
+.bcd-closing .bcd-rest,
+.bcd-closing .bcd-dial svg,
+.bcd-closing .bcd-breathe,
+.bcd-closing .bcd-mote,
+.bcd-closing .bcd-sheen {
+  animation-play-state: paused;
+}
+
+/* A clear colophon below the silhouette keeps all lettering unobstructed. */
+
+.bcd-head {
+  position: absolute;
+  z-index: 30;
+  top: 71.25%;
+  left: 7.5%;
+  right: 7.5%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: max(4px, calc(1.65 * var(--bcd-u)));
+  transform: translateY(-50%);
+  line-height: 1;
+  color: #faf5e9;
+  font-family: var(--bs, "Bebas Neue"), sans-serif;
+  text-shadow: 0 1px 3px #08071c;
+  pointer-events: none;
+}
+
+.bcd-number {
+  flex: none;
+  font-size: max(16px, calc(6.25 * var(--bcd-u)));
+  letter-spacing: .05em;
+  white-space: nowrap;
+}
+
+.bcd-number small {
+  font-size: max(13px, calc(4.3 * var(--bcd-u)));
+  margin-right: 2px;
+  opacity: .8;
+}
+
+.bcd-types,
+.bcd-type {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.bcd-types {
+  flex: none;
+  gap: max(5px, calc(2.3 * var(--bcd-u)));
+}
+
+.bcd-type {
+  gap: max(2px, calc(.85 * var(--bcd-u)));
+  color: #fcf6e9;
+  font-size: max(13px, calc(4.75 * var(--bcd-u)));
+  letter-spacing: .045em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.bcd-type svg {
+  width: max(13px, calc(5 * var(--bcd-u)));
+  height: max(13px, calc(5 * var(--bcd-u)));
+  color: var(--bcd-type);
+}
+
+.bcd-rule {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: calc(1.6 * var(--bcd-u));
+  color: var(--bcd-rim-hi);
+  font: 400 max(13px, calc(4.25 * var(--bcd-u)))/1
+    var(--bs, "Bebas Neue"), sans-serif;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  white-space: nowrap;
+}
+
+.bcd-rule::before,
+.bcd-rule::after {
+  content: "";
+  flex: 1;
+  min-width: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--bcd-rim));
+}
+
+.bcd-rule::after {
+  transform: scaleX(-1);
+}
+
+.bcd-rule svg {
+  width: calc(6.7 * var(--bcd-u));
+  height: calc(4.7 * var(--bcd-u));
+}
+
+.bcd-tier-separate .bcd-rule {
+  position: absolute;
+  left: 13%;
+  right: 13%;
+  top: 100%;
+  margin-top: 3px;
+}
+
+.bcd-tier-separate .bcd-head {
+  top: 68.8%;
+}
+
+.bcd-name,
+.bcd-kind {
+  position: absolute;
+  z-index: 30;
+  left: 5.5%;
+  right: 5.5%;
+  text-align: center;
+  transform: translateY(-50%);
+  margin: 0;
+  padding: 0;
+  font-weight: 400;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.bcd-name {
+  top: 81.4%;
+  font-family: var(--gt, "Pirata One"), serif;
+  font-size: calc(16.7 * var(--bcd-u));
+  line-height: 1.04;
+  letter-spacing: .008em;
+  color: #fff9ea;
+  text-shadow: 0 3px 0 #0b081c;
+}
+
+.bcd-kind {
+  top: 90.7%;
+  color: var(--bcd-rim-hi);
+  font: italic 600 max(15px, calc(6.1 * var(--bcd-u)))/1.08
+    var(--cg, "Cormorant Garamond"), Georgia, serif;
+}
+
+.bcd-tier-separate .bcd-name {
+  top: 82.8%;
+  font-size: calc(14.5 * var(--bcd-u));
+}
+
+.bcd-tier-separate .bcd-kind {
+  top: 91.7%;
+}
+
+/* Reverse: a pressed-paper field note. */
+
+.bcd-paper {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(120deg, #f8ecd6a1, transparent 40%, #bd9d7526),
+    url("/css/glass/ui/paper.webp") center / cover,
+    #f1e6d3;
+}
+
+.bcd-paper::before,
+.bcd-paper::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.bcd-paper::before {
+  background: url("/lh17/paint_b.webp") center / cover;
+  mix-blend-mode: multiply;
+  opacity: .6;
+}
+
+.bcd-paper::after {
+  background: radial-gradient(ellipse, transparent 47%, #8461411c);
+}
+
+.bcd-watermark {
+  position: absolute;
+  width: 100%;
+  left: 0;
+  top: -19%;
+  color: #724e7e;
+  opacity: .085;
+  pointer-events: none;
+}
+
+.bcd-watermark svg {
+  width: 100%;
+  height: auto;
+}
+
+.bcd-page {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  overflow: hidden;
+}
+
+.bcd-copy {
+  width: 100%;
+  min-height: 100%;
+  padding: calc(7 * var(--bcd-p)) calc(7.2 * var(--bcd-p));
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  align-items: stretch;
+  gap: calc(2.5 * var(--bcd-p));
+  text-align: center;
+  color: #241932;
+  font-family: var(--bc, "Barlow Condensed"), sans-serif;
+}
+
+.bcd-copy > * {
+  flex: none;
+  margin: 0;
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.bcd-script {
+  font: 400 max(25px, calc(12.2 * var(--bcd-p)))/1.04
+    var(--gt, "Pirata One"), serif;
+  color: #28173d;
+  white-space: nowrap;
+  text-align: center;
+}
+
+.bcd-stage-label {
+  margin-top: calc(1.3 * var(--bcd-p));
+  font: 400 max(14px, calc(4.9 * var(--bcd-p)))/1
+    var(--bs, "Bebas Neue"), sans-serif;
+  letter-spacing: .12em;
+  color: #49334f;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(2.6 * var(--bcd-p));
+  white-space: nowrap;
+}
+
+.bcd-stage-label::before,
+.bcd-stage-label::after {
+  content: "";
+  width: 12%;
+  height: 1px;
+  background: #8a718b;
+}
+
+.bcd-story {
+  font: 500 var(--bcd-copy-size, 18px)/1.265
+    var(--bc, "Barlow Condensed"), sans-serif;
+  color: #261c32;
+  text-align: left;
+  letter-spacing: .002em;
+  overflow-wrap: anywhere;
+}
+
+.bcd-facts,
+.bcd-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: stretch;
+}
+
+.bcd-facts {
+  border-top: 1px solid #70577b70;
+  border-bottom: 1px solid #70577b70;
+  padding-top: calc(2.65 * var(--bcd-p));
+  padding-bottom: calc(2.65 * var(--bcd-p));
+}
+
+.bcd-fact,
+.bcd-stat {
+  position: relative;
+  min-width: 0;
+  padding: 0 3px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: calc(1.4 * var(--bcd-p));
+}
+
+.bcd-fact + .bcd-fact,
+.bcd-stat + .bcd-stat {
+  border-left: 1px solid #745b774a;
+}
+
+.bcd-label {
+  font: 400 max(14px, calc(4.9 * var(--bcd-p)))/1
+    var(--bs, "Bebas Neue"), sans-serif;
+  letter-spacing: .09em;
+  color: #4c3459;
+  text-transform: uppercase;
+}
+
+.bcd-value {
+  max-width: 100%;
+  font: 600 max(14px, calc(5 * var(--bcd-p)))/1.08
+    var(--bc, "Barlow Condensed"), sans-serif;
+  color: #271b38;
+  overflow-wrap: anywhere;
+}
+
+.bcd-move {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: calc(1.1 * var(--bcd-p));
+  padding-top: calc(2.7 * var(--bcd-p));
+  padding-bottom: calc(2.7 * var(--bcd-p));
+  color: #fff6df;
+}
+
+.bcd-move::before {
+  content: "";
+  position: absolute;
+  inset: 0 -4%;
+  background:
+    linear-gradient(90deg, #19152eac, #3020497d),
+    url("/lh17/paint_v.webp") center / cover,
+    #211533;
+  -webkit-mask: url("/css/glass/ui/brush5.webp") center / 100% 100% no-repeat;
+  mask: url("/css/glass/ui/brush5.webp") center / 100% 100% no-repeat;
+  transform: rotate(-1.5deg);
+}
+
+.bcd-move .bcd-label {
+  position: relative;
+  color: #eee0f2;
+}
+
+.bcd-move-name {
+  position: relative;
+  max-width: 94%;
+  font: 400 max(19px, calc(7.4 * var(--bcd-p)))/1
+    var(--bs, "Bebas Neue"), sans-serif;
+  letter-spacing: .06em;
+  overflow-wrap: anywhere;
+}
+
+.bcd-stats {
+  padding-top: calc(1.7 * var(--bcd-p));
+  padding-bottom: calc(1.6 * var(--bcd-p));
+}
+
+.bcd-stat strong {
+  font: 400 max(24px, calc(10 * var(--bcd-p)))/.95
+    var(--bs, "Bebas Neue"), sans-serif;
+  color: #28193e;
+}
+
+.bcd-meter {
+  width: 93%;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: max(1px, calc(.4 * var(--bcd-p)));
+  height: max(9px, calc(3.3 * var(--bcd-p)));
+  margin-top: 2px;
+  transform: skewX(-12deg);
+}
+
+.bcd-meter i {
+  background: #c3b3b9;
+  box-shadow: inset 0 0 0 1px #51365c14;
+}
+
+.bcd-meter .bcd-full {
+  background: #442453;
+  box-shadow: inset 0 -2px #291535;
+}
+
+.bcd-compact .bcd-copy {
+  padding-top: calc(5 * var(--bcd-p));
+  padding-bottom: calc(5 * var(--bcd-p));
+  gap: calc(1.6 * var(--bcd-p));
+}
+
+.bcd-compact .bcd-story {
+  line-height: 1.19;
+}
+
+.bcd-compact .bcd-move {
+  padding-top: calc(1.9 * var(--bcd-p));
+  padding-bottom: calc(1.9 * var(--bcd-p));
+}
+
+.bcd-compact .bcd-facts {
+  padding-top: calc(1.7 * var(--bcd-p));
+  padding-bottom: calc(1.7 * var(--bcd-p));
+}
+
+.bcd-compact .bcd-stats {
+  padding-top: 2px;
+  padding-bottom: 2px;
+}
+
+.bcd-compact .bcd-fact,
+.bcd-compact .bcd-stat {
+  gap: 3px;
+}
+
+.bcd-tight .bcd-copy {
+  gap: 4px;
+  padding-top: 14px;
+  padding-bottom: 14px;
+}
+
+.bcd-tight .bcd-script {
+  font-size: 26px;
+}
+
+.bcd-tight .bcd-facts {
+  padding-top: 5px;
+  padding-bottom: 5px;
+}
+
+.bcd-tight .bcd-move {
+  flex-direction: row;
+  gap: 9px;
+  padding-top: 7px;
+  padding-bottom: 7px;
+}
+
+.bcd-tight .bcd-move-name {
+  max-width: 77%;
+}
+
+.bcd-tight .bcd-stage-label {
+  margin-top: 3px;
+}
+
+.bcd-tight .bcd-stat strong {
+  font-size: 23px;
+}
+
+.bcd-tight .bcd-meter {
+  height: 8px;
+  margin-top: 0;
+}
+
+.bcd-small .bcd-copy {
+  padding: 12px max(13px, calc(5.5 * var(--bcd-p)));
+  gap: 3px;
+}
+
+.bcd-small .bcd-title-group {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+}
+
+.bcd-small .bcd-script {
+  min-width: 0;
+  flex: 1;
+  font-size: 23px;
+}
+
+.bcd-small .bcd-stage-label {
+  margin: 0;
+  letter-spacing: .06em;
+}
+
+.bcd-small .bcd-stage-label::before,
+.bcd-small .bcd-stage-label::after {
+  display: none;
+}
+
+.bcd-small .bcd-story {
+  line-height: 1.14;
+}
+
+.bcd-small .bcd-facts {
+  padding-top: 3px;
+  padding-bottom: 3px;
+}
+
+.bcd-small .bcd-move {
+  padding-top: 5px;
+  padding-bottom: 5px;
+}
+
+.bcd-small .bcd-stats {
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+.bcd-small .bcd-fact,
+.bcd-small .bcd-stat {
+  gap: 2px;
+}
+
+.bcd-scroll .bcd-page {
+  inset: 3.5% 3.5%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+}
+
+.bcd-scroll .bcd-copy {
+  padding: 10px 6px;
+  gap: 9px;
+}
+
+.bcd-scroll .bcd-page:focus-visible {
+  outline: 2px solid #634773;
+  outline-offset: -1px;
+}
+
+/* Navigation: a pair of tiny prints and the turn control. */
+
+.bcd-layer .bcd-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  appearance: none;
+  -webkit-appearance: none;
+  color: #fff7e8;
+  background: transparent;
+  font: inherit;
+  text-decoration: none;
+  box-shadow: none;
+  cursor: pointer;
+  outline: none;
+  touch-action: none;
+}
+
+.bcd-layer .bcd-btn:focus-visible {
+  outline: 2px solid var(--acid, #e8ff2a);
+  outline-offset: 3px;
+  border-radius: 8px;
+}
+
+.bcd-layer .bcd-close {
+  position: absolute;
+  z-index: 70;
+  top: 0;
+  right: 0;
+  width: 50px;
+  height: 50px;
+  border: 1px solid #e9ddc9a8;
+  border-radius: 50%;
+  background: #0b0a20f5;
+  color: #fff8e9;
+  box-shadow: 0 3px 9px #0504165c;
+  transition: transform .23s var(--bcd-ease);
+}
+
+.bcd-close svg {
+  width: 24px;
+  height: 24px;
+}
+
+.bcd-layer .bcd-close:focus-visible {
+  border-radius: 50%;
+  outline-offset: 2px;
+}
+
+.bcd-controls {
+  position: absolute;
+  z-index: 60;
+  top: var(--bcd-nav-top);
+  left: 50%;
+  width: min(100%, var(--bcd-nav-w));
+  transform: translateX(-50%);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 70px minmax(0, 1fr);
+  gap: 7px;
+  align-items: center;
+  justify-items: center;
+}
+
+.bcd-layer .bcd-neighbour {
+  width: 100%;
+  min-width: 0;
+  min-height: 80px;
+  flex-direction: column;
+  gap: 5px;
+  padding: 3px 1px;
+}
+
+.bcd-prev {
+  grid-column: 1;
+}
+
+.bcd-next {
+  grid-column: 3;
+}
+
+.bcd-mini {
+  --bcd-mini-hi: #f6f2eb;
+  --bcd-mini-mid: #aebdd6;
+  --bcd-mini-lo: #63718d;
+  position: relative;
+  display: block;
+  flex: none;
+  width: var(--bcd-mini-w, 56px);
+  aspect-ratio: 5 / 6.1;
+  border-radius: 7px;
+  padding: 2px;
+  background: linear-gradient(
+    135deg,
+    var(--bcd-mini-hi),
+    var(--bcd-mini-mid) 25%,
+    var(--bcd-mini-hi) 43%,
+    var(--bcd-mini-lo) 72%,
+    var(--bcd-mini-hi)
+  );
+  box-shadow: 0 4px 9px #0505168a;
+  transition: transform .32s var(--bcd-ease);
+}
+
+.bcd-mini.bcd-mini-legend {
+  --bcd-mini-hi: #fff0b8;
+  --bcd-mini-mid: #daaa57;
+  --bcd-mini-lo: #895427;
+}
+
+.bcd-mini-sky {
+  position: absolute;
+  inset: 2px;
+  overflow: hidden;
+  border-radius: 5px;
+  background:
+    radial-gradient(
+      ellipse 82% 72% at 50% 43%,
+      var(--bcd-mini-light),
+      var(--bcd-mini-midpoint) 58%,
+      var(--bcd-mini-deep) 100%
+    );
+}
+
+.bcd-mini-sky::before,
+.bcd-mini-sky::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+}
+
+.bcd-mini-sky::before {
+  inset: 0;
+  background: url("/lh17/paint_v.webp") center / cover;
+  opacity: .4;
+  mix-blend-mode: soft-light;
+}
+
+.bcd-mini-sky::after {
+  width: 81%;
+  aspect-ratio: 1;
+  left: 9.5%;
+  top: 15%;
+  border: 1px solid #f6efda70;
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px #fff8d91f;
+}
+
+.bcd-mini img {
+  position: absolute;
+  z-index: 2;
+  width: 93%;
+  height: 90%;
+  left: 3.5%;
+  top: 4%;
+  object-fit: contain;
+}
+
+.bcd-mini > svg {
+  position: absolute;
+  z-index: 3;
+  width: 100%;
+  height: 100%;
+  inset: 0;
+  color: var(--bcd-mini-hi);
+}
+
+.bcd-neighbour-name,
+.bcd-flip-word {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  font: 400 16px/1.08 var(--bs, "Bebas Neue"), sans-serif;
+  text-transform: uppercase;
+  text-align: center;
+  letter-spacing: .075em;
+  color: #fff5e4;
+  white-space: nowrap;
+  text-shadow: 0 1px 3px #070619;
+}
+
+.bcd-flip {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.bcd-layer .bcd-flip {
+  min-width: 64px;
+  min-height: 78px;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.bcd-flip-medallion {
+  width: 49px;
+  height: 49px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #18132e;
+  border: 1px solid #fff9e9;
+  background: url("/lh17/paint_b.webp") center / cover, #f5ead8;
+  box-shadow: 0 3px 9px #05041652;
+  transition: transform .26s var(--bcd-ease);
+}
+
+.bcd-flip-medallion svg {
+  width: 30px;
+  height: 30px;
+}
+
+.bcd-flip-word {
+  font-size: 16px;
+  letter-spacing: .1em;
+}
+
+.bcd-spread .bcd-controls {
+  top: 50%;
+  left: 0;
+  width: 100%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0;
+  pointer-events: none;
+}
+
+.bcd-spread .bcd-neighbour {
+  width: var(--bcd-rail);
+  pointer-events: auto;
+}
+
+.bcd-spread .bcd-flip {
+  display: none;
+}
+
+.bcd-spread .bcd-neighbour-name {
+  font-size: 16px;
+  letter-spacing: .045em;
+}
+
+.bcd-no-neighbours .bcd-flip {
+  grid-column: 2;
+}
+
+.bcd-no-neighbours.bcd-spread .bcd-controls {
+  display: none;
+}
+
+/* On the way home the card is only its picture and its print. */
+
+.bcd-closing .bcd-lustre,
+.bcd-closing .bcd-sparks,
+.bcd-closing .bcd-pack:not(.bcd-turned) .bcd-notes .bcd-page {
+  display: none;
+}
+
+.bcd-closing .bcd-controls,
+.bcd-closing .bcd-btn,
+.bcd-closing .bcd-pack {
+  pointer-events: none;
+}
+
+.bcd-layer .bcd-btn:active .bcd-mini,
+.bcd-layer .bcd-btn:active .bcd-flip-medallion,
+.bcd-layer .bcd-close:active {
+  transform: scale(.92);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .bcd-layer .bcd-neighbour:hover .bcd-mini {
+    transform: translateY(-5px) rotate(-3deg);
+  }
+
+  .bcd-layer .bcd-next:hover .bcd-mini {
+    transform: translateY(-5px) rotate(3deg);
+  }
+
+  .bcd-layer .bcd-flip:hover .bcd-flip-medallion {
+    transform: rotate(10deg) scale(1.06);
+  }
+
+  .bcd-layer .bcd-close:hover {
+    transform: scale(1.06);
+  }
+}
+
+/* The proof lands, the sky registers, then colour is printed over ink. */
+
+@keyframes bcd-daybreak {
+  0%, 44% { opacity: 1; }
+  80%, 100% { opacity: 0; }
+}
+
+@keyframes bcd-band {
+  0%, 53% { opacity: 0; }
+  58%, 66% { opacity: 1; }
+  73%, 100% { opacity: 0; }
+}
+
+@keyframes bcd-arrive {
+  0%, 48% { transform: translate3d(0, 4%, 0) scale(.95); }
+  83% { transform: translate3d(0, -.8%, 0) scale(1); }
+  100% { transform: translate3d(0, 0, 0) scale(1); }
+}
+
+@keyframes bcd-ink-away {
+  0%, 82% { opacity: 1; }
+  94%, 100% { opacity: 0; }
+}
+
+@keyframes bcd-wipe {
+  0%, 53% { transform: translate3d(0, 101%, 0); }
+  90%, 100% { transform: translate3d(0, 0, 0); }
+}
+
+@keyframes bcd-counterwipe {
+  0%, 53% { transform: translate3d(0, -101%, 0); }
+  90%, 100% { transform: translate3d(0, 0, 0); }
+}
+
+@keyframes bcd-clock {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes bcd-rest {
+  0%, 100% { transform: rotateX(0deg) rotateY(0deg); }
+  29% { transform: rotateX(.65deg) rotateY(-1.15deg); }
+  71% { transform: rotateX(-.55deg) rotateY(1.05deg); }
+}
+
+@keyframes bcd-breathe {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -.85%, 0); }
+}
+
+@keyframes bcd-mote {
+  0%, 100% { transform: translate3d(0, 4px, 0) scale(.72); opacity: 0; }
+  46% { transform: translate3d(3px, -7px, 0) scale(1); opacity: .93; }
+}
+
+@keyframes bcd-sweep {
+  0% { transform: translate3d(0, 0, 0) skewX(-23deg); opacity: 0; }
+  6% { opacity: .8; }
+  27% { transform: translate3d(372%, 0, 0) skewX(-23deg); opacity: 0; }
+  100% { transform: translate3d(372%, 0, 0) skewX(-23deg); opacity: 0; }
+}
+
+/* Reduced motion replaces the entire dimensional sequence with fades. */
+
+.bcd-reduced *,
+.bcd-reduced *::before,
+.bcd-reduced *::after {
+  animation: none !important;
+}
+
+.bcd-reduced .bcd-book,
+.bcd-reduced .bcd-cover,
+.bcd-reduced .bcd-notes {
+  -webkit-transform-style: flat;
+  transform-style: flat;
+  transform: none;
+  transition: opacity .15s ease;
+}
+
+.bcd-reduced:not(.bcd-spread) .bcd-notes {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.bcd-reduced:not(.bcd-spread) .bcd-turned .bcd-notes {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.bcd-reduced:not(.bcd-spread) .bcd-turned .bcd-cover {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.bcd-reduced .bcd-veil,
+.bcd-reduced .bcd-ink,
+.bcd-reduced .bcd-edge,
+.bcd-reduced .bcd-touchlight,
+.bcd-reduced .bcd-sheen,
+.bcd-reduced .bcd-trace {
+  display: none;
+}
+
+.bcd-reduced .bcd-wipe {
+  -webkit-mask: none;
+  mask: none;
+}
+
+.bcd-reduced .bcd-rest,
+.bcd-reduced .bcd-tilt,
+.bcd-reduced .bcd-hero,
+.bcd-reduced .bcd-orbit,
+.bcd-reduced .bcd-land,
+.bcd-reduced .bcd-mini,
+.bcd-reduced .bcd-close,
+.bcd-reduced .bcd-flip-medallion {
+  transform: none !important;
+  transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bcd-layer *,
+  .bcd-layer *::before,
+  .bcd-layer *::after {
+    animation: none !important;
+  }
+}

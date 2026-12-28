@@ -582,7 +582,7 @@
         var b = k % step === step - 1 && si < ns ? { sil: sil[si++].sil, stage: 2 } : rev[ri++], s = 1;
         var st = "--x:" + ((q[0]) / cols * 100).toFixed(1) + "%;--y:" + ((q[1]) / rows * 100).toFixed(1) + "%;--s:" + s + ";--t:" + (3 + rnd() * 2.5).toFixed(2) + "s;--dl:-" + (rnd() * 5).toFixed(2) + "s";
         return b.sil ? '<figure class="bk sil" style="' + st + '"><img src="/assets/img/boki-sil/' + b.sil + '-240.webp" width="240" height="240" alt="" loading="lazy" decoding="async"></figure>'
-          : '<figure class="bk" style="' + st + '"><img src="/assets/img/boki-front/' + b.id + '-480.webp?v=' + (b.v || 1) + '" width="480" height="480" alt="' + b.name + '" loading="lazy" decoding="async"><figcaption>' + b.name + '</figcaption></figure>';
+          : '<figure class="bk" data-id="' + b.id + '" role="button" tabindex="0" aria-haspopup="dialog" aria-label="' + b.name + '" style="' + st + '"><img src="/assets/img/boki-front/' + b.id + '-480.webp?v=' + (b.v || 1) + '" width="480" height="480" alt="' + b.name + '" loading="lazy" decoding="async"><figcaption>' + b.name + '</figcaption></figure>';
       });
       var q = pts[n];
       out.push('<a class="bk-more" style="--x:' + (q[0] / cols * 100).toFixed(1) + '%;--y:' + (q[1] / rows * 100).toFixed(1) + '%" href="/bokidex/" aria-label="See all ' + data.total + ' Boki in the Bokidex"><span class="bk-more-box"><span class="bk-more-n">+' + (data.total - n) + '</span><span class="bk-more-t">more</span></span></a>');
