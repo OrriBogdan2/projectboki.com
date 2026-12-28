@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-28T20:22Z",
+ "generated": "2026-12-28T22:22Z",
  "ref": "v0.24.45",
  "releases": [
   {
@@ -758,14 +758,14 @@
    "quality": "low",
    "window_d": 3,
    "ref": "v0.24.45",
-   "n": 2,
-   "last_ts": "2026-12-27T05:11Z",
-   "avg_ms": 37.665000000000006,
-   "p99_ms": 59.75,
+   "n": 3,
+   "last_ts": "2026-12-28T05:11Z",
+   "avg_ms": 38.95,
+   "p99_ms": 61.5,
    "low1_fps": null,
-   "worst_ms": 148.5,
-   "slope_rss_mb_min": 3.54,
-   "slope_objects_min": -0.76,
+   "worst_ms": 161.0,
+   "slope_rss_mb_min": 0.88,
+   "slope_objects_min": 0.47,
    "delta_pct": null,
    "verdict": "green"
   },
@@ -1538,14 +1538,14 @@
    "quality": "low",
    "window_d": 7,
    "ref": "v0.24.45",
-   "n": 4,
-   "last_ts": "2026-12-27T05:11Z",
-   "avg_ms": 37.665000000000006,
-   "p99_ms": 77.0,
+   "n": 5,
+   "last_ts": "2026-12-28T05:11Z",
+   "avg_ms": 38.95,
+   "p99_ms": 82.0,
    "low1_fps": null,
-   "worst_ms": 219.0,
-   "slope_rss_mb_min": 7.175000000000001,
-   "slope_objects_min": 6.83,
+   "worst_ms": 277.0,
+   "slope_rss_mb_min": 6.2,
+   "slope_objects_min": 13.19,
    "delta_pct": null,
    "verdict": "red"
   },
@@ -4020,6 +4020,19 @@
    "worst_ms": 136.0,
    "slope_rss_mb_min": 6.2,
    "slope_objects_min": -1.99
+  },
+  {
+   "day": "2026-12-28",
+   "cond": "soak",
+   "hw": "pod",
+   "quality": "low",
+   "n": 1,
+   "avg_ms": 46.23,
+   "p99_ms": 82.0,
+   "low1_fps": null,
+   "worst_ms": 303.0,
+   "slope_rss_mb_min": 0.8,
+   "slope_objects_min": 21.35
   }
  ]
 }
