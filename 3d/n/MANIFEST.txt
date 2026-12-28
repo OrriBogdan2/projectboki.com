@@ -1,10 +1,10 @@
 # /3d NEW side (not secret). Built by next_build.py
-sig 79178925aa8c8f68
-main 98443fb6448
+sig f5f577a373337fca
+main cd2a575b015
 new_vex 28bd350449b from=4341 updated=2026-12-28T18:32Z file=8d73b8142e99757f.bin kb=5043
 new_breaker 5d43075fa84 from=4138 updated=2026-12-28T09:41Z file=d45179f1ae44ffb3.bin kb=3447
 same_claire 7d0ff6fe17f
-new_kael 6e41a5e1549 from=4206 updated=2026-12-28T00:59Z file=146c04ea551e0d27.bin kb=4621
+new_kael 67cb50bb200 from=4206 updated=2026-12-28T20:12Z file=f1ab238e652757a8.bin kb=4608
 same_cinder ab0061611db
 new_tarek ff0c52f752d from=4195 updated=2026-12-27T22:59Z file=d43a6765248723e2.bin kb=4220
 new_ryzz 909fa71720e from=4098 updated=2026-12-27T18:03Z file=d2952a1a2ae66519.bin kb=3203
@@ -14,6 +14,6 @@ same_sable 9fb8bbea93d
 new_hem ce51f7f6ef9 from=4193 updated=2026-12-28T01:41Z file=82f4870ac703c5b8.bin kb=3908
 new_ostra 6037c604a8b from=4197 updated=2026-12-28T04:50Z file=fa8584501e4edda3.bin kb=2942
 new_gil ffa145eaf60 from=4126 updated=2026-12-27T18:15Z file=fc67e9fcd70dbd80.bin kb=3655
-new_susu 9d4628e1a7a from=4229 updated=2026-12-28T04:18Z file=81f9f038891b3e71.bin kb=6845
+new_susu 6939285435d from=hand-off susu updated=2026-12-28T19:59Z file=efe43961f5f2ae71.bin kb=6816
 new_kessa f5624e93b63 from=hand-off kessa pr=4394 updated=2026-12-28T19:27Z file=e012dda1e2645732.bin kb=3116
 new_hollis f6629826f49 from=ext/hollis-face-1228 updated=2026-12-28T17:27Z file=3ff9de35d0bbfa55.bin kb=3788
