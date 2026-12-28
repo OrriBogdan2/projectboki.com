@@ -1,7 +1,7 @@
 # Model Room source manifest (not secret). Stale check: build3d.py WORK --check
 ref origin/main
-commit aae6acecf2c835127e9d0470a09f09372bcb0e75
-built 2026-12-28T01:46Z
+commit 5b11cd1a5a853db8bf70d491b7d0f30255987afc
+built 2026-12-28T01:57Z
 h_vex cef4d15e3ff5a2860b844c3dc293e26d5337a46a art/wardens/vex/vex_meshy.glb 5b84f6e780fc 2026-12-27
 c_vex_0 4e4539410e0ee722ecbef8284924627eb99fb922 art/wardens/vex/vex_clips.glb clips=3
 c_vex_1 24356fca4887f0ee0d08af71296864a67e2cb0c3 art/wardens/vex/vex_fidget_clips.glb clips=3
@@ -26,7 +26,7 @@ c_kael_4 54143d49490819db335ce2bd51feba2d91009e6a art/wardens/kael/kael_rmb_clip
 c_kael_5 6cb3351d4c79509c94bfd874627748b54f625a6c art/wardens/kael/kael_carry_clips.glb clips=2
 c_kael_6 82d268f85ab6c22e09d83d6298cc1388d5bb9a4f art/wardens/kael/kael_body_clips.glb clips=12
 w_kael 3c2e3d28aa5b weapon pieces
-h_cinder 43aac7802d4abecafce28e9cb7235b1f8b2be89a art/wardens/cinder/cinder_meshy.glb 5ce9f59a79ef 2026-12-27
+h_cinder ab0061611db37acbabee8961a0075fb9f69010a9 art/wardens/cinder/cinder_meshy.glb 14de49895c92 2026-12-27
 c_cinder_0 8c3918d18e28feb2dc47f2323e7c1e7d78a8a9b7 art/wardens/cinder/cinder_clips.glb clips=9
 c_cinder_1 af742b8a3804ec924d7d1c028af54c427c0cfc1b art/wardens/cinder/cinder_fidget_clips.glb clips=1
 c_cinder_2 30ec7e9dad4d8af7afe8168fb7cd4dd459e5948d art/wardens/cinder/cinder_state_clips.glb clips=8

@@ -1,6 +1,6 @@
 # /3d/v95 source manifest (not secret). Checked by room3d-check.
-main 5b11cd1a5a853db8bf70d491b7d0f30255987afc
-built 2026-12-28T01:47Z
+main 36a49540f45106ccec96405fa4ebf41a5434f1a1
+built 2026-12-28T01:58Z
 v95_Albert newer_than_game game=69a7eca4d31 src=69a7eca4d31 updated=2026-12-26T21:47 pr=4138 pr_blob=8f1a7ac8a80 clips=37 prclips=37 slots=20/29
 v95_Cinder update_pending game=ab0061611db src=43aac7802d4 updated=2026-12-27T19:17 pr=- pr_blob=- clips=39 prclips=0 slots=18/29
 v95_Gil newer_than_game game=3f0a47b9997 src=3f0a47b9997 updated=2026-12-26T20:47 pr=4126 pr_blob=ffa145eaf60 clips=24 prclips=24 slots=20/29
@@ -8,9 +8,9 @@ v95_Grimble newer_than_game game=d57bd6461ae src=d57bd6461ae updated=2026-12-27T
 v95_Kael newer_than_game game=57a5444688d src=57a5444688d updated=2026-12-27T16:47 pr=4206 pr_blob=6e41a5e1549 clips=66 prclips=66 slots=19/29
 v95_Meeko newer_than_game game=6fd3b3ad89a src=6fd3b3ad89a updated=2026-12-21T02:42 pr=4099 pr_blob=1509d15f732 clips=30 prclips=31 slots=17/29
 v95_Motley newer_than_game game=8a65b2598a5 src=8a65b2598a5 updated=2026-12-27T10:47 pr=4197 pr_blob=c71c04c08f9 clips=64 prclips=64 slots=25/29
-v95_Sable newer_than_game game=77fe8154d6f src=77fe8154d6f updated=2026-12-27T19:47 pr=4194 pr_blob=9fb8bbea93d clips=50 prclips=50 slots=25/29
+v95_Sable update_pending game=9fb8bbea93d src=77fe8154d6f updated=2026-12-27T19:47 pr=- pr_blob=- clips=50 prclips=0 slots=25/29
 v95_Sparkle newer_than_game game=8988aaac694 src=8988aaac694 updated=2026-12-21T02:42 pr=4098 pr_blob=909fa71720e clips=35 prclips=35 slots=18/29
 v95_Vex newer_than_game game=cef4d15e3ff src=cef4d15e3ff updated=2026-12-27T10:47 pr=4166 pr_blob=f3234542bee clips=39 prclips=39 slots=23/29
 v95_claire newer_than_game game=7d0ff6fe17f src=7d0ff6fe17f updated=2026-12-27T01:17 pr=4139 pr_blob=165a329edaa clips=42 prclips=42 slots=19/29
-v95_lace newer_than_game game=95b8c068baf src=95b8c068baf updated=2026-12-27T17:47 pr=4193 pr_blob=ec18a5f2f98 clips=32 prclips=32 slots=20/29
+v95_lace newer_than_game game=95b8c068baf src=95b8c068baf updated=2026-12-27T17:47 pr=4193 pr_blob=ce51f7f6ef9 clips=32 prclips=32 slots=20/29
 v95_tarek newer_than_game game=32c9b982d7f src=32c9b982d7f updated=2026-12-27T16:47 pr=4195 pr_blob=ff0c52f752d clips=44 prclips=44 slots=23/29
