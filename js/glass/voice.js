@@ -35,7 +35,7 @@
     var L = me.say[n]; hush(60); wake(); btn.setAttribute("aria-pressed", "true");
     var my = ++tok, begin = function (buf) {
       if (my !== tok) return false;
-      say.textContent = "“" + L.t + "”"; row.classList.add("on");
+      say.textContent = "“" + L.t + "”"; say.classList.toggle("long", L.t.length > 47); row.classList.add("on");
       endT = setTimeout(function () { live = null; hush(0); }, L.ms + 350);
       if (!buf) return false;
       row.classList.add("wave"); live = { s: ctx.createBufferSource(), g: ctx.createGain() };

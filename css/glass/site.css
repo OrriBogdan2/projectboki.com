@@ -784,11 +784,13 @@ a,button,summary,label,.tile,.card,.bk,.rare-egg{-webkit-tap-highlight-color:tra
 @keyframes voWave{from{scale:1 .25}to{scale:1 1}}
 @media (hover:hover) and (pointer:fine){.vo:hover{color:var(--acid)}}
 .vo::before{content:"";position:absolute;inset:4px 2px;z-index:-1;background:var(--ink);opacity:.72;transform:skewX(-9deg)} /* the ink plate the count sits on: the icon reads on any picture */
-.vo-say{position:absolute;z-index:1;top:100%;left:0;width:max-content;max-width:min(100%,30em);margin:.42em 0 0;font:italic 600 clamp(20px,1.5vw,27px)/1.12 var(--cg);color:var(--bone);text-wrap:balance;text-shadow:0 1px 6px rgba(9,10,30,.8);opacity:0;visibility:hidden;translate:0 4px;transition:opacity .16s,translate .16s,visibility 0s .16s}
+.vo-say{position:absolute;z-index:1;top:100%;left:0;width:max-content;max-width:min(100%,30em);margin:.2em 0 0;font:italic 600 clamp(19px,1.4vw,25px)/1.1 var(--cg);color:var(--bone);text-wrap:balance;text-shadow:0 1px 6px rgba(9,10,30,.8);opacity:0;visibility:hidden;translate:0 4px;transition:opacity .16s,translate .16s,visibility 0s .16s}
 .vo-row.on .vo-say{opacity:1;visibility:visible;translate:0 0;transition:opacity .3s .13s,translate .3s .13s}
 .vo-row~.h-title{transition:opacity .25s .13s}
 .vo-row.on~.h-title{opacity:0;transition:opacity .16s} /* one after the other, never two texts at once */
 .js .dos>.vo-row~.h-title{animation-fill-mode:backwards} /* the entrance's end pose would hold the title visible under the words */
 .h-art{touch-action:manipulation} /* quick taps on the Hunter never zoom the page */
-@media (max-width:760px){.vo-say{font-size:19px}}
+@media (max-width:760px){.vo-say{margin-top:.4em;font-size:19px}}
+@media (max-width:1100px){.vo-say.long{margin-top:2px;font-size:17px;line-height:1.08}}
+@media (max-width:360px){.vo-say{font-size:17px}}
 @media (prefers-reduced-motion:reduce){.wave .vo i{animation:none;scale:1 .5}.wave .vo i:nth-of-type(2),.wave .vo i:nth-of-type(3){scale:1 1}}
