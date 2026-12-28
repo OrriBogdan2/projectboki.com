@@ -270,8 +270,8 @@ def mist(hid):
 
 
 # a picture that changes after it went live gets a new address (the CDN keeps the old one): folder of the figure (lh16/), of the base pair (fx1/b, fx1/f), name of the mist
-FIGV = {"breaker": "h5", "breakerphone": "h6", "grimble": "h3", "grimblephone": "h6", "tarek": "h5"}
-PAIRV = {"breaker": "5", "breakerphone": "6", "grimble": "5", "grimblephone": "6", "hollis": "5", "motley": "5", "tarek": "5"}
+FIGV = {"kael": "h7", "breaker": "h5", "breakerphone": "h6", "grimble": "h3", "grimblephone": "h6", "tarek": "h5"}
+PAIRV = {"kael": "7", "breaker": "5", "breakerphone": "6", "grimble": "5", "grimblephone": "6", "hollis": "5", "motley": "5", "tarek": "5"}
 MISTV = {"breaker": "mist5", "breakerphone": "mist6"}
 
 
