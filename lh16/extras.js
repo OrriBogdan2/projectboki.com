@@ -9,7 +9,7 @@
   /* ---------- E ---------- */
   // glow colour, then effects: [kind, how many, colours]. x,y in the picture (0..1) where the effect is born, if it has a place.
   var FX = {
-    sparkle: ["#57e6ff", ["bolt", 3, ["#c9fbff", "#6fe3ff"], .518, .752], ["mote", 9, ["#bff7ff", "#ff9be6"]]],
+    sparkle: ["#57e6ff", ["bolt", 3, ["#c9fbff", "#ff8fe0", "#6fe3ff"], .518, .752], ["mote", 9, ["#bff7ff", "#ff9be6"]]],
     susu: ["#ff7ab8", ["pill", 34, ["#ff8cc6", "#ffe07a", "#fff4e6", "#ff5fa2"]]],
     tenzo: ["#35c9c9", ["shard", 18, ["#5b7ea6", "#3d5a86", "#7ff0e6"]], ["mote", 18, ["#7ff0e6"]]],
     meeko: ["#ffb95c", ["petal", 30, ["#e9b3ff", "#ffc3e6", "#fff0f8"]], ["mote", 14, ["#ffe2a0"]]],
@@ -100,14 +100,11 @@
             g.fill(); }
           g.restore();
         } else if (K === "bolt") {
-          // Owner 12-28 "sparkle needs her lighting back": the same three bolts as 12-25 (same place, length, three strokes), but always lit. They used to
-          // strike and go dark (he saw flashing); now each point of the bolt wanders smoothly between random places, so they crawl and never switch.
-          var nz = function (n, sp) { var v = t * sp + n * 3.7, i = Math.floor(v), q = v - i, R = function (i) { var s = Math.sin(i * 127.1 + n * 311.7 + p.i * 74.7) * 43758.5453; return s - Math.floor(s) - .5; }; q = q * q * (3 - 2 * q); return R(i) * (1 - q) + R(i + 1) * q; };
-          var rt = phone && p.i !== 1; // a phone crops close to her left hand: there two of the three run from her other hand, into the open side
-          var x0 = px(rt ? .708 : p.x), y0 = py(rt ? .778 : p.y), an2 = (phone ? [-.3, 4.05, -.95] : [2.62, 3.32, 4.1])[p.i] + .5 * nz(40, .35), L = (270 + 120 * nz(41, .5)) * u, pts = [[x0, y0]], cx = Math.cos(an2), sy = Math.sin(an2);
-          for (q = 1; q <= 9; q++) { var j = (nz(q, 5.5) * 64 + nz(q + 20, 13) * 22) * u; pts.push([x0 + cx * L * q / 9 - sy * j, y0 + sy * L * q / 9 + cx * j]); }
-          a = .84 + .3 * nz(50, 4); g.lineJoin = "round"; g.lineCap = "round"; [[16, .16], [7, .38], [2.4, 1]].forEach(function (m, n) { g.globalAlpha = a * m[1]; g.strokeStyle = n === 2 ? "#ffffff" : p.col; g.lineWidth = m[0] * u; g.beginPath(); pts.forEach(function (o, i) { i ? g.lineTo(o[0], o[1]) : g.moveTo(o[0], o[1]); }); var o2 = pts[4], a3 = an2 + .8 + .5 * nz(30, 2), b3 = L * .14, c3 = nz(31, 6) * 40 * u; g.moveTo(o2[0], o2[1]); g.lineTo(o2[0] + Math.cos(a3) * b3 - Math.sin(a3) * c3, o2[1] + Math.sin(a3) * b3 + Math.cos(a3) * c3); g.lineTo(o2[0] + Math.cos(a3) * b3 * 2, o2[1] + Math.sin(a3) * b3 * 2); g.stroke(); });
-          g.lineCap = "butt"; blur(p.col, x0, y0, 110 * u, a * .4);
+          // Owner 12-28 "the old sparkle lighting was much better, just use that one and add a bit of pink": the 12-25 strikes, unchanged but for the colours
+          var beat = Math.floor(t * .9), ph = (t * .9) % 1 * 2.4; if (ph > .42) return; var s = beat * 7 + p.i * 131 + 3, R = function () { s = (s * 16807) % 2147483647; return s / 2147483647; }; R(); R();
+          var rt = phone && p.i !== 1, x0 = px(rt ? .708 : p.x), y0 = py(rt ? .778 : p.y), an2 = rt ? -1.1 + R() * 1.2 : 2.2 + R() * 2.6, L = (170 + 170 * R()) * u * (1 + .5 * hit), pts = [[x0, y0]]; for (q = 1; q <= 9; q++) { var j = (R() - .5) * 60 * u; pts.push([x0 + Math.cos(an2) * L * q / 9 - Math.sin(an2) * j, y0 + Math.sin(an2) * L * q / 9 + Math.cos(an2) * j]); }
+          a = 1 - ph / .42; g.lineJoin = "round"; [[16, .16], [7, .38], [2.4, 1]].forEach(function (m, n) { g.globalAlpha = a * m[1]; g.strokeStyle = n === 2 ? "#ffffff" : p.col; g.lineWidth = m[0] * u; g.beginPath(); pts.forEach(function (o, i) { i ? g.lineTo(o[0], o[1]) : g.moveTo(o[0], o[1]); }); var o2 = pts[4]; g.moveTo(o2[0], o2[1]); g.lineTo(o2[0] + (R() - .5) * 0 + Math.cos(an2 + .8) * L * .28, o2[1] + Math.sin(an2 + .8) * L * .28); g.stroke(); });
+          blur(p.col, x0, y0, 110 * u, a * .4);
         } else if (K === "slash") {
           ph = (t * .42 + p.i * .5) % 1; if (ph > .3) return; a = Math.sin(ph / .3 * 3.14); g.globalAlpha = a; g.strokeStyle = p.col; g.lineCap = "round"; for (q = 0; q < 3; q++) { g.lineWidth = (5 - q * 1.4) * u; g.beginPath(); g.arc(px(.72), py(.30 + .1 * p.i), (330 + q * 34) * u, 2.2 + ph * 2.2, 2.75 + ph * 2.9); g.stroke(); }
         } else if (K === "beam") {
