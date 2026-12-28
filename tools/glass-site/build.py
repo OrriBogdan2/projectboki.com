@@ -10,7 +10,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))  # site root: pages are written here
 KITS = json.load(open(os.path.join(ROOT, "assets", "hunters.json")))
 V = "79"  # glass css cache version (bump when css/glass/site.css changes)
-JV = "71"  # glass js cache version (js/glass/site.js)
+JV = "72"  # glass js cache version (js/glass/site.js)
 TV = "12"  # assets/topbar.js cache version
 
 
@@ -254,17 +254,18 @@ def rail(p, on=None, go=False):
 def figset(hid):
     """the Hunter's stage figure (picture x cut-out, real transparency), baked by tools/glass-site/bakefig.py; names keep the picture's stem"""
     a = ART_ID.get(hid, hid)
+    d = "h2" if a in ("breaker", "breakerphone") else "h"  # a figure that changed after it went live gets a new address (the CDN keeps the old one)
     for w in (960, 1600, 2400):
-        assert os.path.exists(os.path.join(ROOT, "lh16", "h", f"{a}spw-{w}.webp")), f"lh16/h/{a}spw-{w}.webp missing: run tools/glass-site/bakefig.py"
-    return ", ".join(f"/lh16/h/{a}spw-{w}.webp {w}w" for w in (960, 1600, 2400)), f"/lh16/h/{a}spw-1600.webp"
+        assert os.path.exists(os.path.join(ROOT, "lh16", d, f"{a}spw-{w}.webp")), f"lh16/{d}/{a}spw-{w}.webp missing: run tools/glass-site/bakefig.py"
+    return ", ".join(f"/lh16/{d}/{a}spw-{w}.webp {w}w" for w in (960, 1600, 2400)), f"/lh16/{d}/{a}spw-1600.webp"
 
 
 def mist(hid):
     """owner 12-27 "make sure the mist flows": Albert's collar mist is a looping picture the size of his stage picture, clear everywhere but the well"""
     a = ART_ID.get(hid, hid)
-    if not os.path.exists(os.path.join(ROOT, "assets", "img", "hunters", a + "mist2-1600.webp")):
+    if not os.path.exists(os.path.join(ROOT, "assets", "img", "hunters", a + "mist3-1600.webp")):
         return {}
-    v = [f"/{art_file(a + 'mist2', w)}" for w in (960, 1600)]
+    v = [f"/{art_file(a + 'mist3', w)}" for w in (960, 1600)]
     return dict(mset=f"{v[0]} 960w, {v[1]} 1600w", msrc=v[1])
 
 
@@ -292,12 +293,12 @@ def art_file(stem, w):
 
 def phone(hid):
     """owner 12-28 "albert needs to be zoomed out, especially on mobile": a second, smaller painting for phones, so hammer, ears and shield are all in
-    the picture (<art>phonespw / lh16/h/<art>phonespw / <art>phonemist2 / fx1/<art>phone); site.js puts these fields over the wide ones on a phone."""
+    the picture (<art>phonespw / lh16/h/<art>phonespw / <art>phonemist3 / fx1/<art>phone); site.js puts these fields over the wide ones on a phone."""
     a = ART_ID.get(hid, hid) + "phone"
     if not os.path.exists(os.path.join(ROOT, "assets", "img", "hunters", a + "spw-1600.webp")):
         return {}
     s, f = srcset(a), figset(a)
-    return {"ph": dict(set=s, src=art(a + "spw", 1600), fset=f[0], fsrc=f[1], **mist(a))}
+    return {"ph": dict(set=s, src=art(a + "spw", 1600), fset=f[0], fsrc=f[1], **mist(a), **living(a))}
 
 
 def srcset(hid):
