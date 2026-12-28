@@ -112,8 +112,14 @@
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, w); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, w);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, mip ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR);
     if (mip) gl.generateMipmap(gl.TEXTURE_2D);
+    if (im.close) im.close();
   }
-  function load(u) { return new Promise(function (ok, no) { var i = new Image(); i.onload = function () { (i.decode ? i.decode() : Promise.resolve()).then(function () { ok(i); }, function () { ok(i); }); }; i.onerror = no; i.src = u; }); }
+  // Unpacked off the main thread where the browser can (site-perf-1228): handing the seven pictures over used to hold a phone's page for 0.3 s.
+  function load(u) {
+    if (!window.createImageBitmap) return plain(u);
+    return fetch(u).then(function (r) { if (!r.ok) throw 0; return r.blob(); }).then(function (b) { return createImageBitmap(b, { premultiplyAlpha: "none", colorSpaceConversion: "none" }); }).catch(function () { return plain(u); });
+  }
+  function plain(u) { return new Promise(function (ok, no) { var i = new Image(); i.onload = function () { (i.decode ? i.decode() : Promise.resolve()).then(function () { ok(i); }, function () { ok(i); }); }; i.onerror = no; i.src = u; }); }
   function pts(name, a) { // [s4,e4] per point
     var v = gl.createVertexArray(), b = gl.createBuffer(); gl.bindVertexArray(v); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(a), gl.STATIC_DRAW);
     gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 32, 0); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 32, 16); parts[name] = { v: v, n: a.length / 8 };
@@ -162,14 +168,14 @@
   function go() { if (!raf && !dead && vis && !d.hidden && !REC) { last = performance.now(); cnt = 0; slow = 0; bad = 0; raf = requestAnimationFrame(step); } }
   function stop(forever) { if (raf) cancelAnimationFrame(raf); raf = 0; if (forever) { dead = true; wrap.classList.remove("lh-on"); media.classList.remove("lh-full"); } }
 
-  function build(a) {
+  function build(a, pic0) {
     gl = cv.getContext("webgl2", { failIfMajorPerformanceCaveat: !REC && !O.soft, alpha: true, premultipliedAlpha: true, antialias: false, powerPreference: "high-performance", preserveDrawingBuffer: REC });
     if (!gl) throw new Error("no webgl2");
     P.bg = prog(VS, BG); P.fig = prog(VS, FIG); P.pt = prog(PV, PF);
     var maps = { bg: { sSky: 0, sGr: 1, sMk: 2 }, fig: { sIm: 3, sFg: 4, sEd: 5, sFx: 6 } };
     for (var k in maps) { gl.useProgram(P[k].p); for (var n in maps[k]) if (P[k].u[n]) gl.uniform1i(P[k].u[n], maps[k][n]); }
     gl.useProgram(P.bg.p); gl.uniform1f(P.bg.u.uSky, cfg.sky); gl.uniform1f(P.bg.u.uGy, cfg.gy);
-    tex(0, a[0]); tex(1, a[1], 1); tex(2, a[2], 1); tex(4, a[3], 1); if (mode !== "A") { tex(3, img, 1); tex(5, a[4]); } if (mode === "C") tex(6, a[5]);
+    tex(0, a[0]); tex(1, a[1], 1); tex(2, a[2], 1); tex(4, a[3], 1); if (mode !== "A") { tex(3, pic0, 1); tex(5, a[4]); } if (mode === "C") tex(6, a[5]);
     var v = gl.createVertexArray(), b = gl.createBuffer(); gl.bindVertexArray(v); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); parts.q = v;
     var N = phone ? [70, 26, 6] : [150, 62, 13];
     N.forEach(function (n, z) { var l = []; for (var i = 0; i < n; i++) l.push(R(), R(), R(), R(), z, 0, 0, 0); pts("s" + z, l); });
@@ -182,8 +188,8 @@
     // same test as the page's own <source media>: the tall picture or the wide one
     phone = innerWidth < 900; key = matchMedia("(max-width: 899px) and (max-aspect-ratio: 13/10), (max-aspect-ratio: 1/1)").matches ? "p" : "d";
     var need = ["sky", "ground", "mask", "fig"]; if (mode !== "A") need.push("edge"); if (mode === "C") need.push("fx");
-    Promise.all([fetch(base + key + ".json?v=4").then(function (r) { return r.json(); }), img.decode ? img.decode().catch(function () { }) : 0].concat(need.map(function (n) { return load(base + key + "-" + n + ".webp?v=4"); }))).then(function (r) {
-      cfg = r[0]; wrap = d.createElement("div"); wrap.className = "lh"; cv = d.createElement("canvas"); cv.className = "lh-cv"; build(r.slice(2));
+    Promise.all([fetch(base + key + ".json?v=4").then(function (r) { return r.json(); }), (img.decode ? img.decode().catch(function () { }) : Promise.resolve()).then(function () { return load(img.currentSrc || img.src); }).catch(function () { return img; })].concat(need.map(function (n) { return load(base + key + "-" + n + ".webp?v=4"); }))).then(function (r) {
+      cfg = r[0]; wrap = d.createElement("div"); wrap.className = "lh"; cv = d.createElement("canvas"); cv.className = "lh-cv"; build(r.slice(2), r[1]);
       pic.parentNode.insertBefore(wrap, pic.nextSibling); wrap.appendChild(cv); /* the picture itself is never touched, so it still counts as painted when it was */ size(); draw();
       cv.addEventListener("webglcontextlost", function () { stop(true); });
       requestAnimationFrame(function () { wrap.classList.add("lh-on"); setTimeout(function () { if (!dead) media.classList.add("lh-full"); }, 950); });

@@ -181,7 +181,18 @@
       var rl = d.getElementById("h-pick");
       if (move && tiles[i] && rl.scrollWidth > rl.clientWidth) rl.scrollTo({ left: rl.scrollLeft + tiles[i].parentNode.getBoundingClientRect().left - rl.getBoundingClientRect().left - (parseFloat(getComputedStyle(rl).scrollPaddingLeft) || 0), behavior: calm ? "auto" : "smooth" });
     };
-    if (!calm) addEventListener("load", function () { idle(function () { ahead(cur + 1); ahead(cur - 1); }); });
+    // The moving figures and both neighbours are about 1 MB on a phone. Nobody at the top of the page sees them, so they are asked for at the
+    // visitor's first move (a touch, scroll, key or mouse move), when the stage is on screen, as the opening ends, or (no opening) once
+    // the page has been in and quiet for 2.5 s, whichever is first; never while the page itself is still loading (site-perf-1228).
+    var soon = new Promise(function (ok) {
+      var ev = ["scroll", "wheel", "touchstart", "pointermove", "pointerdown", "keydown"], go = function () { ev.forEach(function (e) { removeEventListener(e, go, true); }); if (d.readyState === "complete") ok(); else addEventListener("load", ok); };
+      ev.forEach(function (e) { addEventListener(e, go, { capture: true, passive: true }); });
+      if (window.IntersectionObserver) { var io = new IntersectionObserver(function (es) { if (es[es.length - 1].isIntersecting && !d.documentElement.classList.contains("ld-on")) { io.disconnect(); go(); } }); io.observe(stage); } else go();
+      var root = d.documentElement; // behind the opening: as its doors have opened, so a quick first swipe finds the neighbours in
+      if (root.classList.contains("ld-on") && window.MutationObserver) { var mo = new MutationObserver(function () { if (!root.classList.contains("ld-on")) { mo.disconnect(); go(); } }); mo.observe(root, { attributes: true, attributeFilter: ["class"] }); }
+      else addEventListener("load", function () { setTimeout(go, 2500); });
+    });
+    if (!calm) soon.then(function () { Promise.all([ahead(cur + 1), ahead(cur)]).then(function () { ahead(cur - 1); }); }); // the next Hunter and the one on the stage, then the one before
     // The first Hunter is on the page as the plain painting; its part joins at rest from the painted pose (soft) with the base picture under it
     // With the base goes a copy of the painted figure that fades off it, so nothing on the page can jump at that moment.
     var lvWake = function () {
@@ -197,7 +208,7 @@
         lvAdd(L, slot, img, true); copy();
       });
     };
-    if (LV) { LV.look(stage); addEventListener("load", function () { setTimeout(lvWake, 300); }); }
+    if (LV) { LV.look(stage); soon.then(function () { setTimeout(lvWake, 60); }); }
     step = function (dir) { show(cur + dir, true, dir); return [data[cur].full, data[cur].alt]; };
     stageNow = function () { return [data[cur].full, data[cur].alt]; };
     d.getElementById("h-prev").addEventListener("click", function () { show(cur - 1, true, -1); });
@@ -629,9 +640,13 @@
   // ---- the living version: every pixel is pulled through a warp (WebGL), so the painting itself moves
   const cv = document.createElement("canvas"); cv.className = "bub-gl";
   document.addEventListener("boki-lite", () => { // lite switched on mid-visit: back to the still picture
-    ready = false; gl = null; cv.remove(); wrap.classList.remove("gl"); wrap.style.transform = ""; const hd = wrap.querySelector(".bub-grab"); if (hd) hd.remove();
+    lite = true; ready = false; gl = null; cv.remove(); wrap.classList.remove("gl"); wrap.style.transform = ""; const hd = wrap.querySelector(".bub-grab"); if (hd) hd.remove();
     btn.style.translate = ""; burst.style.translate = "";
   });
+  // Set up only when he is near the screen: the drawing context alone cost the page's first second 0.35 s on a phone (site-perf-1228).
+  let ready = false, lite = false;
+  const begin = () => {
+  if (lite) return;
   gl = cv.getContext("webgl", { premultipliedAlpha: true, alpha: true, antialias: false });
   if (!gl) return;
   const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
@@ -707,11 +722,12 @@
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); return t; };
-  const load = (src) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
+  // unpacked off the main thread where the browser can, so nothing hitches while the page scrolls towards him
+  const plain = (src) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
+  const load = (src) => (window.createImageBitmap && window.fetch ? fetch(src).then((r) => r.blob()).then((b) => createImageBitmap(b, { premultiplyAlpha: "premultiply" })).catch(() => plain(src)) : plain(src));
   const baseImg = wrap.querySelector(".bub-base"), fullImg = btn.querySelector("img");
-  let tBase, tFull, ready = false;
-  const near = () => new Promise((ok) => new IntersectionObserver(([en], o) => { if (en.isIntersecting) { o.disconnect(); ok(); } }, { rootMargin: "800px 0px" }).observe(wrap));
-  near().then(() => Promise.all([load(baseImg.currentSrc || baseImg.src), load(fullImg.currentSrc || fullImg.src)])).then(([b, f]) => {
+  let tBase, tFull;
+  Promise.all([load(baseImg.currentSrc || baseImg.src), load(fullImg.currentSrc || fullImg.src)]).then(([b, f]) => {
     tBase = texOf(b); tFull = texOf(f); ready = true; wrap.insertBefore(cv, wrap.firstChild); wrap.classList.add("gl"); size(); loop();
   }).catch(() => { gl = null; });
   const size = () => { const w = wrap.offsetWidth, dpr = Math.min(2, devicePixelRatio || 1); cv.width = cv.height = Math.round(w * dpr); };
@@ -900,4 +916,6 @@
     btn.style.translate = `${(mx * 100).toFixed(2)}% ${(my * 100).toFixed(2)}%`; burst.style.translate = `${(mx * r.width).toFixed(1)}px ${(my * r.height).toFixed(1)}px`;
     raf = requestAnimationFrame(frame);
   }
+  };
+  new IntersectionObserver(([en], o) => { if (en.isIntersecting) { o.disconnect(); begin(); } }, { rootMargin: "800px 0px" }).observe(wrap);
 })();
