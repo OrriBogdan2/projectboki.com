@@ -101,7 +101,7 @@
     // picture (already decoded, so it never paints blank) starts sliding in; a pick that comes in mid-slide never cuts the
     // slide under way: it hurries to its end and the newest pick follows from there (in-between Hunters are skipped);
     // the neighbours' pictures load ahead so the next press doesn't wait for the network.
-    // cur: the picked Hunter (diamonds, arrows, the viewer, the auto-advance read it). shown: the one on the stage.
+    // cur: the picked Hunter (diamonds, arrows, the viewer read it). shown: the one on the stage.
     var shown = cur, busy = false, dragged = 0, peers = [], chain = false, wantDir = 1, hurry = function () {}, idle = window.requestIdleCallback || function (f) { return setTimeout(f, 200); };
     var paint = function (i) {
       var h = data[i];
@@ -263,7 +263,7 @@
     // scrolls natively, nothing is prevented or snapped. JS only measures the stage height (--sh) and eases --pin-p 0 -> 1
     // (splash push-in + text settle). svh units: the phone address bar showing/hiding never moves the pinned stage.
     // Off with reduced motion or when the stage doesn't fit the small viewport under the nav. Scroll never changes the
-    // Hunter; the auto-advance below keeps running while pinned.
+    // Hunter.
     var pin = d.getElementById("st-pin"), PIN_HOLD = 0, pinOn = false, pinStart = 0, pinTop = 0, pinLen = 1, pinRaf = 0, pinStopAt = 0, pinTopM = 0;
     var svh = d.createElement("i");
     svh.style.cssText = "position:fixed;top:0;left:0;width:0;height:100svh;visibility:hidden;pointer-events:none";
@@ -316,28 +316,7 @@
     stage._pin = { hold: PIN_HOLD, on: function () { return pinOn; }, top: function () { return pinTop; }, len: function () { return pinLen; }, start: function () { return pinStart; } }; // read by the browser checks
     // Owner 12-27: "the scrolling sucks", "turn smooth scroll off": the stop at the Hunters (it took over wheel, keys and touch near the
     // section and held the page for 0.5 s with overflow hidden) is gone. Every input scrolls natively.
-    // On its own the roster moves on to the next Hunter, left to right: a ~3.5 s stop on each (owner 12-05 "add a second
-    // or so": was 2.5 s), then the slide (0.7 s, unchanged). The pin doesn't pause it.
-    // It waits while the mouse is over the stage, the arrows or the diamonds, and for 6 s after any touch, click or key
-    // there (owner 12-05: "a brief stop on the hunters"). Off screen, in a background tab, with the full-art viewer open,
-    // or with reduced motion it doesn't move. Arrows, keys, swipes and wheel still step it by hand.
-    var HOLD = 3500, SLIDE = 700, timer = 0, hover = 0, until = 0, seen = false;
-    var arm = function () { clearTimeout(timer); timer = setTimeout(tick, HOLD + SLIDE); };
-    var tick = function () {
-      if (hover || Date.now() < until || !seen || d.hidden || (lb && !lb.hidden)) return arm();
-      show(cur + 1, true, 1); arm();
-    };
-    var poke = function () { until = Date.now() + 6000; arm(); };
-    if (!calm && "IntersectionObserver" in window) {
-      [stage, d.getElementById("h-pick")].concat([].slice.call(d.querySelectorAll(".rail-go"))).forEach(function (el) {
-        el.addEventListener("pointerenter", function (e) { if (e.pointerType === "mouse") hover = 1; });
-        el.addEventListener("pointerleave", function (e) { if (e.pointerType === "mouse") { hover = 0; arm(); } });
-        el.addEventListener("pointerdown", poke); el.addEventListener("focusin", poke); el.addEventListener("keydown", poke);
-        el.addEventListener("touchstart", poke, { passive: true });
-      });
-      new IntersectionObserver(function (es) { seen = es[0].isIntersecting; if (seen) arm(); }, { threshold: 0.35 }).observe(stage);
-    }
-    stage._auto = { hold: HOLD, slide: SLIDE, cur: function () { return cur; } }; // read by the browser checks
+    // Owner 12-27: "turn off the auto scroll on the website for the hunters": the roster only moves by hand (arrows, diamonds, keys, swipes).
     // Left / Right step the Hunters whenever the roster (stage or diamond rail) is at least 40% on screen: no click or
     // focus needed first. Up, Down, Space and Page keys are left to the page (the pin above is plain sticky).
     var rEl = d.getElementById("h-pick"), rVis = {}, rOn = !("IntersectionObserver" in window);
