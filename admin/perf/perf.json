@@ -1,11 +1,7 @@
 {
- "generated": "2026-12-27T22:20Z",
+ "generated": "2026-12-28T00:21Z",
  "ref": "v0.24.45",
  "releases": [
-  {
-   "tag": "v0.24.64",
-   "at": "2026-12-20T02:22Z"
-  },
   {
    "tag": "v0.24.65",
    "at": "2026-12-20T09:57Z"
@@ -25,6 +21,10 @@
   {
    "tag": "v0.24.74",
    "at": "2026-12-25T06:05Z"
+  },
+  {
+   "tag": "v0.24.76",
+   "at": "2026-12-27T22:44Z"
   }
  ],
  "verdicts": [
@@ -1591,84 +1591,6 @@
  ],
  "trend": [
   {
-   "day": "2026-12-13",
-   "cond": "base",
-   "hw": "pod",
-   "quality": "low",
-   "n": 1,
-   "avg_ms": 23.4,
-   "p99_ms": 37.3,
-   "low1_fps": 17.9,
-   "worst_ms": 112.9,
-   "slope_rss_mb_min": null,
-   "slope_objects_min": null
-  },
-  {
-   "day": "2026-12-13",
-   "cond": "expedition",
-   "hw": "pod",
-   "quality": "low",
-   "n": 3,
-   "avg_ms": 53.5,
-   "p99_ms": 69.4,
-   "low1_fps": 10.5,
-   "worst_ms": 286.6,
-   "slope_rss_mb_min": null,
-   "slope_objects_min": null
-  },
-  {
-   "day": "2026-12-13",
-   "cond": "fight",
-   "hw": "pod",
-   "quality": "low",
-   "n": 1,
-   "avg_ms": 56.0,
-   "p99_ms": 73.7,
-   "low1_fps": 10.0,
-   "worst_ms": 182.9,
-   "slope_rss_mb_min": null,
-   "slope_objects_min": null
-  },
-  {
-   "day": "2026-12-13",
-   "cond": "garden",
-   "hw": "pod",
-   "quality": "low",
-   "n": 1,
-   "avg_ms": 16.2,
-   "p99_ms": 20.2,
-   "low1_fps": 45.9,
-   "worst_ms": 26.2,
-   "slope_rss_mb_min": null,
-   "slope_objects_min": null
-  },
-  {
-   "day": "2026-12-13",
-   "cond": "jeries",
-   "hw": "pod",
-   "quality": "low",
-   "n": 1,
-   "avg_ms": 39.7,
-   "p99_ms": 50.8,
-   "low1_fps": 17.2,
-   "worst_ms": 85.1,
-   "slope_rss_mb_min": null,
-   "slope_objects_min": null
-  },
-  {
-   "day": "2026-12-13",
-   "cond": "late_match",
-   "hw": "pod",
-   "quality": "low",
-   "n": 1,
-   "avg_ms": 91.8,
-   "p99_ms": 152.7,
-   "low1_fps": 5.5,
-   "worst_ms": 427.7,
-   "slope_rss_mb_min": null,
-   "slope_objects_min": null
-  },
-  {
    "day": "2026-12-14",
    "cond": "online",
    "hw": "mac",
@@ -2016,19 +1938,6 @@
    "p99_ms": 54.4,
    "low1_fps": 9.7,
    "worst_ms": 1182.0,
-   "slope_rss_mb_min": null,
-   "slope_objects_min": null
-  },
-  {
-   "day": "2026-12-13",
-   "cond": "online",
-   "hw": "pod",
-   "quality": "low",
-   "n": 1,
-   "avg_ms": 53.53,
-   "p99_ms": 68.5,
-   "low1_fps": 13.3,
-   "worst_ms": 103.1,
    "slope_rss_mb_min": null,
    "slope_objects_min": null
   },
@@ -2527,19 +2436,6 @@
    "slope_objects_min": null
   },
   {
-   "day": "2026-12-13",
-   "cond": "online3",
-   "hw": "pod",
-   "quality": "low",
-   "n": 1,
-   "avg_ms": 83.37,
-   "p99_ms": 122.9,
-   "low1_fps": 7.0,
-   "worst_ms": 314.6,
-   "slope_rss_mb_min": null,
-   "slope_objects_min": null
-  },
-  {
    "day": "2026-12-14",
    "cond": "online3",
    "hw": "pod",
@@ -2891,19 +2787,6 @@
    "slope_objects_min": null
   },
   {
-   "day": "2026-12-13",
-   "cond": "skyship_land",
-   "hw": "pc",
-   "quality": "medium",
-   "n": 2,
-   "avg_ms": 22.5,
-   "p99_ms": null,
-   "low1_fps": null,
-   "worst_ms": 55.5,
-   "slope_rss_mb_min": null,
-   "slope_objects_min": null
-  },
-  {
    "day": "2026-12-14",
    "cond": "skyship_land",
    "hw": "pc",
@@ -3082,19 +2965,6 @@
    "p99_ms": null,
    "low1_fps": null,
    "worst_ms": 45.0,
-   "slope_rss_mb_min": null,
-   "slope_objects_min": null
-  },
-  {
-   "day": "2026-12-13",
-   "cond": "skyship_land",
-   "hw": "pod",
-   "quality": "auto",
-   "n": 2,
-   "avg_ms": 52.5,
-   "p99_ms": null,
-   "low1_fps": null,
-   "worst_ms": 136.0,
    "slope_rss_mb_min": null,
    "slope_objects_min": null
   },
@@ -3502,19 +3372,6 @@
    "slope_objects_min": null
   },
   {
-   "day": "2026-12-13",
-   "cond": "skyship_ride",
-   "hw": "pc",
-   "quality": "medium",
-   "n": 2,
-   "avg_ms": 28.5,
-   "p99_ms": null,
-   "low1_fps": null,
-   "worst_ms": 78.5,
-   "slope_rss_mb_min": null,
-   "slope_objects_min": null
-  },
-  {
    "day": "2026-12-14",
    "cond": "skyship_ride",
    "hw": "pc",
@@ -3693,19 +3550,6 @@
    "p99_ms": null,
    "low1_fps": null,
    "worst_ms": 64.0,
-   "slope_rss_mb_min": null,
-   "slope_objects_min": null
-  },
-  {
-   "day": "2026-12-13",
-   "cond": "skyship_ride",
-   "hw": "pod",
-   "quality": "auto",
-   "n": 2,
-   "avg_ms": 56.5,
-   "p99_ms": null,
-   "low1_fps": null,
-   "worst_ms": 210.5,
    "slope_rss_mb_min": null,
    "slope_objects_min": null
   },
@@ -4007,19 +3851,6 @@
    "worst_ms": 136.0,
    "slope_rss_mb_min": 6.2,
    "slope_objects_min": -1.99
-  },
-  {
-   "day": "2026-12-13",
-   "cond": "town",
-   "hw": "pod",
-   "quality": "low",
-   "n": 1,
-   "avg_ms": 15.1,
-   "p99_ms": 19.1,
-   "low1_fps": 50.8,
-   "worst_ms": 20.4,
-   "slope_rss_mb_min": null,
-   "slope_objects_min": null
   }
  ]
 }
