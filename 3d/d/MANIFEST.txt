@@ -1,7 +1,7 @@
 # Model Room source manifest (not secret). Stale check: build3d.py WORK --check
 ref origin/main
-commit 5b11cd1a5a853db8bf70d491b7d0f30255987afc
-built 2026-12-28T01:57Z
+commit e7c07ec297f0b1feb2c53528666f135a87bc4bdc
+built 2026-12-28T02:17Z
 h_vex cef4d15e3ff5a2860b844c3dc293e26d5337a46a art/wardens/vex/vex_meshy.glb 5b84f6e780fc 2026-12-27
 c_vex_0 4e4539410e0ee722ecbef8284924627eb99fb922 art/wardens/vex/vex_clips.glb clips=3
 c_vex_1 24356fca4887f0ee0d08af71296864a67e2cb0c3 art/wardens/vex/vex_fidget_clips.glb clips=3
@@ -51,7 +51,7 @@ h_pip 6fd3b3ad89a61d414c51f680ba9a68efe7627d1a art/wardens/pip/pip_meshy.glb 6dc
 c_pip_0 1f9965821beeea896112eaaa53839dd344159015 art/wardens/pip/pip_clips.glb clips=11
 c_pip_1 3dea8f72442fc1b3fc8a418f327b324dab189cb8 art/wardens/pip/pip_fidget_clips.glb clips=1
 c_pip_2 d075e4b09a9633a7cd29d0fcf1a6af680687f87f art/wardens/pip/pip_moves_clips.glb clips=12
-h_sable 77fe8154d6f138f629ddad14b94840407d984b50 art/wardens/sable/sable_meshy.glb b931686a0c3e 2026-12-27
+h_sable 9fb8bbea93d622eb37df902abd3f17e5dad03fad art/wardens/sable/sable_meshy.glb 7b0576975928 2026-12-27
 c_sable_0 f81ac80e2bcc58f73bda4553f70cfb82747d9614 art/wardens/sable/sable_clips.glb clips=13
 c_sable_1 0342576e20979d3701535b93b69735f101e2e20b art/wardens/sable/sable_fidget_clips.glb clips=3
 c_sable_2 32c2c43a5301789626e6a32001a2c2ed6f56ba9a art/wardens/sable/sable_moves_clips.glb clips=12
