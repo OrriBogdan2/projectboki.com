@@ -1,6 +1,6 @@
 # /3d NEW side (not secret). Built by next_build.py
-sig 8b4ce4ccc7033757
-main 5083fbb4f1f
+sig d9a5b3de8861a314
+main 51ce46c3782
 new_vex 1ec8843529b from=4341 updated=2026-12-28T21:04Z file=1633364139c55d92.bin kb=5043
 new_breaker 5d43075fa84 from=4138 updated=2026-12-28T09:41Z file=d45179f1ae44ffb3.bin kb=3447
 same_claire 7d0ff6fe17f
