@@ -241,7 +241,7 @@ html.su-signed .su-perk,html.su-signed .faq-join{display:none}
   .stage-art .pic{bottom:auto;height:var(--pich)}
   .stage-art .pic:has(img[src*="grimblespw"]){--hz:0.995}
   .stage-art .pic:has(img[src*="kaelspw"]){--hz:1.155;--up:calc(var(--fh) * .032)}
-  .stage-art .pic:has(img[src*="tarekspw"]){--hz:1.145;--up:calc(var(--fh) * .005)}
+  .stage-art .pic:has(img[src*="tarekspw"]){--hz:1.134;--up:calc(var(--fh) * .014)}
   .stage-info{grid-column:1;grid-row:1}
   .stage-art .blend img{object-position:100% 0!important}
   @media (min-height:1000px){.stage-art{--pich:min(calc(100svh - var(--nav) - 96px),66vw);--fh:calc(var(--pich) + 24px)}.roster .all-h{margin-top:8px}} /* a tall window (1920x1080): room under the rail for the ALL HUNTERS button */
@@ -619,11 +619,10 @@ html.lb-open{scrollbar-gutter:stable}
   .stage-art{aspect-ratio:auto;height:clamp(100vw,calc(100svh - 390px + (var(--hz) - 1) * 600px),160vw)}
   .stage-art .pic,.pin-on .stage-art .pic{scale:calc(1 + .04 * var(--pin-p,0))}
   .stage-art{--sg:calc(1 + .04 * var(--pin-p,0))} /* phones do not zoom the picture, so it travels its own width: a plain blue slab opened between two Hunters */
-  /* the two big ones that were not big yet (see --up above): from the middle, so half the growth is the slide distance and no slab opens on either side */
-  .stage-art .pic:has(img[src*="kaelspw"],img[src*="tarekspw"]){--hz:1.06;transform-origin:50% 0;scale:calc(var(--hz) * (1 + .04 * var(--pin-p,0)));--sg:calc((1 + var(--hz) * (1 + .04 * var(--pin-p,0))) / 2)}
-  .stage-art .pic:has(img[src*="tarekspw"]){--hz:1.05}
+  /* Kael (see --up above): from the middle, so half the growth is the slide distance and no slab opens on either side */
+  .stage-art .pic:has(img[src*="kaelspw"]){--hz:1.06;transform-origin:50% 0;scale:calc(var(--hz) * (1 + .04 * var(--pin-p,0)));--sg:calc((1 + var(--hz) * (1 + .04 * var(--pin-p,0))) / 2)}
+  .stage-art .pic:has(img[src*="tarekspw"]){top:0;bottom:0;--sg:inherit} /* he already fills the phone from edge to edge: bigger would cut his raised hand */
   .stage-art .pic img[src*="kaelspw"]{--sq:90.2%!important;--tl:79.2%!important} /* his sword arm keeps its place at the left edge */
-  .stage-art .pic img[src*="tarekspw"]{--sq:81.6%!important;--tl:81.6%!important} /* his stone arm keeps its place at the right edge */
   .stage-info{display:grid;grid-template-columns:1fr auto;align-items:center;margin-top:-76px} /* owner 12-28: only the name lies over the picture now, the counter sits beside the swipe line */
   .stage-info>:not(.btn,.arrows){grid-column:1/-1}
   .stage-info>.slab{justify-self:start}
