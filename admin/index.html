@@ -444,6 +444,30 @@ details.cg>summary:hover{background:var(--surface2)}
 :root:not([data-theme=light]) .ws{--w-h2d:#338ced;--w-h3d:#e76624;--w-game:#00a888;--w-farm:#d28e05;--w-voice:#e24d8b;--w-site:#0aac23;--w-video:#9887ef;--w-tools:#8d8c91;--w-chat:#6b6a70;--w-none:#4b4a50}
 :root:not([data-theme=light]) .ws-bar button{color:#0b0b0b}:root:not([data-theme=light]) .ws-bar button[data-ws=chat],:root:not([data-theme=light]) .ws-bar button[data-ws=none]{color:#fff}
 }
+/* Turnarounds (12-29): one row per Hunter, click for the approved picture and every view. Grey behind pictures like the Hunters tab, so dark and light paintings both read. */
+.tu-list{display:grid;gap:var(--s3);grid-template-columns:minmax(0,1fr)}
+.tu-sum{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:var(--s3);align-items:center;padding:10px var(--s4);cursor:pointer}.tu-sum:hover{background:var(--surface2)}.tu-sum:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.tu-sum.none{cursor:default}.tu-sum.none:hover{background:none}
+.tu-av{width:72px;height:80px;border-radius:var(--r-sm);background:#8b8f96;overflow:hidden;display:flex;align-items:center;justify-content:center}.tu-av img{width:100%;height:100%;object-fit:contain}.tu-av.none{background:var(--surface2);border:1px solid var(--line);color:var(--muted);font-size:13px;text-align:center;padding:4px;line-height:1.2}
+.tu-who{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.tu-who>b{font-size:var(--t-lg)}
+.tu-bar{height:8px;border-radius:4px;background:var(--surface2);border:1px solid var(--line);overflow:hidden;display:flex;margin:6px 0;max-width:420px}.tu-bar i{display:block;height:100%}.tu-bar .r{background:var(--good);opacity:.55}.tu-bar .a{background:var(--good)}
+.tu-chips{display:flex;gap:4px 12px;flex-wrap:wrap;font-size:13px;color:var(--ink2)}.tu-chips b{color:var(--ink)}
+.tu-chev{color:var(--muted);font-size:20px;transition:transform .15s}.tu-card.open .tu-chev{transform:rotate(90deg)}
+.tu-body{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:var(--s5);padding:var(--s3) var(--s4) var(--s4);border-top:1px solid var(--line);align-items:start}
+.tu-ap{margin:0}.tu-ap .tu-box{aspect-ratio:3/4;max-height:420px}.tu-ap figcaption{margin-top:6px;font-size:13px;color:var(--ink2);overflow-wrap:anywhere}
+.tu-g h4{margin:var(--s4) 0 var(--s2);font-size:var(--t-md);font-weight:650}.tu-g:first-child h4{margin-top:0}.tu-g h4 span{font-weight:400;color:var(--muted);font-size:13px}
+.tu-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:var(--s2)}
+.tu-t{min-width:0;border:1px solid var(--line);border-radius:var(--r-sm);padding:6px;background:var(--surface)}
+.tu-box{display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:3/4;padding:0;border:0;border-radius:6px;background:#8b8f96;overflow:hidden;cursor:zoom-in;font-family:inherit}.tu-box img{width:100%;height:100%;object-fit:contain;display:block}
+.tu-box.none,.tu-box.fail{background:var(--surface2);border:1px dashed var(--line2);color:var(--muted);font-size:13px;cursor:default;text-align:center;padding:6px}
+.tu-box:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tu-n{margin-top:6px;font-size:13px;font-weight:600;line-height:1.3;overflow-wrap:anywhere}
+.tu-st{display:inline-block;margin-top:3px;font-size:13px;font-weight:600;padding:1px 8px;border-radius:99px;border:1px solid var(--line2);color:var(--muted)}
+.tu-st.painting{border-color:var(--accent);color:var(--accent)}.tu-st.checking{border-color:var(--warn);color:var(--warn)}.tu-st.needs_redo{border-color:var(--crit);color:var(--crit)}
+.tu-st.ready{border-color:var(--good);color:var(--good)}.tu-st.owner_ok{border-color:var(--good);background:var(--good);color:var(--surface)}
+.tu-sub{font-size:13px;color:var(--muted);margin-top:2px;overflow-wrap:anywhere}
+.tu-bigimg{display:block;width:100%;height:auto;max-height:80dvh;object-fit:contain;border-radius:6px;background:#8b8f96;min-height:160px}
+@media (max-width:719px){.tu-sum{grid-template-columns:56px minmax(0,1fr) auto;padding:10px 12px}.tu-av{width:56px;height:64px}.tu-body{grid-template-columns:minmax(0,1fr);gap:var(--s4);padding:var(--s3)}.tu-ap .tu-box{max-height:360px}.tu-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -496,6 +520,7 @@ const SECTIONS = [
   ['progress','Progress','M4 20V10M10 20V4M16 20v-7M22 20H2','game'],
   ['perf','Game performance','M3 17l5-6 4 3 6-8M3 21h18','game'],
   ['hunters','Hunters','M12 3l2.5 5.5 6 .8-4.4 4.1 1.1 5.9L12 16.5 6.8 19.3l1.1-5.9L3.5 9.3l6-.8z','game'],
+  ['turnarounds','Turnarounds','M4 7a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3zM9 9.5h.01M15 9.5h.01M8.5 15c1 1.2 2.2 1.8 3.5 1.8s2.5-.6 3.5-1.8','game'],
   ['servers','Servers','M3 4h18v6H3zM3 14h18v6H3zM7 7h.01M7 17h.01','fleet'],
   ['capacity','Capacity','M3 20h18M6 20v-6M11 20V8M16 20v-9M21 20V4','fleet'],
   ['system','System','M12 3l8 4v5c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V7zM9 12l2 2 4-4','fleet'],
@@ -511,7 +536,7 @@ const SECTIONS = [
 const GROUPS = [['today','Today'],['game','Game'],['fleet','Fleet'],['money','Money'],['audience','Audience'],['pages','Pages']];
 let PRIMARY_MOBILE = ['home','focus','patches','agents'];
 const phone = () => innerWidth < 720;
-const ENDPOINT = {home:'overview',focus:'focus',patches:'patches',fyi:'fyi',agents:'agents',team:'team',progress:'progress',perf:'(static)',servers:'servers',capacity:'capacity',system:'system',hunters:'hunters',money:'money',usage:'usage/data',backlog:'backlog',alerts:'alerts',site:'traffic',signups:'signups',links:'(local)'};   // links is drawn in the page, no API call
+const ENDPOINT = {home:'overview',focus:'focus',patches:'patches',fyi:'fyi',agents:'agents',team:'team',progress:'progress',perf:'(static)',servers:'servers',capacity:'capacity',system:'system',hunters:'hunters',turnarounds:'turnarounds',money:'money',usage:'usage/data',backlog:'backlog',alerts:'alerts',site:'traffic',signups:'signups',links:'(local)'};   // links is drawn in the page, no API call
 const ACC = {Cory:'var(--c-cory)',GC:'var(--c-gc)',OrriB:'var(--c-orrib)',ProjectBoki:'var(--c-coord)',corybogdan:'var(--c-cory)','Outlook 1':'var(--c-yellow)','Outlook 2':'var(--c-magenta)',acct:'var(--muted)'};
 const STATUS = {done:'var(--good)',running:'var(--accent)',partial:'var(--c-yellow)',failed:'var(--crit)',blocked:'var(--crit)',skipped:'var(--muted)',other:'var(--muted)',redo:'var(--muted)'};
 const AREA_LABEL = {feel:'Game feel',farm:'Farm and Boki',combat:'Combat',anim:'Animation',vfx:'VFX',sfx:'SFX',ui:'UI',tutorial:'Tutorial',
@@ -578,6 +603,7 @@ const LEAD = {
   agents: a => { const L = a.last24 || {}, r = a.jobs.filter(j => j.running).length; return `<b>${r}</b> agents working now. Last 24 h: <b>${L.done ?? '—'}</b> of <b>${L.total ?? '—'}</b> jobs finished cleanly.` + legend(['running','done','partial','failed','blocked','skipped','redo','queued']); },
   progress: p => { const A = p.areas || [], act = A.filter(a => a.running).length; return `<b>${act}</b> of ${A.length} areas have an agent on them. <b>${A.reduce((x, a) => x + (a.done_24h || 0), 0)}</b> jobs finished in 24 h.` + legend(['running','queued','partial']); },
   hunters: c => { const H = c.hunters || [], R = H.filter(h => (h.running_now || []).length).length; return `<b>${H.length}</b> Hunters, same list and order as the website, each with its master and its latest picture, 2D and 3D. <b>${H.filter(h => h.in_game).length}</b> have their 3D model in the game code, <b>${R}</b> ${R === 1 ? 'has a 3D job' : 'have 3D jobs'} running now.`; },
+  turnarounds: t => !t.tracked ? 'There is no picture list yet. It appears here as soon as the picture agents start their list.' : `<b>${t.ready}</b> of <b>${t.total}</b> pictures ready, <b>${t.approved}</b> approved by Orri. Last updated ${esc(tEST(t.updated))}.`,
   servers: s => { const w = s.workers || [], on = w.filter(x => x.online).length; return `<b>${on}</b> of ${w.length} worker computers online. Render jobs: <b>${s.jobq.running.length}</b> running, <b>${s.jobq.queue.length}</b> waiting.` + legend(['running','queued']); },
   capacity: c => { const u = c.cpu || {}; return u.cores ? `<b>${Math.round(u.idle_cores ?? 0)}</b> of ${u.cores} server cores are free right now. Free cores mean room for more agents.` : ''; },
   system: c => { const h = c.headline || {}; return h.score == null ? 'The system score has no data yet. It updates every hour.' : `The system found <b>${esc(h.score)}%</b> of problems before you did. The goal is 90%.`; },
@@ -702,7 +728,7 @@ const isTeam = () => !!me && me.role === 'team';
 function teamMode(){
   if (!isTeam()) return;
   // 12-12: a team member gets THEIR OWN view. Owner usage, owner focus, fleet/account usage, spend and Needs-You are closed by the API (403), so their tabs are gone too.
-  for (const k of ['home','focus','agents','capacity','system','usage','alerts','money','signups','fyi']) { const i = SECTIONS.findIndex(x => x[0] === k); if (i >= 0) SECTIONS.splice(i, 1); delete ENDPOINT[k]; }
+  for (const k of ['home','focus','agents','capacity','system','usage','alerts','money','signups','fyi','turnarounds']) { const i = SECTIONS.findIndex(x => x[0] === k); if (i >= 0) SECTIONS.splice(i, 1); delete ENDPOINT[k]; }
   PRIMARY_MOBILE = ['team','backlog','patches','progress'];   // 12-17: the per-member task lists (My work) are gone: nobody kept one (0 rows ever), the Team tab shows their real work
 }
 const navGroups = () => GROUPS.filter(g => SECTIONS.some(x => x[3] === g[0]));
@@ -2822,6 +2848,47 @@ VIEWS.hunters = (c, el) => {
   el.querySelectorAll('img[data-hp]').forEach(im => { if (io && im.closest('.hart-grid,.pcard')) io.observe(im); else loadImg(im); });
 };
 // Work flow: see wfRender (above, next to the finished-work helpers). Refreshes with the 60 s view reload.
+// Turnarounds (owner 12-29): every reference picture of every Hunter and where it stands. The list comes from /admin/turnarounds (tool admin_turnarounds.py, every 5 min);
+// the pictures are small private copies, fetched with the sign-in like the bake-off pictures, and only when scrolled to.
+const TU = {open: {}, urls: {}};
+const TU_LEGEND = [['Missing', 'nobody has painted this one yet'], ['Being painted', 'an agent is painting it now'], ['Being checked', 'painted, now being checked against the approved picture'],
+  ['Needs a redo', 'the check failed, it will be painted again'], ['Ready', 'passed the check'], ['Approved', 'Orri has approved it']];
+function tuGet(f){ if (!TU.urls[f]) TU.urls[f] = fetch(API + '/admin/turnaround-img?f=' + encodeURIComponent(f), {headers: token ? {Authorization: 'Bearer ' + token} : {}}).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.blob(); }).then(b => URL.createObjectURL(b)).catch(e => { delete TU.urls[f]; throw e; }); return TU.urls[f]; }
+function tuLoad(im){ const f = im.dataset.tu; im.removeAttribute('data-tu'); tuGet(f).then(u => { im.src = u; }).catch(() => { const b = im.parentNode; if (b) { b.classList.add('fail'); b.textContent = 'Picture did not load'; } }); }
+const tuSeen = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { tuSeen.unobserve(e.target); tuLoad(e.target); } }), {rootMargin: '400px'}) : null;
+VIEWS.turnarounds = (t, el) => {
+  const open = TU.open, hs = t.hunters || [];
+  const img = f => `<img alt="" data-tu="${esc(f)}">`;   // the button around it carries the name
+  const box = (small, big, alt, extra) => !small ? `<div class="tu-box none" role="img" aria-label="${esc(alt)}: no picture yet">No picture yet</div>`
+    : `<button type="button" class="tu-box" ${big ? `data-big="${esc(big)}"` : ''} data-t="${esc(alt)}" ${extra || ''} aria-label="Enlarge: ${esc(alt)}">${img(small)}</button>`;
+  const grp = (h, g) => `<div class="tu-g"><h4>${esc(g.label)} <span>${g.ready} of ${g.total} ready${g.approved ? `, ${g.approved} approved` : ''}</span></h4><div class="tu-grid">${g.views.map(v => {
+    const alt = `${h.name}, ${g.label}, ${v.label}`;
+    return `<div class="tu-t">${box(v.small, v.big, alt, `data-s="${esc(v.word)}" data-sc="${esc(v.state)}"`)}<div class="tu-n">${esc(v.label)}</div><span class="tu-st ${esc(v.state)}">${esc(v.word)}</span>${v.tries > 1 ? `<div class="tu-sub">Painted ${v.tries} times</div>` : ''}${v.note ? `<div class="tu-sub">${esc(v.note)}</div>` : ''}</div>`; }).join('')}</div></div>`;
+  const card = h => {
+    if (!h.total && !h.truth) return `<div class="card tu-card"><div class="tu-sum none"><div class="tu-av none">No picture</div><div><div class="tu-who"><b>${esc(h.name)}</b></div><div class="small muted">Not on the picture list yet</div></div><span></span></div></div>`;
+    const isOpen = !!open[h.name], pr = h.total ? Math.round(100 * h.ready / h.total) : 0, ap = h.total ? Math.round(100 * h.approved / h.total) : 0;
+    const tr = h.truth;
+    const sum = `<div class="tu-sum" data-h="${esc(h.name)}" role="button" tabindex="0" aria-expanded="${isOpen}">
+      <div class="${tr && tr.small ? 'tu-av' : 'tu-av none'}">${tr && tr.small ? img(tr.small) : 'No approved picture'}</div>
+      <div><div class="tu-who"><b>${esc(h.name)}</b><span class="small muted"><b style="color:var(--ink)">${h.ready}</b> of ${h.total} ready${h.approved ? `, ${h.approved} approved` : ''}</span></div>
+        <div class="tu-bar" role="img" aria-label="${h.ready} of ${h.total} ready, ${h.approved} approved"><i class="a" style="width:${ap}%"></i><i class="r" style="width:${Math.max(0, pr - ap)}%"></i></div>
+        <div class="tu-chips">${h.groups.map(g => `<span>${esc(g.label)} <b>${g.ready}/${g.total}</b></span>`).join('')}</div></div>
+      <span class="tu-chev" aria-hidden="true">›</span></div>`;
+    if (!isOpen) return `<div class="card tu-card">${sum}</div>`;
+    const ap2 = tr ? `<figure class="tu-ap">${box(tr.big || tr.small, tr.big || tr.small, h.name + ', approved picture')}<figcaption><b>Approved picture</b>${tr.date ? `<br>Approved ${esc(tr.date)}` : ''}${tr.note ? `<br>${esc(tr.note)}` : ''}</figcaption></figure>` : '<div class="small muted">No approved picture yet.</div>';
+    return `<div class="card tu-card open">${sum}<div class="tu-body"><div>${ap2}</div><div>${h.groups.map(g => grp(h, g)).join('') || '<div class="small muted">No views listed for this Hunter yet.</div>'}</div></div></div>`;
+  };
+  const anyOpen = hs.some(h => open[h.name]);
+  if (!t.tracked) { el.innerHTML = `<div class="empty">There is no picture list yet. It appears here as soon as the picture agents start their list.</div>`; return; }
+  el.innerHTML = `<div class="section-h"><h2>Turnarounds</h2><span class="small muted">List updated ${esc(tEST(t.updated))}${t.checked ? `, checked ${esc(ago(t.checked))}` : ''}</span><span class="grow"></span><button type="button" id="tuall">${anyOpen ? 'Close all' : 'Open all'}</button></div>
+  <div class="tu-list">${hs.map(card).join('')}</div>
+  ${fold('tu-legend', 'What the words mean', '', `<div class="note">${TU_LEGEND.map(([w, m]) => `<b>${w}</b>: ${m}`).join('<br>')}</div>`, {plain: true})}`;
+  const toggle = n => { open[n] = !open[n]; render(); };
+  el.querySelectorAll('.tu-sum[data-h]').forEach(n => { n.onclick = () => toggle(n.dataset.h); n.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(n.dataset.h); } }; });
+  $('#tuall', el).onclick = () => { hs.forEach(h => { if (h.total || h.truth) open[h.name] = !anyOpen; }); render(); };
+  el.querySelectorAll('[data-big]').forEach(b => b.onclick = e => { e.stopPropagation(); const f = b.dataset.big; openDrawer(esc(b.dataset.t), b.dataset.s ? `<span class="tu-st ${esc(b.dataset.sc || '')}">${esc(b.dataset.s)}</span>` : '', x => { x.innerHTML = '<img class="tu-bigimg" alt="">'; const im = $('img', x); im.alt = b.dataset.t; tuGet(f).then(u => { im.src = u; }).catch(() => { x.innerHTML = '<div class="empty">The picture failed to load.</div>'; }); }); });
+  el.querySelectorAll('img[data-tu]').forEach(im => tuSeen ? tuSeen.observe(im) : tuLoad(im));
+};
 // Bake-offs (owner 12-28): every bake-off we ran, newest first, from the register ~/data/bakeoffs (bakeoff-add and an hourly look keep it full). Pictures load when scrolled to.
 const BK = {on: false, d: null, el: null, q: '', kind: '', by: '', all: {}, lim: 15, urls: {}, typed: 0};
 const BK_STAGE = {live: ['In the game', 'g'], site: ['On the website', 'g'], merged: ['Merged', 'b'], building: ['Being built', 'b'], notbuilt: ['Not in the game', ''], replaced: ['Replaced', ''], info: ['', '']};
@@ -3053,6 +3120,7 @@ const LINK_GROUPS = [
   ['/admin/#patches','Patches','What players have, and what is lined up for the next patch.'],
   ['/admin/#progress','Progress','Work areas (game feel, combat, art...) and which have an agent on them.'],
   ['/admin/#hunters','Hunters','Each hunter\'s parts, pictures and art rounds, with your rating (red under 6, green at the ship bar).'],
+  ['/admin/#turnarounds','Turnarounds','Every reference picture of every Hunter (all the angles, faces, expressions, parts, weapon) and whether it is missing, being painted, ready or approved.'],
   ['/admin/#agents','Agents','Every agent job: running, finished, failed.'],
   ['/admin/#team','Team','Team members\' agents next to the fleet: who is working on what, and which files are claimed.'],
   ['/admin/#servers','Servers','Worker computers and render queue.'],
