@@ -1,5 +1,5 @@
 # /3d NEW side (not secret). Built by next_build.py
-sig 512c953d7af9e86b
+sig 8b4ce4ccc7033757
 main 5083fbb4f1f
 new_vex 1ec8843529b from=4341 updated=2026-12-28T21:04Z file=1633364139c55d92.bin kb=5043
 new_breaker 5d43075fa84 from=4138 updated=2026-12-28T09:41Z file=d45179f1ae44ffb3.bin kb=3447
@@ -8,7 +8,7 @@ new_kael 67cb50bb200 from=4206 updated=2026-12-28T20:12Z file=f1ab238e652757a8.b
 same_cinder ab0061611db
 new_tarek d0b553338c0 from=4447 updated=2026-12-28T20:09Z file=de4344dddf23c2cd.bin kb=3872
 new_ryzz 909fa71720e from=4098 updated=2026-12-27T18:03Z file=d2952a1a2ae66519.bin kb=3203
-new_dredge 33d1997ff20 from=4183 updated=2026-12-27T17:41Z file=eea186d2573b543a.bin kb=3960
+new_dredge 286a4d576ea from=4464 updated=2026-12-28T04:58Z file=257f8f8f4d0eac4d.bin kb=4348
 same_pip 1509d15f732
 same_sable 9fb8bbea93d
 new_hem b86bc824d96 from=hand-off archer pr=4432 updated=2026-12-28T20:53Z file=b174a8e3b8f6ce73.bin kb=4693
