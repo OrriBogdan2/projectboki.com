@@ -1,4 +1,4 @@
-// clipkit.js: the clip picker shared by /3d and /3d/v95 (11-28; regrouped 12-21). Imported as an ES module; "three" comes from each page's importmap.
+// clipkit.js: the clip picker used by /3d (11-28; regrouped 12-21). Imported as an ES module; "three" comes from each page's importmap.
 // A hunter's GAME slots (idle, walk, run, jump, attack, crouch, lmb ... from content/rules/warden_native.json on main) are buttons labelled
 // slot + the real clip name; a slot the hunter has no clip for shows "missing" in red; kit moves (kmoves rows) and every clip in the file follow.
 // The slot list is data (spec.sl), so a new slot in the game data shows up with no change here.
