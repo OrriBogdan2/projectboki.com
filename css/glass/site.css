@@ -619,10 +619,10 @@ html.lb-open{scrollbar-gutter:stable}
   .stage-art{aspect-ratio:auto;height:clamp(100vw,calc(100svh - 390px + (var(--hz) - 1) * 600px),160vw)}
   .stage-art .pic,.pin-on .stage-art .pic{scale:calc(1 + .04 * var(--pin-p,0))}
   .stage-art{--sg:calc(1 + .04 * var(--pin-p,0))} /* phones do not zoom the picture, so it travels its own width: a plain blue slab opened between two Hunters */
-  /* Kael (see --up above): from the middle, so half the growth is the slide distance and no slab opens on either side */
-  .stage-art .pic:has(img[src*="kaelspw"]){--hz:1.06;transform-origin:50% 0;scale:calc(var(--hz) * (1 + .04 * var(--pin-p,0)));--sg:calc((1 + var(--hz) * (1 + .04 * var(--pin-p,0))) / 2)}
+  /* Kael (see --up above): a taller box, not a zoom. The picture fills it, so he is 6% bigger, the box stays as wide as the screen and no slab opens in a swipe */
+  .stage-art .pic:has(img[src*="kaelspw"]){top:-3.2%;bottom:-2.8%;--sg:inherit}
   .stage-art .pic:has(img[src*="tarekspw"]){top:0;bottom:0;--sg:inherit} /* he already fills the phone from edge to edge: bigger would cut his raised hand */
-  .stage-art .pic img[src*="kaelspw"]{--sq:90.2%!important;--tl:79.2%!important} /* his sword arm keeps its place at the left edge */
+  .stage-art .pic img[src*="kaelspw"]{--sq:90%!important;--tl:78.4%!important} /* his sword arm keeps its place at the left edge */
   .stage-info{display:grid;grid-template-columns:1fr auto;align-items:center;margin-top:-76px} /* owner 12-28: only the name lies over the picture now, the counter sits beside the swipe line */
   .stage-info>:not(.btn,.arrows){grid-column:1/-1}
   .stage-info>.slab{justify-self:start}
