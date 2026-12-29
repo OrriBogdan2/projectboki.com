@@ -99,10 +99,11 @@
     mist(data[cur], slot);
     // Click a Hunter and they get angry for about two seconds (owner 12-28 "really good", 12-29 "do it for all of them"): the face changes and the picture
     // stands in a second colour scheme, while everything that moves keeps moving. js/glass/live.js draws the Hunter; the second backdrop is a picture
-    // over the first one, faded in step with it. Numbers and pictures: RXB, made by tools/glass-site/angry/. They load once the Hunter rests on the stage.
+    // over the first one, faded in step with it. Numbers and pictures: RXB, made by tools/glass-site/angry/. They load once the Hunter rests on the stage and the stage is on screen.
     // Reduced motion (or no WebGL): only the backdrop's colours fade over and back.
-    var RXB = "r1/", rxAll = null, rx = null, rxT = 0, rxNew = function () {
-      clearTimeout(rxT); if (rx && !rx.el.isConnected) rx = null;
+    var RXB = "r1/", rxAll = null, rx = null, rxT = 0, rxSee = !window.IntersectionObserver, rxNew = function () {
+      clearTimeout(rxT); if (!rxSee) return; // (not before the stage itself is on screen)
+      if (rx && !rx.el.isConnected) rx = null;
       rxT = setTimeout(function () { idle(function () { rxLoad(); }); }, 350);
     };
     var rxLoad = function () { // resolves with this Hunter's reaction once it can play
@@ -129,7 +130,7 @@
           var e = r.el;
           var l = img.rxl = [r.light, 0]; // the light and the particles around them lean over too (extras.js reads this off the picture)
           if (r.live && LV.react(r.id, function (a) { e.style.opacity = a.toFixed(3); l[1] = a; })) return;
-          e.style.transition = "opacity .4s ease"; e.style.opacity = 1; r.t = setTimeout(function () { e.style.transitionDuration = ".6s"; e.style.opacity = 0; }, 1600);
+          var fade = function (q, o) { e.style.setProperty("transition", "opacity " + q + "s ease", "important"); e.style.opacity = o; }; fade(.4, 1); /* (important: reduced motion switches other transitions off, a soft fade is what it asks for) */ r.t = setTimeout(function () { fade(.6, 0); }, 1600);
         });
       });
     };
@@ -139,8 +140,8 @@
       try {
         if (c && c.width) { r = c.getBoundingClientRect(); k = c.width / r.width; g.drawImage(c, (x - r.left - w) * k, (y - r.top - w) * k, 2 * w * k, 2 * w * k, 0, 0, 3, 3); }
         else { // the still figure covers its box (object-fit), placed by object-position
-          r = mine.getBoundingClientRect(); k = Math.max(r.width / 2400, r.height / 1350); a = getComputedStyle(mine).objectPosition.split(" "); n = mine.naturalWidth / 2400;
-          g.drawImage(mine, ((x - r.left - w - (r.width - 2400 * k) * parseFloat(a[0]) / 100) / k) * n, ((y - r.top - w - (r.height - 1350 * k) * parseFloat(a[1]) / 100) / k) * n, 2 * w / k * n, 2 * w / k * n, 0, 0, 3, 3);
+          r = mine.getBoundingClientRect(); k = Math.max(r.width / 2400, r.height / 1350); a = getComputedStyle(mine).objectPosition.split(" ");
+          n = 3 / (2 * w); g.imageSmoothingQuality = "high"; g.drawImage(mine, (r.left + (r.width - 2400 * k) * parseFloat(a[0]) / 100 - x + w) * n, (r.top + (r.height - 1350 * k) * parseFloat(a[1]) / 100 - y + w) * n, 2400 * k * n, 1350 * k * n);
         }
         a = g.getImageData(0, 0, 3, 3).data; for (n = 3; n < 36; n += 4) if (a[n] > 110) return true;
       } catch (e) {}
@@ -155,6 +156,7 @@
     });
     // the keyboard's way: Tab reaches the Hunter, Enter does the same as a click
     var rxKey = d.createElement("button"); rxKey.type = "button"; rxKey.className = "rx-key"; rxKey.setAttribute("aria-label", "Poke the Hunter"); box.appendChild(rxKey); rxKey.addEventListener("click", rxGo);
+    if (!rxSee) new IntersectionObserver(function (a) { rxSee = a[a.length - 1].isIntersecting; if (rxSee) rxNew(); }, { threshold: .2 }).observe(box);
     var set = function (id, v) { d.getElementById(id).textContent = v; };
     // Owner 12-06 "when doing the transitions it flashes and is bad - take the transition behavior from before": the switch
     // works like the pre-glass slider again. The name slab no longer blinks off (its wipe restarted from empty on every
