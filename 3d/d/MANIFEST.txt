@@ -1,7 +1,7 @@
 # Model Room source manifest (not secret). Stale check: build3d.py WORK --check
 ref origin/main
-commit 6ef490857721efe149b314861b8a56700664e7c8
-built 2026-12-29T10:04Z
+commit 63db0db9f2cfaed7cedb19f93f05b3c35021f965
+built 2026-12-29T13:24Z
 w_sets 70149c00a139 weapon_sets.py
 h_vex cef4d15e3ff5a2860b844c3dc293e26d5337a46a art/wardens/vex/vex_meshy.glb 5b84f6e780fc 2026-12-27
 c_vex_0 4e4539410e0ee722ecbef8284924627eb99fb922 art/wardens/vex/vex_clips.glb clips=3
@@ -26,7 +26,7 @@ c_kael_2 4b056fdb6caf42c4239ee2d67f56e4b28d24222f art/wardens/kael/kael_moves_cl
 c_kael_3 54143d49490819db335ce2bd51feba2d91009e6a art/wardens/kael/kael_rmb_clips.glb clips=6
 c_kael_4 6cb3351d4c79509c94bfd874627748b54f625a6c art/wardens/kael/kael_carry_clips.glb clips=2
 c_kael_5 82d268f85ab6c22e09d83d6298cc1388d5bb9a4f art/wardens/kael/kael_body_clips.glb clips=12
-w_kael 9d9097e73962 weapon pieces
+w_kael 7d7dca7c223a weapon pieces
 wpn_kael ok sword
 h_cinder ab0061611db37acbabee8961a0075fb9f69010a9 art/wardens/cinder/cinder_meshy.glb 14de49895c92 2026-12-27
 c_cinder_0 8c3918d18e28feb2dc47f2323e7c1e7d78a8a9b7 art/wardens/cinder/cinder_clips.glb clips=9
@@ -47,7 +47,7 @@ h_dredge d57bd6461ae70b749ae5f900bb95e657c4d4bb77 art/wardens/dredge/dredge_mesh
 c_dredge_0 46e79a10a3c99fd0295be467dfee591f16d8c2f9 art/wardens/dredge/dredge_clips.glb clips=5
 c_dredge_1 ad6472ded033f7f5345a0878a8beacfbd198e23e art/wardens/dredge/dredge_slam_clips.glb clips=3
 c_dredge_2 36571ff46c40162760731e88d1d19314d5ca2f8f art/wardens/dredge/dredge_moves_clips.glb clips=13
-w_dredge 95eb2486946a weapon pieces
+w_dredge ff546ca210de weapon pieces
 wpn_dredge none
 h_pip 1509d15f7320cb948ca2868bc3f888f447ec81dc art/wardens/pip/pip_meshy.glb 91b3cf1b0990 2026-12-28
 c_pip_0 1f9965821beeea896112eaaa53839dd344159015 art/wardens/pip/pip_clips.glb clips=11
@@ -57,6 +57,7 @@ h_sable 9fb8bbea93d622eb37df902abd3f17e5dad03fad art/wardens/sable/sable_meshy.g
 c_sable_0 f81ac80e2bcc58f73bda4553f70cfb82747d9614 art/wardens/sable/sable_clips.glb clips=13
 c_sable_1 32c2c43a5301789626e6a32001a2c2ed6f56ba9a art/wardens/sable/sable_moves_clips.glb clips=12
 c_sable_2 479995746c52915a49cdf6b6912c6a405cbe3f94 art/wardens/sable/sable_loco_clips.glb clips=16
+c_sable_3 f472f4940b9d833f1fbe88bfa49b6cc815fb1e62 art/wardens/sable/sable_state_clips.glb clips=1
 wpn_sable ok blades
 h_hem 95b8c068baf05454d03311ad44287fa0ef28292b art/wardens/hem/hem_meshy.glb 60d900656a38 2026-12-27
 c_hem_0 6ba8fe7abc34978daedf326c430be8235563f558 art/wardens/hem/hem_clips.glb clips=20
@@ -70,13 +71,13 @@ c_ostra_3 bb2fd1caca83a34be527f1354c80f69088176946 art/wardens/ostra/ostra_cast_
 c_ostra_4 70445f2263d807c7a8c04b69db8b46fa1d410e44 art/wardens/ostra/ostra_arm_clips.glb clips=10
 c_ostra_5 a81668a076aa801df50162216a45302ea8a138e5 art/wardens/ostra/ostra_arms_clips.glb clips=5
 c_ostra_6 d941657f6fa18e18eee2b49e5e5108756da08e4c art/wardens/ostra/ostra_arm_l_clips.glb clips=2
-w_ostra bea48cfffbfe weapon pieces
+w_ostra 4c4bf329dd5c weapon pieces
 wpn_ostra ok cards
 h_gil 3f0a47b999712dd88621987d8f88e4ece256aec3 art/wardens/gil/gil_meshy.glb 3d864af8e8a3 2026-12-26
 c_gil_0 fb40fbff8328cef4132317a1bf6a1c2652743df2 art/wardens/gil/gil_clips.glb clips=9
 c_gil_1 7ec6963582e95ee0893bd862c370bae8dd73301f art/wardens/gil/gil_moves_clips.glb clips=1
 c_gil_2 9bac88a2acb52b660fcd2b92e4c417ab9a0a8e66 art/wardens/gil/gil_fence_clips.glb clips=3
-w_gil be2dde7e5ebb weapon pieces
+w_gil 90948f6f0917 weapon pieces
 wpn_gil ok swordfish
 h_susu 6d8e0d94d83ad7ee9e0c16b5526fe120bf005d61 art/wardens/susu/susu_meshy.glb a41d4211b40f 2026-12-24
 c_susu_0 7a6d447844d8f67b256cc7e09d0845e12a9d026a art/wardens/susu/susu_clips.glb clips=18
@@ -352,23 +353,23 @@ b_orchisloth a5e4f2e900ece606b30355de7977f3bda89e6082 art/kin/orchisloth/orchisl
 b_umbrathere 4c984f28e3cbb3cfd7f99e4a5c9c03db0b23cb9d art/kin/umbrathere/umbrathere.glb 38436e0be3b7 2026-12-23
 b_wickapi 459424e22cb73cd67f6f12bae40e02c2f4d4381b art/kin/wickapi/wickapi.glb 38436e0be3b7 2026-12-23
 b_caecilith d4b7363e84dc983e4ccac384acea3d6b30c3464e art/kin/caecilith/caecilith.glb 38436e0be3b7 2026-12-23
-spec_warden_native.json eb4bba8e2153b30aaa601ee79e26f033cd13be50 content/rules/warden_native.json
+spec_warden_native.json 023c586b02048ac6c107acfc7ca2e76f77e10e33 content/rules/warden_native.json
 spec_breaker.json fbb94ebe15b1cc627405e848889adc6cdfa8dda0 content/rules/warden_anim/breaker.json
 spec_pip.json d3efd2c1d2ddeeccd6eda6ab4a4b86b0674e76a1 content/rules/warden_anim/pip.json
-spec_room_clip_map.json fa3eb4c1cd0e98f8c2e34f161b90d7c44e741c60 content/rules/room_clip_map.json
+spec_room_clip_map.json 8d4a4da5031afa06a454a07534ddb9400e71a307 content/rules/room_clip_map.json
 clips_vex 36 slots=20/28 moves=8
 clips_breaker 37 slots=17/28 moves=15
 clips_claire 39 slots=16/28 moves=18
 clips_kael 65 slots=18/28 moves=23
 clips_cinder 38 slots=17/28 moves=13
-clips_tarek 43 slots=20/28 moves=14
+clips_tarek 43 slots=20/28 moves=18
 clips_ryzz 34 slots=17/28 moves=15
 clips_dredge 28 slots=14/28 moves=10
 clips_pip 30 slots=16/28 moves=14
-clips_sable 47 slots=22/28 moves=12
+clips_sable 48 slots=22/28 moves=13
 clips_hem 29 slots=17/28 moves=15
 clips_ostra 64 slots=22/28 moves=26
 clips_gil 21 slots=17/28 moves=10
 clips_susu 20 slots=16/28 moves=7
 clips_kessa 47 slots=0/28 moves=0
-clips_hollis 26 slots=25/28 moves=0
+clips_hollis 26 slots=25/28 moves=4
