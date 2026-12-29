@@ -331,6 +331,7 @@ ul.bul,ol.bul{margin:2px 0 0;padding-left:18px;font-size:var(--t-sm);line-height
 .hcard{padding:0;overflow:hidden}.hsum{cursor:pointer;display:block}.hsum:hover{background:var(--surface2)}.hsum:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 /* master and latest, 2D and 3D: always visible, big (owner 12-28). Mid grey behind them, so dark and light see-through paintings both read. */
 .hnow{display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));gap:var(--s3);padding:10px var(--s4) 12px}.hslot{margin:0;min-width:0}.hslot .hbox{aspect-ratio:1/1.1;background:#8b8f96}.hslot .hbox.none{background:var(--surface2);padding:12px;text-align:center}
+.hofms{padding:0 var(--s4) 12px}.hofms h4{margin:0 0 4px;font-size:var(--t-md)}.hofm{margin-bottom:6px}.hofm .hnow{padding:6px 0 0;grid-template-columns:repeat(var(--n,2),minmax(0,240px))}
 .hslot figcaption{margin-top:6px;line-height:1.35;overflow-wrap:anywhere}.hslot .hk{display:block;font-weight:700;font-size:13px;letter-spacing:.04em}.hslot .hw{display:block;font-size:15px}
 .hwho{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px var(--s4) 0}.hname{font-size:var(--t-lg)}
 
@@ -363,7 +364,7 @@ ul.bul,ol.bul{margin:2px 0 0;padding-left:18px;font-size:var(--t-sm);line-height
 .hparts{margin-top:12px;border-top:1px solid var(--line);padding-top:8px}.hptw{margin-top:4px}.hpt td{vertical-align:top}.hpt td:last-child{min-width:200px}
 @media (max-width:999px){.hbody{grid-template-columns:minmax(0,1fr);gap:var(--s3)}}
 @media (max-width:719px){.pcard{grid-template-columns:minmax(0,1fr);gap:var(--s3);padding:10px}.pold figure{flex-basis:calc((100% - 20px)/3)}}
-@media (max-width:719px){.hnow{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 8px;padding:8px 10px 10px}.hslot .hw{font-size:14px}.hwho{padding:8px 10px 0;gap:4px}.hname{font-size:17px}.hbody{padding:var(--s2) 12px 12px}.hpt td:last-child{min-width:0}.hparts tr{background:var(--surface2);border:0}}
+@media (max-width:719px){.hnow{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 8px;padding:8px 10px 10px}.hofms{padding:0 10px 10px}.hofm .hnow{grid-template-columns:repeat(2,minmax(0,240px));padding:6px 0 0}.hslot .hw{font-size:14px}.hwho{padding:8px 10px 0;gap:4px}.hname{font-size:17px}.hbody{padding:var(--s2) 12px 12px}.hpt td:last-child{min-width:0}.hparts tr{background:var(--surface2);border:0}}
 @media (min-width:720px){.tiles.t3{grid-template-columns:repeat(6,minmax(0,1fr))}.tiles.t3>*{grid-column:span 2}
   .tiles.t3>:nth-child(4):nth-last-child(2),.tiles.t3>:nth-child(5):last-child{grid-column:span 3}
   .tiles.t3>:first-child:nth-last-child(4),.tiles.t3>:first-child:nth-last-child(4)~*{grid-column:span 3}
@@ -449,6 +450,7 @@ details.cg>summary:hover{background:var(--surface2)}
 .tu-sum{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:var(--s3);align-items:center;padding:10px var(--s4);cursor:pointer}.tu-sum:hover{background:var(--surface2)}.tu-sum:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .tu-sum.none{cursor:default}.tu-sum.none:hover{background:none}
 .tu-av{width:72px;height:80px;border-radius:var(--r-sm);background:#8b8f96;overflow:hidden;display:flex;align-items:center;justify-content:center}.tu-av img{width:100%;height:100%;object-fit:contain}.tu-av.none{background:var(--surface2);border:1px solid var(--line);color:var(--muted);font-size:13px;text-align:center;padding:4px;line-height:1.2}
+.tu-forms{margin:6px 14px 14px;padding-top:10px;border-top:1px solid var(--line)}.tu-forms h3{margin:0 0 8px;font-size:var(--t-md)}.tu-form{margin-bottom:12px}.tu-form .tu-body{margin:6px 0 0;padding:0;border-top:0}
 .tu-who{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.tu-who>b{font-size:var(--t-lg)}
 .tu-bar{height:8px;border-radius:4px;background:var(--surface2);border:1px solid var(--line);overflow:hidden;display:flex;margin:6px 0;max-width:420px}.tu-bar i{display:block;height:100%}.tu-bar .r{background:var(--good);opacity:.55}.tu-bar .a{background:var(--good)}
 .tu-chips{display:flex;gap:4px 12px;flex-wrap:wrap;font-size:13px;color:var(--ink2)}.tu-chips b{color:var(--ink)}
@@ -2693,22 +2695,30 @@ VIEWS.hunters = (c, el) => {
   })());
   // Master and latest, 2D and 3D (hunter_art.slots; the locks live in coord/hunter-masters.json). A slot is never blank: it has a picture or says why not.
   const nDay = e => { if (!e) return ''; const now = new Date(), y = d => new Intl.DateTimeFormat('en-US', {timeZone: 'America/New_York', year: 'numeric'}).format(d), d = new Date(e * 1000); return new Intl.DateTimeFormat('en-US', {timeZone: 'America/New_York', month: 'short', day: 'numeric', ...(y(d) !== y(now) ? {year: 'numeric'} : {})}).format(d); };
-  const SLOTS = [['m2', 'MASTER 2D'], ['l2', 'LATEST 2D'], ['m3', 'MASTER 3D'], ['l3', 'LATEST 3D']];
+  const SLOTS = [['d2', '2D DESIGN'], ['m2', '2D MASTER (A POSE)'], ['l2', 'NEWEST 2D IN WORK'], ['m3', 'MASTER 3D'], ['l3', 'LATEST 3D']];   // owner 12-29: design = the approved painting, master = the A-pose front picture; l2 only when there is one
   const slotWords = (h, k, x) => {
     const R = h.release, d = nDay(x.d);
     if (x.stage === 'game') return `${R && R.has ? `in the game (${R.tag})` : 'merged, not in a patch yet'}${d ? ', model from ' + d : ''}`;
     if (x.stage === 'locked') return 'you locked it ' + d;
+    if (x.stage === 'approved') return 'you approved it ' + d;
+    if (x.stage === 'ready') return 'painted and checked ' + d + ', waiting for your OK';
     if (/since$/.test(x.stage || '')) return x.stage + ' ' + d;
     return [x.stage, d].filter(Boolean).join(', ');
   };
-  const slotList = h => { const N = h.now || {}, L = SLOTS.map(([k, w]) => [k, w, N[k] || {missing: 'not checked yet'}]); (N.also || []).forEach(x => L.splice(1, 0, ['also', 'MASTER 2D, ' + String(x.label).toUpperCase(), x])); return L; };
+  const slotList = (h, N0) => {   // N0 = the pictures of one other form, else the Hunter's own
+    const form = !!N0, N = N0 || h.now || {}, stale = !form && N.m2 && !N.d2;   // stale = a list from before the 12-29 change: wait for the next run
+    const L = SLOTS.filter(([k]) => !(form ? ['l2', 'l3'].includes(k) || (k === 'm3' && !N.m3) : k === 'l2' && !N.l2 || stale && k === 'l2')).map(([k, w]) => [k, w, stale && /2$/.test(k) ? {missing: 'not checked yet'} : N[k] || {missing: 'not checked yet'}]);
+    if (!form) (N.also || []).forEach(x => L.splice(2, 0, ['also', '2D DESIGN, ' + String(x.label).toUpperCase(), x]));
+    return L;
+  };
   const slotBox = (h, k, w, x) => {
-    const cap = `${h.name} ${w.toLowerCase().replace(/\b([23])d\b/g, '$1D')}`, m = k === 'l2' ? '2D' : '3D';
+    const cap = `${h.name} ${w.toLowerCase().replace(/\b([23])d\b/g, '$1D')}`, m = '3D';
     const box = x.t ? `<div class="hbox">${zoomBtn(h.key, x.t, x.f, cap, `<img alt="${esc(cap)}" ${src(x.t)}>`)}</div>`
-      : `<div class="hbox none"><span class="small"${x.wait ? '' : ' style="color:var(--crit)"'}>${esc(x.missing || 'no picture')}</span></div>`;
+      : `<div class="hbox none"><span class="small"${x.wait || x.empty ? '' : ' style="color:var(--crit)"'}>${esc(x.missing || 'no picture')}</span></div>`;
     return `<figure class="hslot">${box}<figcaption><span class="hk">${esc(w)}</span><span class="hw">${x.same ? `<b>Same as master</b>, no newer ${m}` : esc(slotWords(h, k, x))}</span>${!x.same && x.note ? `<span class="small muted">${esc(x.note)}</span>` : ''}</figcaption></figure>`;
   };
-  const nowRow = h => { const L = slotList(h); return `<div class="hnow" style="--n:${L.length}">${L.map(([k, w, x]) => slotBox(h, k, w, x)).join('')}</div>`; };
+  const nowRow = (h, N) => { const L = slotList(h, N); return `<div class="hnow" style="--n:${L.length}">${L.map(([k, w, x]) => slotBox(h, k, w, x)).join('')}</div>`; };
+  const formsRow = h => ((h.now || {}).forms || []).length ? `<div class="hofms"><h4>Other forms</h4>${h.now.forms.map(f => `<div class="hofm"><b>${esc(f.name)}</b>${nowRow({...h, name: h.name + ', ' + f.name}, f)}</div>`).join('')}</div>` : '';
   const drafts = window._hdraft = window._hdraft || {}, msgs = window._hmsg = window._hmsg || {};
   // Per-part table (owner 11-23): every part of the in-game glb scored at game view and close up, clipping pairs, flat hands; worst first. Colours: red under 7, amber 7 to 8.9, green 9+.
   const pCol = sCol;
@@ -2747,6 +2757,7 @@ VIEWS.hunters = (c, el) => {
     const out = [], seen = new Set(), p = h.pics || {}, pf = h.pics_full || {};
     const add = (t, f, cap, sub) => { const full = f || t; if (!full || seen.has(full)) return; seen.add(full); out.push({t, full, cap, sub}); };
     slotList(h).forEach(([k, w, x]) => { if (x.t && !x.same) add(x.t, x.f, h.name + ' · ' + w, [slotWords(h, k, x), x.note].filter(Boolean).join(' · ')); });
+    ((h.now || {}).forms || []).forEach(f => slotList(h, f).forEach(([k, w, x]) => { if (x.t) add(x.t, x.f, h.name + ', ' + f.name + ' · ' + w, [slotWords(h, k, x), x.note].filter(Boolean).join(' · ')); }));
     add(h.site.thumb, h.site.full, h.name + ' · website', 'on the website since ' + rTime(h.site.at));
     add(p.attempt, pf.attempt, h.name + ' · latest try', 'frame saved with the newest review');
     (h.rounds || []).forEach(r => rImgs(r).forEach((im, k) => add(im.t, im.f, `${h.name} · ${rTitle(r)}${rImgs(r).length > 1 ? ' · picture ' + (k + 1) : ''}`,
@@ -2791,7 +2802,7 @@ VIEWS.hunters = (c, el) => {
   const card = h => {
     const v = h.verdict, lj = h.latest_job, rn = h.running_now || [], isOpen = !!open['c:' + h.key];
     const head = `<div class="hsum" data-hk="${esc(h.key)}" role="button" tabindex="0" aria-expanded="${isOpen}">
-        <div class="hwho"><b class="hname">${esc(h.name)}</b>${rn.length ? `<span class="badge s-running hlive" title="${esc(rn.join(', '))}">3D job running</span>` : ''}<span class="small muted hchev-t">${isOpen ? 'Close' : 'Older and tries'}</span><span class="hchev" aria-hidden="true">›</span></div></div>${nowRow(h)}`;
+        <div class="hwho"><b class="hname">${esc(h.name)}</b>${rn.length ? `<span class="badge s-running hlive" title="${esc(rn.join(', '))}">3D job running</span>` : ''}<span class="small muted hchev-t">${isOpen ? 'Close' : 'Older and tries'}</span><span class="hchev" aria-hidden="true">›</span></div></div>${nowRow(h)}${formsRow(h)}`;
     if (!isOpen) return `<div class="card hcard">${head}</div>`;
     return `<div class="card hcard open">${head}<div class="hbody"><div>
       ${ratingBox(h)}
@@ -2864,19 +2875,25 @@ VIEWS.turnarounds = (t, el) => {
   const grp = (h, g) => `<div class="tu-g"><h4>${esc(g.label)} <span>${g.ready} of ${g.total} ready${g.approved ? `, ${g.approved} approved` : ''}</span></h4><div class="tu-grid">${g.views.map(v => {
     const alt = `${h.name}, ${g.label}, ${v.label}`;
     return `<div class="tu-t">${box(v.small, v.big, alt, `data-s="${esc(v.word)}" data-sc="${esc(v.state)}"`)}<div class="tu-n">${esc(v.label)}</div><span class="tu-st ${esc(v.state)}">${esc(v.word)}</span>${v.tries > 1 ? `<div class="tu-sub">Painted ${v.tries} times</div>` : ''}${v.note ? `<div class="tu-sub">${esc(v.note)}</div>` : ''}</div>`; }).join('')}</div></div>`;
+  const body = h => {   // the approved picture beside the grid of views: one Hunter, or one of its other forms
+    const tr = h.truth;
+    if (h.planned) return `<div class="small muted">Planned, no picture yet.</div>`;
+    const ap2 = tr ? `<figure class="tu-ap">${box(tr.big || tr.small, tr.big || tr.small, h.name + ', approved picture')}<figcaption><b>Approved picture</b>${tr.date ? `<br>Approved ${esc(tr.date)}` : ''}${tr.note ? `<br>${esc(tr.note)}` : ''}</figcaption></figure>` : '<div class="small muted">No approved picture yet.</div>';
+    return `<div class="tu-body"><div>${ap2}</div><div>${h.groups.map(g => grp(h, g)).join('') || '<div class="small muted">No views listed yet.</div>'}</div></div>`;
+  };
+  const forms = h => (h.forms || []).length ? `<div class="tu-forms"><h3>Other forms</h3>${h.forms.map(f => `<div class="tu-form"><div class="tu-who"><b>${esc(f.name)}</b>${f.planned ? '<span class="small muted">Planned</span>' : `<span class="small muted"><b style="color:var(--ink)">${f.ready}</b> of ${f.total} ready${f.approved ? `, ${f.approved} approved` : ''}</span>`}</div>${body({...f, name: h.name + ', ' + f.name})}</div>`).join('')}</div>` : '';
   const card = h => {
-    if (!h.total && !h.truth) return `<div class="card tu-card"><div class="tu-sum none"><div class="tu-av none">No picture</div><div><div class="tu-who"><b>${esc(h.name)}</b></div><div class="small muted">Not on the picture list yet</div></div><span></span></div></div>`;
+    if (!h.total && !h.truth && !(h.forms || []).length) return `<div class="card tu-card"><div class="tu-sum none"><div class="tu-av none">No picture</div><div><div class="tu-who"><b>${esc(h.name)}</b></div><div class="small muted">Not on the picture list yet</div></div><span></span></div></div>`;
     const isOpen = !!open[h.name], pr = h.total ? Math.round(100 * h.ready / h.total) : 0, ap = h.total ? Math.round(100 * h.approved / h.total) : 0;
     const tr = h.truth;
     const sum = `<div class="tu-sum" data-h="${esc(h.name)}" role="button" tabindex="0" aria-expanded="${isOpen}">
       <div class="${tr && tr.small ? 'tu-av' : 'tu-av none'}">${tr && tr.small ? img(tr.small) : 'No approved picture'}</div>
       <div><div class="tu-who"><b>${esc(h.name)}</b><span class="small muted"><b style="color:var(--ink)">${h.ready}</b> of ${h.total} ready${h.approved ? `, ${h.approved} approved` : ''}</span></div>
         <div class="tu-bar" role="img" aria-label="${h.ready} of ${h.total} ready, ${h.approved} approved"><i class="a" style="width:${ap}%"></i><i class="r" style="width:${Math.max(0, pr - ap)}%"></i></div>
-        <div class="tu-chips">${h.groups.map(g => `<span>${esc(g.label)} <b>${g.ready}/${g.total}</b></span>`).join('')}</div></div>
+        <div class="tu-chips">${h.groups.map(g => `<span>${esc(g.label)} <b>${g.ready}/${g.total}</b></span>`).join('')}${(h.forms || []).map(f => `<span>${esc(f.name)} <b>${f.planned ? 'planned' : f.ready + '/' + f.total}</b></span>`).join('')}</div></div>
       <span class="tu-chev" aria-hidden="true">›</span></div>`;
     if (!isOpen) return `<div class="card tu-card">${sum}</div>`;
-    const ap2 = tr ? `<figure class="tu-ap">${box(tr.big || tr.small, tr.big || tr.small, h.name + ', approved picture')}<figcaption><b>Approved picture</b>${tr.date ? `<br>Approved ${esc(tr.date)}` : ''}${tr.note ? `<br>${esc(tr.note)}` : ''}</figcaption></figure>` : '<div class="small muted">No approved picture yet.</div>';
-    return `<div class="card tu-card open">${sum}<div class="tu-body"><div>${ap2}</div><div>${h.groups.map(g => grp(h, g)).join('') || '<div class="small muted">No views listed for this Hunter yet.</div>'}</div></div></div>`;
+    return `<div class="card tu-card open">${sum}${body(h)}${forms(h)}</div>`;
   };
   const anyOpen = hs.some(h => open[h.name]);
   if (!t.tracked) { el.innerHTML = `<div class="empty">There is no picture list yet. It appears here as soon as the picture agents start their list.</div>`; return; }
@@ -2885,7 +2902,7 @@ VIEWS.turnarounds = (t, el) => {
   ${fold('tu-legend', 'What the words mean', '', `<div class="note">${TU_LEGEND.map(([w, m]) => `<b>${w}</b>: ${m}`).join('<br>')}</div>`, {plain: true})}`;
   const toggle = n => { open[n] = !open[n]; render(); };
   el.querySelectorAll('.tu-sum[data-h]').forEach(n => { n.onclick = () => toggle(n.dataset.h); n.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(n.dataset.h); } }; });
-  $('#tuall', el).onclick = () => { hs.forEach(h => { if (h.total || h.truth) open[h.name] = !anyOpen; }); render(); };
+  $('#tuall', el).onclick = () => { hs.forEach(h => { if (h.total || h.truth || (h.forms || []).length) open[h.name] = !anyOpen; }); render(); };
   el.querySelectorAll('[data-big]').forEach(b => b.onclick = e => { e.stopPropagation(); const f = b.dataset.big; openDrawer(esc(b.dataset.t), b.dataset.s ? `<span class="tu-st ${esc(b.dataset.sc || '')}">${esc(b.dataset.s)}</span>` : '', x => { x.innerHTML = '<img class="tu-bigimg" alt="">'; const im = $('img', x); im.alt = b.dataset.t; tuGet(f).then(u => { im.src = u; }).catch(() => { x.innerHTML = '<div class="empty">The picture failed to load.</div>'; }); }); });
   el.querySelectorAll('img[data-tu]').forEach(im => tuSeen ? tuSeen.observe(im) : tuLoad(im));
 };
