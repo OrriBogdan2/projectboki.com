@@ -353,10 +353,16 @@ ul.bul,ol.bul{margin:2px 0 0;padding-left:18px;font-size:var(--t-sm);line-height
 .hart-leg{margin:4px 0 0}.hart-leg b{font-weight:700}
 
 
+/* Prospective Hunters (owner 12-28): ideas that are not Hunters yet. Newest sheet big on the left, words on the right, earlier sheets in a row below. */
+.pcard{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:var(--s4);padding:var(--s4)}.pbig .hbox{aspect-ratio:1/1;width:100%;max-height:560px;background:#8b8f96}.pcard img:not([src]){visibility:hidden}.pbig .hbox.none{background:var(--surface2);padding:12px;text-align:center}.pbig figcaption{margin-top:6px}.pbig{margin:0;min-width:0}
+.ptxt{min-width:0;overflow-wrap:anywhere}.ptxt .hwho{padding:0}.pl{margin-top:12px}.pl b{display:block;font-size:13px;letter-spacing:.04em}.pl .small{display:block}
+.pold{grid-column:1/-1;min-width:0}.pold .prow{display:flex;gap:10px;overflow-x:auto;padding:6px 0;scroll-snap-type:x proximity}.pold figure{margin:0;flex:0 0 132px;scroll-snap-align:start}.pold figure .hbox{aspect-ratio:1/1;background:#8b8f96}.pold figcaption{margin-top:4px;line-height:1.3;overflow-wrap:anywhere}
+.ppl .pbig .hbox{max-height:360px}.ppark{margin:var(--s4) 0}.ppark .ppn{display:block;margin-top:6px}
 .hr{display:flex;gap:10px;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--line)}.hr.live{background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 9%,transparent),transparent)}
 .hrimgs{display:flex;gap:6px;flex:0 0 auto}.hbox.hth{width:64px;height:64px;aspect-ratio:auto;flex:0 0 auto}.hrbody{flex:1 1 180px;min-width:0}.hrtop{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.hrnote{margin-top:2px;overflow-wrap:anywhere}
 .hparts{margin-top:12px;border-top:1px solid var(--line);padding-top:8px}.hptw{margin-top:4px}.hpt td{vertical-align:top}.hpt td:last-child{min-width:200px}
 @media (max-width:999px){.hbody{grid-template-columns:minmax(0,1fr);gap:var(--s3)}}
+@media (max-width:719px){.pcard{grid-template-columns:minmax(0,1fr);gap:var(--s3);padding:10px}.pold figure{flex-basis:calc((100% - 20px)/3)}}
 @media (max-width:719px){.hnow{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 8px;padding:8px 10px 10px}.hslot .hw{font-size:14px}.hwho{padding:8px 10px 0;gap:4px}.hname{font-size:17px}.hbody{padding:var(--s2) 12px 12px}.hpt td:last-child{min-width:0}.hparts tr{background:var(--surface2);border:0}}
 @media (min-width:720px){.tiles.t3{grid-template-columns:repeat(6,minmax(0,1fr))}.tiles.t3>*{grid-column:span 2}
   .tiles.t3>:nth-child(4):nth-last-child(2),.tiles.t3>:nth-child(5):last-child{grid-column:span 3}
@@ -2515,6 +2521,30 @@ function mtRender(t, el){
   mtRange(el, t);
   if ($('#mt-bl', el).offsetParent) groupBars($('#mt-bl', el), days.map(d => ({label: dname(d).slice(0,2), title: `${dname(d)} ${d.day}${d.bl_queue!=null?' · queue '+d.bl_queue:''}`, parts: {a: d.bl_added, s: d.bl_started, f: d.bl_finished}})), [{k:'a', label:'added (about)', color:'var(--c-magenta)'}, {k:'s', label:'started', color:'var(--accent)'}, {k:'f', label:'finished', color:'var(--good)'}], {h:170});
 }
+const rTime = e => { if (!e) return ''; const p = {}; new Intl.DateTimeFormat('en-US', {timeZone: 'America/New_York', month: '2-digit', day: '2-digit', hour: 'numeric', minute: '2-digit'}).formatToParts(new Date(e * 1000)).forEach(x => p[x.type] = x.value); return `${p.month}-${p.day} ${p.hour}:${p.minute} ${p.dayPeriod} ET`; };
+const hpUrl = p => API + (p.startsWith('pr:') ? '/admin/prospect-img?p=' + encodeURIComponent(p.slice(3)) : '/admin/hunter-img?p=' + encodeURIComponent(p));
+// Prospective Hunters (owner 12-28): cards for Hunter ideas, kept by the tool "prospect" on the server (one command per change). open['pp'] = parked ones shown.
+const PP_STAGE = {designing: ['Being designed now', 's-running'], waiting: ['Waiting for your pick', 's-waiting'], parked: ['Parked', '']};
+function ppItems(h){ return h.pics.map(p => ({t: 'pr:' + p.t, full: 'pr:' + p.f, cap: `${h.name}: ${p.cap}`, sub: rTime(p.at), dl: `${h.key}-${p.f}`})); }
+function ppTile(h, i){ const p = h.pics[i]; return `<div class="hbox"><button type="button" class="hzoom" data-pk="${esc(h.key)}" data-i="${i}" aria-label="Open big: ${esc(h.name)}, ${esc(p.cap)}"><img ${(window._himg || {})['pr:' + p.t] ? `src="${window._himg['pr:' + p.t]}"` : `data-hp="pr:${esc(p.t)}"`} alt="${esc(h.name)}, ${esc(p.cap)}"></button></div>`; }
+function ppCard(h){
+  const st = PP_STAGE[h.stage] || PP_STAGE.parked, l = h.liked, m = h.making, p = h.pics[0];
+  return `<div class="card pcard" data-pc="${esc(h.key)}">
+    <figure class="pbig">${p ? `${ppTile(h, 0)}<figcaption class="small"><b>${esc(p.cap)}</b> <span class="muted">${esc(rTime(p.at))}</span></figcaption>` : '<div class="hbox none"><span class="muted">No picture yet</span></div>'}</figure>
+    <div class="ptxt"><div class="hwho"><b class="hname">${esc(h.name)}</b><span class="badge ${st[1]}">${h.last ? 'Scrapped for now' : h.saved && h.stage === 'parked' ? 'Saved idea' : st[0]}</span></div>
+      <div style="margin-top:6px">${esc(h.who)}</div>
+      ${l ? `<div class="pl"><b>${l.said ? 'What you said last' : 'What you liked last'}</b>“${esc(l.words)}”<span class="small muted">${esc(rTime(l.at))}</span></div>` : ''}
+      ${m ? `<div class="pl"><b>Being made now</b>${esc(m.text)}${m.due ? `<span class="small muted">${m.due < now() ? 'Was due' : 'Next one due'} ${esc(rTime(m.due))}</span>` : ''}</div>` : ''}</div>
+    ${h.pics.length > 1 ? `<div class="pold"><div class="hsec">Earlier sheets (${h.pics.length - 1})${h.pics.length > 4 ? ' <span class="small muted" style="font-weight:400">newest first, slide sideways for more</span>' : ''}</div><div class="prow" tabindex="0" aria-label="Earlier sheets of ${esc(h.name)}">${h.pics.slice(1).map((x, i) => `<figure>${ppTile(h, i + 1)}<figcaption class="small">${esc(x.cap)}<br><span class="muted">${esc(rTime(x.at).replace(/ \d+:.*/, ''))}</span></figcaption></figure>`).join('')}</div></div>` : ''}</div>`;
+}
+function ppSection(list, open){
+  if (!Array.isArray(list) || !list.length) return '';
+  const by = s => list.filter(h => (PP_STAGE[h.stage] ? h.stage : 'parked') === s), D = by('designing'), W = by('waiting'), P = by('parked').sort((a, b) => !!a.last - !!b.last);
+  const n = [D.length && `${D.length} being designed now`, W.length && `${W.length} waiting for your pick`, P.length && `${P.length} parked`].filter(Boolean).join(', ');
+  return `<div class="section-h" id="prospective" style="flex-wrap:wrap;gap:2px 12px"><h2>Prospective Hunters (${list.length})</h2><span class="small muted" style="text-align:left">Ideas, not Hunters yet: ${n}</span></div>
+  <div class="hlist">${[...D, ...W].map(ppCard).join('')}</div>
+  ${P.length ? `<div class="ppark"><button type="button" id="ppk" aria-expanded="${open.pp ? 'true' : 'false'}">${open.pp ? 'Hide' : 'Show'} the ${P.length} parked ideas</button>${open.pp ? '' : `<span class="small muted ppn">${esc(P.map(h => h.name).join(' · '))}</span>`}</div>${open.pp ? `<div class="hlist ppl">${P.map(ppCard).join('')}</div>` : ''}` : ''}`;
+}
 VIEWS.hunters = (c, el) => {
   // Where each hunter is on the way to done. hunter-tracker writes the file; pictures need the sign-in token, so they are fetched as blobs.
   const S = c.summary, open = window._hopen = window._hopen || {}, imgs = window._himg = window._himg || {};
@@ -2525,7 +2555,6 @@ VIEWS.hunters = (c, el) => {
   const vCol = v => v === 'PASS' ? 'var(--good)' : v === 'FAIL' ? 'var(--crit)' : v === 'running' ? 'var(--accent)' : 'var(--muted)';
   const f1 = x => Number(x).toFixed(1);
   const sCol = x => x == null ? 'var(--muted)' : x < 7 ? 'var(--crit)' : x < 9 ? 'var(--c-yellow)' : 'var(--good)';
-  const rTime = e => { if (!e) return ''; const p = {}; new Intl.DateTimeFormat('en-US', {timeZone: 'America/New_York', month: '2-digit', day: '2-digit', hour: 'numeric', minute: '2-digit'}).formatToParts(new Date(e * 1000)).forEach(x => p[x.type] = x.value); return `${p.month}-${p.day} ${p.hour}:${p.minute} ${p.dayPeriod} ET`; };
   // Full-screen picture viewer shared by every image on this tab. One instance lives on document.body so it survives re-renders.
   const LB = window._hLB || (window._hLB = (() => {
     const css = document.createElement('style');
@@ -2552,7 +2581,7 @@ VIEWS.hunters = (c, el) => {
     const blob = async p => {
       if (p[0] === '/') return p;
       if (imgs[p]) return imgs[p];
-      const r = await fetch(API + '/admin/hunter-img?p=' + encodeURIComponent(p), {headers: token ? {Authorization: 'Bearer ' + token} : {}});
+      const r = await fetch(hpUrl(p), {headers: token ? {Authorization: 'Bearer ' + token} : {}});
       if (!r.ok) throw new Error('HTTP ' + r.status);
       return imgs[p] = URL.createObjectURL(await r.blob());
     };
@@ -2752,7 +2781,8 @@ VIEWS.hunters = (c, el) => {
   const anyOpen = c.hunters.some(h => open['c:' + h.key]), mr = c.model_room || {};
   el.innerHTML = `<div class="note chips"><b>3D models:</b> <a href="/3d/" target="_blank" rel="noopener">Model Room</a>${mr.built3d ? ` <span class="muted">built ${esc(rTime(Date.parse(mr.built3d) / 1000))} from the game code</span>` : ''}</div>
   <div class="section-h"><h2>Hunters</h2><span class="small muted">Updated ${esc(rTime(c.ts))}, refreshes every 15 minutes</span><span class="grow"></span><button type="button" id="hall">${anyOpen ? 'Close all' : 'Open all'}</button></div>
-  <div class="hlist">${c.hunters.map(card).join('')}</div>`;
+  <div class="hlist">${c.hunters.map(card).join('')}</div>${ppSection(c.prospects, open)}`;
+  const ppk = $('#ppk', el); if (ppk) ppk.onclick = () => { open.pp = !open.pp; render(); };
   el.querySelectorAll('.hsum').forEach(n => { const t = () => { open['c:' + n.dataset.hk] = !open['c:' + n.dataset.hk]; render(); }; n.onclick = e => { if (e.target.closest('a')) return; t(); }; n.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); t(); } }; });
   $('#hall', el).onclick = () => { c.hunters.forEach(h => open['c:' + h.key] = !anyOpen); render(); };
   el.querySelectorAll('.hform').forEach(f => {
@@ -2775,6 +2805,7 @@ VIEWS.hunters = (c, el) => {
   el.querySelectorAll('.hasort').forEach(b => b.onclick = () => { open['s:' + b.dataset.hk] = open['s:' + b.dataset.hk] === 'old' ? 'new' : 'old'; render(); });
   el.querySelectorAll('.hamore').forEach(b => b.onclick = () => { open['n:' + b.dataset.hk] = (open['n:' + b.dataset.hk] || 24) + 48; render(); });
   el.querySelectorAll('.hzoom').forEach(b => b.onclick = () => {
+    if (b.dataset.pk) { const q = c.prospects.find(x => x.key === b.dataset.pk); if (q) LB.open(ppItems(q), +b.dataset.i); return; }
     const h = c.hunters.find(x => x.key === b.dataset.hk); if (!h) return;
     const g = b.dataset.art ? artView(h).list.map(it => artItem(h, it)) : gallery(h), k = g.findIndex(x => x.full === b.dataset.full);
     LB.open(k >= 0 ? g : [{t: null, full: b.dataset.full, cap: h.name}], Math.max(0, k));
@@ -2784,11 +2815,11 @@ VIEWS.hunters = (c, el) => {
   const loadImg = async im => {
     const p = im.dataset.hp;
     try {
-      if (!imgs[p]) { const r = await fetch(API + '/admin/hunter-img?p=' + encodeURIComponent(p), {headers: token ? {Authorization: 'Bearer ' + token} : {}}); if (!r.ok) throw 0; imgs[p] = URL.createObjectURL(await r.blob()); }
+      if (!imgs[p]) { const r = await fetch(hpUrl(p), {headers: token ? {Authorization: 'Bearer ' + token} : {}}); if (!r.ok) throw 0; imgs[p] = URL.createObjectURL(await r.blob()); }
       im.src = imgs[p];
     } catch(e) { im.replaceWith(Object.assign(document.createElement('span'), {className: 'small muted', textContent: 'picture failed to load'})); }
   };
-  el.querySelectorAll('img[data-hp]').forEach(im => { if (io && im.closest('.hart-grid')) io.observe(im); else loadImg(im); });
+  el.querySelectorAll('img[data-hp]').forEach(im => { if (io && im.closest('.hart-grid,.pcard')) io.observe(im); else loadImg(im); });
 };
 // Work flow: see wfRender (above, next to the finished-work helpers). Refreshes with the 60 s view reload.
 // Bake-offs (owner 12-28): every bake-off we ran, newest first, from the register ~/data/bakeoffs (bakeoff-add and an hourly look keep it full). Pictures load when scrolled to.
