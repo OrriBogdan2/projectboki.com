@@ -1047,6 +1047,33 @@ function usageRows(us){ return (us||[]).map(u => { const v = usageV(u); return `
 const srvV = s => !s.online ? 'bad' : s.disk >= 92 ? 'bad' : s.disk >= 85 ? 'watch' : 'good';
 function srvCell(s){ const v = srvV(s);
   return `<a href="#servers"><b><span class="dot ${v==='good'?'good':v==='watch'?'warning':'critical'}"></span><span class="ell" title="${esc(s.name)}">${esc(s.name)}</span></b><small>${s.online ? (s.kind==='owner-gpu' ? (s.job ? 'busy: '+esc(s.job) : 'idle') : `load ${s.load!=null?s.load.toFixed(1):'—'}/${s.cpus??'—'} · <span class="${v!=='good'?'vc v-'+v:''}">disk ${pct(s.disk)}</span>${s.gpu!=null?' · gpu '+s.gpu+'%':''}${s.running?' · '+s.running+' job'+(s.running>1?'s':''):''}`) : '<span class="vc v-bad">offline</span>'}</small></a>`; }
+// ---------- Astra and Neon (owner 12-29): the two AI accounts that are not Claude. Data: admin_outside.py (overview.outside and usage/data.outside).
+// Never part of the Claude accounts, the pacer or the fleet average above.
+function outsideCard(x, big){
+  if (!x) return '';
+  const a = x.astra || {}, n = x.neon || {}, r = a.reading, lim = n.limit, life = n.lifetime || {};
+  const dayT = e => e ? new Date(e*1000).toLocaleString('en-US', {timeZone:'America/New_York', month:'short', day:'numeric', hour:'numeric', minute:'2-digit'}) + ' ET' : '—';
+  const astraBody = !a.tracked ? '<div class="small muted">No Astra work found on this server yet.</div>' : !r ? '<div class="small muted">Astra has run, but no meter reading was saved yet.</div>' : r.reset_passed
+    ? `<div class="kpi">?<small>meter</small></div><div class="small">The last reading (${pct(r.pct)}) is from a week that has since reset. The real number shows after Astra runs again.</div>`
+    : `<div class="kpi">${r.pct < 1 && r.pct > 0 ? '<1%' : pct(r.pct)}<small>of the week used</small></div>
+       <div class="ubar" style="margin:6px 0"><i style="width:${Math.max(r.pct>0?1:0,Math.min(100,r.pct||0))}%;background:var(--accent)"></i></div>
+       <div class="small">Week resets <b>${dayT(r.resets_at)}</b> (${esc(ago(r.resets_at))})</div>`;
+  const astraAge = r ? `<div class="small ${r.age_s > 86400 ? 'vc v-watch' : 'muted'}" style="margin-top:4px">Meter read ${esc(ago(r.at))}${r.age_s > 86400 ? ': old, it only updates when Astra runs' : ''}.</div>` : '';
+  const astraUse = a.tracked ? `<div class="small" style="margin-top:6px">Last 7 days: <b>${a.sessions_7d}</b> ${a.sessions_7d === 1 ? 'session' : 'sessions'}, <b>${tokF(a.tokens_7d)}</b> tokens.</div>` : '';
+  const limTxt = lim && lim.known === false ? `Google's limit for Neon could not be read from here (no permission). The Google Cloud page shows it.` : lim && lim.note ? esc(lim.note) : `Google's limit for Neon is not known.`;
+  const cu = life.computer_use_calls ? `Computer use: <b>${life.computer_use_calls}</b> calls logged.` : 'Computer use: <b>never used</b>. No call has asked for it, and none is logged.';
+  const neonBody = !n.tracked ? '<div class="small muted">No Neon calls logged yet.</div>' : `<div class="kpi">${money(n.usd_7d)}<small>last 7 days · ${money(n.usd_today)} today (ET)</small></div>
+       <div class="small" style="margin-top:6px"><b>${n.calls_7d}</b> calls, <b>${tokF(n.tokens_7d)}</b> tokens ($3 per million in, $15 per million out, thinking counts as out).</div>`;
+  const rows = (a.days || []).map((d, i) => { const nd = (n.days || [])[i] || {}; return `<tr><td>${esc(d.day.slice(5).replace('-', '/'))}</td><td>${d.sessions}</td><td>${tokF(d.tokens)}</td><td>${nd.calls || 0}</td><td>${tokF((nd.input || 0) + (nd.output || 0))}</td><td>${money(nd.usd || 0)}</td></tr>`; }).reverse().join('');
+  const tools = (n.tools || []).map(t => `${esc(t.tool)} ${money(t.usd)} (${t.calls})`).join(' · ');
+  const more = !big ? '' : `<table class="ws-t"><thead><tr><th>Day (ET)</th><th>Astra<br>sessions</th><th>Astra<br>tokens</th><th>Neon<br>calls</th><th>Neon<br>tokens</th><th>Neon<br>cost</th></tr></thead><tbody>${rows}</tbody></table>
+    <div class="note" style="margin-top:8px">${tools ? `Neon by tool, last 7 days: ${tools}. ` : ''}Neon counts only what our tools write to the call log: the hourly code review is counted from Dec 14; the one-off picture and vote scripts are not counted yet, so Google's bill can be higher. Neon is paid per token against Google credits, so it has no weekly meter. Log started ${esc(dayT(n.first_at))}.</div>`;
+  return `<div class="card" style="margin-bottom:14px"><h3>Astra and Neon <span class="small muted" style="font-weight:400">· not Claude, not in the Claude numbers</span></h3>
+    <div class="grid cols2" style="margin-top:6px">
+      <div><div class="small muted">Astra · OpenAI Codex, ChatGPT ${esc((a.plan || 'pro').replace(/^./, c => c.toUpperCase()))} plan</div>${astraBody}${astraAge}${astraUse}</div>
+      <div><div class="small muted">Neon · Google gemini-4-neon, paid per token</div>${neonBody}<div class="small muted" style="margin-top:4px">${limTxt}<br>${cu}</div></div>
+    </div>${more}</div>`;
+}
 // ---------- tokens burned card (home, owner 12-21)
 function tokF(n){ n = n||0; const u = [[1e12,'T'],[1e9,'B'],[1e6,'M'],[1e3,'k']]; for (const [d,s] of u) if (n >= d) return (n/d).toFixed(n/d >= 100 ? 0 : 1) + s; return String(n); }
 function tokensCard(t){
@@ -1151,7 +1178,7 @@ VIEWS.home = (o, el) => {
   const us = o.usage || [], hot = us.filter(u => usageV(u) !== 'good'), uv = us.some(u => usageV(u) === 'bad') ? 'bad' : hot.length ? 'watch' : 'good';
   const srvs = o.servers || [], att = srvs.filter(s => srvV(s) !== 'good'), sv = att.some(s => srvV(s) === 'bad') ? 'bad' : att.length ? 'watch' : 'good', on = srvs.filter(s => s.online).length;
   const feed = (o.feed||[]).slice(0,30).map(f => `<div data-id="${esc(f.id||'')}" data-kind="${f.kind}"><span class="t">${esc(tShort(f.t))}</span><span class="ell">${f.status?badge(f.status)+' ':''}<span class="muted">${esc(FEEDK[f.kind] || f.kind)}</span> · ${esc(String(f.text || '').replace(/\\(.)/g, '$1').replace(/^(merged|released) /, ''))}</span></div>`);
-  el.innerHTML = srcLine(o.sources) + wsCard(o.work_split) + tokensCard(o.tokens) + hero + `
+  el.innerHTML = srcLine(o.sources) + wsCard(o.work_split) + tokensCard(o.tokens) + outsideCard(o.outside) + hero + `
   <div class="grid tiles t3" style="margin-top:var(--s3)">${tiles.filter(Boolean).join('')}</div>
   <div class="grid cols2" style="margin-top:var(--s3)">
     <div class="card v-${uv}"><h3>Claude usage this week</h3><div class="verdict">${vd(uv, uv==='good'?'Using its week':'Needs a look')}<span>${hot.length ? `${hot.length} of ${us.length} accounts: ${Object.entries(hot.reduce((g, u) => { const w = usageWord(u).toLowerCase(); (g[w] = g[w] || []).push(u.label.replace(/^corybogdan$/, 'Cory')); return g; }, {})).map(([w, ls]) => `${esc(ls.join(', '))} (${esc(w)})`).join('; ')}` : 'every worker account is using its week; nothing to do'}</span></div>
@@ -2302,6 +2329,7 @@ VIEWS.usage = (u, el) => {
     ['Free slots', 'Max jobs for the account (accounts.json) minus jobs running now.', 'Room in the week and a free slot = it can take a new job.'],
   ];
   el.innerHTML = uNb(`${sectionH('Usage this week', `${(u.accounts || []).length} accounts · read ${esc(ago(u.snapshot_at))} · times ET`)}${uFleet(u, S)}
+  ${outsideCard(u.outside, true)}
   <div class="grid ugrid" style="margin-top:var(--s3)">${(u.accounts || []).map(a => uCard(a, S[a.label])).join('')}</div>
   ${fold('us-how', 'How each number is worked out, and why it matters', '', `<div class="uhow">${how.map(h => `<div><b>${h[0]}</b><span>${h[1]} <i>${h[2]}</i></span></div>`).join('')}</div>`, {plain: true, open: !phone()})}
   ${mixCard(u.model_mix)}
