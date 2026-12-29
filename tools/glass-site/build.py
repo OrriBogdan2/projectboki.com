@@ -9,8 +9,8 @@ import hashlib, html, json, os, re
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))  # site root: pages are written here
 KITS = json.load(open(os.path.join(ROOT, "assets", "hunters.json")))
-V = "97"  # glass css cache version (bump when css/glass/site.css changes)
-JV = "94"  # glass js cache version (js/glass/site.js)
+V = "98"  # glass css cache version (bump when css/glass/site.css changes)
+JV = "95"  # glass js cache version (js/glass/site.js)
 TV = "12"  # assets/topbar.js cache version
 
 
@@ -231,12 +231,14 @@ def tail(extra=""):
 '''
 
 
-def face(hid, sizes="96px", lazy=True):
+def face(hid, sizes="96px", lazy=True, big=False):
     l = ' loading="lazy" decoding="async"' if lazy else ""
+    if big:  # Hunter-page roster: the computer faces are ~150 px wide, so a 2x screen takes the 320 file (phone keeps the 192)
+        l = f' srcset="{art(hid, "face-192")} 192w, {art(hid, "face-320")} 320w" sizes="(min-width:1100px) 150px, 64px"' + l
     return f'<img src="{art(hid, "face-192")}" width="192" height="192" alt=""{l}>'
 
 
-def rail(p, on=None, go=False):
+def rail(p, on=None, go=False, big=False):
     """Glass's diamond portraits (the party seats / store list): a bone frame, the face clipped to a diamond.
     go=True (home): big prev/next arrows on both sides; site.js steps the roster with them, the arrow keys and sideways wheel."""
     out = ['<div class="rail-row">', f'<button class="rail-go prev" type="button" aria-label="Previous Hunter">{cap("←")}</button>'] if go else []
@@ -244,7 +246,7 @@ def rail(p, on=None, go=False):
     for hid, name, title, role in HUNTERS:
         col = KITS[hid]["color"]
         cls = "tile on" if hid == on else "tile"
-        out.append(f'<li><a class="{cls}" href="{p}{hid}/" style="--hc:{col}" aria-label="{e(name)}, {e(title)}"><span class="dia">{face(hid)}</span><span class="nm">{e(name)}</span>{SOON_TAG if soon(hid) else ""}</a></li>')
+        out.append(f'<li><a class="{cls}" href="{p}{hid}/" style="--hc:{col}" aria-label="{e(name)}, {e(title)}"><span class="dia">{face(hid, big=big)}</span><span class="nm">{e(name)}</span>{SOON_TAG if soon(hid) else ""}</a></li>')
     out.append("</ul>")
     if go:
         out += [f'<button class="rail-go next" type="button" aria-label="Next Hunter">{cap("→")}</button>', "</div>"]
@@ -531,7 +533,7 @@ def hunter(i):
 <section class="sec more-h ground"><div class="wrap">
 {mark("Roster", "Choose your Hunter.")}
 <p class="swipe">Swipe for all {len(HUNTERS)}</p>
-{rail("../", hid)}
+{rail("../", hid, big=True)}
 </div></section>
 {join()}
 </main>

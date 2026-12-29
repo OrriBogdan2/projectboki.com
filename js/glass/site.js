@@ -97,10 +97,10 @@
       return Promise.race([go, new Promise(function (r) { setTimeout(function () { late = !L.on; r(); }, 2500); })]); // a slow line never holds the switch for the effect
     };
     mist(data[cur], slot);
-    // Click a Hunter and they get angry for about two seconds (owner 12-28 "really good", 12-29 "do it for all of them"): the face changes and the picture
-    // stands in a second colour scheme, while everything that moves keeps moving. js/glass/live.js draws the Hunter; the second backdrop is a picture
+    // Click a Hunter and they get angry (owner 12-28 "really good", 12-29 "do it for all of them", 12-29 "on and off"): the face changes for about two seconds and the
+    // picture goes into a second colour scheme and stays there until the next click (the face is angry again for its two seconds), while everything that moves keeps moving. js/glass/live.js draws the Hunter; the second backdrop is a picture
     // over the first one, faded in step with it. Numbers and pictures: RXB, made by tools/glass-site/angry/. They load once the Hunter rests on the stage and the stage is on screen.
-    // Reduced motion (or no WebGL): only the backdrop's colours fade over and back.
+    // Reduced motion (or no WebGL): only the backdrop's colours fade over and back, on a click and on the next one.
     var RXB = "r1/", rxAll = null, rx = null, rxT = 0, rxSee = !window.IntersectionObserver, rxNew = function () {
       clearTimeout(rxT); if (!rxSee) return; // (not before the stage itself is on screen)
       if (rx && !rx.el.isConnected) rx = null;
@@ -119,18 +119,18 @@
         return Promise.all([dec(e), LV && slot.querySelector(".hlive") ? LV.angry(id, c, [1, 2, 3, "g"].map(function (n) { return RXB + id + "-" + n + ".webp"; })) : false]);
       }).then(function (ok) { my.live = ok[1]; return my; }).catch(function () { e.remove(); if (rx === my) rx = null; return null; }));
     };
-    var rxOff = function () { if (rx && rx.at) { if (LV && rx.live) LV.calm(rx.id); else { clearTimeout(rx.t); rx.el.style.opacity = 0; } } }; // another Hunter is picked: back to normal on the way out
+    var rxOff = function () { if (rx && rx.at) { if (LV && rx.live) LV.calm(rx.id); else { rx.held = false; rx.el.style.opacity = 0; } } }; // another Hunter is picked: back to normal on the way out
     var rxGo = function () {
       var t = performance.now(), i = cur;
       rxLoad().then(function (r) {
-        if (!r || r !== rx || busy || cur !== i || performance.now() - t > 1500 || performance.now() < r.at) return; // (a click while it plays changes nothing)
-        r.at = performance.now() + 2300;
+        if (!r || r !== rx || busy || cur !== i || performance.now() - t > 1500) return;
         dec(r.el).catch(function () {}).then(function () { // unpacked right before it shows, so the first frame is on time
-          if (r !== rx || cur !== i) { r.at = 0; return; }
-          var e = r.el;
-          var l = img.rxl = [r.light, 0]; // the light and the particles around them lean over too (extras.js reads this off the picture)
-          if (r.live && LV.react(r.id, function (a) { e.style.opacity = a.toFixed(3); l[1] = a; })) return;
-          var fade = function (q, o) { e.style.setProperty("transition", "opacity " + q + "s ease", "important"); e.style.opacity = o; }; fade(.4, 1); /* (important: reduced motion switches other transitions off, a soft fade is what it asks for) */ r.t = setTimeout(function () { fade(.6, 0); }, 1600);
+          if (r !== rx || cur !== i) return;
+          var e = r.el, k = 0;
+          var l = img.rxl && img.rxl.r === r ? img.rxl : (img.rxl = [r.light, 0]); l.r = r; // the light and the particles around them lean over too (extras.js reads this off the picture)
+          if (r.live && (k = LV.react(r.id, function (a) { e.style.opacity = a.toFixed(3); l[1] = a; }))) { r.at = k === 1 ? Infinity : performance.now() + 700; return; } // at: after now = the reaction is still showing (colours on, or fading out), so it leaves with its Hunter
+          r.held = !r.held; r.at = r.held ? Infinity : performance.now() + 700;
+          e.style.setProperty("transition", "opacity " + (r.held ? .4 : .6) + "s ease", "important"); e.style.opacity = r.held ? 1 : 0; // (important: reduced motion switches other transitions off, a soft fade is what it asks for)
         });
       });
     };
@@ -529,17 +529,30 @@
     lb.querySelector(".lb-x").focus({ preventScroll: true });
   };
   d.addEventListener("touchstart", function () {}, { passive: true }); // iOS Safari only applies :active (the pressed look) to a page that listens for touches
-  // FAQ (owner 12-26 "opening an FAQ thing on PC or mobile should close the other one"): one question open at a time (the
-  // markup's details[name] does it natively; this also covers older browsers) and the question you pressed stays exactly under
-  // the finger / cursor: the answer that closes above it would pull the page up, so the page is moved back by that amount
-  // before the next paint.
-  var qa = d.querySelector(".qa");
-  if (qa) qa.addEventListener("click", function (e) {
-    var sm = e.target.closest("summary"), me = sm && sm.parentNode; if (!me || me.parentNode !== qa) return;
-    var y = sm.getBoundingClientRect().top;
-    if (!me.open) [].forEach.call(qa.querySelectorAll("details[open]"), function (o) { if (o !== me) o.open = false; });
-    requestAnimationFrame(function () { var dy = sm.getBoundingClientRect().top - y; if (dy) scrollBy({ top: dy, behavior: "instant" }); });
-  });
+  // FAQ (owner 12-26 "opening an FAQ thing on PC or mobile should close the other one"; 12-29 "opening different FAQ parts moves my
+  // screen"): one question open at a time and the question you pressed stays exactly where it was. The toggle is done here, in the
+  // click itself (default prevented), so the answer that closes above it and the scroll that puts it back happen before the next
+  // paint. Near the end of the page the page gets too short to scroll back (the browser clamps the scroll): then the list gets
+  // just the missing height as padding, and gives it back as soon as that end of the page is out of view.
+  var qa = d.querySelector(".qa"), qaPad = 0;
+  if (qa) {
+    var qaDoc = d.documentElement;
+    addEventListener("scroll", function () {
+      if (qaPad && scrollY + innerHeight <= qaDoc.scrollHeight - qaPad) { qaPad = 0; qa.style.paddingBottom = ""; }
+    }, { passive: true });
+    qa.addEventListener("click", function (e) {
+      var sm = e.target.closest("summary"), me = sm && sm.parentNode; if (!me || me.parentNode !== qa) return;
+      e.preventDefault();
+      var y = sm.getBoundingClientRect().top;
+      if (!me.open) [].forEach.call(qa.querySelectorAll("details[open]"), function (o) { o.open = false; });
+      me.open = !me.open;
+      var dy = sm.getBoundingClientRect().top - y; // what the page did to it (the closing answer above, or a clamped scroll)
+      if (!dy) return;
+      var to = scrollY + dy, need = to + innerHeight - qaDoc.scrollHeight;
+      if (need > 0) { qaPad += Math.ceil(need); qa.style.paddingBottom = qaPad + "px"; }
+      scrollTo({ top: to, behavior: "instant" });
+    });
+  }
 
   // Owner 12-06 "i sometimes press on the full image instead of dragging by accident on mobile. make it contained to that one
   // box top right": on touch / pen only the "View full art" chip opens the viewer; a tap on the art does nothing. A mouse
