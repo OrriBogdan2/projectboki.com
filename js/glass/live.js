@@ -388,16 +388,16 @@
   var upx = 1;
   function lod(d_, w, h) { var L = Math.max(0, Math.log2(w / d_[2] * upx)), q = .5 * Math.pow(2, Math.ceil(L)); gl.uniform2f(U.uL, L, upx); gl.uniform2f(U.uH, Math.min(.5, q / w), Math.min(.5, q / h)); }
   // Click reaction (owner 12-28 "when you click on a hunter they get angry", 12-29 "do it for all of them", 12-29 "on and off"): a click turns the picture's
-  // second colour scheme on and it stays on; a click on the Hunter again fades the colours back. The angry face is a separate, short clock: it plays about
-  // 1.9 s on every click and then the calm face is back while the colours stay. Everything that moves keeps moving. RX: Hunter -> { c numbers, x pictures (two
+  // second colour scheme on and it stays on; a click on the Hunter again fades the colours back. The angry face does the same (owner 12-29 "it still goes
+  // back on a timer"): it stays until the next click, no clock. Everything that moves keeps moving. RX: Hunter -> { c numbers, x pictures (two
   // faces in between, the angry one, the figure in its second colours), t0 on (0 = off), end: another Hunter was picked, and the two clocks: colours c0 -> tg
-  // (0 or 1) from ct over cd s; face f0 }. rise: [how far the colours are in, which face].
+  // (0 or 1) from ct over cd s; the face changes to the same side from f0 }. rise: [how far the colours are in, which face].
   var RX = {};
-  function faceAt(x) { return x < 0 ? 0 : x < .05 ? 1 : x < .10 ? 2 : x < 1.85 ? 3 : x < 1.90 ? 2 : x < 1.95 ? 1 : 0; }
+  function faceAt(r, n) { var x = n - r.f0, k = x < .05 ? 1 : x < .10 ? 2 : 3; return r.tg ? k : 3 - k; }
   function colourAt(r, now) { var p = r.cd > 0 ? Math.min(1, Math.max(0, (now - r.ct) / r.cd)) : 1; return r.c0 + (r.tg - r.c0) * p * p * (3 - 2 * p); }
   function rise(r, now) {
     var q = r.end ? now - r.end : 0, n = r.end || now; if (!r.t0 || n < r.t0 || q > .3) return null;
-    var a = colourAt(r, n), f = faceAt(n - r.f0); if (!r.end && !r.tg && a <= 0 && !f) return null; // faded back out, face done: off
+    var a = colourAt(r, n), f = faceAt(r, n); if (!r.end && !r.tg && a <= 0 && !f) return null; // faded back out, face done: off
     return [a * (1 - q / .3), Math.max(0, f - Math.floor(q / .05))];
   }
   function on(r) { return !!r.t0 && !!rise(r, clock()); } // held on counts: such a Hunter is never freed (see angry)
@@ -410,12 +410,12 @@
       .then(function () { return r.x.length === 4; }).catch(function () { delete RX[id]; return false; }));
   }
   // react(id, f): a click. 1 = the colours go in, 2 = they go back out, false = this Hunter cannot react. A click while the colours are moving turns round from
-  // where they are (the fade takes its time in proportion to what is left); the face starts again, or carries on if it is still in.
+  // where they are (the fade takes its time in proportion to what is left); the face turns round with them.
   function react(id, f) {
     var r = RX[id]; if (!r || dead || r.x.length !== 4) return false; var now = clock(); r.f = f;
     if (!on(r) || r.end) { r.a = -1; r.end = 0; r.t0 = r.f0 = r.ct = now; r.c0 = 0; r.tg = 1; r.cd = .32; kick(); return 1; }
     var c = colourAt(r, now), x = now - r.f0; r.c0 = c; r.ct = now; r.tg = r.tg ? 0 : 1; r.cd = Math.max(.05, (r.tg ? .32 : .6) * (r.tg ? 1 - c : c));
-    r.f0 = x < .10 ? r.f0 : x < 1.85 ? now - .12 : x < 1.95 ? now - (1.95 - x) : now; kick(); return r.tg ? 1 : 2;
+    r.f0 = x < .10 ? now - (.10 - x) : now; kick(); return r.tg ? 1 : 2;
   }
   function calmDown(id) { var r = RX[id]; if (r && r.t0 && !r.end) r.end = clock(); }
   function clock() { return window.BOKI_LIVE_T !== undefined ? window.BOKI_LIVE_T : (performance.now() / 1000) % 36000; }

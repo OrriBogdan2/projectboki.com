@@ -97,8 +97,8 @@
       return Promise.race([go, new Promise(function (r) { setTimeout(function () { late = !L.on; r(); }, 2500); })]); // a slow line never holds the switch for the effect
     };
     mist(data[cur], slot);
-    // Click a Hunter and they get angry (owner 12-28 "really good", 12-29 "do it for all of them", 12-29 "on and off"): the face changes for about two seconds and the
-    // picture goes into a second colour scheme and stays there until the next click (the face is angry again for its two seconds), while everything that moves keeps moving. js/glass/live.js draws the Hunter; the second backdrop is a picture
+    // Click a Hunter and they get angry (owner 12-28 "really good", 12-29 "do it for all of them", 12-29 "on and off"): the face changes and the
+    // picture goes into a second colour scheme and stays there, face and colours, until the next click, while everything that moves keeps moving. js/glass/live.js draws the Hunter; the second backdrop is a picture
     // over the first one, faded in step with it. Numbers and pictures: RXB, made by tools/glass-site/angry/. They load once the Hunter rests on the stage and the stage is on screen.
     // Reduced motion (or no WebGL): only the backdrop's colours fade over and back, on a click and on the next one.
     var RXB = "r1/", rxAll = null, rx = null, rxT = 0, rxSee = !window.IntersectionObserver, rxNew = function () {

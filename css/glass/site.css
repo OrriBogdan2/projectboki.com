@@ -354,16 +354,16 @@ html.lb-open{overflow:hidden}
 /* three giant lines stepping right; the second carries the yellow brush */
 .step{position:relative;isolation:isolate;display:flex;align-items:center;gap:.18em;font:900 clamp(64px,10.6vw,216px)/.86 var(--bs);text-transform:uppercase;width:max-content;max-width:100%;padding:.06em .1em .02em 0;rotate:-2.4deg}
 .step .cap{height:1.7em;min-width:1.7em;font-size:.2em;border-width:3px;align-self:flex-start;margin-top:.9em}
-.step:nth-child(2)::before{content:"";position:absolute;inset:.02em -.34em -.02em -.12em;z-index:-1;background:var(--acid);-webkit-mask:var(--brush3) center/100% 100% no-repeat;mask:var(--brush3) center/100% 100% no-repeat}
-.step:nth-child(2){margin-left:8vw}
+.step:nth-child(2)::before{content:"";position:absolute;inset:-.09em -.34em -.05em -.12em;z-index:-1;background:var(--acid);-webkit-mask:var(--brush3) center/100% 100% no-repeat;mask:var(--brush3) center/100% 100% no-repeat}
+.step:nth-child(2){margin-left:8vw;margin-top:.11em}
 .step:nth-child(3){margin-left:16vw;margin-top:.07em}
 @media (max-width:899px){
   .step{font-size:19.5vw;flex-wrap:nowrap;align-items:flex-start;white-space:normal;width:auto}
   .step span{max-width:4.6em}
-  .step:nth-child(2){margin-left:5vw;width:fit-content}
+  .step:nth-child(2){margin-left:5vw;margin-top:.17em;width:fit-content}
   .step:nth-child(3){margin-left:12vw}
   .step:nth-child(2) span{max-width:3.3em}
-  .step:nth-child(2)::before{inset:.02em -.1em -.02em -.12em}
+  .step:nth-child(2)::before{inset:-.15em -.14em -.07em -.12em}
   .step .cap{margin-top:.7em}
 }
 
