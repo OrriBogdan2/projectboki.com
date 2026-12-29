@@ -201,6 +201,10 @@ html.su-signed .su-perk,html.su-signed .faq-join{display:none}
 .pin-on>.pin-run{display:block;height:75svh}
 .pin-on .stage-art .pic{scale:calc(var(--hz) * (1 + .04 * var(--pin-p,0)))}
 .stage-art .pic:has(img[src*="grimblespw"]){--hz:1.06} /* his cape runs into the name block at the shared zoom */
+/* owner 12-28 "Kael slightly bigger, his head slightly higher, he's one of the 4 big guys with Motley, Grimble and Albert", "and Tenzo": those two are drawn a step
+   bigger and moved up (--up). --sg = their own slide distance, so the bigger picture still leaves the frame completely */
+.stage-art .pic:has(img[src*="kaelspw"]){--hz:1.23;--up:3.2%;top:calc(-1 * var(--up));bottom:var(--up);--sg:calc(var(--hz) * (1 + .04 * var(--pin-p,0)))}
+.stage-art .pic:has(img[src*="tarekspw"]){--hz:1.22;--up:1.2%;top:calc(-1 * var(--up));bottom:var(--up);--sg:calc(var(--hz) * (1 + .04 * var(--pin-p,0)))}
 .pin-on .stage-info{transform:translateY(calc((1 - var(--pin-p,0)) * 18px));opacity:calc(.82 + .18 * var(--pin-p,0))}
 .stage-art{position:relative;aspect-ratio:16/9;width:100%}
 .stage-art img{position:absolute;inset:0}
@@ -236,6 +240,8 @@ html.su-signed .su-perk,html.su-signed .faq-join{display:none}
   .stage-art{--hz:1.08;--pich:min(calc(100svh - var(--nav) - 24px),66vw);grid-column:1/-1;grid-row:1;aspect-ratio:auto;width:auto;--fh:calc(var(--pich) + 16px);height:var(--fh);margin-right:calc(-1 * var(--gut) - max(0px,(100vw - 1680px) / 2))}
   .stage-art .pic{bottom:auto;height:var(--pich)}
   .stage-art .pic:has(img[src*="grimblespw"]){--hz:0.995}
+  .stage-art .pic:has(img[src*="kaelspw"]){--hz:1.155;--up:calc(var(--fh) * .032)}
+  .stage-art .pic:has(img[src*="tarekspw"]){--hz:1.134;--up:calc(var(--fh) * .014)}
   .stage-info{grid-column:1;grid-row:1}
   .stage-art .blend img{object-position:100% 0!important}
   @media (min-height:1000px){.stage-art{--pich:min(calc(100svh - var(--nav) - 96px),66vw);--fh:calc(var(--pich) + 24px)}.roster .all-h{margin-top:8px}} /* a tall window (1920x1080): room under the rail for the ALL HUNTERS button */
@@ -244,7 +250,7 @@ html.su-signed .su-perk,html.su-signed .faq-join{display:none}
   .roster{--dia:clamp(42px,calc((min(100vw,1680px) - 2 * var(--gut) - 180px) / 16 - 18px),58px);--railh:calc(var(--dia) + 26px)}
   .roster .stage-art .blend{--fb:linear-gradient(to top,transparent 0,#000 calc(var(--railh) * .82))} /* the picture melts into the page under the rail: no hard bottom edge */
   /* the painting's floor (dots, brush edge) fades out above the row; the Hunter on top of it (.hfig, .hlive) stays */
-  .roster .stage-art .pic>img:not(.hfig){--g:linear-gradient(to bottom,#000 calc((var(--fh) - var(--railh) * 2.3) / var(--hz)),transparent calc((var(--fh) - var(--railh) * 1.15) / var(--hz)));-webkit-mask:var(--g);mask:var(--g)}
+  .roster .stage-art .pic>img:not(.hfig){--g:linear-gradient(to bottom,#000 calc((var(--fh) + var(--up,0px) - var(--railh) * 2.3) / var(--hz)),transparent calc((var(--fh) + var(--up,0px) - var(--railh) * 1.15) / var(--hz)));-webkit-mask:var(--g);mask:var(--g)}
   :where(.roster .rail-row) .rail-go .cap{background:rgba(9,10,30,.8)}
   .roster .rail-row{position:relative;z-index:3;height:var(--railh);margin-top:calc(-1 * var(--railh));align-items:end;grid-template-columns:auto minmax(0,auto) auto;justify-content:center}
   .roster .rail-row::before{content:"";position:absolute;z-index:-1;inset:0;pointer-events:none;background:linear-gradient(to top,rgba(9,10,30,.4) 0,rgba(9,10,30,.7) 38%,rgba(9,10,30,0));-webkit-mask-image:linear-gradient(to right,transparent,#000 18%,#000 82%,transparent);mask-image:linear-gradient(to right,transparent,#000 18%,#000 82%,transparent)}
@@ -613,6 +619,10 @@ html.lb-open{scrollbar-gutter:stable}
   .stage-art{aspect-ratio:auto;height:clamp(100vw,calc(100svh - 390px + (var(--hz) - 1) * 600px),160vw)}
   .stage-art .pic,.pin-on .stage-art .pic{scale:calc(1 + .04 * var(--pin-p,0))}
   .stage-art{--sg:calc(1 + .04 * var(--pin-p,0))} /* phones do not zoom the picture, so it travels its own width: a plain blue slab opened between two Hunters */
+  /* Kael (see --up above): a taller box, not a zoom. The picture fills it, so he is 6% bigger, the box stays as wide as the screen and no slab opens in a swipe */
+  .stage-art .pic:has(img[src*="kaelspw"]){top:-3.2%;bottom:-2.8%;--sg:inherit}
+  .stage-art .pic:has(img[src*="tarekspw"]){top:0;bottom:0;--sg:inherit} /* he already fills the phone from edge to edge: bigger would cut his raised hand */
+  .stage-art .pic img[src*="kaelspw"]{--sq:90%!important;--tl:78.4%!important} /* his sword arm keeps its place at the left edge */
   .stage-info{display:grid;grid-template-columns:1fr auto;align-items:center;margin-top:-76px} /* owner 12-28: only the name lies over the picture now, the counter sits beside the swipe line */
   .stage-info>:not(.btn,.arrows){grid-column:1/-1}
   .stage-info>.slab{justify-self:start}
