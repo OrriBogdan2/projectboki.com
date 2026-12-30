@@ -327,6 +327,29 @@ ul.bul,ol.bul{margin:2px 0 0;padding-left:18px;font-size:var(--t-sm);line-height
 .mini{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0 8px}.mini b{display:block;font-size:var(--t-xl);font-weight:650;letter-spacing:-.01em;line-height:1.1;font-variant-numeric:tabular-nums}.mini span{font-size:13px;color:var(--muted)}
 .deltas{display:flex;gap:14px;flex-wrap:wrap;color:var(--muted)}
 .hero .kpi{margin-top:2px}.hero .meter{max-width:420px}
+/* patch panel (owner 12-29): live now / next patch / what is in it, big and readable on a phone */
+.pp{display:grid;align-items:start;gap:var(--s3);grid-template-columns:minmax(0,1fr);margin-bottom:var(--s4)}
+@media (min-width:900px){.pp{grid-template-columns:minmax(0,5fr) minmax(0,5fr) minmax(0,7fr)}}
+.pp-col{border:1px solid color-mix(in srgb,var(--v,var(--line2)) 30%,var(--line));border-radius:var(--r);background:color-mix(in srgb,var(--v,var(--surface)) 6%,var(--surface));padding:var(--s4) var(--s5);box-shadow:var(--shadow-card);min-width:0}
+.pp-lbl{font-size:var(--t-xs);letter-spacing:.08em;text-transform:uppercase;color:var(--ink2);font-weight:700}
+.pp-big{font-size:34px;line-height:1.1;font-weight:750;letter-spacing:-.02em;margin:4px 0 2px;font-variant-numeric:tabular-nums}
+.pp-when{font-size:20px;line-height:1.2;font-weight:700;margin:2px 0}.pp-when.v-bad,.pp-when.v-watch{color:var(--v)}
+.pp-line{font-size:var(--t-lg);color:var(--ink)}.pp-sub{font-size:var(--t-sm);color:var(--muted);margin-top:4px}
+.pp-red{color:var(--crit);font-weight:650;font-size:var(--t-md);margin-top:6px}
+.pp-ticks{list-style:none;margin:var(--s3) 0 0;padding:0;display:grid;gap:6px}
+.pp-ticks li{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:8px;align-items:baseline;font-size:var(--t-lg)}
+.pp-ticks .mk{font-weight:800;text-align:center}.pp-ticks .ok .mk{color:var(--good)}.pp-ticks .bad .mk,.pp-ticks .bad .tx{color:var(--crit);font-weight:700}.pp-ticks .unknown .mk{color:var(--warn)}
+.pp-ticks .tx{font-size:var(--t-sm);color:var(--muted);text-align:right;font-variant-numeric:tabular-nums}
+.pp-steps{display:flex;flex-wrap:wrap;gap:6px;margin-top:var(--s2)}
+.pp-steps span{font-size:var(--t-sm);padding:3px 9px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+.pp-steps .done{color:var(--good);border-color:color-mix(in srgb,var(--good) 40%,var(--line))}.pp-steps .now{color:var(--ink);font-weight:700;border-color:var(--warn);background:color-mix(in srgb,var(--warn) 14%,transparent)}
+.pp-asks{display:grid;gap:0;margin-top:var(--s2)}
+.pp-ask{display:grid;grid-template-columns:minmax(0,1fr);gap:2px;padding:8px 0;border-top:1px solid var(--line)}.pp-ask:first-child{border-top:0}
+.pp-aw{font-size:var(--t-lg);line-height:1.3;overflow-wrap:anywhere}
+.pp-st{font-size:var(--t-sm);font-weight:700;display:inline-block}.pp-st.st-live{color:var(--good)}.pp-st.st-next{color:var(--accent)}.pp-st.st-checking{color:var(--warn)}.pp-st.st-building{color:var(--muted)}
+.pp-pr{font-size:var(--t-xs);color:var(--muted);margin-left:8px;font-weight:400}
+.pp-more{display:block;margin-top:var(--s3);font-size:var(--t-md)}
+@media (max-width:719px){.pp-col{padding:var(--s4)}.pp-big{font-size:32px}}
 .hlist{display:grid;gap:var(--s4);grid-template-columns:minmax(0,1fr)}
 .hcard{padding:0;overflow:hidden}.hsum{cursor:pointer;display:block}.hsum:hover{background:var(--surface2)}.hsum:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 /* master and latest, 2D and 3D: always visible, big (owner 12-28). Mid grey behind them, so dark and light see-through paintings both read. */
@@ -1144,8 +1167,41 @@ function wsDrawer(k){
 }
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#ws [data-ws]'); if (b) wsDrawer(b.dataset.ws); });
 
+// ---------- patch panel (owner 12-29 "when is the patch live tonight?"): one block on Home and Patches. Data: patch_status (admin_patchstatus.py).
+// Three columns: LIVE NOW (version, since, three ticks), NEXT PATCH (when, or the running steps, or late and why), WHAT'S IN IT (his asks, one state word each).
+function patchPanel(ps, here){
+  if (!ps || ps.error || ps.unknown) return `<div class="card" style="margin-bottom:var(--s4)"><div class="pp-lbl">Patch</div><div class="pp-line">The patch status is not available right now.</div></div>`;
+  const L = ps.live || {}, N = ps.next || {}, A = ps.asks || {rows: [], counts: {}}, X = ps.others || {};
+  const mk = {ok: '✓', bad: '✗', unknown: '?'};
+  const live = `<div class="pp-col v-${L.state || 'none'}"><div class="pp-lbl">Live now</div><div class="pp-big">${esc(L.version || 'unknown')}</div>
+    <div class="pp-line">${L.since_text ? `Live since <b>${esc(L.since_text)} ET</b>` : 'Live since: not known'}</div>
+    <ul class="pp-ticks">${(L.ticks || []).map(t => `<li class="${esc(t.state)}"><span class="mk">${mk[t.state] || '?'}</span><span>${esc(t.label)}</span><span class="tx">${esc(t.text)}</span></li>`).join('')}</ul>
+    ${(L.behind || []).map(b => `<div class="pp-red">${esc(b)}</div>`).join('')}
+    <div class="pp-sub">${L.checked ? `Checked ${esc(dur(Math.max(0, (ps.at || now()) - L.checked)))} ago${L.old ? ', this check is old' : ''}` : 'First check is still running'}</div></div>`;
+  const steps = N.steps ? `<div class="pp-steps">${N.steps.map(s => `<span class="${s.done ? 'done' : (N.step_now && s === N.steps.find(x => !x.done)) ? 'now' : ''}">${s.done ? '✓ ' : ''}${esc(s.name)}</span>`).join('')}</div>` : '';
+  const nv = {scheduled: 'good', running: 'watch', late: 'bad', held: 'bad', stopped: 'bad'}[N.state] || '';
+  const nextBody = N.state === 'running' ? `<div class="pp-when v-watch">Running now</div><div class="pp-line">${esc(N.step_now || '')} (${N.done_n} of ${N.of} steps done)</div>${steps}
+      <div class="pp-sub">Expected live: ${esc(N.when_text || 'unknown')}</div>${N.late ? `<div class="pp-red">Late. ${esc(N.late_why || '')}</div>` : ''}`
+    : N.state === 'late' ? `<div class="pp-when v-bad">Late</div><div class="pp-red">${esc(N.late_why || '')}</div><div class="pp-sub">It was due ${esc(N.due || 'around 8 PM ET')}. ${esc(N.when_note || '')}</div>`
+    : N.state === 'held' ? `<div class="pp-when v-bad">On hold</div><div class="pp-red">${esc(N.why || '')}</div><div class="pp-sub">No time yet.</div>`
+    : N.state === 'stopped' ? `<div class="pp-when v-bad">Stopped</div><div class="pp-red">${esc(N.why || '')}</div>`
+    : `<div class="pp-when">${esc(N.when_text || 'Time unknown')}</div><div class="pp-sub">${esc(N.when_note || '')}</div>`;
+  const next = `<div class="pp-col v-${nv || 'none'}"><div class="pp-lbl">Next patch</div><div class="pp-big">${esc(N.version || 'unknown')}</div>${nextBody}
+    ${(N.blockers || []).length ? `<div class="pp-red">Holding it up: ${N.blockers.map(esc).join('; ')}</div>` : ''}</div>`;
+  const c = A.counts || {}, rows = A.rows || [];
+  const bits = [['next', 'in the next patch'], ['checking', 'being checked'], ['building', 'being built'], ['live', 'in the live game']].filter(([k]) => c[k]).map(([k, w]) => `<b>${c[k]}</b> ${w}`);
+  const ask = x => `<div class="pp-ask"><span class="pp-aw">${esc(x.words)}${x.pr ? `<a class="pp-pr" href="${PR_URL}${Number(x.pr)}" target="_blank" rel="noopener" title="Open the pull request on GitHub">#${Number(x.pr)}</a>` : ''}</span><span class="pp-st st-${esc(x.state)}">${esc(x.word)}</span></div>`;
+  const nOther = X.merged_n != null ? Number(X.merged_n) : null;
+  const more = nOther == null ? '' : `<a class="pp-more" ${here ? 'href="#every-change" data-pp-every' : 'href="#patches"'}><b>${nOther}</b> other change${nOther === 1 ? '' : 's'} already in the next patch${X.waiting_n ? `, ${Number(X.waiting_n)} more waiting to merge` : ''}. See every change</a>`;
+  const inIt = `<div class="pp-col"><div class="pp-lbl">What's in it</div>
+    <div class="pp-line" style="margin-top:4px">${rows.length ? `Your asks: ${bits.join(', ')}` : 'None of your asks are open right now'}</div>
+    ${rows.length ? capped('pp-asks' + (here ? '-p' : ''), rows.map(ask), 5, x => `<div class="pp-asks">${x}</div>`) : ''}${more}</div>`;
+  return `<div class="pp">${live}${next}${inIt}</div>`;
+}
+document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('[data-pp-every]'); if (!a) return; e.preventDefault(); const t = document.getElementById('every-change'); if (t) t.scrollIntoView({behavior: 'smooth', block: 'start'}); });
+
 VIEWS.home = (o, el) => {
-  const h = o.health || {}, r = o.running || {}, lp = o.last_patch, sp = o.spend || {}, a24 = o.agents24, mgp = o.merge_gap;
+  const h = o.health || {}, r = o.running || {}, sp = o.spend || {}, a24 = o.agents24, mgp = o.merge_gap;
   const gw = gateWords(o.gate, o.sources && o.sources.gate);
   const lvl = h.level || 'warning', hv = vOf(lvl) || 'watch';
   const ny = ((o.needs_you && o.needs_you.items) || []).filter(i => !/^(cleared|done|coming|fyi|note)\b[^:]{0,40}:/i.test(i));   // coordinator notes are not asks (shown on the Alerts tab)
@@ -1173,13 +1229,11 @@ VIEWS.home = (o, el) => {
     isTeam() ? '' : stat({href:'#money', label:'Spend since midnight EST', value: money(sp.all_in_today ?? sp.today,0), unit: sp.estimate ? 'estimate' : '', v: rp ? (vOf(rp.level) || 'good') : '',
       word: rp && rp.level ? 'Top up' : 'Funded', line: `RunPod balance ${money(sp.runpod_balance,0)}${rp && rp.out_text ? ` · ${rp.level ? 'runs out ' : ''}${esc(rp.out_text)}` : ''}`,
       sub: sp.all_in_per_day_7d != null ? `${money(sp.all_in_per_day_7d,0)}/day over 7 days · Claude at API prices ${money(sp.claude_value_today,0)} since midnight (${money(sp.claude_value_per_day_7d,0)}/day, not billed)` : `${money(sp.month,0)} this month · ${money(sp.hr)}/h`}),
-    stat({href:'#patches', label:'Last patch', value: lp ? esc(lp.tag) : '—', line: lp ? `${esc(ago(lp.published))} · ${esc(tEST(lp.published))}` : notconn(o.sources && o.sources.releases),
-      sub: lp && lp.note && lp.note !== 'Release '+lp.tag ? esc(lp.note) : ''}),
   ];
   const us = o.usage || [], hot = us.filter(u => usageV(u) !== 'good'), uv = us.some(u => usageV(u) === 'bad') ? 'bad' : hot.length ? 'watch' : 'good';
   const srvs = o.servers || [], att = srvs.filter(s => srvV(s) !== 'good'), sv = att.some(s => srvV(s) === 'bad') ? 'bad' : att.length ? 'watch' : 'good', on = srvs.filter(s => s.online).length;
   const feed = (o.feed||[]).slice(0,30).map(f => `<div data-id="${esc(f.id||'')}" data-kind="${f.kind}"><span class="t">${esc(tShort(f.t))}</span><span class="ell">${f.status?badge(f.status)+' ':''}<span class="muted">${esc(FEEDK[f.kind] || f.kind)}</span> · ${esc(String(f.text || '').replace(/\\(.)/g, '$1').replace(/^(merged|released) /, ''))}</span></div>`);
-  el.innerHTML = srcLine(o.sources) + wsCard(o.work_split) + tokensCard(o.tokens) + outsideCard(o.outside) + hero + `
+  el.innerHTML = patchPanel(o.patch_status) + srcLine(o.sources) + wsCard(o.work_split) + tokensCard(o.tokens) + outsideCard(o.outside) + hero + `
   <div class="grid tiles t3" style="margin-top:var(--s3)">${tiles.filter(Boolean).join('')}</div>
   <div class="grid cols2" style="margin-top:var(--s3)">
     <div class="card v-${uv}"><h3>Claude usage this week</h3><div class="verdict">${vd(uv, uv==='good'?'Using its week':'Needs a look')}<span>${hot.length ? `${hot.length} of ${us.length} accounts: ${Object.entries(hot.reduce((g, u) => { const w = usageWord(u).toLowerCase(); (g[w] = g[w] || []).push(u.label.replace(/^corybogdan$/, 'Cory')); return g; }, {})).map(([w, ls]) => `${esc(ls.join(', '))} (${esc(w)})`).join('; ')}` : 'every worker account is using its week; nothing to do'}</span></div>
@@ -1258,31 +1312,20 @@ VIEWS.patches = (p, el) => {
   const g = p.gate, gs = p.gate_state, gw = gateWords(gs || (g ? {unknown:true,last_run:g.last_run} : null), p.sources && p.sources.gate), mgp = p.merge_gap;
   const np = p.next_patch, dr = g && g.release_dryrun;
   const bul = (xs, cls, none) => (xs||[]).length ? `<ul class="bul ${cls}">${xs.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : `<div class="sub" style="margin-top:2px">${none}</div>`;
-  const npCard = np ? `<div class="hero ${(np.blockers||[]).length ? 'v-bad' : np.target ? 'v-good' : ''}"><div class="grid cols3">
-      <div><div class="lbl">Next patch</div><div class="kpi">${esc(np.version||'—')}</div><div class="sub"><b>${np.target ? esc(tEST(np.target)) : 'No date set'}</b>${np.target ? ` · ${esc(ago(np.target))}` : ''}</div>${np.target_note ? `<div class="note">${esc(np.target_note)}</div>` : ''}
-        <div class="note" style="margin-top:6px">Last patch ${esc(np.last_tag||'—')} · ${esc(tEST(np.last_published))} (${esc(ago(np.last_published))})${np.updated ? ` · plan updated ${esc(ago(np.updated))}` : ''}</div></div>
-      <div><div class="lbl">What's in it</div>${bul(np.contents, '', 'Not planned yet')}${np.contents_source && np.contents_source.startsWith('auto') ? `<div class="note" style="margin-top:6px">${esc(np.contents_source)}</div>` : ''}</div>
-      <div><div class="lbl">Blocking it</div>${bul(np.blockers, 'bad', '<span class="vc v-good">Nothing</span>')}</div></div></div>` : '';
+  const npCard = np && np.contents && np.contents.length ? `${sectionH('Every change in the next patch', 'the plan so far')}<div class="card" id="every-change">${bul(np.contents, '', 'Not planned yet')}${np.contents_source && np.contents_source.startsWith('auto') ? `<div class="note" style="margin-top:6px">${esc(np.contents_source)}</div>` : ''}</div>` : '';
   const nf = n => Number(n || 0).toLocaleString('en-US');
   const sm = np && np.summary;
   const rrow = (x, i) => `<div><span class="t">${i + 1}. ${esc(x.why)}</span><span>${esc(x.line)} <a href="https://github.com/OrriBogdan2/project-boki/pull/${Number(x.n)}" target="_blank" rel="noopener">#${Number(x.n)}</a> <span class="muted small">· ${esc(x.cat)}</span></span></div>`;
   const scope = FOLD['seg:np'] === 'waiting' ? 'waiting' : 'merged';
   const npItems = sm ? (scope === 'waiting' ? (sm.waiting_ranked || []) : sm.ranked) : [];
-  const smCard = sm ? `<div class="hero ${(np.blockers||[]).length ? 'v-bad' : np.target ? 'v-good' : ''}"><div class="grid cols3">
-      <div><div class="lbl">Next patch</div><div class="kpi">${esc(np.version||'—')}</div><div class="sub"><b>${np.target ? esc(tEST(np.target)) : 'No date set yet'}</b>${np.target ? ` · ${esc(ago(np.target))}` : ''}</div>
-        <div class="note" style="margin-top:8px">Everything merged into the game after ${esc(sm.base_tag)}. That build went live ${esc(tEST(sm.shipped).replace(/ ET$/, ''))}.</div></div>
-      <div><div class="lbl">What is in it</div><div class="np-nums">
-        <div><b>${nf(sm.merged_n)}</b><span>merged so far</span></div><div><b>${nf(sm.player_n)}</b><span>players will notice</span></div><div><b>${nf(sm.waiting_n)}</b><span>still waiting</span></div></div>
-        <div class="note" style="margin-top:8px">The other ${nf(sm.merged_n - sm.player_n)} merged changes are tools, tests and docs.${sm.drafts_n ? ` ${nf(sm.drafts_n)} draft pull requests are held for your check.` : ''}</div></div>
-      <div><div class="lbl">Blocking it</div>${bul(np.blockers, 'bad', '<span class="vc v-good">Nothing</span>')}</div></div>
-      <div class="note" style="margin-top:var(--s3)">Size so far: ${nf(sm.files)} files, +${nf(sm.added)} / −${nf(sm.removed)} lines. Game files only: ${nf(sm.game_files)} files, ${nf(sm.game_lines)} lines. Refreshed ${np.updated ? esc(ago(np.updated)) : 'just now'}.</div></div>
-    ${sectionH('Every change in the next patch', 'open a category to see each change')}
+  const smCard = sm ? `<div id="every-change">${sectionH('Every change in the next patch', 'open a category to see each change')}</div>
+    <div class="note" style="margin:0 0 var(--s3)">Everything merged into the game after ${esc(sm.base_tag)}, which went live ${esc(tEST(sm.shipped).replace(/ ET$/, ''))}. ${nf(sm.merged_n - sm.player_n)} of the ${nf(sm.merged_n)} merged changes are tools, tests and docs.${sm.drafts_n ? ` ${nf(sm.drafts_n)} draft pull requests are held for your check.` : ''} Size so far: ${nf(sm.files)} files, +${nf(sm.added)} / \u2212${nf(sm.removed)} lines. Game files only: ${nf(sm.game_files)} files, ${nf(sm.game_lines)} lines. Refreshed ${np.updated ? esc(ago(np.updated)) : 'just now'}.</div>
     <div class="card cg-card"><div class="seg" role="group" aria-label="Which changes to list">
       <button type="button" class="chip${scope === 'merged' ? ' on' : ''}" data-seg="np" data-val="merged">In the build now<span class="n">${nf(sm.merged_n)}</span></button>
       <button type="button" class="chip${scope === 'waiting' ? ' on' : ''}" data-seg="np" data-val="waiting">Waiting to merge<span class="n">${nf(sm.waiting_n)}</span></button></div>
       <div class="note" style="margin:6px 0 10px">${scope === 'waiting' ? 'These passed review but are not in the build yet. First in line merge next.' : 'These are already merged. The ones players notice most come first inside each category.'}</div>
       ${changeGroups('np-' + scope, npItems, {none: 'Nothing here yet'})}</div>` : '';
-  el.innerHTML = srcLine(p.sources) + (sm ? smCard : npCard) + `
+  el.innerHTML = patchPanel(p.patch_status, true) + srcLine(p.sources) + (sm ? smCard : npCard) + `
   <div class="grid tiles t4" style="margin-top:var(--s3)">
     ${stat({label:'Merge run now', value: esc(gw.head), unit: gw.unit, v: gw.v, word: gw.word, line: gw.line, sub: gw.fin})}
     ${stat({label:'Last test report', value: g && g.last_run ? esc(ago(g.last_run)) : '—', line: g ? esc(plain(g.headline||'no headline')) : ''})}
