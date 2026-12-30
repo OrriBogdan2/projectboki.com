@@ -1,7 +1,7 @@
 # Model Room source manifest (not secret). Stale check: build3d.py WORK --check
 ref origin/main
-commit c3e08326bdb37ba10e6c77dfef0ce604439a7a37
-built 2026-12-30T20:34Z
+commit 385e36446839961c29eeb8146c88f3fd8872a91a
+built 2026-12-30T21:03Z
 w_sets 70149c00a139 weapon_sets.py
 h_vex cef4d15e3ff5a2860b844c3dc293e26d5337a46a art/wardens/vex/vex_meshy.glb 5b84f6e780fc 2026-12-27
 c_vex_0 4e4539410e0ee722ecbef8284924627eb99fb922 art/wardens/vex/vex_clips.glb clips=3
@@ -36,7 +36,7 @@ c_cinder_1 30ec7e9dad4d8af7afe8168fb7cd4dd459e5948d art/wardens/cinder/cinder_st
 c_cinder_2 b653e376a319c75a643e79f39b4f6a51ce0a01eb art/wardens/cinder/cinder_move_clips.glb clips=10
 c_cinder_3 f30837ac861db1551b0d94c41624fd895c01b595 art/wardens/cinder/cinder_moves_clips.glb clips=4
 c_cinder_4 a3dfd2259dbd3ba96ff7f8028faec815c2c9dab4 art/wardens/cinder/cinder_air_clips.glb clips=6
-c_cinder_5 eb25177c69b266d8e17190d01c441d30e4e671b7 art/wardens/cinder/cinder_big_clips.glb clips=18
+c_cinder_5 75c6e887fb0709b24f5c6ad2ae48274306270535 art/wardens/cinder/cinder_big_clips.glb clips=18
 wpn_cinder none
 h_tarek 3631dc19749153127200e33815dd04df0e288e5c art/wardens/tarek/tarek_meshy.glb ce1050660fe7 2026-12-27
 c_tarek_0 52ad29ec5edcf7816da9ec280b7fa3d8df3a9e8b art/wardens/tarek/tarek_clips.glb clips=14
