@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-30T14:20Z",
+ "generated": "2026-12-30T16:20Z",
  "ref": "v0.24.45",
  "releases": [
   {
@@ -1211,12 +1211,12 @@
    "quality": "auto",
    "window_d": 7,
    "ref": "v0.24.45",
-   "n": 2,
+   "n": 1,
    "last_ts": "2026-12-26T05:07Z",
    "avg_ms": 22.0,
    "p99_ms": null,
    "low1_fps": null,
-   "worst_ms": 45.0,
+   "worst_ms": 51.0,
    "slope_rss_mb_min": null,
    "slope_objects_min": null,
    "base_avg_ms": 24.0,
@@ -1372,19 +1372,19 @@
    "quality": "auto",
    "window_d": 7,
    "ref": "v0.24.45",
-   "n": 2,
+   "n": 1,
    "last_ts": "2026-12-26T05:07Z",
-   "avg_ms": 18.0,
+   "avg_ms": 15.0,
    "p99_ms": null,
    "low1_fps": null,
-   "worst_ms": 72.5,
+   "worst_ms": 45.0,
    "slope_rss_mb_min": null,
    "slope_objects_min": null,
    "base_avg_ms": 17.0,
    "base_p99_ms": null,
    "base_n": 3,
-   "delta_pct": 5.9,
-   "verdict": "red"
+   "delta_pct": -11.8,
+   "verdict": "green"
   },
   {
    "cond": "skyship_ride",
