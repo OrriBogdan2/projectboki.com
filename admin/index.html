@@ -1611,13 +1611,46 @@ function feedWire(el, f, meName){
   el.querySelector('#feed-who').onclick = ev => { const b = ev.target.closest('[data-who]'); if (!b) return; v.who = b.dataset.who; feedSave(v); draw(); };
   draw();
 }
+// 12-30 "Connect my agent": a member makes an extra key for their own agent (the old ones keep working). The key is shown once and lives only in this
+// page's memory (KEYS.fresh), so the 60 s refresh does not wipe it and nothing is stored. The server takes the member from the sign-in, not from here.
+const KEYS = {list:null, err:'', name:'', member:'', fresh:null, busy:false, sure:''};
+async function keysLoad(){ try { KEYS.list = await api('/team/keys'); KEYS.err = ''; } catch(e) { KEYS.err = e.message; } keysPaint(); }
+function keysPaint(){
+  const el = $('#keys'); if (!el) return;
+  const L = KEYS.list, own = !!(L && L.owner), who = L ? Object.keys(L.members) : [], F = KEYS.fresh;
+  if (L && !who.includes(KEYS.member)) KEYS.member = who[0] || '';
+  const live = (L && L.members[KEYS.member] || []).filter(k => !k.revoked);
+  el.innerHTML = `
+    <div class="small muted" style="margin-bottom:10px">${own ? 'Makes a key so a member\'s agent can talk to the coordinator.' : 'Your agent needs a key to talk to Orri\'s coordinator. Make one here, copy the text and paste it to your agent.'} Older keys keep working.</div>
+    ${F ? `<div style="border:1px solid var(--accent);border-radius:var(--r-sm);padding:12px;margin-bottom:12px">
+      <div class="row wrap" style="gap:10px;margin-bottom:8px"><b>Paste this to ${own ? esc(ownerCap(F.member)) + '\'s' : 'your'} agent</b><span class="grow"></span><button class="primary" id="k-copy">Copy</button><button id="k-done">Done</button></div>
+      <pre id="k-text" style="max-height:260px;overflow:auto;white-space:pre-wrap;margin:0">${esc(F.text)}</pre>
+      <div class="small muted" style="margin-top:8px">The key is shown only this once. Lost it? Make another one.</div></div>`
+    : `<div class="row wrap" style="gap:10px;margin-bottom:12px">${own ? `<select id="k-member" aria-label="Team member" style="width:auto">${who.map(m => `<option value="${esc(m)}"${m === KEYS.member ? ' selected' : ''}>${esc(ownerCap(m))}</option>`).join('')}</select>` : ''}
+      <input type="text" id="k-name" data-role="k" maxlength="40" placeholder="Name, for example: laptop" aria-label="Key name" style="width:220px;max-width:100%" value="${esc(KEYS.name)}">
+      <button class="primary" id="k-new"${KEYS.busy || !KEYS.member ? ' disabled' : ''}>${own ? 'Make a key' : 'Connect my agent'}</button></div>`}
+    ${live.map(k => `<div class="row wrap" style="gap:10px;padding:6px 0;border-top:1px solid var(--line)"><b>${esc(k.name || 'agent')}</b><span class="small muted">made ${esc(String(k.created || '').slice(0,10))} · ${k.last_used ? 'last used ' + ago(k.last_used) : 'no use recorded yet'}</span><span class="grow"></span><button class="${KEYS.sure === k.id ? 'danger' : ''}" data-krm="${esc(k.id)}">${KEYS.sure === k.id ? 'Yes, stop this key' : 'Remove'}</button></div>`).join('') || (L ? '<div class="small muted">No working key yet.</div>' : KEYS.err ? '' : '<div class="small muted">Loading…</div>')}
+    <div class="err" role="alert">${esc(KEYS.err)}</div>`;
+  const on = (id, fn) => { const b = $(id, el); if (b) b.onclick = fn; };
+  const post = async (what, body) => { KEYS.err = ''; KEYS.busy = true; keysPaint(); try { return await api('/team/keys/' + what, {method:'POST', body: own ? {...body, member: KEYS.member} : body}); } catch(e) { KEYS.err = e.message; } finally { KEYS.busy = false; } };
+  if ($('#k-name', el)) $('#k-name', el).oninput = e => { KEYS.name = e.target.value; };
+  if ($('#k-member', el)) $('#k-member', el).onchange = e => { KEYS.member = e.target.value; keysPaint(); };
+  on('#k-new', async () => { const r = await post('new', {name: KEYS.name}); if (r) { KEYS.fresh = {member: r.member, text: r.text}; KEYS.name = ''; await keysLoad(); } else keysPaint(); });
+  on('#k-done', () => { KEYS.fresh = null; keysPaint(); });
+  on('#k-copy', async e => { const b = e.currentTarget; try { await navigator.clipboard.writeText(F.text); b.textContent = 'Copied'; }
+    catch(_) { getSelection().selectAllChildren($('#k-text', el)); b.textContent = document.execCommand('copy') ? 'Copied' : 'Selected: press Ctrl+C'; } });
+  el.querySelectorAll('[data-krm]').forEach(b => b.onclick = async () => { const id = b.dataset.krm; if (KEYS.sure !== id) { KEYS.sure = id; keysPaint(); return; } KEYS.sure = ''; if (await post('revoke', {id})) await keysLoad(); else keysPaint(); });
+}
 VIEWS.team = (t, el) => {
   const c = t.counts || {}, asks = (t.asks || []).slice().reverse(), open = asks.filter(a => a.status === 'open');
   const members = t.members || [];
   const tm = isTeam();
+  const keysCard = `${sectionH(tm ? 'Connect my agent' : 'Agent keys', tm ? 'one key per computer or session' : 'connect a member\'s agent')}<div class="card" id="keys" style="margin-bottom:16px"></div>`;
   el.innerHTML = `
+  ${tm ? keysCard : ''}
   ${feedCard(t.feed, t.me)}
   ${pushesCard(t.pushes)}
+  ${tm ? '' : keysCard}
   <div class="grid tiles ${tm ? 't3' : 't4'}">
     ${stat({label:'Orri\'s agents', value: c.running_fleet ?? '—', unit:'working', sub:'jobs Orri started'})}
     ${stat({label:'Team members\' agents', value: c.running_member ?? '—', unit:'working', sub: members.map(m => esc(ownerCap(m.member))).join(' · ') || 'no team members yet'})}
@@ -1634,7 +1667,7 @@ VIEWS.team = (t, el) => {
   ${sectionH('Files in use', 'which agent is changing which file, so two do not clash')}
   <div id="claims"></div>
   ${tm ? '' : fold('team-orders', 'Requests sent', `${(t.orders || []).length}`, '<div id="orders"></div>', {plain: true})}`;
-  feedWire(el, t.feed, t.me);
+  feedWire(el, t.feed, t.me); keysPaint(); keysLoad();
   const A = $('#asks', el);
   if (A) A.innerHTML = open.length ? open.map(a => askCard(a)).join('') : '<div class="muted small">Nothing waiting for you.</div>';
   if (A) A.querySelectorAll('[data-ask]').forEach(box => {
