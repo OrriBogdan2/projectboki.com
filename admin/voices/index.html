@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>All hunter voices - Boki admin</title>
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Schibsted+Grotesk:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#171412;--card:#211d1a;--in:#2c2723;--line:#3a332e;--ink:#f3eee8;--soft:#b5aba1;--pick:#f3eee8;--ok:#b9cfa4;--wait:#e2b3a2}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border:1px solid var(--line);background:none;border-radius:8px;padding:0 16px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+@media(hover:hover){button:hover{border-color:#75695f}}
+.w{max-width:1120px;margin:0 auto;padding:36px 20px 120px;display:grid;grid-template-columns:minmax(0,1fr);gap:0 56px}
+h1{font-size:34px;line-height:1.1;font-weight:500;letter-spacing:-.015em;margin:0}
+h2{font-size:20px;font-weight:600;line-height:1.25;margin:0}
+p{margin:0}
+.soft{color:var(--soft)}
+.top{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:22px}
+.top p{font-size:15px}
+#pill{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:5;background:var(--ink);color:#171412;border:0;font-weight:600;border-radius:22px;box-shadow:0 6px 24px #0009;white-space:nowrap}
+/* card */
+.shell{display:grid;grid-template-rows:1fr;transition:grid-template-rows .32s ease,opacity .22s}
+.shell>div{overflow:hidden}
+.shell.out{grid-template-rows:0fr;opacity:0}
+.card{background:var(--card);border-radius:14px;padding:22px 24px;margin-bottom:16px}
+.ch{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:14px;align-items:center}
+.face{width:52px;height:52px;border-radius:50%;background:var(--in);overflow:hidden;display:grid;place-items:center;color:var(--c,#b5aba1)}
+.face img{width:100%;height:100%;object-fit:cover;display:block}
+.face svg{width:26px;height:26px}
+.ch strong{display:block;font-size:18px;font-weight:600;line-height:1.25}
+.ch time{color:var(--soft);font-size:14px;text-align:right;align-self:start;padding-top:4px;white-space:nowrap}
+.new time::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--wait);margin-right:8px;vertical-align:1px}
+.ask{margin-top:14px;color:var(--soft);max-width:62ch}
+.ask b{font-weight:400;color:var(--ink)}
+.say{font-family:Newsreader,Georgia,serif;font-size:27px;line-height:1.22;margin-top:14px;text-wrap:balance}
+.takes{margin-top:10px}
+.take{display:grid;grid-template-columns:60px minmax(0,1fr) auto;gap:16px;align-items:center;padding:13px 0;border-top:1px solid var(--line)}
+.take:first-child{border-top:0}
+.take .words{font-family:Newsreader,Georgia,serif;font-size:21px;line-height:1.25;margin:1px 0 2px}
+.take .lb{font-size:15px;line-height:1.4;color:var(--soft)}
+.take .lb b{font-weight:600;color:var(--ink)}
+.best{color:var(--ok);font-weight:600;white-space:nowrap;display:inline-block}
+.best::before{content:"";display:inline-block;width:10px;height:5px;border:solid var(--ok);border-width:0 0 2px 2px;transform:rotate(-45deg);margin:0 6px 3px 8px}
+.p{width:60px;height:60px;border-radius:50%;padding:0;border:0;background:var(--in);display:grid;place-items:center;flex:none}
+.p::before{content:"";border:solid transparent;border-width:10px 0 10px 17px;border-left-color:var(--ink);margin-left:5px}
+@media(hover:hover){.p:hover{background:#3a332e}}
+.on>.p{background:var(--ink)}
+.on>.p::before{border-color:transparent transparent transparent #171412}
+.live>.p::before{border-width:0 5px;border-color:#171412;width:16px;height:18px;margin:0}
+.wave{display:flex;align-items:center;gap:2px;height:30px;margin-top:6px;cursor:pointer;touch-action:manipulation}
+.wave i{flex:1;background:#6b6058;border-radius:1px;min-height:2px}
+.on .wave i.d{background:var(--c)}
+.pk{min-width:78px;font-weight:600}
+.take.b .pk{background:var(--pick);border-color:var(--pick);color:#171412}
+.take .pk[aria-pressed=true]{background:var(--ok);border-color:var(--ok);color:#171412}
+.fb{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;margin-top:8px;align-items:end}
+textarea,#q{width:100%;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:11px 14px;font-size:16px;line-height:1.4}
+textarea{display:block;height:48px;min-height:48px;resize:none;field-sizing:content;max-height:200px}
+::placeholder{color:#94897f;opacity:1}
+#none{padding:30px 0 38px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+#none p:first-child{font-family:Newsreader,Georgia,serif;font-size:30px;line-height:1.2}
+#none p+p{color:var(--soft);margin-top:6px}
+/* side */
+aside{margin-top:30px}
+.sh{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:6px}
+.sh button{font-size:15px;padding:0 13px}
+#dec{list-style:none;margin:0;padding:0}
+#dec li{padding:11px 0;border-top:1px solid var(--line);font-size:15px;line-height:1.4;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px}
+#dec b{font-weight:600}
+#dec q{quotes:none;display:block}
+#dec small{font-size:14px;color:var(--soft);display:block}
+#dec button{min-height:44px;padding:0 6px;border:0;color:var(--soft);font-size:14px;text-decoration:underline;text-underline-offset:3px;align-self:start;margin-top:-10px}
+#more,#sync{margin-top:8px;font-size:14px}
+#more{border:0;padding:0;color:var(--soft);text-decoration:underline;text-underline-offset:3px}
+/* list */
+#all{margin-top:52px}
+#q{height:46px;margin:12px 0 10px}
+.hun{border-top:1px solid var(--line)}
+.hh{width:100%;border:0;border-radius:0;display:grid;grid-template-columns:36px minmax(0,1fr) auto 12px;gap:14px;align-items:center;text-align:left;padding:10px 2px;min-height:58px}
+.hh .face{width:36px;height:36px}.hh .face svg{width:20px;height:20px}
+.hh small{color:var(--soft);font-size:14px;display:block;line-height:1.35}
+.hh>span:nth-of-type(2){color:var(--soft);font-size:14px}
+.hh i{width:8px;height:8px;border:solid var(--soft);border-width:0 1.500px 1.500px 0;transform:rotate(45deg) translate(-2px,-2px)}
+.hh[aria-expanded=true] i{transform:rotate(225deg)}
+.body{padding:0 0 22px}
+.body>.soft{font-size:15px;max-width:66ch;margin-bottom:8px}
+.body h3{font-size:15px;font-weight:600;margin:18px 0 0}
+.body h3+.soft{font-size:14px}
+.li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 0}
+.li .p{width:44px;height:44px}
+.li .p::before{border-width:7px 0 7px 12px;margin-left:3px}
+.li.live .p::before{border-width:0 4px;width:12px;height:13px;margin:0}
+.li .t{font-family:Newsreader,Georgia,serif;font-size:19px;line-height:1.25}
+.li small{display:block;font-size:14px;line-height:1.4;color:var(--soft)}
+.li small em{font-style:normal;color:var(--wait)}.li small em.g{color:var(--ok)}
+.li>button:last-of-type{border:0;padding:0 8px;font-size:14px;color:var(--soft)}
+.li .fb{grid-column:1/-1;margin:2px 0 8px}
+.nop{text-align:center;color:#75695f}
+#rec{background:var(--card);border-radius:14px;margin-bottom:16px;overflow:hidden}
+#rec .hh{padding:14px 24px;grid-template-columns:52px minmax(0,1fr) 12px;min-height:80px}
+#rec .hh .face{width:52px;height:52px}
+#rec .hh span{font-size:18px;font-weight:600}#rec .hh small{font-weight:400;margin-top:2px}
+#rec .body{padding:0 24px 26px}
+#rec h3{font-size:18px;margin:30px 0 2px}#rec h3+.soft{font-size:15px;margin-bottom:6px}
+#rec ol{margin:4px 0 0;padding-left:20px;color:var(--soft);max-width:62ch}#rec ol li{padding:3px 0}
+#rec .li{border-top:1px solid var(--line);padding:13px 0;grid-template-columns:44px minmax(0,1fr);align-items:start}
+#rec .li.q{grid-template-columns:minmax(0,1fr)}
+#rec .t{font-size:24px}#rec .li small{font-size:15px;margin-top:3px}
+@media(max-width:560px){#rec{margin-inline:-4px}#rec .hh{padding:12px 16px}#rec .body{padding:0 16px 22px}}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:6;background:var(--ink);color:#171412;border-radius:10px;padding:4px 6px 4px 18px;display:flex;align-items:center;gap:10px;box-shadow:0 8px 30px #000a;width:max-content;max-width:calc(100vw - 32px)}
+#toast button{border:0;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+#toast span{padding:10px 0}
+#dlg{position:fixed;inset:0;z-index:9;background:#000b;display:grid;place-items:center;padding:16px}
+#dlg>div{background:var(--card);border-radius:14px;padding:22px;width:min(620px,100%)}
+#dlg textarea{height:220px;max-height:none;margin:12px 0;field-sizing:fixed}
+@media(min-width:980px){.w{grid-template-columns:minmax(0,1fr) 312px;padding-top:52px}.top{grid-column:1/-1}aside{margin-top:0;grid-row:2/span 2;grid-column:2}#all{grid-column:1}}
+@media(max-width:560px){.w{padding:24px 16px 110px}h1{font-size:30px}.card{padding:18px 16px 16px;margin-inline:-4px}.say{font-size:24px}.take{gap:13px}.pk{min-width:66px;padding:0 12px}.wave{gap:1.500px}}
+@media(prefers-reduced-motion:reduce){.shell{transition:none}}
+/* admin: sign-in gate + way back */
+.adm{flex-basis:100%;font-size:14px;color:var(--soft);text-decoration:underline;text-underline-offset:3px;margin-bottom:-6px}
+#gate{position:fixed;inset:0;z-index:20;background:var(--bg);display:grid;place-items:center;padding:20px}
+#gate>div{background:var(--card);border-radius:14px;padding:26px;width:min(420px,100%);display:grid;gap:14px}
+#gate p{color:var(--soft)}#gate .err{color:var(--wait)}#gate a{color:var(--soft)}
+#gsi{min-height:44px}
+</style>
+</head>
+<body>
+<div id="gate" hidden><div><h1>Hunter voices</h1><p>Admins only. Sign in with the Google account you use for the admin pages.</p><div id="gsi"></div><p id="gmsg"></p><p class="err" id="gerr" role="alert"></p><a href="/admin/">Back to the admin pages</a></div></div>
+<button id="pill" hidden></button>
+<div class="w" id="app" hidden>
+<header class="top"><a class="adm" href="/admin/">Admin</a><h1 id="h"></h1><p class="soft" id="sub"></p></header>
+<main><section id="rec" hidden></section><div id="in"></div><section id="none" hidden><p>Nothing waiting.</p><p id="nx"></p></section></main>
+<aside><div class="sh"><h2>Decided</h2><button id="copy">Copy my notes</button></div><ul id="dec"></ul><button id="more" hidden></button><p id="sync" class="soft" role="status"></p></aside>
+<section id="all"><h2>Every line, by Hunter</h2><input id="q" type="search" placeholder="Search a line or a Hunter" aria-label="Search a line or a Hunter" autocomplete="off"><div id="hs"></div><p id="empty" class="soft" hidden>Nothing matches.</p></section>
+</div>
+<div id="toast" role="status" hidden><span></span><button>Undo</button></div>
+<div id="dlg" hidden><div role="dialog" aria-modal="true" aria-labelledby="dt"><h2 id="dt">Copy your notes</h2><p class="soft">Copying was blocked here. The text is selected: press and hold, or press Command C.</p><textarea id="dtext" readonly aria-label="Your notes"></textarea><button id="dclose">Close</button></div></div>
+<script>
+/* admin bootstrap: sign-in (same token and Google flow as /admin), the page's data, and a stand-in for the artifact's answers database */
+(()=>{
+const Q=new URLSearchParams(location.search),PROD_API='https://87-99-130-182.sslip.io/api',LOCAL_API=/^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?\/api$/;
+const API=Q.get('api')&&LOCAL_API.test(Q.get('api'))?Q.get('api'):PROD_API,TOKEN_KEY='boki_admin_token',g=s=>document.getElementById(s);
+let token=null,started=false;try{token=localStorage.getItem(TOKEN_KEY)}catch(e){}
+if(Q.get('token')&&API!==PROD_API)token=Q.get('token');/* local test only: needs the ?api= override */
+async function api(path,o={}){const h={};if(token)h.Authorization='Bearer '+token;if(o.body)h['Content-Type']='application/json';
+const r=await fetch(API+path,{method:o.method||'GET',headers:h,body:o.body?JSON.stringify(o.body):undefined});
+if(!r.ok){let j=null;try{j=await r.json()}catch(e){}if(r.status===401)gate();throw Object.assign(new Error((j&&j.error)||'HTTP '+r.status),{status:r.status})}
+return o.raw?r:r.json()}
+window.__voicesApi=api;
+const forget=()=>{token=null;try{localStorage.removeItem(TOKEN_KEY)}catch(e){}};
+let gl=false;/* signed out while using the page: after sign-in it reloads, so nothing stale stays */
+async function gate(msg){g('app').hidden=true;g('gate').hidden=false;g('gerr').textContent=msg||'';
+if(gl)return;gl=true;let cfg=null;try{cfg=await api('/config')}catch(e){g('gmsg').textContent='The server is not reachable.'}
+if(cfg&&cfg.google_client_id){const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=true;
+s.onload=()=>{google.accounts.id.initialize({client_id:cfg.google_client_id,callback:google_,ux_mode:'popup'});google.accounts.id.renderButton(g('gsi'),{theme:'filled_black',size:'large',width:300,text:'signin_with',shape:'pill'})};
+s.onerror=()=>{g('gmsg').textContent='Google sign-in did not load.'};document.head.appendChild(s)}else if(cfg)g('gmsg').textContent='Google sign-in is not configured on this server.'}
+async function google_(resp){try{const r=await api('/signin/google',{method:'POST',body:{credential:resp.credential}});token=r.token;try{localStorage.setItem(TOKEN_KEY,token)}catch(e){}
+if(!['owner','admin'].includes(r.user.role)){forget();return gate('Signed in, but this Google account is not an admin.')}
+if(started)return location.reload();boot()}catch(e){g('gerr').textContent=e.message}}
+/* the artifact's db: answers/<id>.set / .delete and collection('answers').limit(n).onSnapshot(ok, fail). Reads poll every 8 s and on return to the tab;
+   a poll that began before a write finished is thrown away so a fresh answer never flickers off the page. */
+function makeDb(){let busy=0,ver=0,cbs=[];
+const poll=async()=>{const v=ver;if(busy)return;try{const r=await api('/admin/voices/answers');if(busy||v!==ver)return;
+const docs=Object.entries(r.answers).map(([id,row])=>({id,data:()=>row}));cbs.forEach(c=>c.ok({metadata:{fromCache:false},docs}))}catch(e){if(e.status!==401)cbs.forEach(c=>c.no&&c.no(e))}};
+const write=async(id,row)=>{busy++;try{await api('/admin/voices/answer',{method:'POST',body:{id,row}})}
+catch(e){if(e.status===409){/* handled by the coordinator meanwhile: take the server's version */}else if(e.status>=400&&e.status<500&&e.status!==401&&e.status!==429)throw Object.assign(e,{code:'invalid'});else throw e}
+finally{busy--;ver++;if(!busy)setTimeout(poll,0)}};
+setInterval(()=>{if(!document.hidden)poll()},8000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll()});
+return{doc:p=>{const id=p.slice(p.indexOf('/')+1);return{set:v=>write(id,v),delete:()=>write(id,null)}},collection:()=>({limit(){return this},onSnapshot(ok,no){cbs.push({ok,no});poll();return()=>{cbs=cbs.filter(c=>c.ok!==ok)}}})}}
+async function boot(){let me=null;if(token){try{me=(await api('/me')).user}catch(e){me=null}}
+if(!me)return gate();if(!['owner','admin'].includes(me.role)){forget();return gate('This account is not an admin.')}
+let d;try{d=await api('/admin/voices/data')}catch(e){if(e.status===401)return;return gate(e.status===403?'This account may not open this page.':'Could not load the voices: '+e.message)}
+window.LINES=d.lines;window.CARDS=d.cards;if(d.susu)window.SUSU=d.susu;
+const db=makeDb();window.claude={use:async()=>db};
+g('gate').hidden=true;g('app').hidden=false;started=true;window.startVoices()}
+addEventListener('DOMContentLoaded',boot);
+})();
+</script>
+<script>
+window.startVoices=()=>{
+const L=window.LINES||{hunters:[],decided:{at:'',rows:[]}},K=window.CARDS||{cards:[],next:''};
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const horn='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linejoin="round" stroke-linecap="round"><path d="M4 10v4h3l9 4V6L7 10zM19 9.500a4 4 0 0 1 0 5M8 14l1 5h2.500l-1-4"/></svg>';
+const clock='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round"><circle cx="12" cy="13" r="7.500"/><path d="M12 9v4l2.500 2M10 2.500h4"/></svg>';
+const H={};L.hunters.forEach(h=>{H[h.id]=H[h.name]=h});
+const who=n=>H[n]||L.hunters.find(h=>n&&n.toLowerCase().includes(h.name.toLowerCase()))||{name:n,c:'#b5aba1'};
+const face=h=>`<div class="face" style="--c:${E(h.c)}">${h.f?`<img src="${E(h.f)}" alt="">`:h.id==='count'?clock:horn}</div>`;
+const NY=(o,d)=>new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',...o}).format(d);
+const when=s=>{const d=new Date(s);if(isNaN(d))return'';const t=NY({hour:'numeric',minute:'2-digit'},d),day=x=>NY({dateStyle:'short'},x);return day(d)===day(new Date())?t:NY({weekday:'short'},d)+' '+t};
+
+/* answers: one row per answer in the page's database, with a copy on this device */
+let A=get('hv-answers',{}),wait=get('hv-unsent',{}),db=null,state='wait';
+const drafts=get('hv-drafts',{}),seen=new Set(get('hv-seen',[]));const known=new Set(K.cards.map(c=>c.id));
+const keep=()=>{put('hv-answers',A);put('hv-unsent',wait)};
+const busy={};
+async function send(id){if(!db||busy[id]||!(id in wait))return;busy[id]=1;const v=wait[id],s=JSON.stringify(v);let ok=0;
+try{const r=db.doc('answers/'+id);v?await r.set(v):await r.delete();ok=1}catch(e){if(/revoked|not_granted|disabled|invalid|quota/.test(e?.code||''))state='off'}
+busy[id]=0;if(ok){if(JSON.stringify(wait[id])===s)delete wait[id];state='on';keep();if(id in wait)send(id)}else if(state!=='off')setTimeout(()=>send(id),4000+Math.random()*3000);sync()}
+function answer(id,row){if(row)A[id]=row;else delete A[id];wait[id]=row;keep();send(id);sync()}
+function sync(){const n=Object.keys(wait).length;$('#sync').textContent=state==='off'?'Your answers are kept on this device only. Please use Copy my notes and paste them in the chat.':n&&state==='on'?'Sending...':!n&&state==='on'?'Your answers are sent on their own. No need to paste.':n?'Saved here, not sent yet.':''}
+setTimeout(()=>{if(state==='wait'){state='off';sync()}},15000);
+(async()=>{try{db=await window.claude?.use?.('db')}catch(e){}
+if(!db){state='off';return sync()}
+db.collection('answers').limit(1000).onSnapshot(s=>{if(s.metadata.fromCache)return;state='on';const B={};s.docs.forEach(d=>B[d.id]=d.data());for(const i in wait)if(wait[i])B[i]=wait[i];else delete B[i];
+const same=JSON.stringify(Object.keys(B).sort().map(k=>[k,B[k].at,B[k].handled]))===JSON.stringify(Object.keys(A).sort().map(k=>[k,A[k].at,A[k].handled]));A=B;keep();for(const i in wait)send(i);if(!same)draw();sync()},()=>{state='off';sync()})})();
+
+/* inbox */
+const C={};let toast=0;
+const wave=w=>`<div class="wave" aria-hidden="true">${(w||[]).map(x=>`<i style="height:${Math.max(6,Math.min(100,Math.round(100*((+x||0)/100)**.6)))}%"></i>`).join('')}</div>`;
+function card(c){const h=who(c.h),ws=[...new Set(c.o.map(o=>o.t).filter(Boolean))],one=ws.length===1&&c.o.every(o=>o.t);
+return `<div class="shell" data-card="${E(c.id)}"><div><article class="card${seen.has(c.id)?'':' new'}" style="--c:${E(h.c)}" aria-label="${E(h.name+', '+c.m)}"><div class="ch">${face(h)}<div><strong>${E(h.name)}</strong><span class="soft">${E(c.m)}</span></div><time datetime="${E(c.at)}">${E(when(c.at))}</time></div>
+${c.ask?`<p class="ask">You asked: <b>${E(c.ask)}</b></p>`:''}${c.note?`<p class="ask"${c.ask?' style="margin-top:4px"':''}>${E(c.note)}</p>`:''}${one?`<p class="say">${E(ws[0])}</p>`:''}
+<div class="takes">${c.o.map((o,i)=>{const id=c.id+'~'+i;C[id]={s:o.s,f:c.f};return `<div class="take${o.b?' b':''}" data-c="${E(id)}"><button class="p" data-play="${E(id)}" aria-label="${E('Play '+o.l+': '+(o.t||c.m))}"></button><div>${o.t&&!one&&o.t!==c.o[i-1]?.t?`<p class="words">${E(o.t)}</p>`:''}<p class="lb"><b>${E(o.l)}</b>${o.b?'<span class="best">Recommended</span>':''}${o.n?`<br>${E(o.n)}`:''}</p>${wave(o.w)}</div><button class="pk" data-pick="${i}" aria-pressed="${sel(c,o)}" aria-label="${E((o.now?'Keep ':'Pick ')+o.l)}">${pkText(c,o)}</button></div>`}).join('')}</div>
+<div class="fb"><textarea id="n-${E(c.id)}" data-draft="${E(c.id)}" rows="1" placeholder="Say what to change" aria-label="Say what to change">${E(drafts[c.id])}</textarea><button data-none>${drafts[c.id]?'Send':'None of these'}</button></div></article></div></div>`}
+const live=a=>!!a&&!a.handled&&Array.isArray(a.picks)&&a.picks.length>0&&!a.note;/* a card with picks (and no note sent) stays open so picks can be added or taken off */
+const sel=(c,o)=>{const a=A[c.id];return live(a)&&(a.takes||[]).includes(o.s)};
+const pkText=(c,o)=>{const on=sel(c,o);return o.now?(on?'Kept':'Keep'):(on?'Picked':'Pick')};
+const open=()=>K.cards.filter(c=>!A[c.id]||live(A[c.id]));
+function draw(){/* patch: keep cards that stay, so typing and playing go on */
+const o=open(),ids=new Set(o.map(c=>c.id));$$('[data-card]').forEach(e=>{if(!ids.has(e.dataset.card))fold(e)});
+let prev=null;for(const c of o){let e=$(`[data-card="${CSS.escape(c.id)}"]:not(.out)`);if(!e){const t=document.createElement('template');t.innerHTML=card(c);e=t.content.firstElementChild;prev?prev.after(e):$('#in').prepend(e)}else $$('.pk',e).forEach(b=>{const o=c.o[+b.dataset.pick],on=sel(c,o);if(b.getAttribute('aria-pressed')!==String(on))b.setAttribute('aria-pressed',on);const x=pkText(c,o);if(b.textContent!==x)b.textContent=x});prev=e}
+head();decided()}
+function fold(e){if(e.classList.contains('out'))return;if(e.querySelector('.live'))stop();e.classList.add('out');e.inert=true;setTimeout(()=>e.remove(),matchMedia('(prefers-reduced-motion:reduce)').matches?0:340)}
+function head(){const all=open().length,n=open().filter(c=>!live(A[c.id])).length,f=open().filter(c=>!seen0.has(c.id)).length;$('#h').textContent=n?`${n} new for you`:'New for you';document.title=n?`(${n}) All hunter voices`:'All hunter voices';
+$('#sub').textContent=all?(f&&f<n?`${f} came in since your last visit. `:'')+'Tap play, then pick. You can pick more than one.':'';$('#none').hidden=!!all;$('#nx').textContent=K.next?`Next ones ${K.next}.`:'New takes show up here on their own.'}
+const seen0=new Set(seen);
+const row=(c,os,n)=>{const f=os[0];return{card:c.id,hunter:who(c.h).name,moment:c.m,pick:os.length?os.map(o=>o.l).join(' + '):'None',words:f?.t||'',take:f?.s||'',picks:os.map(o=>o.l),takes:os.map(o=>o.s),wordsList:os.map(o=>o.t||''),note:(n||'').trim(),at:new Date().toISOString(),handled:false}};
+function pickTake(c,i){const o=c.o[i],prev=A[c.id],cur=live(prev)?prev.takes:[],on=cur.includes(o.s),nx=on?cur.filter(s=>s!==o.s):[...cur,o.s],os=nx.map(s=>c.o.find(x=>x.s===s)).filter(Boolean);
+answer(c.id,os.length?row(c,os,''):null);say((on?'Took off: ':o.now?'Kept: ':'Picked: ')+o.l,()=>{answer(c.id,prev||null);draw()});draw()}
+function decide(c){const t=document.getElementById('n-'+c.id),n=t?t.value:drafts[c.id]||'',prev=A[c.id],os=live(prev)&&n.trim()?prev.takes.map(s=>c.o.find(x=>x.s===s)).filter(Boolean):[];
+answer(c.id,row(c,os,n));say(n.trim()?(os.length?'Sent with your picks':'Sent'):'None of these',()=>{drafts[c.id]=n;put('hv-drafts',drafts);answer(c.id,prev||null);draw()});delete drafts[c.id];put('hv-drafts',drafts);draw()}
+let undo=null;function say(t,u){clearTimeout(toast);undo=u;$('#toast span').textContent=t;$('#toast button').hidden=!u;$('#toast').hidden=false;toast=setTimeout(()=>{$('#toast').hidden=true;undo=null},8000)}
+$('#toast button').onclick=()=>{const u=undo;$('#toast').hidden=true;undo=null;u?.()};
+
+/* decided */
+let more=false;
+const wl=a=>[...new Set((a.wordsList?.length?a.wordsList:[a.words]).filter(Boolean))].join(' / ');
+function decided(){const mine=Object.entries(A).map(([id,a])=>({...a,id})).sort((a,b)=>String(b.at).localeCompare(String(a.at))),vis=mine.filter(a=>!(known.has(a.id)&&live(a)));
+const old=L.decided.rows.map(([hunter,moment,pick,words])=>({hunter,moment,pick,words,at:L.decided.at}));const all=[...vis,...old],n=more?all.length:Math.max(5,Math.min(vis.length,8));
+$('#dec').innerHTML=all.slice(0,n).map(a=>`<li><div><b>${E(a.hunter)}</b>, ${E(a.moment)}<q>${E(a.pick==='None'?(a.note?'Change it':'None of these'):a.pick==='Note'?'Your note':a.pick)}${wl(a)?`: ${E(wl(a))}`:''}</q>${a.note?`<small>You: ${E(a.note)}</small>`:''}<small>${E(when(a.at))}${a.handled?', being worked on':''}</small></div>${a.id&&!a.handled&&known.has(a.id)?`<button data-back="${E(a.id)}">Change</button>`:''}</li>`).join('');
+$('#more').hidden=all.length<=5||(!more&&n>=all.length);$('#more').textContent=more?'Show fewer':`Show all ${all.length}`;const m=mine.filter(a=>!a.handled).length;$('#copy').disabled=!m;copyLabel()}
+const copyLabel=()=>{$('#copy').textContent='Copy my notes'};
+$('#more').onclick=()=>{more=!more;decided()};
+const text=()=>{const r=Object.values(A).filter(a=>!a.handled).sort((a,b)=>String(a.at).localeCompare(String(b.at)));return `My voice notes (${r.length})\n`+r.map(a=>[a.hunter,a.moment,a.picks?.length>1?'Picks '+a.picks.map((p,i)=>p+(a.wordsList?.[i]?`: "${a.wordsList[i]}"`:'')).join(' + '):(a.pick==='None'?'None of these':a.pick==='Note'?'Note':'Pick '+a.pick)+(a.words?`: "${a.words}"`:''),a.note&&'Note: '+a.note].filter(Boolean).join(' | ')).join('\n')};
+$('#copy').onclick=async()=>{const t=text();try{await navigator.clipboard.writeText(t);$('#copy').textContent='Copied';setTimeout(copyLabel,1800)}catch(e){$('#dlg').hidden=false;$('#dtext').value=t;$('#dtext').focus();$('#dtext').select()}};
+$('#dclose').onclick=()=>$('#dlg').hidden=true;
+
+/* every line */
+const ST={merged:'Not in your build yet',next:'Decided, not in the game yet',words:'Decided, being recorded',redo:'Being redone'};const LN={};
+const line=(h,g,l)=>{const id='l~'+l.k;LN[l.k]={h,l};C[id]={s:l.s,f:l.s.slice(1).split('-')[0]};const st=ST[l.st];
+return `<div class="li" data-c="${E(id)}" data-k="${E(l.k)}" data-s="${E((h.name+' '+l.m+' '+l.t).toLowerCase())}">${l.s?`<button class="p" data-play="${E(id)}" aria-label="${E('Play: '+l.t)}"></button>`:'<span class="nop"></span>'}<div><p class="t">${E(l.t)}</p><small>${[l.m&&l.m!==g.t&&l.m+'s'!==g.t&&E(l.m),st&&`<em${/next|words/.test(l.st)?' class="g"':''}>${st}</em>`].filter(Boolean).join(', ')}${l.n?`<br>${E(l.n)}`:''}</small></div><button data-note aria-expanded="false">Note</button></div>`};
+$('#hs').innerHTML=L.hunters.map((h,i)=>{const n=h.g.reduce((a,g)=>a+g.l.length,0),r=h.g.reduce((a,g)=>a+g.l.filter(l=>l.st==='redo').length,0);
+return `<article class="hun" id="h-${E(h.id)}"><button class="hh" aria-expanded="false" data-open>${face(h)}<span>${E(h.name)}${h.v||h.st||r?`<small>${E([h.v,h.st||(r?r+' being redone':'')].filter(Boolean).join('. '))}</small>`:''}</span><span>${n?n+(n>1?' lines':' line'):''}</span><i></i></button><div class="body" hidden>${h.n?`<p class="soft">${E(h.n)}</p>`:''}${h.g.map(g=>`<div class="grp">${g.t?`<h3>${E(g.t)}</h3>`:''}${g.h?`<p class="soft">${E(g.h)}</p>`:''}${g.l.map(l=>line(h,g,l)).join('')}</div>`).join('')}</div></article>`}).join('');
+const unfold=(a,on)=>{$('.hh',a).setAttribute('aria-expanded',on);$('.body',a).hidden=!on;if(on&&!$('#q').value)$$('.li .p',a).slice(0,1).forEach(b=>load(C[b.dataset.play].f).catch(()=>{}))};
+$('#q').oninput=e=>{const q=e.target.value.trim().toLowerCase().replace(/’/g,"'").split(/\s+/).filter(Boolean);let any=0;
+$$('.hun').forEach(a=>{const r=$$('.li',a);let n=0;r.forEach(x=>{x.hidden=!q.every(w=>x.dataset.s.includes(w));if(!x.hidden)n++});$$('.grp',a).forEach(g=>g.hidden=!$('.li:not([hidden])',g));const nm=$('.hh span',a).textContent.toLowerCase();a.hidden=!!q.length&&!n&&!q.every(w=>nm.includes(w));if(!a.hidden)any++;if(q.length||a.dataset.auto){unfold(a,!!q.length&&n>0);q.length?a.dataset.auto=1:delete a.dataset.auto}});$('#empty').hidden=!!any};
+
+/* what Susu's voice still has to record */
+(()=>{const U=window.SUSU;if(!U)return;const h=who('Susu');let i=0;
+$('#rec').innerHTML=`<button class="hh" aria-expanded="false" data-rec>${face(h)}<span>For Susu to record<small>${U.n} lines, a few short sounds and some normal talking</small></span><i></i></button><div class="body" hidden><h3>How to record</h3><ol>${U.tips.map(x=>`<li>${E(x)}</li>`).join('')}</ol>${U.g.map(g=>`<h3>${E(g.t)}</h3><p class="soft">${E(g.n)}</p>${g.l.map(([t,how,s])=>{const id='u~'+i++;if(s)C[id]={s,f:s.slice(1).split('-')[0]};return `<div class="li${s?'':' q'}" data-c="${id}">${s?`<button class="p" data-play="${id}" aria-label="${E('Play how it sounds now: '+t)}"></button>`:''}<div><p class="t">${E(t)}</p><small>${E(how)}</small></div></div>`}).join('')}`).join('')}</div>`;$('#rec').hidden=false})();
+
+/* sound: one player, so two takes never overlap */
+const au=new Audio();au.preload='auto';let at=null,tok=0;const blobs={},ld={};
+const sp={};const fetchSound=s=>{const n=s.slice(1);return blobs[n]?Promise.resolve(blobs[n]):sp[n]||(sp[n]=window.__voicesApi('/admin/voices/sound?id='+encodeURIComponent(n),{raw:true}).then(r=>r.arrayBuffer()).then(b=>blobs[n]=URL.createObjectURL(new Blob([b],{type:'audio/mpeg'}))).catch(e=>{delete sp[n];throw e}))};
+const load=f=>ld[f]||(ld[f]=(async()=>{const q=Object.values(C).filter(x=>x.f===f&&x.s).map(x=>x.s);let i=0;await Promise.all([0,1,2].map(async()=>{while(i<q.length)await fetchSound(q[i++]).catch(()=>{})}))})());
+const url=s=>blobs[s.slice(1)];
+const el=()=>at&&$(`[data-c="${CSS.escape(at)}"]`);
+function show(){$$('.on').forEach(e=>e.classList.remove('on','live'));const e=el();if(!e)return;const live=!au.paused&&!au.ended;if(live||au.currentTime>0&&!au.ended){e.classList.add('on');e.classList.toggle('live',live)}}
+function stop(){tok++;au.pause();at=null;show()}
+async function play(id,from){const me=++tok;au.pause();$$('.wave .d').forEach(i=>i.classList.remove('d'));at=id;delete au.dataset.id;try{if(!url(C[id].s))await fetchSound(C[id].s);if(me!==tok)return;au.src=url(C[id].s);au.dataset.id=id;if(from){await new Promise(r=>au.addEventListener('loadedmetadata',r,{once:true}));if(me!==tok)return;au.currentTime=from*au.duration}await au.play()}catch(e){if(me===tok&&e?.name!=='AbortError'){show();say('This sound did not start. Tap play again.')}}}
+const toggle=id=>{if(at!==id||!au.src||au.dataset.id!==id)return play(id);if(au.paused){au.play().catch(()=>play(id))}else au.pause()};
+au.onplay=au.onpause=show;au.onended=()=>{show();$$('.wave .d').forEach(i=>i.classList.remove('d'))};
+(function tick(){if(!au.paused&&au.duration){const w=$$('.wave i',el()||document.createElement('i')),n=au.currentTime/au.duration*w.length;w.forEach((i,k)=>i.classList.toggle('d',k<n))}requestAnimationFrame(tick)})();
+
+document.addEventListener('click',e=>{const wv=e.target.closest('.wave');if(wv){const r=wv.getBoundingClientRect();return void play(wv.closest('[data-c]').dataset.c,(e.clientX-r.left)/r.width)}
+const b=e.target.closest('button');if(!b)return;const d=b.dataset,s=b.closest('[data-card]'),c=s&&K.cards.find(x=>x.id===s.dataset.card);
+if(d.play)toggle(d.play);
+else if(d.pick!==undefined&&c)pickTake(c,+d.pick);
+else if(d.none!==undefined&&c)decide(c);
+else if(d.back){answer(d.back,null);draw();$(`[data-card="${CSS.escape(d.back)}"]`)?.scrollIntoView({block:'center',behavior:'smooth'})}
+else if(d.rec!==undefined){const on=b.getAttribute('aria-expanded')!=='true';b.setAttribute('aria-expanded',on);$('#rec .body').hidden=!on;if(on)load('susu').catch(()=>{})}
+else if(d.open!==undefined)unfold(b.closest('.hun'),b.getAttribute('aria-expanded')!=='true');
+else if(d.note!==undefined){const r=b.closest('.li'),f=$('.fb',r),k=r.dataset.k;b.setAttribute('aria-expanded',!f);if(f)return f.remove();const t=document.createElement('div');t.className='fb';t.innerHTML=`<textarea id="n-${E(k)}" data-draft="${E(k)}" rows="1" placeholder="Say what to change" aria-label="Say what to change"></textarea><button data-send>Send</button>`;r.append(t);$('textarea',t).value=drafts[k]||'';$('textarea',t).focus()}
+else if(d.send!==undefined){const r=b.closest('.li'),k=r.dataset.k,n=$('textarea',r).value.trim();if(!n)return $('textarea',r).focus();const {h,l}=LN[k],id='line-'+k.replace(/[^\w.-]/g,'-')+'-'+Date.now().toString(36);answer(id,{card:'line-'+k,hunter:h.name,moment:l.m,pick:'Note',words:l.t,take:l.s,note:n,at:new Date().toISOString(),handled:false});delete drafts[k];put('hv-drafts',drafts);$('.fb',r).remove();$('[data-note]',r).setAttribute('aria-expanded',false);decided();say('Sent',()=>{drafts[k]=n;answer(id,null);decided()})}
+});
+document.addEventListener('input',e=>{const k=e.target.dataset.draft;if(!k)return;drafts[k]=e.target.value;if(!e.target.value)delete drafts[k];put('hv-drafts',drafts);const b=e.target.parentElement.querySelector('[data-none]');if(b)b.textContent=e.target.value.trim()?'Send':'None of these'});
+const typing=e=>/^(INPUT|TEXTAREA)$/.test(e.target.tagName);
+addEventListener('keydown',e=>{if(e.key==='Escape')$('#dlg').hidden=true;if(e.key!==' '||typing(e)||!$('#dlg').hidden)return;const b=e.target.closest?.('button');if(b&&!b.dataset.play)return;e.preventDefault();if(e.repeat)return;const id=b?.dataset.play||(el()&&at)||$('.take.b,.take')?.dataset.c;if(id)toggle(id)});
+addEventListener('keyup',e=>{if(e.key===' '&&e.target.dataset?.play)e.preventDefault()});
+
+/* start: what is new, sounds ready ahead of the first tap, and the place kept when a new version comes in */
+draw();
+(async()=>{for(const c of open().slice(0,8))try{await load(c.f)}catch(e){}})();
+setTimeout(()=>{put('hv-seen',[...known])},3000);
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({y:scrollY,known:[...known],more,open:$$('.hh[aria-expanded=true]').map(b=>b.closest('.hun').id)}));
+const back=d=>{if(!d?.known)return;more=!!d.more;decided();(d.open||[]).forEach(i=>{const a=document.getElementById(i);if(a)unfold(a,true)});const f=open().filter(c=>!d.known.includes(c.id));
+f.forEach(c=>$(`[data-card="${CSS.escape(c.id)}"] .card`)?.classList.add('new'));const grow=f.reduce((n,c)=>n+($(`[data-card="${CSS.escape(c.id)}"]`)?.offsetHeight||0),0);if(d.y>80)scrollTo(0,d.y+grow);
+if(f.length){const p=$('#pill');p.textContent=f.length===1?`New from ${who(f[0].h).name}`:`${f.length} new cards`;p.hidden=false;p.onclick=()=>{p.hidden=true;scrollTo({top:0,behavior:'smooth'})};setTimeout(()=>p.hidden=true,20000)}};
+if(hot?.ready)hot.ready(back);else back(hot?.data);
+};
+</script>
+</body>
+</html>

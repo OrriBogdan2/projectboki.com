@@ -523,6 +523,7 @@ const SECTIONS = [
   ['perf','Game performance','M3 17l5-6 4 3 6-8M3 21h18','game'],
   ['hunters','Hunters','M12 3l2.5 5.5 6 .8-4.4 4.1 1.1 5.9L12 16.5 6.8 19.3l1.1-5.9L3.5 9.3l6-.8z','game'],
   ['turnarounds','Turnarounds','M4 7a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3zM9 9.5h.01M15 9.5h.01M8.5 15c1 1.2 2.2 1.8 3.5 1.8s2.5-.6 3.5-1.8','game'],
+  ['voices','Voices','M4 10v4h3l5 4V6L7 10zM16 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11','game','/admin/voices/'],   // 12-29: its own page (a real link, not a tab): every Hunter voice line, play buttons, answers
   ['servers','Servers','M3 4h18v6H3zM3 14h18v6H3zM7 7h.01M7 17h.01','fleet'],
   ['capacity','Capacity','M3 20h18M6 20v-6M11 20V8M16 20v-9M21 20V4','fleet'],
   ['system','System','M12 3l8 4v5c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V7zM9 12l2 2 4-4','fleet'],
@@ -730,7 +731,7 @@ const isTeam = () => !!me && me.role === 'team';
 function teamMode(){
   if (!isTeam()) return;
   // 12-12: a team member gets THEIR OWN view. Owner usage, owner focus, fleet/account usage, spend and Needs-You are closed by the API (403), so their tabs are gone too.
-  for (const k of ['home','focus','agents','capacity','system','usage','alerts','money','signups','fyi','turnarounds']) { const i = SECTIONS.findIndex(x => x[0] === k); if (i >= 0) SECTIONS.splice(i, 1); delete ENDPOINT[k]; }
+  for (const k of ['home','focus','agents','capacity','system','usage','alerts','money','signups','fyi','turnarounds','voices']) { const i = SECTIONS.findIndex(x => x[0] === k); if (i >= 0) SECTIONS.splice(i, 1); delete ENDPOINT[k]; }
   PRIMARY_MOBILE = ['team','backlog','patches','progress'];   // 12-17: the per-member task lists (My work) are gone: nobody kept one (0 rows ever), the Team tab shows their real work
 }
 const navGroups = () => GROUPS.filter(g => SECTIONS.some(x => x[3] === g[0]));
@@ -740,7 +741,7 @@ function showApp(){
   $('#signin').classList.add('hide'); $('#app').classList.remove('hide');
   $('#who').textContent = me.display || me.role;
   $('#sidenav').innerHTML = `<div class="wordmark">Project Boki<small>Control Room</small></div>` +
-    navGroups().map(([g,gl]) => `<div class="navgroup">${gl}</div>` + SECTIONS.filter(x => x[3] === g).map(([k,l,d]) => `<a class="navitem" data-s="${k}" href="#${k}">${icon(d)}<span>${l}</span><span class="cnt" id="cnt-${k}"></span></a>`).join('')).join('') +
+    navGroups().map(([g,gl]) => `<div class="navgroup">${gl}</div>` + SECTIONS.filter(x => x[3] === g).map(([k,l,d,,u]) => `<a class="navitem" data-s="${k}" href="${u||'#'+k}">${icon(d)}<span>${l}</span><span class="cnt" id="cnt-${k}"></span></a>`).join('')).join('') +
     `<div class="foot">Times are Eastern (ET). Updates every minute.</div>`;
   $('#bottomnav').innerHTML = PRIMARY_MOBILE.map(k => { const s = SECTIONS.find(x=>x[0]===k); return `<a class="navitem" data-s="${k}" href="#${k}">${icon(s[2])}<span>${s[1]}</span></a>`; }).join('') +
     `<a class="navitem" id="more" href="#more">${icon('M5 12h.01M12 12h.01M19 12h.01')}<span>More</span></a>`;
@@ -757,7 +758,7 @@ function showApp(){
 }
 function openSheet(){
   const scrim = document.createElement('div'); scrim.className='scrim'; const sheet = document.createElement('div'); sheet.className='sheet';
-  sheet.innerHTML = navGroups().map(([g,gl]) => `<div class="navgroup">${gl}</div><div class="grid">${SECTIONS.filter(x => x[3] === g).map(([k,l,d]) => `<a class="navitem ${k===cur?'on':''}" href="#${k}">${icon(d)}<span>${l}</span></a>`).join('')}</div>`).join('')
+  sheet.innerHTML = navGroups().map(([g,gl]) => `<div class="navgroup">${gl}</div><div class="grid">${SECTIONS.filter(x => x[3] === g).map(([k,l,d,,u]) => `<a class="navitem ${k===cur?'on':''}" href="${u||'#'+k}">${icon(d)}<span>${l}</span></a>`).join('')}</div>`).join('')
   + `
     <div class="row" style="margin-top:12px;justify-content:space-between"><span class="small muted">${esc(me.display||me.role)}</span><button class="small" id="sheet-out">Sign out</button></div>`;
   const close = () => { scrim.remove(); sheet.remove(); }; scrim.onclick = close; sheet.onclick = e => { if (e.target.closest('a')) close(); };
@@ -3166,6 +3167,7 @@ const LINK_GROUPS = [
   ['/admin/#progress','Progress','Work areas (game feel, combat, art...) and which have an agent on them.'],
   ['/admin/#hunters','Hunters','Each hunter\'s parts, pictures and art rounds, with your rating (red under 6, green at the ship bar).'],
   ['/admin/#turnarounds','Turnarounds','Every reference picture of every Hunter (all the angles, faces, expressions, parts, weapon) and whether it is missing, being painted, ready or approved.'],
+  ['/admin/voices/','Voices','Every Hunter voice line with play buttons, and your approve, pick and comment answers. Opens its own page.', true],
   ['/admin/#agents','Agents','Every agent job: running, finished, failed.'],
   ['/admin/#team','Team','Team members\' agents next to the fleet: who is working on what, and which files are claimed.'],
   ['/admin/#servers','Servers','Worker computers and render queue.'],
