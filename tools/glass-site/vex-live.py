@@ -1,6 +1,6 @@
-"""Vex's living part for the stage picture (owner 12-30): breathing, hair lag, ember glow, warm light, muzzle smoke and sparks.
+"""Vex's living part for the stage picture (owner 12-30, bigger and upright): breathing, hair lag, ember glow, warm light, muzzle smoke and sparks.
 Run after vex-picture.py:  python3 tools/glass-site/vex-live.py WORK/fig_rgba.png  (the 2400x1350 figure on the stage, written by vex-picture.py).
-Writes fx1/vex13-g.webp (the figure, drawn live), vex13-y.webp (breathing depth: G = body, B = hair that lags), vex13-s.webp (her outline, keeps warm light on her)
+Writes fx1/vex14-g.webp (the figure, drawn live), vex14-y.webp (breathing depth: G = body, B = hair that lags), vex14-s.webp (her outline, keeps warm light on her)
 and replaces the "vex" entry of DATA in js/glass/live.js. The gun will be replaced: MUZZLE is the one line to move."""
 import colorsys, json, os, sys
 import numpy as np
@@ -8,10 +8,10 @@ from PIL import Image
 import cv2
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-MUZZLE = [1246, 1057]      # where the barrels end on the 2400x1350 stage: smoke, sparks and the barrel glow ride on this point
-HAIR_TIPS = [[1500, 406], [1397, 318], [1613, 303]]   # where the lit hair ends are
-CORE = [1611, 472]         # the glowing disc on her chest
-V = "13"
+MUZZLE = [1093, 1231]      # where the barrels end on the 2400x1350 stage: smoke, sparks and the barrel glow ride on this point
+HAIR_TIPS = [[1667, 229], [1410, 419], [1638, 464]]   # where the lit hair ends are
+CORE = [1623, 566]         # the glowing disc on her chest
+V = "14"
 
 fig = np.asarray(Image.open(sys.argv[1]).convert("RGBA"))
 A = fig[..., 3]
@@ -24,13 +24,13 @@ Image.fromarray(crop, "RGBA").save(os.path.join(ROOT, "fx1", f"vex{V}-g.webp"), 
 
 # breathing depth map over the whole stage at 1/8: G weight 1 on the body down to the hips, 0 at the floor; B the hair that follows the breath late
 Y, X = np.mgrid[0:1350:8, 0:2400:8]
-ramp = np.clip((1130 - Y) / (1130 - 719.0), 0, 1); ramp = ramp * ramp * (3 - 2 * ramp)
+ramp = np.clip((1330 - Y) / (1330 - 800.0), 0, 1); ramp = ramp * ramp * (3 - 2 * ramp)
 hsv = cv2.cvtColor(crop[..., :3], cv2.COLOR_RGB2HSV_FULL).astype(np.float32)
 H, S, Vv = hsv[..., 0] * 360 / 255, hsv[..., 1] / 255, hsv[..., 2] / 255
 hair = ((H > 8) & (H < 40) & (S > .30) & (Vv > .62)).astype(np.float32)
 yy, xx = np.mgrid[0:gh, 0:gw]
 hair[(np.hypot(xx + gx - CORE[0], yy + gy - CORE[1]) < 110)] = 0       # not the chest disc
-hair[yy + gy > 856] = 0
+hair[yy + gy > 760] = 0
 hair = cv2.morphologyEx(hair, cv2.MORPH_OPEN, np.ones((5, 5), np.uint8))
 hair_full = np.zeros((1350, 2400), np.float32); hair_full[gy:gy + gh, gx:gx + gw] = hair
 hair_s = cv2.GaussianBlur(cv2.resize(hair_full, (300, 169), interpolation=cv2.INTER_AREA), (0, 0), 1.2)
@@ -51,8 +51,8 @@ box = [gx, gy, gw, gh]
 mx, my = MUZZLE
 L = [
     # warm light from the stage on her: the gun arm side and the far shoulder (like the page's old Vex)
-    {"t": "g", "d": box, "at": [1221, 719], "R": 330, "q": 1.2, "al": 0.30, "c": [255, 118, 28], "ph": 0.0, "fk": 1.4, "a": mask},
-    {"t": "g", "d": box, "at": [1823, 582], "R": 300, "q": 1.4, "al": 0.26, "c": [255, 126, 36], "ph": 1.7, "fk": 1.4, "a": mask},
+    {"t": "g", "d": box, "at": [1123, 731], "R": 330, "q": 1.2, "al": 0.30, "c": [255, 118, 28], "ph": 0.0, "fk": 1.4, "a": mask},
+    {"t": "g", "d": box, "at": [1815, 782], "R": 300, "q": 1.4, "al": 0.26, "c": [255, 126, 36], "ph": 1.7, "fk": 1.4, "a": mask},
     # the disc on her chest
     {"t": "g", "d": [CORE[0] - 120, CORE[1] - 120, 240, 240], "at": CORE, "R": 105, "q": 1.0, "al": 0.55, "c": [255, 140, 40], "ph": 0.5, "fk": 1.6},
     # the barrels' own heat

@@ -3,14 +3,14 @@
 re-running this with the new picture path. Writes the stage pictures, the baked figure and the cut-out into the site worktree.
     /home/boki/venv-img/bin/python build_vex.py PICTURE.png [--scale 0.53] [--out /mnt/HC_Volume_107406663/wt-site-vex]
 Figure: keyed from the flat background (colours un-mixed at the edge), placed so the eyes sit where the other Hunters' faces sit,
-legs dissolve into the dark floor (no feet). Backdrop = the clean stage (fx1/b12, no figure)."""
+legs run off the bottom of the stage (no feet). Backdrop = the clean stage (fx1/b12, no figure)."""
 import numpy as np, cv2, os, sys, argparse, warnings
 from PIL import Image
 warnings.filterwarnings("ignore")
 ap = argparse.ArgumentParser(); ap.add_argument("pic"); ap.add_argument("--scale", type=float, default=0.53)
 ap.add_argument("--out", default="/mnt/HC_Volume_107406663/wt-site-vex"); ap.add_argument("--fig", default="h15")
 ap.add_argument("--eyes", default="890,342", help="eye midpoint in the picture (px)"); ap.add_argument("--to", default="1500,262", help="where it goes on the 2400x1350 stage")
-ap.add_argument("--fade", default="1349,1350", help="stage y where the legs go from solid to clear")
+ap.add_argument("--rot", type=float, default=0, help="degrees clockwise around the eyes"); ap.add_argument("--fade", default="1349,1350", help="stage y where the legs go from solid to clear")
 ap.add_argument("--face", default="470,0,1270,800", help="square around the head in the picture, for the roster face tile")
 ap.add_argument("--work", default="/home/boki/gens/site-vex-1229-work"); a = ap.parse_args()
 R, W = a.out + "/", a.work + "/"
@@ -21,7 +21,8 @@ d0 = np.sqrt(((im - bg) ** 2).sum(2)); d = cv2.GaussianBlur(d0, (0, 0), 0.6)
 isbg = (d < 12).astype(np.uint8)
 n, lab, stb, _ = cv2.connectedComponentsWithStats(isbg, connectivity=4)
 border = set(np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))) - {0}
-big = {i for i in range(1, n) if stb[i, cv2.CC_STAT_AREA] >= 3}  # enclosed pockets of background (between hair strands, chain links) are background too
+GUN = (0, 860, 1060, 2400)  # x0, y0, x1, y1 in the picture: pale shine on the barrels is the background's grey, but it is metal, never a hole
+big = {i for i in range(1, n) if stb[i, cv2.CC_STAT_AREA] >= 3 and not (GUN[0] < stb[i, 0] and stb[i, 0] + stb[i, 2] < GUN[2] and stb[i, 1] > GUN[1])}  # enclosed pockets of background (between hair strands, chain links) are background too
 bgm = np.isin(lab, list(border | big)); fig = (~bgm).astype(np.uint8)
 # a light ringing halo just outside dark edges (brighter than the background) is not part of the figure
 lightpos = ((im >= bg - 3).all(axis=2)) & (d < 45)
@@ -47,7 +48,7 @@ tile = (col * al[..., None] + np.array([92, 75, 64], np.float32) * (1 - al[..., 
 tile = Image.fromarray(np.clip(tile + .5, 0, 255).astype(np.uint8))
 for ww in (192, 320): tile.resize((ww, ww), Image.LANCZOS).save(R + f"assets/img/hunters/vex-face-{ww}.webp", "WEBP", quality=90, method=6)
 # place: x' = S*x + (TX - S*FX), same for y; legs dissolve by stage y
-M = np.array([[S, 0, TX - FX * S], [0, S, TY - FY * S]], np.float32)
+M = cv2.getRotationMatrix2D((FX, FY), -a.rot, S); M[:, 2] += (TX - FX, TY - FY)
 pm = np.dstack([col * al[..., None], al])
 out = cv2.warpAffine(pm, M, (2400, 1350), flags=cv2.INTER_AREA if S < 1 else cv2.INTER_CUBIC, borderMode=cv2.BORDER_CONSTANT, borderValue=0)
 A = np.clip(out[..., 3], 0, 1); A = np.where(A < 0.03, 0, A)
