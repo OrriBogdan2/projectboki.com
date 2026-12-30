@@ -803,6 +803,7 @@ a,button,summary,label,.tile,.card,.bk,.rare-egg{-webkit-tap-highlight-color:tra
   img[srcset*="grimblephone"], img[src*="grimblephone"]:not([srcset]) { --sq: 86.5%; --tl: 71% }
   img[srcset*="hollisspw"], img[src*="hollisspw"]:not([srcset]) { --sq: 86%; --tl: 86% }
   img[srcset*="gillspw"], img[src*="gillspw"]:not([srcset]) { --sq: 82.5%; --tl: 82.5% }
+  img[srcset*="vexspw"], img[src*="vexspw"]:not([srcset]) { --sq: 65%; --tl: 65% } /* 12-30 favourite painting: the gun reaches far left, keep it whole on a phone */
   img[srcset*="lisettespw"], img[src*="lisettespw"]:not([srcset]) { --sq: 80%; --tl: 75.5% }
   .stage-art img, img[srcset*="spw"], img[src*="spw"]:not([srcset]) { object-position: calc(var(--sq, 80%) + (var(--tl, var(--sq, 80%)) - var(--sq, 80%)) * var(--tall, 0)) 30% !important }
 }
