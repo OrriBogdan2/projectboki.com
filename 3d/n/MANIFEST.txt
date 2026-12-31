@@ -1,5 +1,5 @@
 # /3d NEW side (not secret). Built by next_build.py
-sig d0fafcc90ca2cf41
+sig 57a2b2386acb0d1f
 main 75ed3226dd6
 wpn_vex none
 new_vex fb5d9c4f349 from=hand-off gunslinger pr=4341 updated=2026-12-29T02:28Z file=92c77d23116bd0a5.bin kb=5202
