@@ -177,11 +177,12 @@
     // A picture loaded ahead is also HELD (pair): let go, the browser may drop it, and the new box slid in empty for a moment (owner 12-28 "flash")
     var pair = {}, warm = {}, ready = {}, ahead = function (i) { // load a Hunter's stage picture (the size this window uses) before it is needed
       i = (i + data.length) % data.length; if (warm[i]) return warm[i];
-      var L = data[i];
+      var L = data[i], early = LV && L.lv && !L.on && LV.has(lvArt(L)) && L.lset ? [[L.lset, L.lsrc], [L.lfset, L.lfsrc]] : [[L.set, L.src], [L.fset, L.fsrc]];
+      early = early.map(function (q) { var e = new Image(); e.sizes = img.sizes; e.srcset = q[0]; e.src = q[1]; return e; }); // the still pictures travel beside the moving parts, not after them
       return (warm[i] = lvArm(L).then(function () {
         var get = function (more) { var p = new Image(), f = fig(L, img); p.sizes = img.sizes; p.srcset = L.set; p.src = L.src; return Promise.all([dec(p), dec(f)]).then(function () { pair[i] = [p, f]; }, function () { if (more) return new Promise(function (r) { setTimeout(r, 700); }).then(function () { return get(more - 1); }); delete warm[i]; }); };
         return get(2); // a file that failed to come is asked for again; the old Hunter stays until then
-      }).catch(function () {}).then(function () { ready[i] = true; }));
+      }).catch(function () {}).then(function () { early = null; ready[i] = true; }));
     };
     var dec = function (e) { return e.decode ? e.decode() : e.complete ? Promise.resolve() : new Promise(function (r) { e.onload = e.onerror = r; }); };
     var fresh = function (i) { return ahead(i).then(function () { return pair[(i + data.length) % data.length] && Promise.all(pair[(i + data.length) % data.length].map(dec)).catch(function () {}); }); }; // unpacked again right before the switch
@@ -260,7 +261,7 @@
       if (root.classList.contains("ld-on") && window.MutationObserver) { var mo = new MutationObserver(function () { if (!root.classList.contains("ld-on")) { mo.disconnect(); go(); } }); mo.observe(root, { attributes: true, attributeFilter: ["class"] }); }
       else addEventListener("load", function () { setTimeout(go, 2500); });
     });
-    if (!calm) soon.then(function () { Promise.all([ahead(cur + 1), ahead(cur)]).then(function () { ahead(cur - 1); }); }); // the next Hunter and the one on the stage, then the one before
+    if (!calm) soon.then(function () { ahead(cur + 1).then(function () { return ahead(cur); }).then(function () { ahead(cur - 1); }); }); // the next Hunter first (a swipe can come at once), then the one on the stage, then the one before
     // The first Hunter is on the page as the plain painting; its part joins at rest from the painted pose (soft) with the base picture under it
     // With the base goes a copy of the painted figure that fades off it, so nothing on the page can jump at that moment.
     var lvWake = function () {
@@ -276,7 +277,7 @@
         lvAdd(L, slot, img, true); copy(); rxNew();
       });
     };
-    if (LV) { LV.look(stage); soon.then(function () { setTimeout(lvWake, 60); }); } else addEventListener("load", rxNew);
+    if (LV) { LV.look(stage); soon.then(function () { return ahead(cur + 1); }).then(function () { setTimeout(lvWake, 60); }); } else addEventListener("load", rxNew);
     step = function (dir) { show(cur + dir, true, dir); return [data[cur].full, data[cur].alt]; };
     stageNow = function () { return [data[cur].full, data[cur].alt]; };
     d.getElementById("h-prev").addEventListener("click", function () { show(cur - 1, true, -1); });
