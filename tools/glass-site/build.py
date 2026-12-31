@@ -568,3 +568,7 @@ hunters_index()
 for n in range(len(HUNTERS)):
     hunter(n)
 print("built", 2 + len(HUNTERS), "pages")
+
+import pages  # noqa: E402  the devlog, press kit, privacy and 404 pages wear the same bar, fonts and footer
+
+pages.theme(ROOT, CSS_LINKS, nav(), foot(), tail)
