@@ -9,8 +9,8 @@ import hashlib, html, json, os, re
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))  # site root: pages are written here
 KITS = json.load(open(os.path.join(ROOT, "assets", "hunters.json")))
-V = "93"  # glass css cache version (bump when css/glass/site.css changes)
-JV = "90"  # glass js cache version (js/glass/site.js)
+V = "104"  # glass css cache version (bump when css/glass/site.css changes)
+JV = "104"  # glass js cache version (js/glass/site.js)
 TV = "12"  # assets/topbar.js cache version
 
 
@@ -217,7 +217,7 @@ LOADER = live("loadin") + "\n"
 
 # Living first screen, hunter lights and shiny cards (owner 12-25 "ship the website improvements"). Files in /lh5, asked
 # for only after the page has loaded; new version = new folder name (the CDN ignores ?v=).
-LIVING = '''<script>window.BOKI_XB="/lh15/";window.BOKI_LH={mode:"C",base:"/lh15/"};(function(f){document.documentElement.classList.contains("ld-on")||document.readyState==="complete"?f():addEventListener("load",f)})(function(){var d=document,n=0,b="/lh15/",c=["living-hero.css","extras.css","../lh20/card.css"],j=["/lh15/living-hero.js","/lh20/extras.js","/lh20/card.js"];function go(){if(++n==c.length)j.forEach(function(u){var s=d.createElement("script");s.src=u+"?v=14";d.body.appendChild(s)})}c.forEach(function(u){var l=d.createElement("link");l.rel="stylesheet";l.href=b+u+"?v=11";l.onload=l.onerror=go;d.head.appendChild(l)})})</script>
+LIVING = '''<script>window.BOKI_XB="/lh15/";window.BOKI_LH={mode:"C",base:"/lh15/"};(function(f){document.documentElement.classList.contains("ld-on")||document.readyState==="complete"?f():addEventListener("load",f)})(function(){var d=document,n=0,b="/lh15/",c=["living-hero.css","extras.css","../lh20/card.css"],j=["/lh15/living-hero.js","/lh22/extras.js","/lh20/card.js"];function go(){if(++n==c.length)j.forEach(function(u){var s=d.createElement("script");s.src=u+"?v=15";d.body.appendChild(s)})}c.forEach(function(u){var l=d.createElement("link");l.rel="stylesheet";l.href=b+u+"?v=11";l.onload=l.onerror=go;d.head.appendChild(l)})})</script>
 '''
 
 
@@ -231,12 +231,14 @@ def tail(extra=""):
 '''
 
 
-def face(hid, sizes="96px", lazy=True):
+def face(hid, sizes="96px", lazy=True, big=False):
     l = ' loading="lazy" decoding="async"' if lazy else ""
+    if big:  # Hunter-page roster: the computer faces are ~150 px wide, so a 2x screen takes the 320 file (phone keeps the 192)
+        l = f' srcset="{art(hid, "face-192")} 192w, {art(hid, "face-320")} 320w" sizes="(min-width:1100px) 150px, 64px"' + l
     return f'<img src="{art(hid, "face-192")}" width="192" height="192" alt=""{l}>'
 
 
-def rail(p, on=None, go=False):
+def rail(p, on=None, go=False, big=False):
     """Glass's diamond portraits (the party seats / store list): a bone frame, the face clipped to a diamond.
     go=True (home): big prev/next arrows on both sides; site.js steps the roster with them, the arrow keys and sideways wheel."""
     out = ['<div class="rail-row">', f'<button class="rail-go prev" type="button" aria-label="Previous Hunter">{cap("←")}</button>'] if go else []
@@ -244,7 +246,7 @@ def rail(p, on=None, go=False):
     for hid, name, title, role in HUNTERS:
         col = KITS[hid]["color"]
         cls = "tile on" if hid == on else "tile"
-        out.append(f'<li><a class="{cls}" href="{p}{hid}/" style="--hc:{col}" aria-label="{e(name)}, {e(title)}"><span class="dia">{face(hid)}</span><span class="nm">{e(name)}</span>{SOON_TAG if soon(hid) else ""}</a></li>')
+        out.append(f'<li><a class="{cls}" href="{p}{hid}/" style="--hc:{col}" aria-label="{e(name)}, {e(title)}"><span class="dia">{face(hid, big=big)}</span><span class="nm">{e(name)}</span>{SOON_TAG if soon(hid) else ""}</a></li>')
     out.append("</ul>")
     if go:
         out += [f'<button class="rail-go next" type="button" aria-label="Next Hunter">{cap("→")}</button>', "</div>"]
@@ -270,9 +272,10 @@ def mist(hid):
 
 
 # a picture that changes after it went live gets a new address (the CDN keeps the old one): folder of the figure (lh16/), of the base pair (fx1/b, fx1/f), name of the mist
-FIGV = {"kael": "h7", "breaker": "h13", "breakerphone": "h9", "grimble": "h3", "grimblephone": "h6", "tarek": "h5", "hollis": "h7"}
-PAIRV = {"kael": "11", "breaker": "13", "breakerphone": "13", "grimble": "11", "grimblephone": "11", "hollis": "12", "motley": "11", "tarek": "11", "ryzz": "11", "claire": "11", "vex": "12", "susu": "12", "pip": "11", "cinder": "12", "lisette": "12", "kessa": "11", "gill": "11", "sable": "11"}
+FIGV = {"vex": "h16", "gill": "h2", "kael": "h7", "breaker": "h13", "breakerphone": "h9", "grimble": "h3", "grimblephone": "h6", "tarek": "h5", "hollis": "h7"}
+PAIRV = {"kael": "11", "breaker": "14", "breakerphone": "14", "grimble": "12", "grimblephone": "12", "hollis": "12", "motley": "12", "tarek": "11", "ryzz": "12", "claire": "11", "vex": "12", "susu": "12", "pip": "11", "cinder": "13", "lisette": "12", "kessa": "11", "gill": "12", "sable": "13"}
 MISTV = {"breaker": "mist13", "breakerphone": "mist9"}
+NO_LIVE = set()  # Hunters whose living part must stay off (a painting changed and the part was not redrawn yet)
 
 
 def living(hid):
@@ -280,7 +283,7 @@ def living(hid):
     Where the part moves off its painted spot there is a base picture and figure without it (fx1/b, fx1/f): the stage swaps to those once
     the part can be drawn; the painting itself stays the fallback (reduced motion, no WebGL2, a missing file)."""
     a = ART_ID.get(hid, hid)
-    if not os.path.exists(os.path.join(ROOT, "fx1", f"{a}-s.webp")):
+    if a in NO_LIVE or not os.path.exists(os.path.join(ROOT, "fx1", f"{a}-s.webp")):
         return {}
     d = {"lv": 1}
     if os.path.exists(os.path.join(ROOT, "fx1", "b" + PAIRV.get(a, ""), f"{a}spw-1600.webp")):
@@ -531,7 +534,7 @@ def hunter(i):
 <section class="sec more-h ground"><div class="wrap">
 {mark("Roster", "Choose your Hunter.")}
 <p class="swipe">Swipe for all {len(HUNTERS)}</p>
-{rail("../", hid)}
+{rail("../", hid, big=True)}
 </div></section>
 {join()}
 </main>

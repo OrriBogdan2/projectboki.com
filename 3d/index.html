@@ -49,6 +49,16 @@ header p{margin:4px 0 0;color:var(--muted);max-width:65ch}
 .stage.split #mv{height:min(74vh,700px)}
 @media (max-width:760px){.stage.split #mv{height:min(58vh,520px)}.look{padding:10px;gap:7px}.look button{padding:0 12px;font-size:13.5px}.look .gap{display:none}.stage.split .cap .meta{display:none}
  .side b{font-size:12.5px;padding:2px 9px}}
+/* 12-28 (from the old /3d/v95 page): the painting beside the model. The Hunter stands on the right of every website painting, so that part is shown */
+.paint{position:absolute;left:0;top:0;bottom:0;width:50%;display:grid;align-items:center;border-right:1px solid var(--line);overflow:hidden;background:#07061a}
+.paint img{width:100%;aspect-ratio:1/.86;max-height:100%;object-fit:cover;object-position:100% 50%;display:block}
+.paint b{position:absolute;top:14px;left:50%;transform:translateX(-50%);font-family:var(--display);font-weight:800;font-size:15px;padding:3px 12px;border-radius:999px;color:var(--fg);background:var(--panel);border:1px solid var(--line);white-space:nowrap}
+.stage.withpaint #mv{width:50%;margin-left:50%}
+.stage.withpaint .cap{left:calc(50% + 16px)}.stage.withpaint .load{left:calc(50% + 16px)}
+/* phone: the painting on top, the model under it, together as tall as the stage always is, so nothing jumps */
+@media (max-width:760px){.paint{bottom:auto;width:100%;height:44%;border-right:0;border-bottom:1px solid var(--line)}.paint img{aspect-ratio:auto;height:100%;max-height:none}
+ .stage.withpaint{--h:max(340px,min(68vh,620px))}.stage.withpaint #mv{width:100%;margin-left:0;margin-top:calc(var(--h)*.44);height:calc(var(--h)*.56);min-height:0}
+ .stage.withpaint .cap,.stage.withpaint .load{left:16px}.stage.withpaint .load{top:auto;bottom:60px}.stage.withpaint .nav{top:auto;bottom:12px}.paint b{top:auto;bottom:8px;left:10px;transform:none;font-size:12px;padding:2px 9px}}
 .notes{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:14px}
 @media (max-width:760px){.notes{grid-template-columns:minmax(0,1fr)}}
 .notes h3{margin:0}.notes h4{margin:4px 0 0;font-size:14px}.notes ul{margin:0;padding-left:18px;display:grid;gap:4px}.notes p{margin:0}.notes .when{color:var(--muted);font-size:14px}
@@ -127,7 +137,7 @@ summary{cursor:pointer;font-weight:700;font-size:14px}
   <header>
     <h1>Boki Model Room</h1>
     <p>All 16 Hunters: the model in the game, and the new one while it is being worked on. Drag to turn, pinch or scroll to zoom.</p>
-    <nav class="tabs" aria-label="Model Room sections"><a href="./" aria-current="page">Hunters</a><a href="boki/">Boki</a><a href="v95/">Older tries</a></nav>
+    <nav class="tabs" aria-label="Model Room sections"><a href="./" aria-current="page">Hunters</a><a href="boki/">Boki</a></nav>
       </header>
 
   <section id="heroes" aria-label="Hunters">
@@ -138,6 +148,7 @@ summary{cursor:pointer;font-weight:700;font-size:14px}
     <canvas id="mv" aria-label="3D model viewer"></canvas>
     <div class="load" id="load"></div>
     <div class="nav"><button id="prev" aria-label="Previous model">&larr;</button><button id="next" aria-label="Next model">&rarr;</button></div>
+    <a class="paint" id="paint" target="_blank" rel="noopener" hidden><img id="pimg" alt=""><b>Painting on the website</b></a>
     <div class="side l"><b>In the game</b></div><div class="side r"><b>New</b></div>
     <div class="cap"><span class="nm" id="nm"></span><span id="tg"></span><span class="meta" id="meta"></span></div>
   </div>
@@ -145,9 +156,10 @@ summary{cursor:pointer;font-weight:700;font-size:14px}
     <span class="sw" id="sw"><button id="vlive" type="button" aria-pressed="false">In the game</button><button id="vnew" type="button" aria-pressed="false">New</button></span>
     <button id="vboth" type="button" aria-pressed="false">Side by side</button>
     <button id="vface" type="button" aria-pressed="false">Face</button>
+    <button id="vpaint" type="button" aria-pressed="false" title="The painting from this Hunter's page on the website, beside the model">Compare with painting</button>
     <span class="gap"></span>
     <button id="spin" class="spin" type="button" aria-pressed="false" title="Turn the model by itself">Turning: Off</button>
-    <button id="wpn" class="spin wpn" type="button" aria-pressed="true" title="Show or hide the weapon (remembered)">Weapon: On</button>
+    <button id="wpn" class="spin wpn" type="button" aria-pressed="true" title="Show or hide what the Hunter holds (remembered)" hidden>Weapon: On</button>
     <button id="lineup" class="spin" type="button" aria-pressed="false" title="All 16 Hunters side by side at true scale">Line-up</button>
   </div></div>
 
@@ -211,12 +223,11 @@ ckroot.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)ret
   if(t&&!(k===undefined&&/^(Play|Pause)$/.test(b.textContent)&&t.textContent===b.textContent))t.click()});
 ckroot.addEventListener("input",e=>{const r=ck2.querySelector("input[type=range]");if(e.target.type==="range"&&r){r.value=e.target.value;r.oninput()}});
 const wk=weaponKit(THREE,document.getElementById("wpn")); // Weapon On/Off (weaponkit.js): one switch for every hunter, remembered
-let wEntry=null; // the weapon bookkeeping of the single model on stage // game-slot clip picker (clipkit.js, shared with /3d/v95)
 const tmpV=new THREE.Vector3(), camAt=new THREE.Vector3(), tgtAt=new THREE.Vector3();
 // Face view: the camera rides with the head (each side with its own), so a breathing idle never carries the face out of the picture
 function headAt(sl,out){return sl.head.bone.localToWorld(out.copy(sl.head.at))}
 function shoot(sl){ if(faceOn&&sl&&sl.head){headAt(sl,tmpV).sub(faceRef); if(!sl.lag)sl.lag=tmpV.clone(); else sl.lag.lerp(tmpV,lagK); camera.position.copy(camAt).add(sl.lag)} else camera.position.copy(camAt);
-  camera.updateMatrixWorld(); tgtAt.copy(controls.target); if(faceOn&&sl&&sl.lag)tgtAt.add(sl.lag); tk.tick(clock.elapsedTime,camera,tgtAt); renderer.render(scene,camera); camera.position.copy(camAt)}
+  camera.updateMatrixWorld(); tgtAt.copy(controls.target); if(faceOn&&sl&&sl.lag)tgtAt.add(sl.lag); tk.tick(clock.elapsedTime,camera,tgtAt); wk.follow(camera); renderer.render(scene,camera); camera.position.copy(camAt)}
 let lagK=0.12; // by time, not by frame: on a slow phone the face must not drift out of the picture
 (function tick(){requestAnimationFrame(tick);const dt=clock.getDelta();lagK=1-Math.exp(-dt*7.5);
   if(lineMode){if(!kit.paused)lineMixers.forEach(m=>m.update(dt*kit.speed));placeLabels()}else{kit.update(dt);if(view==="both")kit2.update(dt);wk.tick(kit.playing&&kit.playing.clip&&kit.playing.clip.name)}
@@ -272,8 +283,8 @@ let token=0; const cache=new Map(), LAG=()=>{for(const k of ["live","new"])if(sl
 // a weapon piece the Meshy body lacks (Kael's sword, Gil's swordfish, Grimble's gun): its own small encrypted glb, parsed like a model
 const loadPiece=(look,anchor)=>async p=>{const buf=await getGlb(p); const pg=await new Promise((res,rej)=>loader.parse(buf,"",res,rej)); gameLook(pg,"",{},look,anchor); return pg.scene};
 async function getGlb(src){
-  if(cache.has(src))return cache.get(src);
-  const buf=await decFetch(src); cache.set(src,buf); return buf}
+  if(!cache.has(src)){const p=decFetch(src); cache.set(src,p); p.catch(()=>cache.delete(src))} // (the promise is kept: two askers, one download)
+  return cache.get(src)}
 // Box of the posed model: skinned meshes need their bones updated first, or the box comes out at bind-pose scale.
 function posedBox(root){root.updateMatrixWorld(true);
   const box=new THREE.Box3();
@@ -284,9 +295,20 @@ function posedBox(root){root.updateMatrixWorld(true);
 const orient=(g,src,x)=>{x=x||all.find(i=>i.src===src); if(x&&x.fz===1&&g&&g.scene)g.scene.rotation.y=Math.PI; return g};
 const parse=buf=>new Promise((res,rej)=>loader.parse(buf,"",res,rej));
 // one model of the Hunter on stage, dressed, armed, with its clips; nothing is added to the scene here
-async function makeSlot(item){const g=await parse(await getGlb(item.src)); orient(gameLook(g,item.src,item),item.src,item);
+async function makeSlot(item){for(const f of [...(item.cf||[]),...((item.w&&item.w.add)||[]).map(p=>p.f)])getGlb(f).catch(()=>{}); // its clips and weapon pieces come down with it, not after it
+  const g=await parse(await getGlb(item.src)); orient(gameLook(g,item.src,item),item.src,item);
   const ent=await wk.prepare(g,item,loadPiece(item.look,g.scene)), extra=await setupAnims(g,item);
   const sl={scene:g.scene,item,ent,anims:g.animations||[],extra}; sl.scene.visible=false; return sl}
+// "Compare with painting": the picture on this Hunter's own page of the website, looked up when the button is pressed, so it is always the current one
+let paintOn=false; const paints=new Map();
+function paintOf(x){const k=x.n.toLowerCase(); if(!paints.has(k)){const p=fetch("/hunters/"+k+"/",{cache:"no-cache"}).then(r=>r.ok?r.text():Promise.reject(new Error("no page"))).then(t=>{
+    const m=new DOMParser().parseFromString(t,"text/html").querySelector('img[src*="spw-1600."]'); if(!m)throw new Error("no painting on its page"); return m.getAttribute("src")});
+    paints.set(k,p); p.catch(()=>paints.delete(k))}
+  return paints.get(k)}
+async function setPaint(x){const a=document.getElementById("paint"), im=document.getElementById("pimg"), on=!!(paintOn&&x&&x.kind==="h");
+  a.hidden=!on; a.closest(".stage").classList.toggle("withpaint",on); if(!on)return; if(im.dataset.of===x.id)return;
+  im.removeAttribute("src"); im.alt="Painting of "+x.n; im.dataset.of=x.id; a.removeAttribute("href");
+  try{const u=await paintOf(x); if(im.dataset.of===x.id){im.src=u;a.href=u}}catch(e){if(im.dataset.of===x.id){im.alt="The painting did not load ("+(e.message||e)+")";im.dataset.of=""}}}
 function dropSlots(){for(const k of ["live","new"])if(slots[k]){scene.remove(slots[k].scene);wk.drop(slots[k].ent);
   slots[k].scene.traverse(o=>{if(o.isMesh){o.geometry.dispose();for(const m of [].concat(o.material)){for(const t of [m.map,m.normalMap,m.emissiveMap,...(m.uniforms?["tCol","tNrm","tEmi"].map(n=>m.uniforms[n]?.value):[])])if(t)t.dispose();m.dispose()}}});slots[k]=null}}
 // where the face is: the middle of what the head bone moves, kept in the bone's own space so it can be followed while a clip plays
@@ -391,7 +413,7 @@ async function showLineup(user){
   document.getElementById("nm").textContent="Line-up"; document.getElementById("tg").innerHTML="";
   document.getElementById("meta").textContent="The models in the game at true scale, idle pose. Guides at 1 m and 2 m.";
   document.getElementById("acount").textContent=""; kit.message("The line-up plays each hero\'s idle clip. Pick a model to browse its clips.");
-  document.getElementById("notes").innerHTML=""; ["vlive","vnew","vboth","vface"].forEach(i=>document.getElementById(i).disabled=true);
+  setPaint(null); document.getElementById("notes").innerHTML=""; ["vlive","vnew","vboth","vface","vpaint"].forEach(i=>document.getElementById(i).disabled=true);
   document.getElementById("rev").innerHTML='<p class="empty">Pick a model to see its completeness rating.</p>';
   if(user){try{history.replaceState(null,"","#lineup")}catch(e){location.hash="lineup"}
     stageEl.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"nearest"})}
@@ -423,7 +445,9 @@ let KEY=null;
 // 12-01: model files are gzip-packed before they are encrypted (encrypted bytes do not compress); sniff the 1f 8b magic so old plain files still open
 async function gunz(buf){const u=new Uint8Array(buf); if(u[0]!==0x1f||u[1]!==0x8b)return buf;
   return new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer()}
-async function decFetch(path,pre){const r=await (pre||fetch(path));if(!r.ok)throw new Error("missing file");const b=new Uint8Array(await r.arrayBuffer());
+async function decFetch(path,pre){const r=await (pre||fetch(path));if(r.status===404&&/^[dn]\//.test(path)&&Date.now()-(+sessionStorage.getItem("r3d-reload")||0)>60000){ // the page was open while newer models were published: its list names old files, so load it again (once a minute at most)
+    sessionStorage.setItem("r3d-reload",Date.now());location.reload();return new Promise(()=>{})}
+  if(!r.ok)throw new Error("missing file, please reload the page");const b=new Uint8Array(await r.arrayBuffer());
   return gunz(await crypto.subtle.decrypt({name:"AES-GCM",iv:b.slice(0,12)},KEY,b.slice(12)))}
 // freshness line (public asof.json, written by model-room-sync): which game commit these models match
 const fmtD=t=>{const d=new Date(t);return isNaN(d)?"":d.toLocaleString("en-GB",{day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit",timeZone:"UTC"})+" UTC"};
@@ -444,15 +468,16 @@ function li(a){return "<ul>"+a.map(t=>"<li>"+esc(t)+"</li>").join("")+"</ul>"}
 function notes(x){const el=$("notes"); if(x.kind!=="h"){el.innerHTML="";return}
   const game=`<div class="box"><h3>In the game</h3><p class="when">${x.since?"Since "+ET(x.since):""}</p>${x.next?"":"<p>No new model right now. This is the one everybody plays.</p>"}</div>`;
   el.innerHTML=x.next?`<div class="box"><h3>New ${esc(x.n)}</h3><p class="when">Updated ${ET(x.next.t,true)}. Not in the game yet.</p><h4>What changed</h4>${li(x.next.ch)}<h4>Still being worked on</h4>${li(x.next.op)}</div>${game}`:game}
-function paintBar(x){const h=x.kind==="h", has=h&&!!x.next; $("vlive").disabled=false;$("vnew").disabled=$("vboth").disabled=!has;$("vface").disabled=!h;
-  $("vlive").setAttribute("aria-pressed",view==="live");$("vnew").setAttribute("aria-pressed",view==="new");$("vboth").setAttribute("aria-pressed",view==="both");$("vface").setAttribute("aria-pressed",faceOn);
+function paintBar(x){const h=x.kind==="h", has=h&&!!x.next; $("vlive").disabled=false;$("vnew").disabled=$("vboth").disabled=!has;$("vface").disabled=$("vpaint").disabled=!h;
+  $("vlive").setAttribute("aria-pressed",view==="live");$("vnew").setAttribute("aria-pressed",view==="new");$("vboth").setAttribute("aria-pressed",view==="both");$("vface").setAttribute("aria-pressed",faceOn);$("vpaint").setAttribute("aria-pressed",paintOn&&h);setPaint(x);
   $("vnew").title=has?"":"No new model for "+x.n+" right now"; stageEl.classList.toggle("split",view==="both"); resize()}
-function setView(v,user){const x=all[cur]; if(lineMode)leaveLineup(); want=v; view=x.next?v:"live"; paintBar(x); setModel(x,true); if(user)putHash(x)}
+function setView(v,user){const x=all[cur]; if(lineMode)leaveLineup(); want=v; view=x.next?v:"live"; if(view==="both")paintOn=false; paintBar(x); setModel(x,true); if(user)putHash(x)}
 function putHash(x){const h=x.id+(x.next&&view!=="new"?"/"+view:""); try{history.replaceState(null,"","#"+h)}catch(e){location.hash=h}}
 $("vlive").onclick=()=>setView("live",true);$("vnew").onclick=()=>setView("new",true);$("vboth").onclick=()=>setView("both",true);
+$("vpaint").onclick=()=>{paintOn=!paintOn; if(paintOn)requestAnimationFrame(()=>stageEl.scrollIntoView({block:"nearest"})); if(paintOn&&view==="both"){setView("new",true);return} paintBar(all[cur]); fitFor=null; setModel(all[cur],true)};
 $("vface").onclick=()=>{faceOn=!faceOn;paintBar(all[cur]);setModel(all[cur],true)};
 function show(i,user,v){leaveLineup();cur=(i+all.length)%all.length;const x=all[cur];
-  want=v||(want==="both"?"both":"new"); view=x.next?want:"live"; if(x.kind!=="h")faceOn=false; paintBar(x); notes(x);
+  want=v||(want==="both"?"both":"new"); view=x.next?want:"live"; if(view==="both")paintOn=false; if(x.kind!=="h")faceOn=false; paintBar(x); notes(x);
   setModel(x);showRev((x.kind==="h"?"h_":"b_")+x.id);canvas.setAttribute("aria-label",x.n+" 3D model");
   document.getElementById("nm").textContent=x.n;
   const tg=document.getElementById("tg");
@@ -470,7 +495,7 @@ function fromHash(){const h=location.hash.slice(1);if(h==="lineup"){showLineup(f
 
   chips.forEach((c,i)=>{const r=REV[(all[i].kind==="h"?"h_":"b_")+all[i].id];if(r)c.querySelector("b").insertAdjacentHTML("beforeend",`<span class="sc ${cls(r.score)}">${r.score}</span>`)});
   addEventListener("hashchange",fromHash);fromHash()}
-async function unlock(key){KEY=key; const pre=fetch("d/manifest.bin");pre.catch(()=>{});
+async function unlock(key){KEY=key; const pre=fetch("d/manifest.bin",{cache:"no-cache"});pre.catch(()=>{});
   const nx=decFetch("n/new.bin",fetch("n/new.bin",{cache:"no-cache"})).then(b=>JSON.parse(new TextDecoder().decode(b))).catch(()=>null); // no NEW list: the page still shows the game's models
   const man=JSON.parse(new TextDecoder().decode(await decFetch("d/manifest.bin",pre)));
   boot(man,await nx)}

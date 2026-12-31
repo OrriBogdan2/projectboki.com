@@ -6,6 +6,20 @@
 <meta name="robots" content="noindex">
 <meta name="color-scheme" content="light dark">
 <title>Project Boki · Control Room</title>
+<link rel="preconnect" href="https://87-99-130-182.sslip.io">
+<script>
+// 12-28 owner: "the merge queue takes way too long to load". The page used to wait for its own big script, then /me, then the data, one after the other.
+// This starts the sign-in check and the Merge queue first-paint file (a few KB, kept ready on the server) at once; api() below takes these answers instead of asking again.
+(function(){ try {
+  var Q = new URLSearchParams(location.search), A = Q.get('api'), local = !!(A && /^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?\/api$/.test(A));
+  var API = local ? A : 'https://87-99-130-182.sslip.io/api', T = (local && Q.get('token')) || localStorage.getItem('boki_admin_token');
+  if (!T || location.hash.indexOf('boki_token=') >= 0) return;
+  var E = window.__early = {t0: Date.now()};
+  var get = function(p){ return fetch(API + p, {headers: {Accept: 'application/json', Authorization: 'Bearer ' + T}}).then(function(r){ return r.json().catch(function(){ return null; }).then(function(j){ return {r: {status: r.status, ok: r.ok}, j: j}; }); }); };
+  E['/me'] = get('/me'); E['/admin/backlog/lite'] = get('/admin/backlog/lite');
+  E['/me'].catch(function(){}); E['/admin/backlog/lite'].catch(function(){});
+} catch(e) {} })();
+</script>
 <style>
 /* ================================================================== design tokens
    One calm system (12-03 redesign): warm neutrals, one accent, three verdict colours (good / watch / needs attention).
@@ -157,6 +171,7 @@ pre{background:var(--surface2);border:1px solid var(--line);border-radius:var(--
 .md p{margin:6px 0}.md ul{margin:4px 0;padding-left:18px}.md code{background:var(--surface2);padding:0 4px;border-radius:4px;font-size:13px}.md h4{margin:10px 0 2px;font-size:13px}
 .empty{color:var(--muted);padding:var(--s5) var(--s3);text-align:center;font-size:var(--t-sm)}
 .card>.empty:only-child,.card>h3+.empty{padding:var(--s3) 0}
+.stalebar{margin:0 0 var(--s3);font-size:var(--t-sm);color:var(--muted)}.stalebar.warn{color:var(--warn);background:var(--surface2);border:1px solid var(--line2);border-radius:var(--r-sm);padding:6px 10px}
 .leadline{margin:0 0 var(--s4);font-size:var(--t-md);line-height:1.5;color:var(--ink2)}.leadline b{color:var(--ink)}
 .chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .chip{border-radius:999px;padding:4px 12px;font-size:13px;font-weight:500;background:var(--surface);border:1px solid var(--line);color:var(--ink2)}
@@ -312,10 +327,34 @@ ul.bul,ol.bul{margin:2px 0 0;padding-left:18px;font-size:var(--t-sm);line-height
 .mini{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0 8px}.mini b{display:block;font-size:var(--t-xl);font-weight:650;letter-spacing:-.01em;line-height:1.1;font-variant-numeric:tabular-nums}.mini span{font-size:13px;color:var(--muted)}
 .deltas{display:flex;gap:14px;flex-wrap:wrap;color:var(--muted)}
 .hero .kpi{margin-top:2px}.hero .meter{max-width:420px}
+/* patch panel (owner 12-29): live now / next patch / what is in it, big and readable on a phone */
+.pp{display:grid;align-items:start;gap:var(--s3);grid-template-columns:minmax(0,1fr);margin-bottom:var(--s4)}
+@media (min-width:900px){.pp{grid-template-columns:minmax(0,5fr) minmax(0,5fr) minmax(0,7fr)}}
+.pp-col{border:1px solid color-mix(in srgb,var(--v,var(--line2)) 30%,var(--line));border-radius:var(--r);background:color-mix(in srgb,var(--v,var(--surface)) 6%,var(--surface));padding:var(--s4) var(--s5);box-shadow:var(--shadow-card);min-width:0}
+.pp-lbl{font-size:var(--t-xs);letter-spacing:.08em;text-transform:uppercase;color:var(--ink2);font-weight:700}
+.pp-big{font-size:34px;line-height:1.1;font-weight:750;letter-spacing:-.02em;margin:4px 0 2px;font-variant-numeric:tabular-nums}
+.pp-when{font-size:20px;line-height:1.2;font-weight:700;margin:2px 0}.pp-when.v-bad,.pp-when.v-watch{color:var(--v)}
+.pp-line{font-size:var(--t-lg);color:var(--ink)}.pp-sub{font-size:var(--t-sm);color:var(--muted);margin-top:4px}
+.pp-red{color:var(--crit);font-weight:650;font-size:var(--t-md);margin-top:6px}
+.pp-ticks{list-style:none;margin:var(--s3) 0 0;padding:0;display:grid;gap:6px}
+.pp-ticks li{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:8px;align-items:baseline;font-size:var(--t-lg)}
+.pp-ticks .mk{font-weight:800;text-align:center}.pp-ticks .ok .mk{color:var(--good)}.pp-ticks .bad .mk,.pp-ticks .bad .tx{color:var(--crit);font-weight:700}.pp-ticks .unknown .mk{color:var(--warn)}
+.pp-ticks .tx{font-size:var(--t-sm);color:var(--muted);text-align:right;font-variant-numeric:tabular-nums}
+.pp-steps{display:flex;flex-wrap:wrap;gap:6px;margin-top:var(--s2)}
+.pp-steps span{font-size:var(--t-sm);padding:3px 9px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+.pp-steps .done{color:var(--good);border-color:color-mix(in srgb,var(--good) 40%,var(--line))}.pp-steps .now{color:var(--ink);font-weight:700;border-color:var(--warn);background:color-mix(in srgb,var(--warn) 14%,transparent)}
+.pp-asks{display:grid;gap:0;margin-top:var(--s2)}
+.pp-ask{display:grid;grid-template-columns:minmax(0,1fr);gap:2px;padding:8px 0;border-top:1px solid var(--line)}.pp-ask:first-child{border-top:0}
+.pp-aw{font-size:var(--t-lg);line-height:1.3;overflow-wrap:anywhere}
+.pp-st{font-size:var(--t-sm);font-weight:700;display:inline-block}.pp-st.st-live{color:var(--good)}.pp-st.st-next{color:var(--accent)}.pp-st.st-checking{color:var(--warn)}.pp-st.st-building{color:var(--muted)}
+.pp-pr{font-size:var(--t-xs);color:var(--muted);margin-left:8px;font-weight:400}
+.pp-more{display:block;margin-top:var(--s3);font-size:var(--t-md)}
+@media (max-width:719px){.pp-col{padding:var(--s4)}.pp-big{font-size:32px}}
 .hlist{display:grid;gap:var(--s4);grid-template-columns:minmax(0,1fr)}
 .hcard{padding:0;overflow:hidden}.hsum{cursor:pointer;display:block}.hsum:hover{background:var(--surface2)}.hsum:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 /* master and latest, 2D and 3D: always visible, big (owner 12-28). Mid grey behind them, so dark and light see-through paintings both read. */
 .hnow{display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));gap:var(--s3);padding:10px var(--s4) 12px}.hslot{margin:0;min-width:0}.hslot .hbox{aspect-ratio:1/1.1;background:#8b8f96}.hslot .hbox.none{background:var(--surface2);padding:12px;text-align:center}
+.hofms{padding:0 var(--s4) 12px}.hofms h4{margin:0 0 4px;font-size:var(--t-md)}.hofm{margin-bottom:6px}.hofm .hnow{padding:6px 0 0;grid-template-columns:repeat(var(--n,2),minmax(0,240px))}
 .hslot figcaption{margin-top:6px;line-height:1.35;overflow-wrap:anywhere}.hslot .hk{display:block;font-weight:700;font-size:13px;letter-spacing:.04em}.hslot .hw{display:block;font-size:15px}
 .hwho{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px var(--s4) 0}.hname{font-size:var(--t-lg)}
 
@@ -338,11 +377,17 @@ ul.bul,ol.bul{margin:2px 0 0;padding-left:18px;font-size:var(--t-sm);line-height
 .hart-leg{margin:4px 0 0}.hart-leg b{font-weight:700}
 
 
+/* Prospective Hunters (owner 12-28): ideas that are not Hunters yet. Newest sheet big on the left, words on the right, earlier sheets in a row below. */
+.pcard{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:var(--s4);padding:var(--s4)}.pbig .hbox{aspect-ratio:1/1;width:100%;max-height:560px;background:#8b8f96}.pcard img:not([src]){visibility:hidden}.pbig .hbox.none{background:var(--surface2);padding:12px;text-align:center}.pbig figcaption{margin-top:6px}.pbig{margin:0;min-width:0}
+.ptxt{min-width:0;overflow-wrap:anywhere}.ptxt .hwho{padding:0}.pl{margin-top:12px}.pl b{display:block;font-size:13px;letter-spacing:.04em}.pl .small{display:block}
+.pold{grid-column:1/-1;min-width:0}.pold .prow{display:flex;gap:10px;overflow-x:auto;padding:6px 0;scroll-snap-type:x proximity}.pold figure{margin:0;flex:0 0 132px;scroll-snap-align:start}.pold figure .hbox{aspect-ratio:1/1;background:#8b8f96}.pold figcaption{margin-top:4px;line-height:1.3;overflow-wrap:anywhere}
+.ppl .pbig .hbox{max-height:360px}.ppark{margin:var(--s4) 0}.ppark .ppn{display:block;margin-top:6px}
 .hr{display:flex;gap:10px;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--line)}.hr.live{background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 9%,transparent),transparent)}
 .hrimgs{display:flex;gap:6px;flex:0 0 auto}.hbox.hth{width:64px;height:64px;aspect-ratio:auto;flex:0 0 auto}.hrbody{flex:1 1 180px;min-width:0}.hrtop{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.hrnote{margin-top:2px;overflow-wrap:anywhere}
 .hparts{margin-top:12px;border-top:1px solid var(--line);padding-top:8px}.hptw{margin-top:4px}.hpt td{vertical-align:top}.hpt td:last-child{min-width:200px}
 @media (max-width:999px){.hbody{grid-template-columns:minmax(0,1fr);gap:var(--s3)}}
-@media (max-width:719px){.hnow{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 8px;padding:8px 10px 10px}.hslot .hw{font-size:14px}.hwho{padding:8px 10px 0;gap:4px}.hname{font-size:17px}.hbody{padding:var(--s2) 12px 12px}.hpt td:last-child{min-width:0}.hparts tr{background:var(--surface2);border:0}}
+@media (max-width:719px){.pcard{grid-template-columns:minmax(0,1fr);gap:var(--s3);padding:10px}.pold figure{flex-basis:calc((100% - 20px)/3)}}
+@media (max-width:719px){.hnow{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 8px;padding:8px 10px 10px}.hofms{padding:0 10px 10px}.hofm .hnow{grid-template-columns:repeat(2,minmax(0,240px));padding:6px 0 0}.hslot .hw{font-size:14px}.hwho{padding:8px 10px 0;gap:4px}.hname{font-size:17px}.hbody{padding:var(--s2) 12px 12px}.hpt td:last-child{min-width:0}.hparts tr{background:var(--surface2);border:0}}
 @media (min-width:720px){.tiles.t3{grid-template-columns:repeat(6,minmax(0,1fr))}.tiles.t3>*{grid-column:span 2}
   .tiles.t3>:nth-child(4):nth-last-child(2),.tiles.t3>:nth-child(5):last-child{grid-column:span 3}
   .tiles.t3>:first-child:nth-last-child(4),.tiles.t3>:first-child:nth-last-child(4)~*{grid-column:span 3}
@@ -358,6 +403,20 @@ ul.bul,ol.bul{margin:2px 0 0;padding-left:18px;font-size:var(--t-sm);line-height
 
 /* change lists (12-05) */
 .np-nums{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s2)}.np-nums div{display:flex;flex-direction:column;min-width:0}.np-nums b{font-size:28px;font-weight:650;letter-spacing:-.02em;line-height:1.1;color:var(--ink)}.np-nums span{font-size:var(--t-sm);color:var(--ink2);line-height:1.3}
+/* bake-offs in FYI pictures (12-28) */
+.bk-c{margin-bottom:14px}.bk-c h3{margin:0}.bk-q{margin:6px 0 10px}
+.bk-s{font-size:12px;font-weight:600;color:var(--muted)}.bk-s.g{color:var(--good)}.bk-s.b{color:var(--accent)}
+.bk-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;margin-bottom:10px}
+.bk-e{border:1px solid var(--line);border-radius:8px;padding:8px;min-width:0;overflow-wrap:anywhere}.bk-e.win{border:2px solid var(--good);padding:7px}
+.bk-im{display:block;width:100%;padding:0;border:0;background:var(--surface2);border-radius:6px;overflow:hidden;margin-bottom:6px;min-height:70px;cursor:zoom-in}.bk-im img{display:block;width:100%;height:auto;max-height:300px;object-fit:contain}
+.bk-im.none{display:flex;align-items:center;justify-content:center;cursor:default}
+.bk-tags{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:3px}.bk-w{font-size:11.5px;font-weight:700;padding:1px 7px;border-radius:99px;border:1px solid var(--good);color:var(--good)}.bk-w.o{border-color:var(--warn);color:var(--warn)}
+.bk-l{display:grid;grid-template-columns:130px 1fr;gap:8px;font-size:14px;padding:3px 0;overflow-wrap:anywhere}
+.bk-f{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin:14px 0}.bk-f input{width:100%;max-width:420px}.bk-lab{align-self:center;white-space:nowrap;flex:0 0 auto}
+.bk-wins h3{margin:0 0 6px}.bk-big{width:100%;height:auto;display:block;border-radius:6px;background:var(--surface2);min-height:120px}.bk-play{margin-top:6px;min-height:36px}
+.bk-t{width:100%;max-width:520px;border-collapse:collapse}.bk-t th,.bk-t td{text-align:left;padding:5px 8px 5px 0;border-bottom:1px solid var(--line)}
+@media (max-width:719px){.bk-g{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.bk-l{grid-template-columns:96px 1fr}.bk-f .seg{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}.bk-f .chip{flex:0 0 auto}
+.bk-t,.bk-t tr{border:0!important}.bk-t{display:table!important}.bk-t thead{display:table-header-group!important}.bk-t tbody{display:table-row-group!important}.bk-t tr{display:table-row!important}.bk-t th,.bk-t td{display:table-cell!important;width:auto!important}.bk-t td::before{content:none!important}}
 .seg{display:flex;gap:6px;flex-wrap:wrap}.seg .chip{cursor:pointer;font-family:inherit;min-height:34px}
 .cg-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 0 8px;flex-wrap:wrap}
 .cg-all{border:1px solid var(--line);background:var(--surface);color:var(--ink2);border-radius:999px;padding:5px 14px;font-size:13px;font-weight:500;cursor:pointer;font-family:inherit;min-height:32px}.cg-all:hover{background:var(--surface2)}
@@ -409,6 +468,31 @@ details.cg>summary:hover{background:var(--surface2)}
 :root:not([data-theme=light]) .ws{--w-h2d:#338ced;--w-h3d:#e76624;--w-game:#00a888;--w-farm:#d28e05;--w-voice:#e24d8b;--w-site:#0aac23;--w-video:#9887ef;--w-tools:#8d8c91;--w-chat:#6b6a70;--w-none:#4b4a50}
 :root:not([data-theme=light]) .ws-bar button{color:#0b0b0b}:root:not([data-theme=light]) .ws-bar button[data-ws=chat],:root:not([data-theme=light]) .ws-bar button[data-ws=none]{color:#fff}
 }
+/* Turnarounds (12-29): one row per Hunter, click for the approved picture and every view. Grey behind pictures like the Hunters tab, so dark and light paintings both read. */
+.tu-list{display:grid;gap:var(--s3);grid-template-columns:minmax(0,1fr)}
+.tu-sum{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:var(--s3);align-items:center;padding:10px var(--s4);cursor:pointer}.tu-sum:hover{background:var(--surface2)}.tu-sum:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.tu-sum.none{cursor:default}.tu-sum.none:hover{background:none}
+.tu-av{width:72px;height:80px;border-radius:var(--r-sm);background:#8b8f96;overflow:hidden;display:flex;align-items:center;justify-content:center}.tu-av img{width:100%;height:100%;object-fit:contain}.tu-av.none{background:var(--surface2);border:1px solid var(--line);color:var(--muted);font-size:13px;text-align:center;padding:4px;line-height:1.2}
+.tu-forms{margin:6px 14px 14px;padding-top:10px;border-top:1px solid var(--line)}.tu-forms h3{margin:0 0 8px;font-size:var(--t-md)}.tu-form{margin-bottom:12px}.tu-form .tu-body{margin:6px 0 0;padding:0;border-top:0}
+.tu-who{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.tu-who>b{font-size:var(--t-lg)}
+.tu-bar{height:8px;border-radius:4px;background:var(--surface2);border:1px solid var(--line);overflow:hidden;display:flex;margin:6px 0;max-width:420px}.tu-bar i{display:block;height:100%}.tu-bar .r{background:var(--good);opacity:.55}.tu-bar .a{background:var(--good)}
+.tu-chips{display:flex;gap:4px 12px;flex-wrap:wrap;font-size:13px;color:var(--ink2)}.tu-chips b{color:var(--ink)}
+.tu-chev{color:var(--muted);font-size:20px;transition:transform .15s}.tu-card.open .tu-chev{transform:rotate(90deg)}
+.tu-body{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:var(--s5);padding:var(--s3) var(--s4) var(--s4);border-top:1px solid var(--line);align-items:start}
+.tu-ap{margin:0}.tu-ap .tu-box{aspect-ratio:3/4;max-height:420px}.tu-ap figcaption{margin-top:6px;font-size:13px;color:var(--ink2);overflow-wrap:anywhere}
+.tu-g h4{margin:var(--s4) 0 var(--s2);font-size:var(--t-md);font-weight:650}.tu-g:first-child h4{margin-top:0}.tu-g h4 span{font-weight:400;color:var(--muted);font-size:13px}
+.tu-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:var(--s2)}
+.tu-t{min-width:0;border:1px solid var(--line);border-radius:var(--r-sm);padding:6px;background:var(--surface)}
+.tu-box{display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:3/4;padding:0;border:0;border-radius:6px;background:#8b8f96;overflow:hidden;cursor:zoom-in;font-family:inherit}.tu-box img{width:100%;height:100%;object-fit:contain;display:block}
+.tu-box.none,.tu-box.fail{background:var(--surface2);border:1px dashed var(--line2);color:var(--muted);font-size:13px;cursor:default;text-align:center;padding:6px}
+.tu-box:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tu-n{margin-top:6px;font-size:13px;font-weight:600;line-height:1.3;overflow-wrap:anywhere}
+.tu-st{display:inline-block;margin-top:3px;font-size:13px;font-weight:600;padding:1px 8px;border-radius:99px;border:1px solid var(--line2);color:var(--muted)}
+.tu-st.painting{border-color:var(--accent);color:var(--accent)}.tu-st.checking{border-color:var(--warn);color:var(--warn)}.tu-st.needs_redo{border-color:var(--crit);color:var(--crit)}
+.tu-st.ready{border-color:var(--good);color:var(--good)}.tu-st.owner_ok{border-color:var(--good);background:var(--good);color:var(--surface)}
+.tu-sub{font-size:13px;color:var(--muted);margin-top:2px;overflow-wrap:anywhere}
+.tu-bigimg{display:block;width:100%;height:auto;max-height:80dvh;object-fit:contain;border-radius:6px;background:#8b8f96;min-height:160px}
+@media (max-width:719px){.tu-sum{grid-template-columns:56px minmax(0,1fr) auto;padding:10px 12px}.tu-av{width:56px;height:64px}.tu-body{grid-template-columns:minmax(0,1fr);gap:var(--s4);padding:var(--s3)}.tu-ap .tu-box{max-height:360px}.tu-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -449,7 +533,8 @@ details.cg>summary:hover{background:var(--surface2)}
 const Q = new URLSearchParams(location.search);
 const LOCAL_API = /^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?\/api$/;
 const API = (Q.get('api') && LOCAL_API.test(Q.get('api'))) ? Q.get('api') : 'https://87-99-130-182.sslip.io/api';   // ?api= only for local testing
-const TOKEN_KEY = 'boki_admin_token', STATE_KEY = 'boki_cr_state';
+const TOKEN_KEY = 'boki_admin_token', STATE_KEY = 'boki_cr_state', ME_KEY = 'boki_admin_me';
+const EARLY = window.__early || {};   // answers the head script already asked for ({r, j} promises)
 const SECTIONS = [
   ['home','Home','M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z','today'],
   ['focus','Focus','M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 12h.01','today'],
@@ -460,6 +545,8 @@ const SECTIONS = [
   ['progress','Progress','M4 20V10M10 20V4M16 20v-7M22 20H2','game'],
   ['perf','Game performance','M3 17l5-6 4 3 6-8M3 21h18','game'],
   ['hunters','Hunters','M12 3l2.5 5.5 6 .8-4.4 4.1 1.1 5.9L12 16.5 6.8 19.3l1.1-5.9L3.5 9.3l6-.8z','game'],
+  ['turnarounds','Turnarounds','M4 7a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3zM9 9.5h.01M15 9.5h.01M8.5 15c1 1.2 2.2 1.8 3.5 1.8s2.5-.6 3.5-1.8','game'],
+  ['voices','Voices','M4 10v4h3l5 4V6L7 10zM16 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11','game','/admin/voices/'],   // 12-29: its own page (a real link, not a tab): every Hunter voice line, play buttons, answers
   ['servers','Servers','M3 4h18v6H3zM3 14h18v6H3zM7 7h.01M7 17h.01','fleet'],
   ['capacity','Capacity','M3 20h18M6 20v-6M11 20V8M16 20v-9M21 20V4','fleet'],
   ['system','System','M12 3l8 4v5c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V7zM9 12l2 2 4-4','fleet'],
@@ -475,7 +562,7 @@ const SECTIONS = [
 const GROUPS = [['today','Today'],['game','Game'],['fleet','Fleet'],['money','Money'],['audience','Audience'],['pages','Pages']];
 let PRIMARY_MOBILE = ['home','focus','patches','agents'];
 const phone = () => innerWidth < 720;
-const ENDPOINT = {home:'overview',focus:'focus',patches:'patches',fyi:'fyi',agents:'agents',team:'team',progress:'progress',perf:'(static)',servers:'servers',capacity:'capacity',system:'system',hunters:'hunters',money:'money',usage:'usage/data',backlog:'backlog',alerts:'alerts',site:'traffic',signups:'signups',links:'(local)'};   // links is drawn in the page, no API call
+const ENDPOINT = {home:'overview',focus:'focus',patches:'patches',fyi:'fyi',agents:'agents',team:'team',progress:'progress',perf:'(static)',servers:'servers',capacity:'capacity',system:'system',hunters:'hunters',turnarounds:'turnarounds',money:'money',usage:'usage/data',backlog:'backlog',alerts:'alerts',site:'traffic',signups:'signups',links:'(local)'};   // links is drawn in the page, no API call
 const ACC = {Cory:'var(--c-cory)',GC:'var(--c-gc)',OrriB:'var(--c-orrib)',ProjectBoki:'var(--c-coord)',corybogdan:'var(--c-cory)','Outlook 1':'var(--c-yellow)','Outlook 2':'var(--c-magenta)',acct:'var(--muted)'};
 const STATUS = {done:'var(--good)',running:'var(--accent)',partial:'var(--c-yellow)',failed:'var(--crit)',blocked:'var(--crit)',skipped:'var(--muted)',other:'var(--muted)',redo:'var(--muted)'};
 const AREA_LABEL = {feel:'Game feel',farm:'Farm and Boki',combat:'Combat',anim:'Animation',vfx:'VFX',sfx:'SFX',ui:'UI',tutorial:'Tutorial',
@@ -542,6 +629,7 @@ const LEAD = {
   agents: a => { const L = a.last24 || {}, r = a.jobs.filter(j => j.running).length; return `<b>${r}</b> agents working now. Last 24 h: <b>${L.done ?? '—'}</b> of <b>${L.total ?? '—'}</b> jobs finished cleanly.` + legend(['running','done','partial','failed','blocked','skipped','redo','queued']); },
   progress: p => { const A = p.areas || [], act = A.filter(a => a.running).length; return `<b>${act}</b> of ${A.length} areas have an agent on them. <b>${A.reduce((x, a) => x + (a.done_24h || 0), 0)}</b> jobs finished in 24 h.` + legend(['running','queued','partial']); },
   hunters: c => { const H = c.hunters || [], R = H.filter(h => (h.running_now || []).length).length; return `<b>${H.length}</b> Hunters, same list and order as the website, each with its master and its latest picture, 2D and 3D. <b>${H.filter(h => h.in_game).length}</b> have their 3D model in the game code, <b>${R}</b> ${R === 1 ? 'has a 3D job' : 'have 3D jobs'} running now.`; },
+  turnarounds: t => !t.tracked ? 'There is no picture list yet. It appears here as soon as the picture agents start their list.' : `<b>${t.ready}</b> of <b>${t.total}</b> pictures ready, <b>${t.approved}</b> approved by Orri. Last updated ${esc(tEST(t.updated))}.`,
   servers: s => { const w = s.workers || [], on = w.filter(x => x.online).length; return `<b>${on}</b> of ${w.length} worker computers online. Render jobs: <b>${s.jobq.running.length}</b> running, <b>${s.jobq.queue.length}</b> waiting.` + legend(['running','queued']); },
   capacity: c => { const u = c.cpu || {}; return u.cores ? `<b>${Math.round(u.idle_cores ?? 0)}</b> of ${u.cores} server cores are free right now. Free cores mean room for more agents.` : ''; },
   system: c => { const h = c.headline || {}; return h.score == null ? 'The system score has no data yet. It updates every hour.' : `The system found <b>${esc(h.score)}%</b> of problems before you did. The goal is 90%.`; },
@@ -604,24 +692,39 @@ function capped(key, items, n, wrap){
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-more]'); if (!b) return; FOLD['more:'+b.dataset.more] = !FOLD['more:'+b.dataset.more]; rerender(); });
 
 async function api(path, opts={}){
-  const h = {'Accept':'application/json', ...(opts.headers||{})};
-  if (token) h.Authorization = 'Bearer ' + token;
-  if (opts.body) h['Content-Type'] = 'application/json';
-  const r = await fetch(API + path, {method: opts.method || 'GET', headers: h, body: opts.body ? JSON.stringify(opts.body) : undefined});
-  let j = null; try { j = await r.json(); } catch(e) {}
+  const early = !opts.method && !opts.body && EARLY[path]; if (early) delete EARLY[path];
+  let r = null, j = null;
+  if (early && Date.now() - EARLY.t0 < 90000) { try { ({r, j} = await early); } catch(e) { r = null; } }
+  if (!r) {
+    const h = {'Accept':'application/json', ...(opts.headers||{})};
+    if (token) h.Authorization = 'Bearer ' + token;
+    if (opts.body) h['Content-Type'] = 'application/json';
+    r = await fetch(API + path, {method: opts.method || 'GET', headers: h, body: opts.body ? JSON.stringify(opts.body) : undefined});
+    j = null; try { j = await r.json(); } catch(e) {}
+  }
   if (r.status === 401 && token) { signout(false); throw new Error('signed out'); }
   if (!r.ok) throw Object.assign(new Error((j && j.error) || ('HTTP ' + r.status)), {status: r.status, body: j});
   return j;
 }
 
 // ------------------------------------------------------------------ sign-in
+const ADMIN_ROLES = ['owner','admin','team'];
+function meSave(u){ try { if (u) localStorage.setItem(ME_KEY, JSON.stringify(u)); else localStorage.removeItem(ME_KEY); } catch(e){} }
 async function boot(){
+  let saved = null; try { saved = token ? JSON.parse(localStorage.getItem(ME_KEY)) : null; } catch(e) {}
+  if (saved && saved.id != null && ADMIN_ROLES.includes(saved.role)) {   // 12-28: repeat visit: draw the app from the saved sign-in at once; the check runs behind it
+    me = saved; showApp();
+    api('/me').then(r => { const u = r && r.user;
+      if (!u || !ADMIN_ROLES.includes(u.role)) { token = null; try{localStorage.removeItem(TOKEN_KEY);}catch(e){} meSave(null); cacheClear(); return showSignin('This account is not an admin.'); }
+      meSave(u); if (u.role !== saved.role || u.id !== saved.id) location.reload(); else me = u; }).catch(() => {});
+    return;
+  }
   if (token) {
     try { me = (await api('/me')).user; } catch(e) { me = null; }
   }
   if (!me) return showSignin();
-  if (!['owner','admin','team'].includes(me.role)) { token=null; try{localStorage.removeItem(TOKEN_KEY);}catch(e){} return showSignin('This account is not an admin.'); }
-  showApp();
+  if (!ADMIN_ROLES.includes(me.role)) { token=null; try{localStorage.removeItem(TOKEN_KEY);}catch(e){} return showSignin('This account is not an admin.'); }
+  meSave(me); showApp();
 }
 async function showSignin(err){
   $('#app').classList.add('hide'); $('#signin').classList.remove('hide'); $('#signin-err').textContent = err || '';
@@ -635,11 +738,11 @@ async function showSignin(err){
   } else if (cfg) { $('#gsi-msg').textContent = 'Google sign-in is not configured on this server.'; }
 }
 async function onGoogle(resp){
-  try { const r = await api('/signin/google', {method:'POST', body:{credential: resp.credential}}); setToken(r.token); me = r.user; if(!['owner','admin','team'].includes(me.role)) return showSignin('Signed in, but this Google account is not an admin.'); showApp(); }
+  try { const r = await api('/signin/google', {method:'POST', body:{credential: resp.credential}}); setToken(r.token); me = r.user; if(!['owner','admin','team'].includes(me.role)) return showSignin('Signed in, but this Google account is not an admin.'); meSave(me); showApp(); }
   catch(e) { $('#signin-err').textContent = e.message; }
 }
 function setToken(t){ token = t; try{ localStorage.setItem(TOKEN_KEY, t); }catch(e){} }
-async function signout(call=true){ if (call) { try { await api('/signout', {method:'POST'}); } catch(e){} } token=null; me=null; try{localStorage.removeItem(TOKEN_KEY);}catch(e){} clearInterval(timer); closeDrawer(); showSignin(); }
+async function signout(call=true){ if (call) { try { await api('/signout', {method:'POST'}); } catch(e){} } token=null; me=null; try{localStorage.removeItem(TOKEN_KEY);}catch(e){} meSave(null); cacheClear(); clearInterval(timer); closeDrawer(); showSignin(); }
 $('#signout').onclick = () => signout(true);
 
 // ------------------------------------------------------------------ app shell & routing
@@ -651,7 +754,7 @@ const isTeam = () => !!me && me.role === 'team';
 function teamMode(){
   if (!isTeam()) return;
   // 12-12: a team member gets THEIR OWN view. Owner usage, owner focus, fleet/account usage, spend and Needs-You are closed by the API (403), so their tabs are gone too.
-  for (const k of ['home','focus','agents','capacity','system','usage','alerts','money','signups','fyi']) { const i = SECTIONS.findIndex(x => x[0] === k); if (i >= 0) SECTIONS.splice(i, 1); delete ENDPOINT[k]; }
+  for (const k of ['home','focus','agents','capacity','system','usage','alerts','money','signups','fyi','turnarounds','voices']) { const i = SECTIONS.findIndex(x => x[0] === k); if (i >= 0) SECTIONS.splice(i, 1); delete ENDPOINT[k]; }
   PRIMARY_MOBILE = ['team','backlog','patches','progress'];   // 12-17: the per-member task lists (My work) are gone: nobody kept one (0 rows ever), the Team tab shows their real work
 }
 const navGroups = () => GROUPS.filter(g => SECTIONS.some(x => x[3] === g[0]));
@@ -661,7 +764,7 @@ function showApp(){
   $('#signin').classList.add('hide'); $('#app').classList.remove('hide');
   $('#who').textContent = me.display || me.role;
   $('#sidenav').innerHTML = `<div class="wordmark">Project Boki<small>Control Room</small></div>` +
-    navGroups().map(([g,gl]) => `<div class="navgroup">${gl}</div>` + SECTIONS.filter(x => x[3] === g).map(([k,l,d]) => `<a class="navitem" data-s="${k}" href="#${k}">${icon(d)}<span>${l}</span><span class="cnt" id="cnt-${k}"></span></a>`).join('')).join('') +
+    navGroups().map(([g,gl]) => `<div class="navgroup">${gl}</div>` + SECTIONS.filter(x => x[3] === g).map(([k,l,d,,u]) => `<a class="navitem" data-s="${k}" href="${u||'#'+k}">${icon(d)}<span>${l}</span><span class="cnt" id="cnt-${k}"></span></a>`).join('')).join('') +
     `<div class="foot">Times are Eastern (ET). Updates every minute.</div>`;
   $('#bottomnav').innerHTML = PRIMARY_MOBILE.map(k => { const s = SECTIONS.find(x=>x[0]===k); return `<a class="navitem" data-s="${k}" href="#${k}">${icon(s[2])}<span>${s[1]}</span></a>`; }).join('') +
     `<a class="navitem" id="more" href="#more">${icon('M5 12h.01M12 12h.01M19 12h.01')}<span>More</span></a>`;
@@ -670,6 +773,7 @@ function showApp(){
   if (h === 'signout') { history.replaceState(null,'',location.pathname+location.search+'#home'); return signout(false); }
   go(ENDPOINT[h] ? h : (st.section && ENDPOINT[st.section] ? st.section : defaultSec()), true);
   clearInterval(timer); timer = setInterval(() => load(cur, true), 60000);
+  setTimeout(() => { if (cur !== 'backlog' && !data.backlog && ENDPOINT.backlog) load('backlog', true, true); }, 300);   // 12-28: have the Merge queue ready before it is tapped
   
   document.addEventListener('visibilitychange', () => { if (!document.hidden && token) load(cur, true, true); });   // a tab left in the background catches up the moment it is shown
   addEventListener('hashchange', () => { const s = location.hash.replace('#','').split('/')[0]; if (s && s !== cur && ENDPOINT[s]) go(s, true); });
@@ -677,7 +781,7 @@ function showApp(){
 }
 function openSheet(){
   const scrim = document.createElement('div'); scrim.className='scrim'; const sheet = document.createElement('div'); sheet.className='sheet';
-  sheet.innerHTML = navGroups().map(([g,gl]) => `<div class="navgroup">${gl}</div><div class="grid">${SECTIONS.filter(x => x[3] === g).map(([k,l,d]) => `<a class="navitem ${k===cur?'on':''}" href="#${k}">${icon(d)}<span>${l}</span></a>`).join('')}</div>`).join('')
+  sheet.innerHTML = navGroups().map(([g,gl]) => `<div class="navgroup">${gl}</div><div class="grid">${SECTIONS.filter(x => x[3] === g).map(([k,l,d,,u]) => `<a class="navitem ${k===cur?'on':''}" href="${u||'#'+k}">${icon(d)}<span>${l}</span></a>`).join('')}</div>`).join('')
   + `
     <div class="row" style="margin-top:12px;justify-content:space-between"><span class="small muted">${esc(me.display||me.role)}</span><button class="small" id="sheet-out">Sign out</button></div>`;
   const close = () => { scrim.remove(); sheet.remove(); }; scrim.onclick = close; sheet.onclick = e => { if (e.target.closest('a')) close(); };
@@ -689,6 +793,7 @@ function go(sec, fromHash){
   if (!fromHash || location.hash.replace('#','').split('/')[0] !== sec) history.replaceState(null,'',location.pathname+location.search+'#'+sec);
   document.querySelectorAll('.navitem').forEach(a => a.classList.toggle('on', a.dataset.s === sec));
   $('#title').textContent = SECTIONS.find(x=>x[0]===sec)[1]; paintFresh();
+  if (!data[sec]) { const c = cacheGet(sec); if (c) { data[sec] = c.d; stale[sec] = c.t; delete staleFail[sec]; } }
   if (data[sec]) render(); else $('#view').innerHTML = '<div class="empty">Loading…</div>';
   load(sec);
   const id = location.hash.split('/')[1]; if (id && sec === 'agents') openAgent(id);
@@ -705,18 +810,53 @@ async function load(sec, quiet, force){
     else { if (!data.perf && sec === cur) $('#view').innerHTML = '<div class="empty">Could not load the performance numbers. Trying again in a minute.</div>'; return; }
     if (sec === cur) render(); return;
   }
+  if (sec === 'backlog' && (!quiet || !data.backlog || data.backlog.lite)) return loadBacklog(quiet);
   const stamp = $('#stamp'); if (!quiet) stamp.textContent = 'updating…';
   try {
-    data[sec] = await api('/admin/' + ENDPOINT[sec]); loadedAt[sec] = now();
+    data[sec] = await api('/admin/' + ENDPOINT[sec]); loadedAt[sec] = now(); delete stale[sec]; delete staleFail[sec]; cachePut(sec, data[sec]);
     if (sec === cur && !(quiet && sec === 'team' && teamTyping())) render();   // the 60 s refresh must not wipe an answer or order being typed
     if (sec === 'home') sideCounts(data.home);
   } catch(e) {
     if (!data[sec] && sec === cur) $('#view').innerHTML = `<div class="empty">Could not load this tab. Trying again in a minute.<br><span class="small">${esc(e.message)}</span></div>`;
-    stamp.textContent = 'Update failed, retrying'; stamp.classList.add('stale'); return;
+    stamp.textContent = 'Update failed, retrying'; stamp.classList.add('stale'); if (stale[sec]) { staleFail[sec] = true; paintBar(sec); } return;
   }
   stamp.classList.remove('stale'); stamp.textContent = '';
   loadFresh();
 }
+// Merge queue (12-28): the server keeps a small first-paint file ready (/admin/backlog/lite: top queue rows, work flow, merge tracker); it is drawn first,
+// the task list and the other queue rows (/admin/backlog) are asked at the same moment and filled in when they arrive.
+let QO_ALL = false, BL_BUSY = 0;
+async function loadBacklog(quiet){   // one at a time: a slow answer must not pile up a new pair of requests every minute
+  if (BL_BUSY && Date.now() - BL_BUSY < 120000) return;
+  BL_BUSY = Date.now(); try { await loadBacklog1(quiet); } finally { BL_BUSY = 0; }
+}
+async function loadBacklog1(quiet){
+  const stamp = $('#stamp'); if (!quiet) stamp.textContent = 'updating…';
+  let fullDone = false, ok = false;
+  const full = api('/admin/backlog').then(d => { fullDone = true; return d; }); full.catch(() => {});
+  try {
+    const l = await api('/admin/backlog/lite');
+    if (!fullDone && l && l.ok !== false) {
+      data.backlog = {...l, items: null}; loadedAt.backlog = now(); delete stale.backlog; delete staleFail.backlog; ok = true;
+      if (cur === 'backlog') render();
+    }
+  } catch(e) {}
+  try {
+    const f = await full; if (!f || f.ok === false) throw new Error((f && f.error) || 'no data');
+    const had = ok && cur === 'backlog' && data.backlog && data.backlog.lite && data.backlog.at === f.at && $('#bq');
+    data.backlog = f; loadedAt.backlog = now(); delete stale.backlog; delete staleFail.backlog; ok = true; cachePut('backlog', f);
+    if (cur === 'backlog') { if (had) blFill(f); else render(); }
+  } catch(e) {
+    if (ok && data.backlog && data.backlog.lite) { data.backlog.itemsErr = e.message; if (cur === 'backlog') blTable(data.backlog, $('#view')); }
+    else if (!ok) {
+      if (!data.backlog && cur === 'backlog') $('#view').innerHTML = `<div class="empty">Could not load this tab. Trying again in a minute.<br><span class="small">${esc(e.message)}</span></div>`;
+      stamp.textContent = 'Update failed, retrying'; stamp.classList.add('stale'); if (stale.backlog) { staleFail.backlog = true; paintBar('backlog'); } return;
+    }
+  }
+  stamp.classList.remove('stale'); stamp.textContent = '';
+  loadFresh();
+}
+function blFill(f){ const el = $('#view'); qoPaint(el, f); blTable(f, el); const w = $('#wsrc', el); if (w) wsrcLoad(w); paintBar('backlog'); }
 // per-panel data age (owner 11-27: every panel refreshes at least hourly and says how old its data is). /admin/freshness = source ages vs their limits.
 async function loadFresh(){ try{ fresh = await api('/admin/freshness'); }catch(e){} paintFresh(); }
 function paintFresh(){
@@ -733,8 +873,22 @@ function paintFresh(){
 }
 function sideCounts(o){ if(!o) return; const set=(k,v,hot)=>{ const el=$('#cnt-'+k); if(el){ el.textContent=v??''; el.classList.toggle('hot',!!hot);} };
   set('agents', o.running && o.running.count); set('alerts', o.health && o.health.alerts, o.health && o.health.level!=='good'); set('backlog', o.backlog); }
+// 12-28 saved copies: the last answer of each tab is kept in this browser (same device that already holds the sign-in), drawn at once on the next visit and
+// refreshed behind it. A saved copy is always marked ("Saved copy from ... Updating") until the first fresh answer replaces it. Not kept: Team (drafts), Money, Signups (emails).
+const CACHE_PFX = 'boki_admin_c_', CACHE_V = 1, CACHE_MAX = 450000, CACHE_SKIP = ['team','money','signups','links','perf'];
+const stale = {}, staleFail = {};   // tab -> epoch ms of the saved copy on screen / true when the refresh failed
+function cacheGet(sec){ try { const e = JSON.parse(localStorage.getItem(CACHE_PFX + sec)); if (e && e.v === CACHE_V && me && e.u === me.id && e.r === me.role && e.d) return e; } catch(x) {} return null; }
+function cachePut(sec, d){ if (!me || CACHE_SKIP.includes(sec)) return; try { const s = JSON.stringify({v: CACHE_V, t: Date.now(), u: me.id, r: me.role, d}); if (s.length > CACHE_MAX) localStorage.removeItem(CACHE_PFX + sec); else localStorage.setItem(CACHE_PFX + sec, s); } catch(x) { cacheClear(); } }
+function cacheClear(){ try { Object.keys(localStorage).filter(k => k.startsWith(CACHE_PFX)).forEach(k => localStorage.removeItem(k)); } catch(x) {} }
+function staleBar(sec){
+  const d = data[sec] || {};
+  if (stale[sec]) return staleFail[sec] ? `<div class="stalebar warn" id="stalebar">Could not update. This is the copy saved ${esc(ago(stale[sec] / 1000))}. Trying again in a minute.</div>` : `<div class="stalebar warn" id="stalebar">Saved copy from ${esc(ago(stale[sec] / 1000))}. Updating now…</div>`;
+  if (sec === 'backlog' && d.at) return now() - d.at > 600 ? `<div class="stalebar warn" id="stalebar">The queue on the server was last rebuilt ${esc(ago(d.at))}. The numbers below are that old.</div>` : `<div class="stalebar" id="stalebar">Queue updated ${esc(ago(d.at))}</div>`;
+  return '';
+}
+function paintBar(sec){ if (sec !== cur) return; const v = $('#view'), old = $('#stalebar', v), h = staleBar(sec); if (old) old.remove(); if (h) v.insertAdjacentHTML('afterbegin', h); }
 function rerender(){ if (data[cur]) render(); if (drawerRender) drawerRender(); }
-function render(){ const d = data[cur]; const fn = VIEWS[cur]; $('#view').innerHTML = ''; try { fn(d, $('#view')); const _l = leadLine(cur, d); if (_l && !$('#view .leadline')) $('#view').insertAdjacentHTML('afterbegin', _l); } catch(e) { $('#view').innerHTML = `<div class="empty">This tab could not be drawn. It tries again on the next update.<br><span class="small">${esc(e.message)}</span></div>`; console.error(e); } }
+function render(){ const d = data[cur]; const fn = VIEWS[cur]; $('#view').innerHTML = ''; try { fn(d, $('#view')); const _l = leadLine(cur, d); if (_l && !$('#view .leadline')) $('#view').insertAdjacentHTML('afterbegin', _l); const _b = staleBar(cur); if (_b) $('#view').insertAdjacentHTML('afterbegin', _b); } catch(e) { $('#view').innerHTML = `<div class="empty">This tab could not be drawn. It tries again on the next update.<br><span class="small">${esc(e.message)}</span></div>`; console.error(e); } }
 
 // ------------------------------------------------------------------ drawer
 function openDrawer(title, sub, renderFn){
@@ -917,6 +1071,33 @@ function usageRows(us){ return (us||[]).map(u => { const v = usageV(u); return `
 const srvV = s => !s.online ? 'bad' : s.disk >= 92 ? 'bad' : s.disk >= 85 ? 'watch' : 'good';
 function srvCell(s){ const v = srvV(s);
   return `<a href="#servers"><b><span class="dot ${v==='good'?'good':v==='watch'?'warning':'critical'}"></span><span class="ell" title="${esc(s.name)}">${esc(s.name)}</span></b><small>${s.online ? (s.kind==='owner-gpu' ? (s.job ? 'busy: '+esc(s.job) : 'idle') : `load ${s.load!=null?s.load.toFixed(1):'—'}/${s.cpus??'—'} · <span class="${v!=='good'?'vc v-'+v:''}">disk ${pct(s.disk)}</span>${s.gpu!=null?' · gpu '+s.gpu+'%':''}${s.running?' · '+s.running+' job'+(s.running>1?'s':''):''}`) : '<span class="vc v-bad">offline</span>'}</small></a>`; }
+// ---------- Astra and Neon (owner 12-29): the two AI accounts that are not Claude. Data: admin_outside.py (overview.outside and usage/data.outside).
+// Never part of the Claude accounts, the pacer or the fleet average above.
+function outsideCard(x, big){
+  if (!x) return '';
+  const a = x.astra || {}, n = x.neon || {}, r = a.reading, lim = n.limit, life = n.lifetime || {};
+  const dayT = e => e ? new Date(e*1000).toLocaleString('en-US', {timeZone:'America/New_York', month:'short', day:'numeric', hour:'numeric', minute:'2-digit'}) + ' ET' : '—';
+  const astraBody = !a.tracked ? '<div class="small muted">No Astra work found on this server yet.</div>' : !r ? '<div class="small muted">Astra has run, but no meter reading was saved yet.</div>' : r.reset_passed
+    ? `<div class="kpi">?<small>meter</small></div><div class="small">The last reading (${pct(r.pct)}) is from a week that has since reset. The real number shows after Astra runs again.</div>`
+    : `<div class="kpi">${r.pct < 1 && r.pct > 0 ? '<1%' : pct(r.pct)}<small>of the week used</small></div>
+       <div class="ubar" style="margin:6px 0"><i style="width:${Math.max(r.pct>0?1:0,Math.min(100,r.pct||0))}%;background:var(--accent)"></i></div>
+       <div class="small">Week resets <b>${dayT(r.resets_at)}</b> (${esc(ago(r.resets_at))})</div>`;
+  const astraAge = r ? `<div class="small ${r.age_s > 86400 ? 'vc v-watch' : 'muted'}" style="margin-top:4px">Meter read ${esc(ago(r.at))}${r.age_s > 86400 ? ': old, it only updates when Astra runs' : ''}.</div>` : '';
+  const astraUse = a.tracked ? `<div class="small" style="margin-top:6px">Last 7 days: <b>${a.sessions_7d}</b> ${a.sessions_7d === 1 ? 'session' : 'sessions'}, <b>${tokF(a.tokens_7d)}</b> tokens.</div>` : '';
+  const limTxt = lim && lim.known === false ? `Google's limit for Neon could not be read from here (no permission). The Google Cloud page shows it.` : lim && lim.note ? esc(lim.note) : `Google's limit for Neon is not known.`;
+  const cu = life.computer_use_calls ? `Computer use: <b>${life.computer_use_calls}</b> calls logged.` : 'Computer use: <b>never used</b>. No call has asked for it, and none is logged.';
+  const neonBody = !n.tracked ? '<div class="small muted">No Neon calls logged yet.</div>' : `<div class="kpi">${money(n.usd_7d)}<small>last 7 days · ${money(n.usd_today)} today (ET)</small></div>
+       <div class="small" style="margin-top:6px"><b>${n.calls_7d}</b> calls, <b>${tokF(n.tokens_7d)}</b> tokens ($3 per million in, $15 per million out, thinking counts as out).</div>`;
+  const rows = (a.days || []).map((d, i) => { const nd = (n.days || [])[i] || {}; return `<tr><td>${esc(d.day.slice(5).replace('-', '/'))}</td><td>${d.sessions}</td><td>${tokF(d.tokens)}</td><td>${nd.calls || 0}</td><td>${tokF((nd.input || 0) + (nd.output || 0))}</td><td>${money(nd.usd || 0)}</td></tr>`; }).reverse().join('');
+  const tools = (n.tools || []).map(t => `${esc(t.tool)} ${money(t.usd)} (${t.calls})`).join(' · ');
+  const more = !big ? '' : `<table class="ws-t"><thead><tr><th>Day (ET)</th><th>Astra<br>sessions</th><th>Astra<br>tokens</th><th>Neon<br>calls</th><th>Neon<br>tokens</th><th>Neon<br>cost</th></tr></thead><tbody>${rows}</tbody></table>
+    <div class="note" style="margin-top:8px">${tools ? `Neon by tool, last 7 days: ${tools}. ` : ''}Neon counts only what our tools write to the call log: the hourly code review is counted from Dec 14; the one-off picture and vote scripts are not counted yet, so Google's bill can be higher. Neon is paid per token against Google credits, so it has no weekly meter. Log started ${esc(dayT(n.first_at))}.</div>`;
+  return `<div class="card" style="margin-bottom:14px"><h3>Astra and Neon <span class="small muted" style="font-weight:400">· not Claude, not in the Claude numbers</span></h3>
+    <div class="grid cols2" style="margin-top:6px">
+      <div><div class="small muted">Astra · OpenAI Codex, ChatGPT ${esc((a.plan || 'pro').replace(/^./, c => c.toUpperCase()))} plan</div>${astraBody}${astraAge}${astraUse}</div>
+      <div><div class="small muted">Neon · Google gemini-4-neon, paid per token</div>${neonBody}<div class="small muted" style="margin-top:4px">${limTxt}<br>${cu}</div></div>
+    </div>${more}</div>`;
+}
 // ---------- tokens burned card (home, owner 12-21)
 function tokF(n){ n = n||0; const u = [[1e12,'T'],[1e9,'B'],[1e6,'M'],[1e3,'k']]; for (const [d,s] of u) if (n >= d) return (n/d).toFixed(n/d >= 100 ? 0 : 1) + s; return String(n); }
 function tokensCard(t){
@@ -986,8 +1167,41 @@ function wsDrawer(k){
 }
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#ws [data-ws]'); if (b) wsDrawer(b.dataset.ws); });
 
+// ---------- patch panel (owner 12-29 "when is the patch live tonight?"): one block on Home and Patches. Data: patch_status (admin_patchstatus.py).
+// Three columns: LIVE NOW (version, since, three ticks), NEXT PATCH (when, or the running steps, or late and why), WHAT'S IN IT (his asks, one state word each).
+function patchPanel(ps, here){
+  if (!ps || ps.error || ps.unknown) return `<div class="card" style="margin-bottom:var(--s4)"><div class="pp-lbl">Patch</div><div class="pp-line">The patch status is not available right now.</div></div>`;
+  const L = ps.live || {}, N = ps.next || {}, A = ps.asks || {rows: [], counts: {}}, X = ps.others || {};
+  const mk = {ok: '✓', bad: '✗', unknown: '?'};
+  const live = `<div class="pp-col v-${L.state || 'none'}"><div class="pp-lbl">Live now</div><div class="pp-big">${esc(L.version || 'unknown')}</div>
+    <div class="pp-line">${L.since_text ? `Live since <b>${esc(L.since_text)} ET</b>` : 'Live since: not known'}</div>
+    <ul class="pp-ticks">${(L.ticks || []).map(t => `<li class="${esc(t.state)}"><span class="mk">${mk[t.state] || '?'}</span><span>${esc(t.label)}</span><span class="tx">${esc(t.text)}</span></li>`).join('')}</ul>
+    ${(L.behind || []).map(b => `<div class="pp-red">${esc(b)}</div>`).join('')}
+    <div class="pp-sub">${L.checked ? `Checked ${esc(dur(Math.max(0, (ps.at || now()) - L.checked)))} ago${L.old ? ', this check is old' : ''}` : 'First check is still running'}</div></div>`;
+  const steps = N.steps ? `<div class="pp-steps">${N.steps.map(s => `<span class="${s.done ? 'done' : (N.step_now && s === N.steps.find(x => !x.done)) ? 'now' : ''}">${s.done ? '✓ ' : ''}${esc(s.name)}</span>`).join('')}</div>` : '';
+  const nv = {scheduled: 'good', running: 'watch', late: 'bad', held: 'bad', stopped: 'bad'}[N.state] || '';
+  const nextBody = N.state === 'running' ? `<div class="pp-when v-watch">Running now</div><div class="pp-line">${esc(N.step_now || '')} (${N.done_n} of ${N.of} steps done)</div>${steps}
+      <div class="pp-sub">Expected live: ${esc(N.when_text || 'unknown')}</div>${N.late ? `<div class="pp-red">Late. ${esc(N.late_why || '')}</div>` : ''}`
+    : N.state === 'late' ? `<div class="pp-when v-bad">Late</div><div class="pp-red">${esc(N.late_why || '')}</div><div class="pp-sub">It was due ${esc(N.due || 'around 8 PM ET')}. ${esc(N.when_note || '')}</div>`
+    : N.state === 'held' ? `<div class="pp-when v-bad">On hold</div><div class="pp-red">${esc(N.why || '')}</div><div class="pp-sub">No time yet.</div>`
+    : N.state === 'stopped' ? `<div class="pp-when v-bad">Stopped</div><div class="pp-red">${esc(N.why || '')}</div>`
+    : `<div class="pp-when">${esc(N.when_text || 'Time unknown')}</div><div class="pp-sub">${esc(N.when_note || '')}</div>`;
+  const next = `<div class="pp-col v-${nv || 'none'}"><div class="pp-lbl">Next patch</div><div class="pp-big">${esc(N.version || 'unknown')}</div>${nextBody}
+    ${(N.blockers || []).length ? `<div class="pp-red">Holding it up: ${N.blockers.map(esc).join('; ')}</div>` : ''}</div>`;
+  const c = A.counts || {}, rows = A.rows || [];
+  const bits = [['next', 'in the next patch'], ['checking', 'being checked'], ['building', 'being built'], ['live', 'in the live game']].filter(([k]) => c[k]).map(([k, w]) => `<b>${c[k]}</b> ${w}`);
+  const ask = x => `<div class="pp-ask"><span class="pp-aw">${esc(x.words)}${x.pr ? `<a class="pp-pr" href="${PR_URL}${Number(x.pr)}" target="_blank" rel="noopener" title="Open the pull request on GitHub">#${Number(x.pr)}</a>` : ''}</span><span class="pp-st st-${esc(x.state)}">${esc(x.word)}</span></div>`;
+  const nOther = X.merged_n != null ? Number(X.merged_n) : null;
+  const more = nOther == null ? '' : `<a class="pp-more" ${here ? 'href="#every-change" data-pp-every' : 'href="#patches"'}><b>${nOther}</b> other change${nOther === 1 ? '' : 's'} already in the next patch${X.waiting_n ? `, ${Number(X.waiting_n)} more waiting to merge` : ''}. See every change</a>`;
+  const inIt = `<div class="pp-col"><div class="pp-lbl">What's in it</div>
+    <div class="pp-line" style="margin-top:4px">${rows.length ? `Your asks: ${bits.join(', ')}` : 'None of your asks are open right now'}</div>
+    ${rows.length ? capped('pp-asks' + (here ? '-p' : ''), rows.map(ask), 5, x => `<div class="pp-asks">${x}</div>`) : ''}${more}</div>`;
+  return `<div class="pp">${live}${next}${inIt}</div>`;
+}
+document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('[data-pp-every]'); if (!a) return; e.preventDefault(); const t = document.getElementById('every-change'); if (t) t.scrollIntoView({behavior: 'smooth', block: 'start'}); });
+
 VIEWS.home = (o, el) => {
-  const h = o.health || {}, r = o.running || {}, lp = o.last_patch, sp = o.spend || {}, a24 = o.agents24, mgp = o.merge_gap;
+  const h = o.health || {}, r = o.running || {}, sp = o.spend || {}, a24 = o.agents24, mgp = o.merge_gap;
   const gw = gateWords(o.gate, o.sources && o.sources.gate);
   const lvl = h.level || 'warning', hv = vOf(lvl) || 'watch';
   const ny = ((o.needs_you && o.needs_you.items) || []).filter(i => !/^(cleared|done|coming|fyi|note)\b[^:]{0,40}:/i.test(i));   // coordinator notes are not asks (shown on the Alerts tab)
@@ -1015,13 +1229,11 @@ VIEWS.home = (o, el) => {
     isTeam() ? '' : stat({href:'#money', label:'Spend since midnight EST', value: money(sp.all_in_today ?? sp.today,0), unit: sp.estimate ? 'estimate' : '', v: rp ? (vOf(rp.level) || 'good') : '',
       word: rp && rp.level ? 'Top up' : 'Funded', line: `RunPod balance ${money(sp.runpod_balance,0)}${rp && rp.out_text ? ` · ${rp.level ? 'runs out ' : ''}${esc(rp.out_text)}` : ''}`,
       sub: sp.all_in_per_day_7d != null ? `${money(sp.all_in_per_day_7d,0)}/day over 7 days · Claude at API prices ${money(sp.claude_value_today,0)} since midnight (${money(sp.claude_value_per_day_7d,0)}/day, not billed)` : `${money(sp.month,0)} this month · ${money(sp.hr)}/h`}),
-    stat({href:'#patches', label:'Last patch', value: lp ? esc(lp.tag) : '—', line: lp ? `${esc(ago(lp.published))} · ${esc(tEST(lp.published))}` : notconn(o.sources && o.sources.releases),
-      sub: lp && lp.note && lp.note !== 'Release '+lp.tag ? esc(lp.note) : ''}),
   ];
   const us = o.usage || [], hot = us.filter(u => usageV(u) !== 'good'), uv = us.some(u => usageV(u) === 'bad') ? 'bad' : hot.length ? 'watch' : 'good';
   const srvs = o.servers || [], att = srvs.filter(s => srvV(s) !== 'good'), sv = att.some(s => srvV(s) === 'bad') ? 'bad' : att.length ? 'watch' : 'good', on = srvs.filter(s => s.online).length;
   const feed = (o.feed||[]).slice(0,30).map(f => `<div data-id="${esc(f.id||'')}" data-kind="${f.kind}"><span class="t">${esc(tShort(f.t))}</span><span class="ell">${f.status?badge(f.status)+' ':''}<span class="muted">${esc(FEEDK[f.kind] || f.kind)}</span> · ${esc(String(f.text || '').replace(/\\(.)/g, '$1').replace(/^(merged|released) /, ''))}</span></div>`);
-  el.innerHTML = srcLine(o.sources) + wsCard(o.work_split) + tokensCard(o.tokens) + hero + `
+  el.innerHTML = patchPanel(o.patch_status) + srcLine(o.sources) + wsCard(o.work_split) + tokensCard(o.tokens) + outsideCard(o.outside) + hero + `
   <div class="grid tiles t3" style="margin-top:var(--s3)">${tiles.filter(Boolean).join('')}</div>
   <div class="grid cols2" style="margin-top:var(--s3)">
     <div class="card v-${uv}"><h3>Claude usage this week</h3><div class="verdict">${vd(uv, uv==='good'?'Using its week':'Needs a look')}<span>${hot.length ? `${hot.length} of ${us.length} accounts: ${Object.entries(hot.reduce((g, u) => { const w = usageWord(u).toLowerCase(); (g[w] = g[w] || []).push(u.label.replace(/^corybogdan$/, 'Cory')); return g; }, {})).map(([w, ls]) => `${esc(ls.join(', '))} (${esc(w)})`).join('; ')}` : 'every worker account is using its week; nothing to do'}</span></div>
@@ -1100,31 +1312,20 @@ VIEWS.patches = (p, el) => {
   const g = p.gate, gs = p.gate_state, gw = gateWords(gs || (g ? {unknown:true,last_run:g.last_run} : null), p.sources && p.sources.gate), mgp = p.merge_gap;
   const np = p.next_patch, dr = g && g.release_dryrun;
   const bul = (xs, cls, none) => (xs||[]).length ? `<ul class="bul ${cls}">${xs.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : `<div class="sub" style="margin-top:2px">${none}</div>`;
-  const npCard = np ? `<div class="hero ${(np.blockers||[]).length ? 'v-bad' : np.target ? 'v-good' : ''}"><div class="grid cols3">
-      <div><div class="lbl">Next patch</div><div class="kpi">${esc(np.version||'—')}</div><div class="sub"><b>${np.target ? esc(tEST(np.target)) : 'No date set'}</b>${np.target ? ` · ${esc(ago(np.target))}` : ''}</div>${np.target_note ? `<div class="note">${esc(np.target_note)}</div>` : ''}
-        <div class="note" style="margin-top:6px">Last patch ${esc(np.last_tag||'—')} · ${esc(tEST(np.last_published))} (${esc(ago(np.last_published))})${np.updated ? ` · plan updated ${esc(ago(np.updated))}` : ''}</div></div>
-      <div><div class="lbl">What's in it</div>${bul(np.contents, '', 'Not planned yet')}${np.contents_source && np.contents_source.startsWith('auto') ? `<div class="note" style="margin-top:6px">${esc(np.contents_source)}</div>` : ''}</div>
-      <div><div class="lbl">Blocking it</div>${bul(np.blockers, 'bad', '<span class="vc v-good">Nothing</span>')}</div></div></div>` : '';
+  const npCard = np && np.contents && np.contents.length ? `${sectionH('Every change in the next patch', 'the plan so far')}<div class="card" id="every-change">${bul(np.contents, '', 'Not planned yet')}${np.contents_source && np.contents_source.startsWith('auto') ? `<div class="note" style="margin-top:6px">${esc(np.contents_source)}</div>` : ''}</div>` : '';
   const nf = n => Number(n || 0).toLocaleString('en-US');
   const sm = np && np.summary;
   const rrow = (x, i) => `<div><span class="t">${i + 1}. ${esc(x.why)}</span><span>${esc(x.line)} <a href="https://github.com/OrriBogdan2/project-boki/pull/${Number(x.n)}" target="_blank" rel="noopener">#${Number(x.n)}</a> <span class="muted small">· ${esc(x.cat)}</span></span></div>`;
   const scope = FOLD['seg:np'] === 'waiting' ? 'waiting' : 'merged';
   const npItems = sm ? (scope === 'waiting' ? (sm.waiting_ranked || []) : sm.ranked) : [];
-  const smCard = sm ? `<div class="hero ${(np.blockers||[]).length ? 'v-bad' : np.target ? 'v-good' : ''}"><div class="grid cols3">
-      <div><div class="lbl">Next patch</div><div class="kpi">${esc(np.version||'—')}</div><div class="sub"><b>${np.target ? esc(tEST(np.target)) : 'No date set yet'}</b>${np.target ? ` · ${esc(ago(np.target))}` : ''}</div>
-        <div class="note" style="margin-top:8px">Everything merged into the game after ${esc(sm.base_tag)}. That build went live ${esc(tEST(sm.shipped).replace(/ ET$/, ''))}.</div></div>
-      <div><div class="lbl">What is in it</div><div class="np-nums">
-        <div><b>${nf(sm.merged_n)}</b><span>merged so far</span></div><div><b>${nf(sm.player_n)}</b><span>players will notice</span></div><div><b>${nf(sm.waiting_n)}</b><span>still waiting</span></div></div>
-        <div class="note" style="margin-top:8px">The other ${nf(sm.merged_n - sm.player_n)} merged changes are tools, tests and docs.${sm.drafts_n ? ` ${nf(sm.drafts_n)} draft pull requests are held for your check.` : ''}</div></div>
-      <div><div class="lbl">Blocking it</div>${bul(np.blockers, 'bad', '<span class="vc v-good">Nothing</span>')}</div></div>
-      <div class="note" style="margin-top:var(--s3)">Size so far: ${nf(sm.files)} files, +${nf(sm.added)} / −${nf(sm.removed)} lines. Game files only: ${nf(sm.game_files)} files, ${nf(sm.game_lines)} lines. Refreshed ${np.updated ? esc(ago(np.updated)) : 'just now'}.</div></div>
-    ${sectionH('Every change in the next patch', 'open a category to see each change')}
+  const smCard = sm ? `<div id="every-change">${sectionH('Every change in the next patch', 'open a category to see each change')}</div>
+    <div class="note" style="margin:0 0 var(--s3)">Everything merged into the game after ${esc(sm.base_tag)}, which went live ${esc(tEST(sm.shipped).replace(/ ET$/, ''))}. ${nf(sm.merged_n - sm.player_n)} of the ${nf(sm.merged_n)} merged changes are tools, tests and docs.${sm.drafts_n ? ` ${nf(sm.drafts_n)} draft pull requests are held for your check.` : ''} Size so far: ${nf(sm.files)} files, +${nf(sm.added)} / \u2212${nf(sm.removed)} lines. Game files only: ${nf(sm.game_files)} files, ${nf(sm.game_lines)} lines. Refreshed ${np.updated ? esc(ago(np.updated)) : 'just now'}.</div>
     <div class="card cg-card"><div class="seg" role="group" aria-label="Which changes to list">
       <button type="button" class="chip${scope === 'merged' ? ' on' : ''}" data-seg="np" data-val="merged">In the build now<span class="n">${nf(sm.merged_n)}</span></button>
       <button type="button" class="chip${scope === 'waiting' ? ' on' : ''}" data-seg="np" data-val="waiting">Waiting to merge<span class="n">${nf(sm.waiting_n)}</span></button></div>
       <div class="note" style="margin:6px 0 10px">${scope === 'waiting' ? 'These passed review but are not in the build yet. First in line merge next.' : 'These are already merged. The ones players notice most come first inside each category.'}</div>
       ${changeGroups('np-' + scope, npItems, {none: 'Nothing here yet'})}</div>` : '';
-  el.innerHTML = srcLine(p.sources) + (sm ? smCard : npCard) + `
+  el.innerHTML = patchPanel(p.patch_status, true) + srcLine(p.sources) + (sm ? smCard : npCard) + `
   <div class="grid tiles t4" style="margin-top:var(--s3)">
     ${stat({label:'Merge run now', value: esc(gw.head), unit: gw.unit, v: gw.v, word: gw.word, line: gw.line, sub: gw.fin})}
     ${stat({label:'Last test report', value: g && g.last_run ? esc(ago(g.last_run)) : '—', line: g ? esc(plain(g.headline||'no headline')) : ''})}
@@ -1410,13 +1611,46 @@ function feedWire(el, f, meName){
   el.querySelector('#feed-who').onclick = ev => { const b = ev.target.closest('[data-who]'); if (!b) return; v.who = b.dataset.who; feedSave(v); draw(); };
   draw();
 }
+// 12-30 "Connect my agent": a member makes an extra key for their own agent (the old ones keep working). The key is shown once and lives only in this
+// page's memory (KEYS.fresh), so the 60 s refresh does not wipe it and nothing is stored. The server takes the member from the sign-in, not from here.
+const KEYS = {list:null, err:'', name:'', member:'', fresh:null, busy:false, sure:''};
+async function keysLoad(){ try { KEYS.list = await api('/team/keys'); KEYS.err = ''; } catch(e) { KEYS.err = e.message; } keysPaint(); }
+function keysPaint(){
+  const el = $('#keys'); if (!el) return;
+  const L = KEYS.list, own = !!(L && L.owner), who = L ? Object.keys(L.members) : [], F = KEYS.fresh;
+  if (L && !who.includes(KEYS.member)) KEYS.member = who[0] || '';
+  const live = (L && L.members[KEYS.member] || []).filter(k => !k.revoked);
+  el.innerHTML = `
+    <div class="small muted" style="margin-bottom:10px">${own ? 'Makes a key so a member\'s agent can talk to the coordinator.' : 'Your agent needs a key to talk to Orri\'s coordinator. Make one here, copy the text and paste it to your agent.'} Older keys keep working.</div>
+    ${F ? `<div style="border:1px solid var(--accent);border-radius:var(--r-sm);padding:12px;margin-bottom:12px">
+      <div class="row wrap" style="gap:10px;margin-bottom:8px"><b>Paste this to ${own ? esc(ownerCap(F.member)) + '\'s' : 'your'} agent</b><span class="grow"></span><button class="primary" id="k-copy">Copy</button><button id="k-done">Done</button></div>
+      <pre id="k-text" style="max-height:260px;overflow:auto;white-space:pre-wrap;margin:0">${esc(F.text)}</pre>
+      <div class="small muted" style="margin-top:8px">The key is shown only this once. Lost it? Make another one.</div></div>`
+    : `<div class="row wrap" style="gap:10px;margin-bottom:12px">${own ? `<select id="k-member" aria-label="Team member" style="width:auto">${who.map(m => `<option value="${esc(m)}"${m === KEYS.member ? ' selected' : ''}>${esc(ownerCap(m))}</option>`).join('')}</select>` : ''}
+      <input type="text" id="k-name" data-role="k" maxlength="40" placeholder="Name, for example: laptop" aria-label="Key name" style="width:220px;max-width:100%" value="${esc(KEYS.name)}">
+      <button class="primary" id="k-new"${KEYS.busy || !KEYS.member ? ' disabled' : ''}>${own ? 'Make a key' : 'Connect my agent'}</button></div>`}
+    ${live.map(k => `<div class="row wrap" style="gap:10px;padding:6px 0;border-top:1px solid var(--line)"><b>${esc(k.name || 'agent')}</b><span class="small muted">made ${esc(String(k.created || '').slice(0,10))} · ${k.last_used ? 'last used ' + ago(k.last_used) : 'no use recorded yet'}</span><span class="grow"></span><button class="${KEYS.sure === k.id ? 'danger' : ''}" data-krm="${esc(k.id)}">${KEYS.sure === k.id ? 'Yes, stop this key' : 'Remove'}</button></div>`).join('') || (L ? '<div class="small muted">No working key yet.</div>' : KEYS.err ? '' : '<div class="small muted">Loading…</div>')}
+    <div class="err" role="alert">${esc(KEYS.err)}</div>`;
+  const on = (id, fn) => { const b = $(id, el); if (b) b.onclick = fn; };
+  const post = async (what, body) => { KEYS.err = ''; KEYS.busy = true; keysPaint(); try { return await api('/team/keys/' + what, {method:'POST', body: own ? {...body, member: KEYS.member} : body}); } catch(e) { KEYS.err = e.message; } finally { KEYS.busy = false; } };
+  if ($('#k-name', el)) $('#k-name', el).oninput = e => { KEYS.name = e.target.value; };
+  if ($('#k-member', el)) $('#k-member', el).onchange = e => { KEYS.member = e.target.value; keysPaint(); };
+  on('#k-new', async () => { const r = await post('new', {name: KEYS.name}); if (r) { KEYS.fresh = {member: r.member, text: r.text}; KEYS.name = ''; await keysLoad(); } else keysPaint(); });
+  on('#k-done', () => { KEYS.fresh = null; keysPaint(); });
+  on('#k-copy', async e => { const b = e.currentTarget; try { await navigator.clipboard.writeText(F.text); b.textContent = 'Copied'; }
+    catch(_) { getSelection().selectAllChildren($('#k-text', el)); b.textContent = document.execCommand('copy') ? 'Copied' : 'Selected: press Ctrl+C'; } });
+  el.querySelectorAll('[data-krm]').forEach(b => b.onclick = async () => { const id = b.dataset.krm; if (KEYS.sure !== id) { KEYS.sure = id; keysPaint(); return; } KEYS.sure = ''; if (await post('revoke', {id})) await keysLoad(); else keysPaint(); });
+}
 VIEWS.team = (t, el) => {
   const c = t.counts || {}, asks = (t.asks || []).slice().reverse(), open = asks.filter(a => a.status === 'open');
   const members = t.members || [];
   const tm = isTeam();
+  const keysCard = `${sectionH(tm ? 'Connect my agent' : 'Agent keys', tm ? 'one key per computer or session' : 'connect a member\'s agent')}<div class="card" id="keys" style="margin-bottom:16px"></div>`;
   el.innerHTML = `
+  ${tm ? keysCard : ''}
   ${feedCard(t.feed, t.me)}
   ${pushesCard(t.pushes)}
+  ${tm ? '' : keysCard}
   <div class="grid tiles ${tm ? 't3' : 't4'}">
     ${stat({label:'Orri\'s agents', value: c.running_fleet ?? '—', unit:'working', sub:'jobs Orri started'})}
     ${stat({label:'Team members\' agents', value: c.running_member ?? '—', unit:'working', sub: members.map(m => esc(ownerCap(m.member))).join(' · ') || 'no team members yet'})}
@@ -1433,7 +1667,7 @@ VIEWS.team = (t, el) => {
   ${sectionH('Files in use', 'which agent is changing which file, so two do not clash')}
   <div id="claims"></div>
   ${tm ? '' : fold('team-orders', 'Requests sent', `${(t.orders || []).length}`, '<div id="orders"></div>', {plain: true})}`;
-  feedWire(el, t.feed, t.me);
+  feedWire(el, t.feed, t.me); keysPaint(); keysLoad();
   const A = $('#asks', el);
   if (A) A.innerHTML = open.length ? open.map(a => askCard(a)).join('') : '<div class="muted small">Nothing waiting for you.</div>';
   if (A) A.querySelectorAll('[data-ask]').forEach(box => {
@@ -2172,6 +2406,7 @@ VIEWS.usage = (u, el) => {
     ['Free slots', 'Max jobs for the account (accounts.json) minus jobs running now.', 'Room in the week and a free slot = it can take a new job.'],
   ];
   el.innerHTML = uNb(`${sectionH('Usage this week', `${(u.accounts || []).length} accounts · read ${esc(ago(u.snapshot_at))} · times ET`)}${uFleet(u, S)}
+  ${outsideCard(u.outside, true)}
   <div class="grid ugrid" style="margin-top:var(--s3)">${(u.accounts || []).map(a => uCard(a, S[a.label])).join('')}</div>
   ${fold('us-how', 'How each number is worked out, and why it matters', '', `<div class="uhow">${how.map(h => `<div><b>${h[0]}</b><span>${h[1]} <i>${h[2]}</i></span></div>`).join('')}</div>`, {plain: true, open: !phone()})}
   ${mixCard(u.model_mix)}
@@ -2419,6 +2654,30 @@ function mtRender(t, el){
   mtRange(el, t);
   if ($('#mt-bl', el).offsetParent) groupBars($('#mt-bl', el), days.map(d => ({label: dname(d).slice(0,2), title: `${dname(d)} ${d.day}${d.bl_queue!=null?' · queue '+d.bl_queue:''}`, parts: {a: d.bl_added, s: d.bl_started, f: d.bl_finished}})), [{k:'a', label:'added (about)', color:'var(--c-magenta)'}, {k:'s', label:'started', color:'var(--accent)'}, {k:'f', label:'finished', color:'var(--good)'}], {h:170});
 }
+const rTime = e => { if (!e) return ''; const p = {}; new Intl.DateTimeFormat('en-US', {timeZone: 'America/New_York', month: '2-digit', day: '2-digit', hour: 'numeric', minute: '2-digit'}).formatToParts(new Date(e * 1000)).forEach(x => p[x.type] = x.value); return `${p.month}-${p.day} ${p.hour}:${p.minute} ${p.dayPeriod} ET`; };
+const hpUrl = p => API + (p.startsWith('pr:') ? '/admin/prospect-img?p=' + encodeURIComponent(p.slice(3)) : '/admin/hunter-img?p=' + encodeURIComponent(p));
+// Prospective Hunters (owner 12-28): cards for Hunter ideas, kept by the tool "prospect" on the server (one command per change). open['pp'] = parked ones shown.
+const PP_STAGE = {designing: ['Being designed now', 's-running'], waiting: ['Waiting for your pick', 's-waiting'], parked: ['Parked', '']};
+function ppItems(h){ return h.pics.map(p => ({t: 'pr:' + p.t, full: 'pr:' + p.f, cap: `${h.name}: ${p.cap}`, sub: rTime(p.at), dl: `${h.key}-${p.f}`})); }
+function ppTile(h, i){ const p = h.pics[i]; return `<div class="hbox"><button type="button" class="hzoom" data-pk="${esc(h.key)}" data-i="${i}" aria-label="Open big: ${esc(h.name)}, ${esc(p.cap)}"><img ${(window._himg || {})['pr:' + p.t] ? `src="${window._himg['pr:' + p.t]}"` : `data-hp="pr:${esc(p.t)}"`} alt="${esc(h.name)}, ${esc(p.cap)}"></button></div>`; }
+function ppCard(h){
+  const st = PP_STAGE[h.stage] || PP_STAGE.parked, l = h.liked, m = h.making, p = h.pics[0];
+  return `<div class="card pcard" data-pc="${esc(h.key)}">
+    <figure class="pbig">${p ? `${ppTile(h, 0)}<figcaption class="small"><b>${esc(p.cap)}</b> <span class="muted">${esc(rTime(p.at))}</span></figcaption>` : '<div class="hbox none"><span class="muted">No picture yet</span></div>'}</figure>
+    <div class="ptxt"><div class="hwho"><b class="hname">${esc(h.name)}</b><span class="badge ${st[1]}">${h.last ? 'Scrapped for now' : h.saved && h.stage === 'parked' ? 'Saved idea' : st[0]}</span></div>
+      <div style="margin-top:6px">${esc(h.who)}</div>
+      ${l ? `<div class="pl"><b>${l.said ? 'What you said last' : 'What you liked last'}</b>“${esc(l.words)}”<span class="small muted">${esc(rTime(l.at))}</span></div>` : ''}
+      ${m ? `<div class="pl"><b>Being made now</b>${esc(m.text)}${m.due ? `<span class="small muted">${m.due < now() ? 'Was due' : 'Next one due'} ${esc(rTime(m.due))}</span>` : ''}</div>` : ''}</div>
+    ${h.pics.length > 1 ? `<div class="pold"><div class="hsec">Earlier sheets (${h.pics.length - 1})${h.pics.length > 4 ? ' <span class="small muted" style="font-weight:400">newest first, slide sideways for more</span>' : ''}</div><div class="prow" tabindex="0" aria-label="Earlier sheets of ${esc(h.name)}">${h.pics.slice(1).map((x, i) => `<figure>${ppTile(h, i + 1)}<figcaption class="small">${esc(x.cap)}<br><span class="muted">${esc(rTime(x.at).replace(/ \d+:.*/, ''))}</span></figcaption></figure>`).join('')}</div></div>` : ''}</div>`;
+}
+function ppSection(list, open){
+  if (!Array.isArray(list) || !list.length) return '';
+  const by = s => list.filter(h => (PP_STAGE[h.stage] ? h.stage : 'parked') === s), D = by('designing'), W = by('waiting'), P = by('parked').sort((a, b) => !!a.last - !!b.last);
+  const n = [D.length && `${D.length} being designed now`, W.length && `${W.length} waiting for your pick`, P.length && `${P.length} parked`].filter(Boolean).join(', ');
+  return `<div class="section-h" id="prospective" style="flex-wrap:wrap;gap:2px 12px"><h2>Prospective Hunters (${list.length})</h2><span class="small muted" style="text-align:left">Ideas, not Hunters yet: ${n}</span></div>
+  <div class="hlist">${[...D, ...W].map(ppCard).join('')}</div>
+  ${P.length ? `<div class="ppark"><button type="button" id="ppk" aria-expanded="${open.pp ? 'true' : 'false'}">${open.pp ? 'Hide' : 'Show'} the ${P.length} parked ideas</button>${open.pp ? '' : `<span class="small muted ppn">${esc(P.map(h => h.name).join(' · '))}</span>`}</div>${open.pp ? `<div class="hlist ppl">${P.map(ppCard).join('')}</div>` : ''}` : ''}`;
+}
 VIEWS.hunters = (c, el) => {
   // Where each hunter is on the way to done. hunter-tracker writes the file; pictures need the sign-in token, so they are fetched as blobs.
   const S = c.summary, open = window._hopen = window._hopen || {}, imgs = window._himg = window._himg || {};
@@ -2429,7 +2688,6 @@ VIEWS.hunters = (c, el) => {
   const vCol = v => v === 'PASS' ? 'var(--good)' : v === 'FAIL' ? 'var(--crit)' : v === 'running' ? 'var(--accent)' : 'var(--muted)';
   const f1 = x => Number(x).toFixed(1);
   const sCol = x => x == null ? 'var(--muted)' : x < 7 ? 'var(--crit)' : x < 9 ? 'var(--c-yellow)' : 'var(--good)';
-  const rTime = e => { if (!e) return ''; const p = {}; new Intl.DateTimeFormat('en-US', {timeZone: 'America/New_York', month: '2-digit', day: '2-digit', hour: 'numeric', minute: '2-digit'}).formatToParts(new Date(e * 1000)).forEach(x => p[x.type] = x.value); return `${p.month}-${p.day} ${p.hour}:${p.minute} ${p.dayPeriod} ET`; };
   // Full-screen picture viewer shared by every image on this tab. One instance lives on document.body so it survives re-renders.
   const LB = window._hLB || (window._hLB = (() => {
     const css = document.createElement('style');
@@ -2456,7 +2714,7 @@ VIEWS.hunters = (c, el) => {
     const blob = async p => {
       if (p[0] === '/') return p;
       if (imgs[p]) return imgs[p];
-      const r = await fetch(API + '/admin/hunter-img?p=' + encodeURIComponent(p), {headers: token ? {Authorization: 'Bearer ' + token} : {}});
+      const r = await fetch(hpUrl(p), {headers: token ? {Authorization: 'Bearer ' + token} : {}});
       if (!r.ok) throw new Error('HTTP ' + r.status);
       return imgs[p] = URL.createObjectURL(await r.blob());
     };
@@ -2542,22 +2800,30 @@ VIEWS.hunters = (c, el) => {
   })());
   // Master and latest, 2D and 3D (hunter_art.slots; the locks live in coord/hunter-masters.json). A slot is never blank: it has a picture or says why not.
   const nDay = e => { if (!e) return ''; const now = new Date(), y = d => new Intl.DateTimeFormat('en-US', {timeZone: 'America/New_York', year: 'numeric'}).format(d), d = new Date(e * 1000); return new Intl.DateTimeFormat('en-US', {timeZone: 'America/New_York', month: 'short', day: 'numeric', ...(y(d) !== y(now) ? {year: 'numeric'} : {})}).format(d); };
-  const SLOTS = [['m2', 'MASTER 2D'], ['l2', 'LATEST 2D'], ['m3', 'MASTER 3D'], ['l3', 'LATEST 3D']];
+  const SLOTS = [['d2', '2D DESIGN'], ['m2', '2D MASTER (A POSE)'], ['l2', 'NEWEST 2D IN WORK'], ['m3', 'MASTER 3D'], ['l3', 'LATEST 3D']];   // owner 12-29: design = the approved painting, master = the A-pose front picture; l2 only when there is one
   const slotWords = (h, k, x) => {
     const R = h.release, d = nDay(x.d);
     if (x.stage === 'game') return `${R && R.has ? `in the game (${R.tag})` : 'merged, not in a patch yet'}${d ? ', model from ' + d : ''}`;
     if (x.stage === 'locked') return 'you locked it ' + d;
+    if (x.stage === 'approved') return 'you approved it ' + d;
+    if (x.stage === 'ready') return 'painted and checked ' + d + ', waiting for your OK';
     if (/since$/.test(x.stage || '')) return x.stage + ' ' + d;
     return [x.stage, d].filter(Boolean).join(', ');
   };
-  const slotList = h => { const N = h.now || {}, L = SLOTS.map(([k, w]) => [k, w, N[k] || {missing: 'not checked yet'}]); (N.also || []).forEach(x => L.splice(1, 0, ['also', 'MASTER 2D, ' + String(x.label).toUpperCase(), x])); return L; };
+  const slotList = (h, N0) => {   // N0 = the pictures of one other form, else the Hunter's own
+    const form = !!N0, N = N0 || h.now || {}, stale = !form && N.m2 && !N.d2;   // stale = a list from before the 12-29 change: wait for the next run
+    const L = SLOTS.filter(([k]) => !(form ? ['l2', 'l3'].includes(k) || (k === 'm3' && !N.m3) : k === 'l2' && !N.l2 || stale && k === 'l2')).map(([k, w]) => [k, w, stale && /2$/.test(k) ? {missing: 'not checked yet'} : N[k] || {missing: 'not checked yet'}]);
+    if (!form) (N.also || []).forEach(x => L.splice(2, 0, ['also', '2D DESIGN, ' + String(x.label).toUpperCase(), x]));
+    return L;
+  };
   const slotBox = (h, k, w, x) => {
-    const cap = `${h.name} ${w.toLowerCase().replace(/\b([23])d\b/g, '$1D')}`, m = k === 'l2' ? '2D' : '3D';
+    const cap = `${h.name} ${w.toLowerCase().replace(/\b([23])d\b/g, '$1D')}`, m = '3D';
     const box = x.t ? `<div class="hbox">${zoomBtn(h.key, x.t, x.f, cap, `<img alt="${esc(cap)}" ${src(x.t)}>`)}</div>`
-      : `<div class="hbox none"><span class="small"${x.wait ? '' : ' style="color:var(--crit)"'}>${esc(x.missing || 'no picture')}</span></div>`;
+      : `<div class="hbox none"><span class="small"${x.wait || x.empty ? '' : ' style="color:var(--crit)"'}>${esc(x.missing || 'no picture')}</span></div>`;
     return `<figure class="hslot">${box}<figcaption><span class="hk">${esc(w)}</span><span class="hw">${x.same ? `<b>Same as master</b>, no newer ${m}` : esc(slotWords(h, k, x))}</span>${!x.same && x.note ? `<span class="small muted">${esc(x.note)}</span>` : ''}</figcaption></figure>`;
   };
-  const nowRow = h => { const L = slotList(h); return `<div class="hnow" style="--n:${L.length}">${L.map(([k, w, x]) => slotBox(h, k, w, x)).join('')}</div>`; };
+  const nowRow = (h, N) => { const L = slotList(h, N); return `<div class="hnow" style="--n:${L.length}">${L.map(([k, w, x]) => slotBox(h, k, w, x)).join('')}</div>`; };
+  const formsRow = h => ((h.now || {}).forms || []).length ? `<div class="hofms"><h4>Other forms</h4>${h.now.forms.map(f => `<div class="hofm"><b>${esc(f.name)}</b>${nowRow({...h, name: h.name + ', ' + f.name}, f)}</div>`).join('')}</div>` : '';
   const drafts = window._hdraft = window._hdraft || {}, msgs = window._hmsg = window._hmsg || {};
   // Per-part table (owner 11-23): every part of the in-game glb scored at game view and close up, clipping pairs, flat hands; worst first. Colours: red under 7, amber 7 to 8.9, green 9+.
   const pCol = sCol;
@@ -2596,6 +2862,7 @@ VIEWS.hunters = (c, el) => {
     const out = [], seen = new Set(), p = h.pics || {}, pf = h.pics_full || {};
     const add = (t, f, cap, sub) => { const full = f || t; if (!full || seen.has(full)) return; seen.add(full); out.push({t, full, cap, sub}); };
     slotList(h).forEach(([k, w, x]) => { if (x.t && !x.same) add(x.t, x.f, h.name + ' · ' + w, [slotWords(h, k, x), x.note].filter(Boolean).join(' · ')); });
+    ((h.now || {}).forms || []).forEach(f => slotList(h, f).forEach(([k, w, x]) => { if (x.t) add(x.t, x.f, h.name + ', ' + f.name + ' · ' + w, [slotWords(h, k, x), x.note].filter(Boolean).join(' · ')); }));
     add(h.site.thumb, h.site.full, h.name + ' · website', 'on the website since ' + rTime(h.site.at));
     add(p.attempt, pf.attempt, h.name + ' · latest try', 'frame saved with the newest review');
     (h.rounds || []).forEach(r => rImgs(r).forEach((im, k) => add(im.t, im.f, `${h.name} · ${rTitle(r)}${rImgs(r).length > 1 ? ' · picture ' + (k + 1) : ''}`,
@@ -2640,7 +2907,7 @@ VIEWS.hunters = (c, el) => {
   const card = h => {
     const v = h.verdict, lj = h.latest_job, rn = h.running_now || [], isOpen = !!open['c:' + h.key];
     const head = `<div class="hsum" data-hk="${esc(h.key)}" role="button" tabindex="0" aria-expanded="${isOpen}">
-        <div class="hwho"><b class="hname">${esc(h.name)}</b>${rn.length ? `<span class="badge s-running hlive" title="${esc(rn.join(', '))}">3D job running</span>` : ''}<span class="small muted hchev-t">${isOpen ? 'Close' : 'Older and tries'}</span><span class="hchev" aria-hidden="true">›</span></div></div>${nowRow(h)}`;
+        <div class="hwho"><b class="hname">${esc(h.name)}</b>${rn.length ? `<span class="badge s-running hlive" title="${esc(rn.join(', '))}">3D job running</span>` : ''}<span class="small muted hchev-t">${isOpen ? 'Close' : 'Older and tries'}</span><span class="hchev" aria-hidden="true">›</span></div></div>${nowRow(h)}${formsRow(h)}`;
     if (!isOpen) return `<div class="card hcard">${head}</div>`;
     return `<div class="card hcard open">${head}<div class="hbody"><div>
       ${ratingBox(h)}
@@ -2656,7 +2923,8 @@ VIEWS.hunters = (c, el) => {
   const anyOpen = c.hunters.some(h => open['c:' + h.key]), mr = c.model_room || {};
   el.innerHTML = `<div class="note chips"><b>3D models:</b> <a href="/3d/" target="_blank" rel="noopener">Model Room</a>${mr.built3d ? ` <span class="muted">built ${esc(rTime(Date.parse(mr.built3d) / 1000))} from the game code</span>` : ''}</div>
   <div class="section-h"><h2>Hunters</h2><span class="small muted">Updated ${esc(rTime(c.ts))}, refreshes every 15 minutes</span><span class="grow"></span><button type="button" id="hall">${anyOpen ? 'Close all' : 'Open all'}</button></div>
-  <div class="hlist">${c.hunters.map(card).join('')}</div>`;
+  <div class="hlist">${c.hunters.map(card).join('')}</div>${ppSection(c.prospects, open)}`;
+  const ppk = $('#ppk', el); if (ppk) ppk.onclick = () => { open.pp = !open.pp; render(); };
   el.querySelectorAll('.hsum').forEach(n => { const t = () => { open['c:' + n.dataset.hk] = !open['c:' + n.dataset.hk]; render(); }; n.onclick = e => { if (e.target.closest('a')) return; t(); }; n.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); t(); } }; });
   $('#hall', el).onclick = () => { c.hunters.forEach(h => open['c:' + h.key] = !anyOpen); render(); };
   el.querySelectorAll('.hform').forEach(f => {
@@ -2679,6 +2947,7 @@ VIEWS.hunters = (c, el) => {
   el.querySelectorAll('.hasort').forEach(b => b.onclick = () => { open['s:' + b.dataset.hk] = open['s:' + b.dataset.hk] === 'old' ? 'new' : 'old'; render(); });
   el.querySelectorAll('.hamore').forEach(b => b.onclick = () => { open['n:' + b.dataset.hk] = (open['n:' + b.dataset.hk] || 24) + 48; render(); });
   el.querySelectorAll('.hzoom').forEach(b => b.onclick = () => {
+    if (b.dataset.pk) { const q = c.prospects.find(x => x.key === b.dataset.pk); if (q) LB.open(ppItems(q), +b.dataset.i); return; }
     const h = c.hunters.find(x => x.key === b.dataset.hk); if (!h) return;
     const g = b.dataset.art ? artView(h).list.map(it => artItem(h, it)) : gallery(h), k = g.findIndex(x => x.full === b.dataset.full);
     LB.open(k >= 0 ? g : [{t: null, full: b.dataset.full, cap: h.name}], Math.max(0, k));
@@ -2688,15 +2957,145 @@ VIEWS.hunters = (c, el) => {
   const loadImg = async im => {
     const p = im.dataset.hp;
     try {
-      if (!imgs[p]) { const r = await fetch(API + '/admin/hunter-img?p=' + encodeURIComponent(p), {headers: token ? {Authorization: 'Bearer ' + token} : {}}); if (!r.ok) throw 0; imgs[p] = URL.createObjectURL(await r.blob()); }
+      if (!imgs[p]) { const r = await fetch(hpUrl(p), {headers: token ? {Authorization: 'Bearer ' + token} : {}}); if (!r.ok) throw 0; imgs[p] = URL.createObjectURL(await r.blob()); }
       im.src = imgs[p];
     } catch(e) { im.replaceWith(Object.assign(document.createElement('span'), {className: 'small muted', textContent: 'picture failed to load'})); }
   };
-  el.querySelectorAll('img[data-hp]').forEach(im => { if (io && im.closest('.hart-grid')) io.observe(im); else loadImg(im); });
+  el.querySelectorAll('img[data-hp]').forEach(im => { if (io && im.closest('.hart-grid,.pcard')) io.observe(im); else loadImg(im); });
 };
 // Work flow: see wfRender (above, next to the finished-work helpers). Refreshes with the 60 s view reload.
+// Turnarounds (owner 12-29): every reference picture of every Hunter and where it stands. The list comes from /admin/turnarounds (tool admin_turnarounds.py, every 5 min);
+// the pictures are small private copies, fetched with the sign-in like the bake-off pictures, and only when scrolled to.
+const TU = {open: {}, urls: {}};
+const TU_LEGEND = [['Missing', 'nobody has painted this one yet'], ['Being painted', 'an agent is painting it now'], ['Being checked', 'painted, now being checked against the approved picture'],
+  ['Needs a redo', 'the check failed, it will be painted again'], ['Ready', 'passed the check'], ['Approved', 'Orri has approved it']];
+function tuGet(f){ if (!TU.urls[f]) TU.urls[f] = fetch(API + '/admin/turnaround-img?f=' + encodeURIComponent(f), {headers: token ? {Authorization: 'Bearer ' + token} : {}}).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.blob(); }).then(b => URL.createObjectURL(b)).catch(e => { delete TU.urls[f]; throw e; }); return TU.urls[f]; }
+function tuLoad(im){ const f = im.dataset.tu; im.removeAttribute('data-tu'); tuGet(f).then(u => { im.src = u; }).catch(() => { const b = im.parentNode; if (b) { b.classList.add('fail'); b.textContent = 'Picture did not load'; } }); }
+const tuSeen = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { tuSeen.unobserve(e.target); tuLoad(e.target); } }), {rootMargin: '400px'}) : null;
+VIEWS.turnarounds = (t, el) => {
+  const open = TU.open, hs = t.hunters || [];
+  const img = f => `<img alt="" data-tu="${esc(f)}">`;   // the button around it carries the name
+  const box = (small, big, alt, extra) => !small ? `<div class="tu-box none" role="img" aria-label="${esc(alt)}: no picture yet">No picture yet</div>`
+    : `<button type="button" class="tu-box" ${big ? `data-big="${esc(big)}"` : ''} data-t="${esc(alt)}" ${extra || ''} aria-label="Enlarge: ${esc(alt)}">${img(small)}</button>`;
+  const grp = (h, g) => `<div class="tu-g"><h4>${esc(g.label)} <span>${g.ready} of ${g.total} ready${g.approved ? `, ${g.approved} approved` : ''}</span></h4><div class="tu-grid">${g.views.map(v => {
+    const alt = `${h.name}, ${g.label}, ${v.label}`;
+    return `<div class="tu-t">${box(v.small, v.big, alt, `data-s="${esc(v.word)}" data-sc="${esc(v.state)}"`)}<div class="tu-n">${esc(v.label)}</div><span class="tu-st ${esc(v.state)}">${esc(v.word)}</span>${v.tries > 1 ? `<div class="tu-sub">Painted ${v.tries} times</div>` : ''}${v.note ? `<div class="tu-sub">${esc(v.note)}</div>` : ''}</div>`; }).join('')}</div></div>`;
+  const body = h => {   // the approved picture beside the grid of views: one Hunter, or one of its other forms
+    const tr = h.truth;
+    if (h.planned) return `<div class="small muted">Planned, no picture yet.</div>`;
+    const ap2 = tr ? `<figure class="tu-ap">${box(tr.big || tr.small, tr.big || tr.small, h.name + ', approved picture')}<figcaption><b>Approved picture</b>${tr.date ? `<br>Approved ${esc(tr.date)}` : ''}${tr.note ? `<br>${esc(tr.note)}` : ''}</figcaption></figure>` : '<div class="small muted">No approved picture yet.</div>';
+    return `<div class="tu-body"><div>${ap2}</div><div>${h.groups.map(g => grp(h, g)).join('') || '<div class="small muted">No views listed yet.</div>'}</div></div>`;
+  };
+  const forms = h => (h.forms || []).length ? `<div class="tu-forms"><h3>Other forms</h3>${h.forms.map(f => `<div class="tu-form"><div class="tu-who"><b>${esc(f.name)}</b>${f.planned ? '<span class="small muted">Planned</span>' : `<span class="small muted"><b style="color:var(--ink)">${f.ready}</b> of ${f.total} ready${f.approved ? `, ${f.approved} approved` : ''}</span>`}</div>${body({...f, name: h.name + ', ' + f.name})}</div>`).join('')}</div>` : '';
+  const card = h => {
+    if (!h.total && !h.truth && !(h.forms || []).length) return `<div class="card tu-card"><div class="tu-sum none"><div class="tu-av none">No picture</div><div><div class="tu-who"><b>${esc(h.name)}</b></div><div class="small muted">Not on the picture list yet</div></div><span></span></div></div>`;
+    const isOpen = !!open[h.name], pr = h.total ? Math.round(100 * h.ready / h.total) : 0, ap = h.total ? Math.round(100 * h.approved / h.total) : 0;
+    const tr = h.truth;
+    const sum = `<div class="tu-sum" data-h="${esc(h.name)}" role="button" tabindex="0" aria-expanded="${isOpen}">
+      <div class="${tr && tr.small ? 'tu-av' : 'tu-av none'}">${tr && tr.small ? img(tr.small) : 'No approved picture'}</div>
+      <div><div class="tu-who"><b>${esc(h.name)}</b><span class="small muted"><b style="color:var(--ink)">${h.ready}</b> of ${h.total} ready${h.approved ? `, ${h.approved} approved` : ''}</span></div>
+        <div class="tu-bar" role="img" aria-label="${h.ready} of ${h.total} ready, ${h.approved} approved"><i class="a" style="width:${ap}%"></i><i class="r" style="width:${Math.max(0, pr - ap)}%"></i></div>
+        <div class="tu-chips">${h.groups.map(g => `<span>${esc(g.label)} <b>${g.ready}/${g.total}</b></span>`).join('')}${(h.forms || []).map(f => `<span>${esc(f.name)} <b>${f.planned ? 'planned' : f.ready + '/' + f.total}</b></span>`).join('')}</div></div>
+      <span class="tu-chev" aria-hidden="true">›</span></div>`;
+    if (!isOpen) return `<div class="card tu-card">${sum}</div>`;
+    return `<div class="card tu-card open">${sum}${body(h)}${forms(h)}</div>`;
+  };
+  const anyOpen = hs.some(h => open[h.name]);
+  if (!t.tracked) { el.innerHTML = `<div class="empty">There is no picture list yet. It appears here as soon as the picture agents start their list.</div>`; return; }
+  el.innerHTML = `<div class="section-h"><h2>Turnarounds</h2><span class="small muted">List updated ${esc(tEST(t.updated))}${t.checked ? `, checked ${esc(ago(t.checked))}` : ''}</span><span class="grow"></span><button type="button" id="tuall">${anyOpen ? 'Close all' : 'Open all'}</button></div>
+  <div class="tu-list">${hs.map(card).join('')}</div>
+  ${fold('tu-legend', 'What the words mean', '', `<div class="note">${TU_LEGEND.map(([w, m]) => `<b>${w}</b>: ${m}`).join('<br>')}</div>`, {plain: true})}`;
+  const toggle = n => { open[n] = !open[n]; render(); };
+  el.querySelectorAll('.tu-sum[data-h]').forEach(n => { n.onclick = () => toggle(n.dataset.h); n.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(n.dataset.h); } }; });
+  $('#tuall', el).onclick = () => { hs.forEach(h => { if (h.total || h.truth || (h.forms || []).length) open[h.name] = !anyOpen; }); render(); };
+  el.querySelectorAll('[data-big]').forEach(b => b.onclick = e => { e.stopPropagation(); const f = b.dataset.big; openDrawer(esc(b.dataset.t), b.dataset.s ? `<span class="tu-st ${esc(b.dataset.sc || '')}">${esc(b.dataset.s)}</span>` : '', x => { x.innerHTML = '<img class="tu-bigimg" alt="">'; const im = $('img', x); im.alt = b.dataset.t; tuGet(f).then(u => { im.src = u; }).catch(() => { x.innerHTML = '<div class="empty">The picture failed to load.</div>'; }); }); });
+  el.querySelectorAll('img[data-tu]').forEach(im => tuSeen ? tuSeen.observe(im) : tuLoad(im));
+};
+// Bake-offs (owner 12-28): every bake-off we ran, newest first, from the register ~/data/bakeoffs (bakeoff-add and an hourly look keep it full). Pictures load when scrolled to.
+const BK = {on: false, d: null, el: null, q: '', kind: '', by: '', all: {}, lim: 15, urls: {}, typed: 0};
+const BK_STAGE = {live: ['In the game', 'g'], site: ['On the website', 'g'], merged: ['Merged', 'b'], building: ['Being built', 'b'], notbuilt: ['Not in the game', ''], replaced: ['Replaced', ''], info: ['', '']};
+async function bkGet(f){ if (!BK.urls[f]) BK.urls[f] = fetch(API + '/admin/bakeoff-media?f=' + encodeURIComponent(f), {headers: token ? {Authorization: 'Bearer ' + token} : {}}).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.blob(); }).then(b => URL.createObjectURL(b)).catch(e => { delete BK.urls[f]; throw e; }); return BK.urls[f]; }
+function bkLoadImg(im){ const f = im.dataset.bk; im.removeAttribute('data-bk'); bkGet(f).then(u => { im.src = u; }).catch(() => im.replaceWith(Object.assign(document.createElement('span'), {className: 'small muted bk-noimg', textContent: 'picture failed to load'}))); }
+const bkSeen = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { bkSeen.unobserve(e.target); bkLoadImg(e.target); } }), {rootMargin: '400px'}) : null;
+const bkWatch = root => root.querySelectorAll('img[data-bk]').forEach(im => bkSeen ? bkSeen.observe(im) : bkLoadImg(im));
+const bkDate = d => { const [y, m, x] = d.split('-').map(Number); return new Date(y, m - 1, x).toLocaleDateString('en-US', {month: 'short', day: 'numeric', year: 'numeric'}); };
+const BK_NR = '<span class="muted">not recorded</span>';
+function bkName(e){ return [e.maker, e.title].filter(Boolean).map(esc).join(', ') || BK_NR; }
+function bkCard(r){
+  const E = r.entries, order = E.map((e, i) => i).sort((a, b) => (r.ow.includes(b) - r.ow.includes(a)) || (r.jw.includes(b) - r.jw.includes(a)) || ((E[a].place || 99) - (E[b].place || 99)));
+  const show = BK.all[r.id] ? order : order.slice(0, 8), st = BK_STAGE[r.stage] || BK_STAGE.info, any = E.some(e => e.img);
+  const tile = i => { const e = E[i], o = r.ow.includes(i), j = r.jw.includes(i);
+    return `<div class="bk-e${o || j ? ' win' : ''}">${e.img ? `<button type="button" class="bk-im" data-bkbig="${esc(e.img)}" data-t="${esc([e.maker, e.title].filter(Boolean).join(', '))}" aria-label="Show larger"><img data-bk="${esc(e.img)}" alt="${esc([e.maker, e.title].filter(Boolean).join(', ') || 'entry')}"></button>` : any ? '<div class="bk-im none small muted">no picture</div>' : ''}
+      ${o || j ? `<div class="bk-tags">${j ? `<span class="bk-w">${r.tie ? 'Shared first' : o || !r.ow.length ? 'Winner' : 'Judges\' winner'}</span>` : ''}${o ? '<span class="bk-w o">Orri\'s pick</span>' : ''}</div>` : ''}
+      <div class="bk-n">${e.letter ? `<span class="muted">${esc(e.letter)}</span> ` : ''}<b>${e.maker ? esc(e.maker) : esc(e.title || 'entry')}</b></div>
+      ${e.maker && e.title ? `<div class="small">${esc(e.title)}</div>` : ''}
+      ${e.score ? `<div class="small muted">${esc(e.score)}</div>` : ''}${e.note ? `<div class="small muted">${esc(e.note)}</div>` : ''}
+      ${e.audio ? `<button type="button" class="bk-play" data-bkplay="${esc(e.audio)}">Play</button>` : ''}</div>`; };
+  const pick = r.ow.length ? 'Orri: ' + r.ow.map(i => bkName(E[i])).join(' and ') : '', jp = r.jw.length ? (r.tie ? 'shared by ' : '') + r.jw.map(i => bkName(E[i])).join(' and ') : '';
+  const who = r.judges.length ? r.judges.map(esc).join(', ') : '', blind = r.blind === true ? 'blind AI judges' : r.blind === false ? 'judges, not blind' : 'judges';
+  const line = (k, v) => `<div class="bk-l"><span class="muted">${k}</span><span>${v}</span></div>`;
+  const noMaker = !r.one_maker && E.length && E.every(e => !e.maker);
+  return `<div class="card bk-c" id="bk-${esc(r.id)}"><div class="row wrap"><h3>${esc(r.name)}</h3><span class="grow"></span>${st[0] ? `<span class="bk-s ${st[1]}">${st[0]}</span>` : ''}</div>
+    <div class="small muted">${esc(bkDate(r.date))} · ${esc(r.kind)}</div>
+    <div class="bk-q">${r.question ? esc(r.question) : 'Question: ' + BK_NR}</div>
+    ${E.length ? `<div class="bk-g${any ? '' : ' flat'}">${show.map(tile).join('')}</div>` : `<div class="small bk-q">Entries: ${BK_NR}</div>`}
+    ${E.length > show.length ? `<button type="button" class="chip" data-bkall="${esc(r.id)}">Show all ${E.length}</button>` : ''}
+    ${line('Picked by', [pick, jp ? `${blind}: ${jp}` : '', !pick && !jp ? (E.length ? 'no winner written down' : BK_NR) : ''].filter(Boolean).join('<br>') + (r.differ ? '<br><b>Orri chose differently from the judges.</b>' : ''))}
+    ${r.owner_said ? line('Orri said', esc(r.owner_said)) : ''}
+    ${line('Judges', who || (r.ow.length && !r.jw.length ? 'no vote, Orri chose' : BK_NR))}
+    ${r.votes.length ? line('Votes', r.votes.map(v => `${esc(v.judge)}: ${esc(v.text)}`).join('<br>')) : ''}
+    ${line('Why it won', r.why ? esc(r.why) : BK_NR)}
+    ${line('What became of it', r.became ? esc(r.became) + (r.pr ? ` · <a href="${PR_URL}${Number(r.pr)}" target="_blank" rel="noopener">PR</a>` : '') : BK_NR)}
+    ${noMaker ? line('Who made them', BK_NR) : ''}${r.note ? line('Note', esc(r.note)) : ''}
+    ${r.sheets.length ? `<div class="seg" style="margin-top:8px">${r.sheets.map((s, i) => `<button type="button" class="chip" data-bkbig="${esc(s)}" data-t="${esc(r.name)}">${r.sheets.length > 1 ? 'Full picture ' + (i + 1) : 'Full picture'}</button>`).join('')}</div>` : ''}</div>`;
+}
+function bkList(){
+  const d = BK.d, box = $('#bk-list', BK.el), q = BK.q.trim().toLowerCase();
+  const hit = r => (!BK.kind || r.kind === BK.kind) && (!BK.by || (BK.by === '!' ? r.differ : BK.by === 'orri' ? r.ow.length : BK.by === '?' ? !r.ow.length && !r.jw.length : r.won_by.includes(BK.by)))
+    && (!q || [r.name, r.question, r.kind, r.why, r.became, r.note, r.owner_said, ...r.judges, ...r.entries.flatMap(e => [e.maker, e.title])].join(' ').toLowerCase().includes(q));
+  const rows = d.items.filter(hit); $('#bk-n', BK.el).textContent = `${rows.length} of ${d.items.length} bake-offs`;
+  box.innerHTML = rows.slice(0, BK.lim).map(bkCard).join('') + (rows.length > BK.lim ? `<button type="button" class="chip" data-bkmore="1">Show 15 more, ${rows.length - BK.lim} left</button>` : '') || '<div class="empty">Nothing matches.</div>'; bkWatch(box);
+  BK.el.querySelectorAll('[data-bkkind]').forEach(b => b.classList.toggle('on', b.dataset.bkkind === BK.kind)); BK.el.querySelectorAll('[data-bkby]').forEach(b => b.classList.toggle('on', b.dataset.bkby === BK.by));
+}
+function bkBuild(d){
+  BK.d = d; const w = d.wins || {rows: []}, el = BK.el = document.createElement('div'); el.id = 'bk';
+  const chip = (a, v, t) => `<button type="button" class="chip" data-${a}="${esc(v)}">${esc(t)}</button>`;
+  el.innerHTML = `<div class="card bk-wins"><h3>Wins per model</h3><table class="bk-t"><thead><tr><th>Model</th><th>Won</th><th>Took part</th><th>Won of those</th></tr></thead><tbody>${w.rows.map(x => `<tr><td>${esc(x.model)}</td><td>${x.wins}${x.shared ? ` <span class="muted">(${x.shared} shared)</span>` : ''}</td><td>${x.entered}</td><td>${Math.round(100 * x.wins / x.entered)}%</td></tr>`).join('')}</tbody></table>
+    <div class="small muted" style="margin-top:6px">Counted: the ${w.counted} bake-offs with real blind votes between two or more models. All versions of a model count together. The judges often come from the same model families as the makers.</div></div>
+    <div class="bk-f"><input type="search" id="bk-q" placeholder="Search bake-offs" aria-label="Search bake-offs" value="${esc(BK.q)}">
+      <div class="seg">${chip('bkkind', '', 'All')}${d.kinds.map(k => chip('bkkind', k, k)).join('')}</div>
+      <div class="seg"><span class="small muted bk-lab">Won by</span>${chip('bkby', '', 'Anyone')}${d.models.map(k => chip('bkby', k, k)).join('')}${chip('bkby', 'orri', 'Orri picked')}${chip('bkby', '!', 'Orri against the judges')}${chip('bkby', '?', 'No winner')}</div>
+      <div class="small muted" id="bk-n"></div></div><div id="bk-list"></div>`;
+  $('#bk-q', el).oninput = e => { BK.q = e.target.value; BK.lim = 15; BK.typed = Date.now(); clearTimeout(BK.t); BK.t = setTimeout(bkList, 180); };
+  el.onclick = e => {
+    const b = e.target.closest('button'); if (!b) return; const s = b.dataset;
+    if ('bkkind' in s) { BK.kind = s.bkkind; BK.lim = 15; bkList(); } else if ('bkby' in s) { BK.by = s.bkby; BK.lim = 15; bkList(); }
+    else if (s.bkmore) { BK.lim += 15; bkList(); }
+    else if (s.bkall) { BK.all[s.bkall] = 1; const o = b.closest('.bk-c'), t = document.createElement('div'); t.innerHTML = bkCard(d.items.find(r => r.id === s.bkall)); const n = t.firstElementChild; o.replaceWith(n); bkWatch(n); }
+    else if (s.bkbig) openDrawer(esc(s.t || 'Picture'), '', x => { x.innerHTML = '<img class="bk-big" alt="">'; const im = $('img', x); bkGet(s.bkbig).then(u => { im.src = u; }).catch(() => { x.innerHTML = '<div class="empty">The picture failed to load.</div>'; }); })
+    else if (s.bkplay) bkPlay(b);
+  };
+  bkList();
+}
+async function bkPlay(b){   // one voice at a time; the button turns into Stop
+  const a = BK.au = BK.au || new Audio(), was = BK.pb; a.pause(); if (was) { was.textContent = 'Play'; BK.pb = null; } if (was === b) return;
+  BK.pb = b; b.textContent = 'Stop'; const end = () => { b.textContent = 'Play'; if (BK.pb === b) BK.pb = null; };
+  try { a.src = await bkGet(b.dataset.bkplay); a.onended = end; await a.play(); } catch(e) { end(); b.textContent = 'Did not play, try again'; }
+}
+function bkTabs(el){
+  el.insertAdjacentHTML('afterbegin', `<div class="seg" style="margin-bottom:14px"><button type="button" class="chip${BK.on ? '' : ' on'}" data-fyi="0">Visual changes</button><button type="button" class="chip${BK.on ? ' on' : ''}" data-fyi="1">Bake-offs</button></div>`);
+  el.querySelectorAll('[data-fyi]').forEach(b => b.onclick = () => { BK.on = b.dataset.fyi === '1'; if (cur === 'fyi') render(); });
+}
+function bkShow(el){   // the built list is kept between the 60 s redraws, so pictures, search text and place on the page stay
+  const slot = document.createElement('div'); el.appendChild(slot);
+  if (BK.el) { slot.replaceWith(BK.el); if (Date.now() - BK.typed < 4000) { const q = $('#bk-q', BK.el); q.focus(); q.setSelectionRange(q.value.length, q.value.length); } } else slot.innerHTML = '<div class="empty">Loading the bake-offs…</div>';
+  if (BK.busy || (BK.at && Date.now() - BK.at < 300000)) return; BK.busy = true;
+  api('/admin/bakeoffs').then(d => { BK.at = Date.now(); const js = JSON.stringify([d.items, d.wins]); if (js === BK.js) return; BK.js = js; const old = BK.el; bkBuild(d); if (old && old.isConnected) old.replaceWith(BK.el); else if (slot.isConnected) slot.replaceWith(BK.el); else if (BK.on && cur === 'fyi') render(); })
+    .catch(e => { if (!BK.el && slot.isConnected) slot.innerHTML = `<div class="empty">Could not load the bake-offs. Trying again in a minute.<br><span class="small">${esc(e.message)}</span></div>`; }).finally(() => { BK.busy = false; });
+}
 // FYI pictures (owner 12-20, door-fix): what owner-pics-bot auto-published after art-gate PASS, newest first. No approval needed; this is the FYI.
 VIEWS.fyi = (f, el) => {
+  if (BK.on) { bkTabs(el); bkShow(el); return; }
   const items = f.items || [], dn = f.door, imgs = window._fyiImg = window._fyiImg || {};
   const num = v => v == null || v === '-' ? '—' : esc(String(v));
   const door = dn && dn.now ? `<div class="card" style="margin-bottom:14px"><h3>Merge door, before and now</h3>
@@ -2708,6 +3107,7 @@ VIEWS.fyi = (f, el) => {
       <div style="margin:4px 0 8px">${esc(r.line || r.title)}</div>
       <img data-fp="${esc(r.sheet)}" alt="Before and after for #${esc(String(r.pr))}" style="width:100%;height:auto;border-radius:8px;background:var(--line);min-height:80px">
       <div class="small muted" style="margin-top:6px">${esc(tEST(r.at))}${r.size ? ' · ' + esc(r.size) : ''}${r.url ? ` · <a href="${esc(r.url)}" target="_blank" rel="noopener">PR</a>` : ''}</div></div>`).join('') : '<div class="empty">Nothing published yet. Pictures appear here as soon as they pass the art check.</div>'}`;
+  bkTabs(el);
   el.querySelectorAll('img[data-fp]').forEach(async im => {
     const p = im.dataset.fp;
     try {
@@ -2719,16 +3119,17 @@ VIEWS.fyi = (f, el) => {
 // "Queue order" (owner 12-09): every backlog row in the order usage-pacer starts them (queue_order.py shares the pacer's own sort). Shows the first 25; the button shows all.
 function qoRender(q, all) {
   if (!q || !q.ok) return `<div class="section-h"><h2>Queue order</h2><span class="small muted">not available</span></div><div class="empty">${esc(q && q.err || 'The queue order is not available yet.')}</div>`;
-  const rows = q.rows || [], show = all ? rows : rows.slice(0, 25);
+  const rows = q.rows || [], total = q.n != null ? q.n : rows.length, show = all ? rows : rows.slice(0, 25);
   const age = r => r.age_s == null ? '—' : (r.age_lb ? '≥ ' : '') + dur(r.age_s);
   const line = r => `<div class="qo-row ${r.status === 'held' ? 'held' : ''}"><div class="qo-n">#${r.rank}</div><div class="qo-p" title="priority">${esc(r.prio)}</div><div class="qo-c small">${esc(r.cls)}</div>
     <div class="qo-t">${esc(r.label)}${r.why ? `<span class="qo-why">${esc(r.why)}</span>` : ''}</div><div class="qo-a">${esc(age(r))}</div><div class="qo-st ${esc(r.status)}">${esc(r.status)}${r.note ? ` · ${esc(r.note)}` : ''}</div>
     ${r.source ? `<div class="qo-s">${esc(r.source)}</div>` : ''}</div>`;
-  return `<div class="section-h"><h2>Queue order</h2><span class="small muted">${rows.length} rows · #1 starts next · ${q.n_held || 0} held or priority 0 at the end</span></div>
+  return `<div class="section-h"><h2>Queue order</h2><span class="small muted">${total} rows · #1 starts next · ${q.n_held || 0} held or priority 0 at the end</span></div>
     <div class="card"><p class="qo-how">How it is calculated: ${esc(q.how || '')} Why it matters: this is the exact order the next jobs start in.</p>
     <div class="qo-row hd"><div>#</div><div>Prio</div><div>Class</div><div>Label · source</div><div>Age</div><div>Status</div></div>
-    ${show.map(line).join('')}${rows.length > show.length ? `<div style="margin-top:8px"><button class="chip" id="qo-all">Show all ${rows.length} rows</button></div>` : ''}</div>`;
+    ${show.map(line).join('')}${all && total > rows.length ? `<div class="note" style="margin-top:8px">Loading the other ${total - rows.length} rows…</div>` : total > show.length ? `<div style="margin-top:8px"><button class="chip" id="qo-all">Show all ${total} rows</button></div>` : ''}</div>`;
 }
+function qoPaint(el, b){ const box = $('#qo', el); if (!box) return; box.innerHTML = qoRender(b.queue, QO_ALL); const qb = $('#qo-all', box); if (qb) qb.onclick = () => { QO_ALL = true; qoPaint(el, data.backlog || b); }; }
 // ---------- work by source (owner ask 12-15): who had the idea, owner / team / coordinator, counts per stage, how it is calculated
 const WSRC = {f: 'all'};
 function wsrcRender(box, d) {
@@ -2754,15 +3155,21 @@ function wsrcLoad(box) {
 VIEWS.backlog = (b, el) => {
   el.innerHTML = `<div id="bq"><div id="qo">${qoRender(b.queue)}</div><div id="wf">${wfRender(b.flow, null)}</div><div id="mt" style="margin-top:var(--s3)"></div><div id="wsrc" style="margin-top:var(--s3)"></div>
     <div class="section-h"><h2>Task queue</h2><span class="small muted">#0 runs next · edits are logged</span><span class="grow"></span><button class="primary" id="add">Add task</button></div><div id="tbl"></div></div>`;
-  { const w = $('#wsrc', el); if (w) wsrcLoad(w); }
+  { const w = $('#wsrc', el); if (w && b.items) wsrcLoad(w); }
   mtData(b).then(t => { const w = $('#wf', el), m = $('#mt', el); if (w) w.innerHTML = wfRender(b.flow, t); if (m) mtRender(t, m); }).catch(e => { const w = $('#wf', el), m = $('#mt', el); if (w) w.innerHTML = wfRender(b.flow, false); if (m) m.innerHTML = `<div class="empty">The merge tracker is not available yet. ${esc(e.message)}</div>`; });
-  { const qb = $('#qo-all', el); if (qb) qb.onclick = () => { $('#qo', el).innerHTML = qoRender(b.queue, true); }; }
+  qoPaint(el, b);
   $('#add', el).onclick = () => openDrawer('Add a backlog item', 'appended at the bottom', d => {
     d.innerHTML = `<div class="grid" style="gap:10px"><input type="text" id="bl-label" placeholder="Label, e.g. [combat] Kael dash cancel window" maxlength="200"><input type="text" id="bl-role" placeholder="Role (build, deep, feel, verify, scout…)" value="build"><textarea id="bl-task" placeholder="Task text for the worker"></textarea><div class="row"><button class="primary" id="bl-go">Add</button><span class="err" id="bl-err"></span></div></div>`;
     $('#bl-go', d).onclick = async () => { try { await api('/admin/backlog/add', {method:'POST', body:{label:$('#bl-label',d).value, role:$('#bl-role',d).value, task:$('#bl-task',d).value}}); closeDrawer(); load('backlog'); } catch(e) { $('#bl-err', d).textContent = e.message; } };
   });
+  blTable(b, el);
+};
+function blTable(b, el){
+  const tb = $('#tbl', el); if (!tb) return;
+  if (!b.items) { tb.innerHTML = b.itemsErr ? `<div class="empty">The task list could not load (${esc(b.itemsErr)}). Trying again in a minute.</div>` : '<div class="empty">Loading the task list…</div>'; return; }
+  tb.innerHTML = '';
   const fs = fstate('backlog'); fs.tbl = fs.tbl || {sort:'index',dir:1};
-  table($('#tbl', el), {state: fs.tbl, rows: b.items, noun:'tasks', filters: [{k:'role',label:'Role',get:i=>i.role},{k:'area',label:'Area',get:i=>i.areas&&i.areas.length?i.areas:['none'],fmt:a=>AREA_LABEL[a]||a},{k:'kind',label:'Kind',get:i=>/^rebase /.test(i.label.replace(/^(escalate\([^)]*\)\s*)+/,''))?'Branch refresh job':'Task'}],
+  table(tb, {state: fs.tbl, rows: b.items, noun:'tasks', filters: [{k:'role',label:'Role',get:i=>i.role},{k:'area',label:'Area',get:i=>i.areas&&i.areas.length?i.areas:['none'],fmt:a=>AREA_LABEL[a]||a},{k:'kind',label:'Kind',get:i=>/^rebase /.test(i.label.replace(/^(escalate\([^)]*\)\s*)+/,''))?'Branch refresh job':'Task'}],
     cols: [{k:'index',label:'#',get:i=>i.index,num:true,w:'52px'},{k:'label',label:'Label',get:i=>i.label,lead:true,render:i=>`<div class="ell" title="${esc(i.label)}">${esc(i.label)}</div><div class="small muted ell">${esc(i.preview||'')}</div>`},{k:'role',label:'Role',get:i=>i.role},{k:'model',label:'Model',hm:true,get:i=>i.model||'',render:i=>`<span class="small">${esc((i.model||'').replace('claude-',''))}${i.effort?' · '+esc(i.effort):''}</span>`},{k:'area',label:'Area',get:i=>(i.areas||[]).join(','),render:i=>(i.areas||[]).map(a=>AREA_LABEL[a]||a).join(', ')},{k:'task_len',label:'Task',hm:true,get:i=>i.task_len,num:true,render:i=>i.task_len+' ch'}],
     onRow: it => openDrawer(esc(it.label), `#${it.index} · ${esc(it.role)} · ${esc(it.model||'')} ${esc(it.effort||'')}`, d => {
       d.innerHTML = `<div class="row wrap" style="margin-bottom:12px"><button data-to="top">Move to top</button><button data-to="bottom">Move to bottom</button><input type="text" id="mv-to" placeholder="to #" style="width:80px"><button id="mv-go">Move</button><span class="grow"></span><button class="danger" id="rm">Remove</button></div><div class="err" id="bl-err"></div><h3>Task preview</h3><pre>${esc(it.preview||'')}</pre><div class="small muted" style="margin-top:6px">${it.task_len} characters</div>`;
@@ -2835,6 +3242,8 @@ const LINK_GROUPS = [
   ['/admin/#patches','Patches','What players have, and what is lined up for the next patch.'],
   ['/admin/#progress','Progress','Work areas (game feel, combat, art...) and which have an agent on them.'],
   ['/admin/#hunters','Hunters','Each hunter\'s parts, pictures and art rounds, with your rating (red under 6, green at the ship bar).'],
+  ['/admin/#turnarounds','Turnarounds','Every reference picture of every Hunter (all the angles, faces, expressions, parts, weapon) and whether it is missing, being painted, ready or approved.'],
+  ['/admin/voices/','Voices','Every Hunter voice line with play buttons, and your approve, pick and comment answers. Opens its own page.', true],
   ['/admin/#agents','Agents','Every agent job: running, finished, failed.'],
   ['/admin/#team','Team','Team members\' agents next to the fleet: who is working on what, and which files are claimed.'],
   ['/admin/#servers','Servers','Worker computers and render queue.'],
@@ -2848,7 +3257,6 @@ const LINK_GROUPS = [
  ]],
  ['3D and art', 'The room for looking at models and art.', [
   ['/3d/','Model Room','Every 3D model, with animations.','Google or room password'],
-  ['/3d/v95/','Model Room v95','The current 60k-triangle hunter models used in game.','Google or room password'],
   ['/3d/boki/','Boki 3D','The Boki creature models, in their own room.','Google or room password'],
   ['/2d/','2D art','Hunter splashes and 2D art, current set.'],
   ['/2d/old.html','2D art (old page)','The earlier 2D art page, kept for reference.'],

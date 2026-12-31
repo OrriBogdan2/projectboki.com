@@ -1,4 +1,4 @@
-/* Boki Model Room gate (/3d, /3d/boki/, /3d/v95/). Google sign-in replaces the old room password.
+/* Boki Model Room gate (/3d, /3d/boki/). Google sign-in replaces the old room password.
    The room data stays AES-GCM encrypted at rest. The admin auth API hands the master key only to a valid owner/admin/team
    session (GET /api/admin/3d-key, same Bearer token the admin pages keep in localStorage `boki_admin_token`). The key is
    imported as a non-extractable CryptoKey and never stored; nothing about it is written to localStorage or logged.

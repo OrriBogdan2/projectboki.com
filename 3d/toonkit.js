@@ -31,7 +31,7 @@ varying vec3 vW; varying vec3 vN; varying vec3 vL; varying vec2 vU; varying vec3
 uniform sampler2D tCol,tNrm,tEmi; uniform vec4 cell; uniform float T,az; uniform vec3 org;
 uniform vec3 albedo,rim_color,shadow_tint,light_tint,sss_color,fres_color,own_ambient,shade_floor,emit_tint,glow_core,glow_edge,char_col,paint_glow_color,cardSheen;
 uniform float rim_amount,glow,shade,paint,sky_ao,gloss,sss,sheen,ramp,shadow_sat,fres,fres_tint,top_light,light_neutral,light_neutral_warm,desat,dark_lift,edge_dark,normal_k,
-  paint_glow,paint_glow_width,emit,emit_flicker,char_k,char_reach,hue_key_sat,hue_key_val,alpha_k,irid;
+  paint_glow,paint_glow_width,emit,emit_flicker,char_k,char_reach,hue_key_sat,hue_key_val,alpha_k,irid,tex_bias,stage_key;
 uniform vec4 hue_key,hue_key_sv;
 float h21(vec2 p){uvec2 q=uvec2(ivec2(floor(p)));uint x=q.x*1597334677u^q.y*3812015801u;x=(x^(x>>16u))*2246822519u;x=(x^(x>>13u))*3266489917u;x^=x>>16u;return float(x>>8u)*(1.0/16777216.0);}
 float vnoise(vec2 p){vec2 i=floor(p),f=fract(p),u=f*f*(3.0-2.0*f);return mix(mix(h21(i),h21(i+vec2(1,0)),u.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),u.x),u.y);}
@@ -44,6 +44,57 @@ vec3 toScreen(vec3 c){c=max(c,vec3(0.0));c=clamp(film(c)/film(vec3(6.0)),0.0,1.0
   c=mix(vec3(0.5),c,1.1); c=mix(vec3(dot(c,vec3(1.0))*0.33333),c,1.05); return clamp(c,0.0,1.0);}
 vec3 neutral(vec3 l){float cool=step(l.r,l.b);return mix(l,vec3(dot(l,LUM)),light_neutral*cool+light_neutral_warm*(1.0-cool));}
 vec3 turn(vec3 v){float s=sin(az),c=cos(az);return vec3(v.x*c+v.z*s,v.y,-v.x*s+v.z*c);}
+#ifdef PARTS
+// hero_parts.gdshaderinc (Susu's new look): skin, hair, metal and eyes each answer the light in their own way
+uniform sampler2D tPart; uniform vec3 ramp_hi,ramp_lo,ramp_skin_lo; uniform float form_ramp,skin_k,hair_k,metal_k,sheen_k,eye_k,roll;
+vec3 hero_parts(vec3 c, vec4 part, vec3 n, vec3 view, mat3 inv_view, float keep) {
+	part.a = 1.0 - part.a;
+	vec3 wn = normalize(inv_view * n);
+	vec3 wv = normalize(inv_view * view);
+	vec3 right = inv_view[0];
+	vec3 toward = normalize(cross(right, vec3(0.0, 1.0, 0.0)));
+	vec3 key = normalize(-0.5 * right + vec3(0.0, 0.8, 0.0) + 0.55 * toward);
+	vec3 hv = normalize(key + wv);
+	float nk = dot(wn, key) * 0.5 + 0.5;
+	float nh = max(dot(wn, hv), 0.0);
+	float edge = 1.0 - clamp(dot(n, view), 0.0, 1.0);
+	float lit = smoothstep(0.45, 0.8, nk);
+	float cloth = clamp(1.0 - part.r - part.g - part.b - part.a, 0.0, 1.0);
+	float lum = dot(c, vec3(0.3, 0.59, 0.11));
+	vec3 o = c;
+	vec3 lo = mix(ramp_lo, ramp_skin_lo, clamp(part.r + part.a, 0.0, 1.0));
+	// (white hair, fur and cloth have no room over them: their own colour steps down, so light still shows on them)
+	float white = smoothstep(0.3, 0.75, lum);
+	vec3 mid = vec3(1.0 - 0.16 * white, 1.0 - 0.14 * white, 1.0 - 0.09 * white);
+	vec3 hi = mix(ramp_hi, vec3(1.0), white);
+	vec3 tone = mix(mix(lo, mid, smoothstep(0.28, 0.6, nk)), hi, smoothstep(0.7, 0.92, nk));
+	o *= mix(vec3(1.0), tone, form_ramp * (1.0 - part.a * 0.7));
+	float turn = smoothstep(0.3, 0.5, nk) * (1.0 - smoothstep(0.5, 0.72, nk));
+	o *= mix(vec3(1.0), vec3(1.05, 0.92, 0.89), turn * skin_k * part.r);
+	if (hair_k * part.g > 0.001) {
+		vec3 t = normalize(vec3(0.0, 1.0, 0.0) - wn * wn.y + vec3(0.0001));
+		float sh = (sqrt(lum) - 0.4) * 0.35;      // the painted locks break the band up
+		float a = dot(normalize(t + wn * (0.05 + sh)), hv);
+		float b = dot(normalize(t + wn * (-0.22 + sh)), hv);
+		float s1 = pow(max(1.0 - a * a, 0.0), 90.0);
+		float s2 = pow(max(1.0 - b * b, 0.0), 26.0);
+		o *= 1.0 - 0.14 * white * hair_k * part.g;
+		o += (mix(c, vec3(1.0), 0.45) * s1 * 0.5 + c * s2 * 0.7) * (1.0 - 0.72 * white) * lit * hair_k * part.g;
+	}
+	if (metal_k * part.b > 0.001) {
+		float ry = reflect(-wv, wn).y;
+		float env = mix(0.58, 1.5, smoothstep(-0.18, 0.1, ry)) - 0.5 * smoothstep(0.15, 0.95, ry);
+		env = mix(env, 0.92, 0.6 * white);
+		vec3 m = c * env + mix(c, vec3(1.0), 0.5) * smoothstep(0.90, 0.985, nh) * 0.55;
+		o = mix(o, m * mix(vec3(1.0), tone, form_ramp * 0.5), metal_k * part.b);
+	}
+	float up = smoothstep(-0.1, 0.6, n.y - 0.25 * n.x);   // the top of the picture, a little to the left
+	o += (c * 0.8 + 0.05) * pow(edge, 3.0) * up * cloth * (1.0 - 0.7 * white) * sheen_k;
+	o += (o * 0.45 * (1.0 - white) + vec3(0.9) * smoothstep(0.93, 0.99, nh)) * part.a * eye_k;
+	o *= (1.0 + 0.12 * roll) / (1.0 + roll * max(o.r, max(o.g, o.b)));
+	return mix(c, o, keep);
+}
+#endif
 #ifdef BALL
 const vec3 spot_c=vec3(0.0890,0.2957,0.9114),light_c=vec3(0.0196,0.0470,0.2049),dark_c=vec3(0.0027,0.0035,0.0301),rimc=vec3(0.0732,0.2957,0.6739);
 vec2 rand2(vec2 p) {
@@ -89,7 +140,7 @@ void main(){
   #endif
   vec3 c=albedo; float heat=1.0; vec3 tx=vec3(1.0); float al=1.0;
   #ifdef COL
-    vec4 t4=texture2D(tCol,uv); tx=t4.rgb; al=t4.a;
+    vec4 t4=texture2D(tCol,uv,tex_bias); tx=t4.rgb; al=t4.a;
     #ifdef CELL
       if(al<0.5)discard;
     #endif
@@ -155,6 +206,9 @@ void main(){
     #endif
   #endif
   float fl=dot(shade_floor,LUM); if(fl>0.0){float toe=1.0-clamp(dot(c,LUM)/(fl*3.0),0.0,1.0);c+=shade_floor*toe*toe;}
+  #ifdef PARTS
+    {mat3 iv=transpose(mat3(viewMatrix)); c=hero_parts(c,texture2D(tPart,uv),normalize(mat3(viewMatrix)*N),normalize(mat3(viewMatrix)*V),iv,glow>0.0?1.0-heat:1.0);}
+  #endif
   // what the surface gives by itself
   float side=1.0-abs(dot(wn,normalize(vec3(V.x,0.0,V.z)+vec3(0.0001))));
   float fr=smoothstep(0.62,0.84,1.0-nv)*mix(0.55,1.0,side);
@@ -166,7 +220,7 @@ void main(){
   if(paint_glow>0.0)E+=c*paint_glow*(1.0-smoothstep(paint_glow_width,paint_glow_width*2.0,distance(c,paint_glow_color)));
   // the stage's key light
   vec3 D=vec3(0.0),S=vec3(0.0);
-  {vec3 L=turn(vec3(0.46359,0.55919,-0.68731)); vec3 lc=neutral(vec3(1.0,0.871367,0.715694)*1.25);
+  {vec3 L=turn(vec3(0.46359,0.55919,-0.68731)); vec3 lc=neutral(vec3(1.0,0.871367,0.715694)*1.25*stage_key);
     float ndl=dot(N,L),lit=smoothstep(-0.03*ramp,0.16*ramp,ndl),band=smoothstep(mix(0.42,0.2,ramp),mix(0.58,0.8,ramp),lit),face=smoothstep(0.42,0.78,ndl);
     vec3 tone=mix(shade*shadow_tint,light_tint,band)*mix(0.93,1.06,face);
     tone+=sss_color*smoothstep(-0.34,0.02,ndl)*(1.0-smoothstep(0.02,0.32,ndl))*sss;
@@ -301,9 +355,9 @@ void main(){ float t=T;
 	c = c * clear + lit;
   gl_FragColor=vec4(toScreen(c),1.0);}`,
 };
-const V3 = ["albedo", "rim_color", "shadow_tint", "light_tint", "sss_color", "fres_color", "own_ambient", "shade_floor", "emit_tint", "glow_core", "glow_edge", "char_col", "paint_glow_color"];
+const V3 = ["albedo", "rim_color", "shadow_tint", "light_tint", "sss_color", "fres_color", "own_ambient", "shade_floor", "emit_tint", "glow_core", "glow_edge", "char_col", "paint_glow_color", "ramp_hi", "ramp_lo", "ramp_skin_lo"];
 const V4 = ["hue_key", "hue_key_sv"];
-const F = "rim_amount,glow,shade,paint,sky_ao,gloss,sss,sheen,ramp,shadow_sat,fres,fres_tint,top_light,light_neutral,light_neutral_warm,desat,dark_lift,edge_dark,normal_k,paint_glow,paint_glow_width,emit,emit_flicker,char_k,char_reach,hue_key_sat,hue_key_val,irid".split(",");
+const F = "rim_amount,glow,shade,paint,sky_ao,gloss,sss,sheen,ramp,shadow_sat,fres,fres_tint,top_light,light_neutral,light_neutral_warm,desat,dark_lift,edge_dark,normal_k,paint_glow,paint_glow_width,emit,emit_flicker,char_k,char_reach,hue_key_sat,hue_key_val,irid,tex_bias,form_ramp,skin_k,hair_k,metal_k,sheen_k,eye_k,roll".split(",");
 export function toonKit(THREE) {
   const T = { value: 0 }, az = { value: 0 };
   function mat(src, u, two, org, hasColor, cell) {
@@ -314,15 +368,16 @@ export function toonKit(THREE) {
     }
     const tCol = src.map || null, tNrm = src.normalMap || null, tEmi = u.use_emit && src.emissiveMap || null, d = { SURF: Math.round(u.surface || 0) };
     if (tCol) d.COL = 1; if (tNrm) d.NRM = 1; if (tEmi) d.EMI = 1; if (u.glow_key) d.HOT = 1; if (u.glow_core) d.GCORE = 1; if (u.emit_tint) d.ETINT = 1; if (u.hue_key) d.HKEY = 1; if (u.ball) d.BALL = 1;
+    const tPart = u.parts && src.metalnessMap || null; if (tPart) d.PARTS = 1; // (what each texel is sits in the metallic-roughness slot)
     const vao = !!(u.vertex_ao && hasColor); if (vao) d.VAO = 1; if (cell !== undefined) d.CELL = 1;
     const card = src.name.startsWith("card"); if (card) d.CARD = 1;
-    const un = { T, az, org: { value: org }, tCol: { value: tCol }, tNrm: { value: tNrm }, tEmi: { value: tEmi }, cell: { value: new THREE.Vector4(0.25, 0.5, ((cell || 0) % 4) / 4, Math.floor((cell || 0) / 4) / 2) },
+    const un = { T, az, org: { value: org }, tCol: { value: tCol }, tNrm: { value: tNrm }, tEmi: { value: tEmi }, tPart: { value: tPart }, stage_key: { value: u.stage_key === undefined ? 1 : u.stage_key }, cell: { value: new THREE.Vector4(0.25, 0.5, ((cell || 0) % 4) / 4, Math.floor((cell || 0) / 4) / 2) },
       alpha_k: { value: u.alpha_k === undefined ? 1 : u.alpha_k }, cardSheen: { value: new THREE.Vector3(0.6939, 0.8228, 1) } };
     for (const k of V3) { const v = u[k] || [0, 0, 0]; un[k] = { value: new THREE.Vector3(v[0], v[1], v[2]) }; }
     for (const k of V4) { const v = u[k] || [0, 0, 0, 0]; un[k] = { value: new THREE.Vector4(v[0], v[1], v[2], v[3]) }; }
     for (const k of F) un[k] = { value: +u[k] || 0 };
     if (card) { un.glow.value = 0.12; un.sheen.value = 0.35; }
-    for (const t of [tCol, tNrm, tEmi]) if (t) { t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.anisotropy = 1; t.needsUpdate = true; }
+    for (const t of [tCol, tNrm, tEmi, tPart]) if (t) { t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.anisotropy = 1; t.needsUpdate = true; }
     const m = new THREE.ShaderMaterial({ name: src.name, uniforms: un, defines: d, vertexShader: VERT, fragmentShader: FRAG, vertexColors: vao, side: card || two ? THREE.DoubleSide : THREE.FrontSide,
       transparent: card, depthWrite: !card, toneMapped: false });
     return m;

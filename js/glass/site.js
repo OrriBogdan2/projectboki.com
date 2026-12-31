@@ -97,6 +97,66 @@
       return Promise.race([go, new Promise(function (r) { setTimeout(function () { late = !L.on; r(); }, 2500); })]); // a slow line never holds the switch for the effect
     };
     mist(data[cur], slot);
+    // Click a Hunter and they get angry (owner 12-28 "really good", 12-29 "do it for all of them", 12-29 "on and off"): the face changes and the
+    // picture goes into a second colour scheme and stays there, face and colours, until the next click, while everything that moves keeps moving. js/glass/live.js draws the Hunter; the second backdrop is a picture
+    // over the first one, faded in step with it. Numbers and pictures: RXB, made by tools/glass-site/angry/. They load once the Hunter rests on the stage and the stage is on screen.
+    // Reduced motion (or no WebGL): only the backdrop's colours fade over and back, on a click and on the next one.
+    var RXB = "r1/", rxAll = null, rx = null, rxT = 0, rxSee = !window.IntersectionObserver, rxNew = function () {
+      clearTimeout(rxT); if (!rxSee) return; // (not before the stage itself is on screen)
+      if (rx && !rx.el.isConnected) rx = null;
+      rxT = setTimeout(function () { idle(function () { rxLoad(); }); }, 350);
+    };
+    var rxLoad = function () { // resolves with this Hunter's reaction once it can play
+      var i = shown, L = data[i], id = lvArt(L), my = rx; if (busy || cur !== i || dragged) return Promise.resolve(null);
+      if (my && my.i === i && my.el.isConnected) { if (my.live !== false || !slot.querySelector(".hlive")) return my.p; my.el.remove(); }
+      my = rx = { i: i, id: id, el: new Image(), at: 0 };
+      rxAll = rxAll || fetch("/fx1/" + RXB + "react.json").then(function (r) { if (!r.ok) throw 0; return r.json(); }); rxAll.catch(function () { rxAll = null; });
+      var e = my.el; e.className = "rx"; e.alt = ""; e.setAttribute("aria-hidden", "true"); e.decoding = "async"; e.style.opacity = 0;
+      img.insertAdjacentElement("afterend", e); // above the backdrop, under the light, the figure and its moving parts
+      return (my.p = rxAll.then(function (all) {
+        var c = all[id], f = "/fx1/" + RXB + id + "spw-"; if (!c || !e.isConnected) throw 0; my.light = c.light;
+        e.sizes = img.sizes; e.srcset = [960, 1600, 2400].map(function (w) { return f + w + ".webp " + w + "w"; }).join(", "); e.src = f + "1600.webp"; e.style.objectPosition = img.style.objectPosition;
+        return Promise.all([dec(e), LV && slot.querySelector(".hlive") ? LV.angry(id, c, [1, 2, 3, "g"].map(function (n) { return RXB + id + "-" + n + ".webp"; })) : false]);
+      }).then(function (ok) { my.live = ok[1]; return my; }).catch(function () { e.remove(); if (rx === my) rx = null; return null; }));
+    };
+    var rxOff = function () { if (rx && rx.at) { if (LV && rx.live) LV.calm(rx.id); else { rx.held = false; rx.el.style.opacity = 0; } } }; // another Hunter is picked: back to normal on the way out
+    var rxGo = function () {
+      var t = performance.now(), i = cur;
+      rxLoad().then(function (r) {
+        if (!r || r !== rx || busy || cur !== i || performance.now() - t > 1500) return;
+        dec(r.el).catch(function () {}).then(function () { // unpacked right before it shows, so the first frame is on time
+          if (r !== rx || cur !== i) return;
+          var e = r.el, k = 0;
+          var l = img.rxl && img.rxl.r === r ? img.rxl : (img.rxl = [r.light, 0]); l.r = r; // the light and the particles around them lean over too (extras.js reads this off the picture)
+          if (r.live && (k = LV.react(r.id, function (a) { e.style.opacity = a.toFixed(3); l[1] = a; }))) { r.at = k === 1 ? Infinity : performance.now() + 700; return; } // at: after now = the reaction is still showing (colours on, or fading out), so it leaves with its Hunter
+          r.held = !r.held; r.at = r.held ? Infinity : performance.now() + 700;
+          e.style.setProperty("transition", "opacity " + (r.held ? .4 : .6) + "s ease", "important"); e.style.opacity = r.held ? 1 : 0; // (important: reduced motion switches other transitions off, a soft fade is what it asks for)
+        });
+      });
+    };
+    // is the Hunter under this point? Asked of the drawn picture itself: a finger-sized spot, shrunk to 3 x 3 pixels
+    var rxHit = function (x, y) {
+      var c = slot.querySelector(".hlive"), t = d.createElement("canvas"), g = t.getContext("2d", { willReadFrequently: true }), r, k, n, a, w = 12; t.width = t.height = 3;
+      try {
+        if (c && c.width) { r = c.getBoundingClientRect(); k = c.width / r.width; g.drawImage(c, (x - r.left - w) * k, (y - r.top - w) * k, 2 * w * k, 2 * w * k, 0, 0, 3, 3); }
+        else { // the still figure covers its box (object-fit), placed by object-position
+          r = mine.getBoundingClientRect(); k = Math.max(r.width / 2400, r.height / 1350); a = getComputedStyle(mine).objectPosition.split(" ");
+          n = 3 / (2 * w); g.imageSmoothingQuality = "high"; g.drawImage(mine, (r.left + (r.width - 2400 * k) * parseFloat(a[0]) / 100 - x + w) * n, (r.top + (r.height - 1350 * k) * parseFloat(a[1]) / 100 - y + w) * n, 2400 * k * n, 1350 * k * n);
+        }
+        a = g.getImageData(0, 0, 3, 3).data; for (n = 3; n < 36; n += 4) if (a[n] > 110) return true;
+      } catch (e) {}
+      return false;
+    };
+    var rxDown = null;
+    box.addEventListener("pointerdown", function (e) { rxDown = e.isPrimary && !e.button ? { x: e.clientX, y: e.clientY, t: e.timeStamp } : null; }, { passive: true });
+    box.addEventListener("click", function (e) { // a click or a tap; never a swipe, a drag, a long press or the end of a scroll
+      var p = rxDown; rxDown = null;
+      if (!p || e.target.closest("a, button") || busy || cur !== shown || e.timeStamp - p.t > 500 || Math.abs(e.clientX - p.x) + Math.abs(e.clientY - p.y) > 12 || (box._swiped && Date.now() - box._swiped < 500)) return;
+      if (rxHit(e.clientX, e.clientY)) { e.preventDefault(); rxGo(); } // (beside the Hunter a mouse click still opens the full picture)
+    });
+    // the keyboard's way: Tab reaches the Hunter, Enter does the same as a click
+    var rxKey = d.createElement("button"); rxKey.type = "button"; rxKey.className = "rx-key"; rxKey.setAttribute("aria-label", "Poke the Hunter"); box.appendChild(rxKey); rxKey.addEventListener("click", rxGo);
+    if (!rxSee) new IntersectionObserver(function (a) { rxSee = a[a.length - 1].isIntersecting; if (rxSee) rxNew(); }, { threshold: .2 }).observe(box);
     var set = function (id, v) { d.getElementById(id).textContent = v; };
     // Owner 12-06 "when doing the transitions it flashes and is bad - take the transition behavior from before": the switch
     // works like the pre-glass slider again. The name slab no longer blinks off (its wipe restarted from empty on every
@@ -114,13 +174,17 @@
       tl.textContent = h.title + " "; sp.className = "h-role"; sp.textContent = "· "; em.textContent = h.role; var rf = h.role.toLowerCase(); em.className = "r-" + (rf === "gunslinger" || rf === "sniper" ? "marksman" : rf); sp.appendChild(em); tl.appendChild(sp);
       d.getElementById("st-link").href = "hunters/" + h.id + "/"; d.getElementById("st-soon").hidden = !h.soon;
     };
-    var warm = {}, ready = {}, ahead = function (i) { // load a Hunter's stage picture (the size this window uses) before it is needed
+    // A picture loaded ahead is also HELD (pair): let go, the browser may drop it, and the new box slid in empty for a moment (owner 12-28 "flash")
+    var pair = {}, warm = {}, ready = {}, ahead = function (i) { // load a Hunter's stage picture (the size this window uses) before it is needed
       i = (i + data.length) % data.length; if (warm[i]) return warm[i];
-      var L = data[i], dec = function (e) { return e.decode ? e.decode() : new Promise(function (r) { e.onload = e.onerror = r; }); };
+      var L = data[i];
       return (warm[i] = lvArm(L).then(function () {
-        var p = new Image(), f = fig(L, img); p.sizes = img.sizes; p.srcset = L.set; p.src = L.src; return Promise.all([dec(p), dec(f)]);
+        var get = function (more) { var p = new Image(), f = fig(L, img); p.sizes = img.sizes; p.srcset = L.set; p.src = L.src; return Promise.all([dec(p), dec(f)]).then(function () { pair[i] = [p, f]; }, function () { if (more) return new Promise(function (r) { setTimeout(r, 700); }).then(function () { return get(more - 1); }); delete warm[i]; }); };
+        return get(2); // a file that failed to come is asked for again; the old Hunter stays until then
       }).catch(function () {}).then(function () { ready[i] = true; }));
     };
+    var dec = function (e) { return e.decode ? e.decode() : e.complete ? Promise.resolve() : new Promise(function (r) { e.onload = e.onerror = r; }); };
+    var fresh = function (i) { return ahead(i).then(function () { return pair[(i + data.length) % data.length] && Promise.all(pair[(i + data.length) % data.length].map(dec)).catch(function () {}); }); }; // unpacked again right before the switch
     // The leaving picture's copy is made and loaded while the stage rests: put in cold, it was an empty shape for a frame (owner 12-27)
     var spare = null, copy = function () {
       spare = img.cloneNode(false); spare.removeAttribute("id"); spare.alt = ""; spare.loading = "eager"; spare.decoding = "sync"; spare.f = mine.cloneNode(false);
@@ -128,14 +192,17 @@
     };
     var land = function () { idle(function () { ahead(shown + 1); ahead(shown - 1); }); if (!calm) copy(); };
     var setImg = function (h, i) {
-      img.loading = "eager"; img.decoding = "sync"; img.srcset = h.set; img.src = h.src; img.alt = data[i].alt; img.setAttribute("data-full", h.full);
-      mine.srcset = h.fset; mine.src = h.fsrc; mist(h, slot); [].forEach.call(slot.querySelectorAll(".hlive, .hold"), function (e) { e.remove(); }); lvAdd(h, slot, img); // the figure and its living part change in the same step as its picture
+      var q = pair[i]; // the very pictures that were loaded and unpacked ahead go on the page: nothing is asked for again, so nothing can be missing (owner 12-28 "flash")
+      if (q && q[0].naturalWidth && q[1].naturalWidth && q[0] !== img && img.replaceWith) {
+        img.removeAttribute("id"); q[0].id = "st-img"; q[0].width = 1600; q[0].height = 893; q[0].style.objectPosition = img.style.objectPosition; img.replaceWith(q[0]); mine.replaceWith(q[1]); img = q[0]; mine = q[1];
+      } else { img.srcset = h.set; img.src = h.src; mine.srcset = h.fset; mine.src = h.fsrc; }
+      img.loading = "eager"; img.decoding = "sync"; img.alt = data[i].alt; img.setAttribute("data-full", h.full); mist(h, slot); [].forEach.call(slot.querySelectorAll(".hlive, .hold, .rx"), function (e) { e.remove(); }); lvAdd(h, slot, img); // the figure and its living part change in the same step as its picture
     };
     var run = function () {
       if (busy || cur === shown) return;
       var i = cur, dir = wantDir, h = data[i], my = ++tok, oi = null;
       if (!calm && !dragged) { if (!spare || spare.srcset !== img.srcset) copy(); oi = spare; spare = null; }
-      Promise.all([ahead(i), oi && !(oi.complete && oi.f.complete) && oi.up]).then(function () {
+      Promise.all([fresh(i), oi && !(oi.complete && oi.f.complete) && oi.up]).then(function () {
         if (my !== tok || busy) return;
         if (cur !== i) return run(); // picked on while it loaded: go straight to the newest
         busy = true; if (dragged) setTimeout(function () { paint(i); }, DUR / 2); else paint(i); // a swipe: the name changes as the picture crosses the middle, not 240 ms before it lands
@@ -144,7 +211,7 @@
           busy = false; shown = i; hurry = function () {};
           slot.classList.remove("slide-in"); // at rest: effects joining this box later must not replay the slide
           if (old) old.remove();
-          chain = cur !== shown; if (chain) run(); else land();
+          chain = cur !== shown; if (chain) run(); else { land(); rxNew(); }
         };
         if (dragged) { // the finger already slid it in: once the settle ends, put the picture under the neighbour copy, then drop the copies
           var gd = dragged; dragged = null;
@@ -155,8 +222,9 @@
           }, gd);
         }
         if (!calm) {
-          old = d.createElement("div"); old.className = "pic slide-out"; old.setAttribute("aria-hidden", "true"); old.appendChild(oi); old.appendChild(oi.f); mist(data[shown], old); if (slot.querySelector(".hlive")) lvAdd(data[shown], old, oi);
+          old = d.createElement("div"); old.className = "pic slide-out"; old.setAttribute("aria-hidden", "true"); old.appendChild(oi); if (rx && rx.at > performance.now() && rx.el.parentNode === slot) old.appendChild(rx.el); /* a reaction still running leaves with its Hunter */ oi.rxl = img.rxl; img.rxl = null; old.appendChild(oi.f); mist(data[shown], old);
           old.style.setProperty("--sd", dir > 0 ? "-100%" : "100%"); slot.parentNode.insertBefore(old, slot.nextSibling);
+          if (slot.querySelector(".hlive")) lvAdd(data[shown], old, oi); // once it is on the page: before that it has no size and its moving part stayed empty for a frame
         }
         setImg(h, i);
         slot.style.setProperty("--sd", dir > 0 ? "100%" : "-100%");
@@ -173,7 +241,7 @@
       i = (i + data.length) % data.length;
       if (i === cur) return;
       wantDir = dir || (i > cur ? 1 : -1);
-      cur = i;
+      cur = i; rxOff();
       tiles.forEach(function (t, n) { t.classList.toggle("on", n === i); t.setAttribute("aria-pressed", n === i ? "true" : "false"); });
       if (busy) hurry(); else run();
       // keep the picked diamond in view on the phone strip, without scrolling the page
@@ -205,10 +273,10 @@
           img.srcset = L.set; img.src = L.src; mine.srcset = L.fset; mine.src = L.fsrc;
           setTimeout(function () { hold.style.opacity = 0; setTimeout(function () { hold.remove(); }, 900); }, 60);
         }
-        lvAdd(L, slot, img, true); copy();
+        lvAdd(L, slot, img, true); copy(); rxNew();
       });
     };
-    if (LV) { LV.look(stage); soon.then(function () { setTimeout(lvWake, 60); }); }
+    if (LV) { LV.look(stage); soon.then(function () { setTimeout(lvWake, 60); }); } else addEventListener("load", rxNew);
     step = function (dir) { show(cur + dir, true, dir); return [data[cur].full, data[cur].alt]; };
     stageNow = function () { return [data[cur].full, data[cur].alt]; };
     d.getElementById("h-prev").addEventListener("click", function () { show(cur - 1, true, -1); });
@@ -472,17 +540,30 @@
     lb.querySelector(".lb-x").focus({ preventScroll: true });
   };
   d.addEventListener("touchstart", function () {}, { passive: true }); // iOS Safari only applies :active (the pressed look) to a page that listens for touches
-  // FAQ (owner 12-26 "opening an FAQ thing on PC or mobile should close the other one"): one question open at a time (the
-  // markup's details[name] does it natively; this also covers older browsers) and the question you pressed stays exactly under
-  // the finger / cursor: the answer that closes above it would pull the page up, so the page is moved back by that amount
-  // before the next paint.
-  var qa = d.querySelector(".qa");
-  if (qa) qa.addEventListener("click", function (e) {
-    var sm = e.target.closest("summary"), me = sm && sm.parentNode; if (!me || me.parentNode !== qa) return;
-    var y = sm.getBoundingClientRect().top;
-    if (!me.open) [].forEach.call(qa.querySelectorAll("details[open]"), function (o) { if (o !== me) o.open = false; });
-    requestAnimationFrame(function () { var dy = sm.getBoundingClientRect().top - y; if (dy) scrollBy({ top: dy, behavior: "instant" }); });
-  });
+  // FAQ (owner 12-26 "opening an FAQ thing on PC or mobile should close the other one"; 12-29 "opening different FAQ parts moves my
+  // screen"): one question open at a time and the question you pressed stays exactly where it was. The toggle is done here, in the
+  // click itself (default prevented), so the answer that closes above it and the scroll that puts it back happen before the next
+  // paint. Near the end of the page the page gets too short to scroll back (the browser clamps the scroll): then the list gets
+  // just the missing height as padding, and gives it back as soon as that end of the page is out of view.
+  var qa = d.querySelector(".qa"), qaPad = 0;
+  if (qa) {
+    var qaDoc = d.documentElement;
+    addEventListener("scroll", function () {
+      if (qaPad && scrollY + innerHeight <= qaDoc.scrollHeight - qaPad) { qaPad = 0; qa.style.paddingBottom = ""; }
+    }, { passive: true });
+    qa.addEventListener("click", function (e) {
+      var sm = e.target.closest("summary"), me = sm && sm.parentNode; if (!me || me.parentNode !== qa) return;
+      e.preventDefault();
+      var y = sm.getBoundingClientRect().top;
+      if (!me.open) [].forEach.call(qa.querySelectorAll("details[open]"), function (o) { o.open = false; });
+      me.open = !me.open;
+      var dy = sm.getBoundingClientRect().top - y; // what the page did to it (the closing answer above, or a clamped scroll)
+      if (!dy) return;
+      var to = scrollY + dy, need = to + innerHeight - qaDoc.scrollHeight;
+      if (need > 0) { qaPad += Math.ceil(need); qa.style.paddingBottom = qaPad + "px"; }
+      scrollTo({ top: to, behavior: "instant" });
+    });
+  }
 
   // Owner 12-06 "i sometimes press on the full image instead of dragging by accident on mobile. make it contained to that one
   // box top right": on touch / pen only the "View full art" chip opens the viewer; a tap on the art does nothing. A mouse
@@ -490,6 +571,7 @@
   var lastPt = "mouse";
   d.addEventListener("pointerdown", function (e) { lastPt = e.pointerType || "mouse"; }, { passive: true, capture: true });
   d.addEventListener("click", function (e) {
+    if (e.defaultPrevented) return; // that click was for the Hunter (the reaction)
     var b = e.target.closest(".expand");
     if (!b && lastPt !== "mouse") return;
     var art = b ? b.parentNode.querySelector("img[data-zoom]") : e.target.closest("img[data-zoom]");
