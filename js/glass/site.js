@@ -114,9 +114,9 @@
       var e = my.el; e.className = "rx"; e.alt = ""; e.setAttribute("aria-hidden", "true"); e.decoding = "async"; e.style.opacity = 0;
       img.insertAdjacentElement("afterend", e); // above the backdrop, under the light, the figure and its moving parts
       return (my.p = rxAll.then(function (all) {
-        var c = all[id], f = "/fx1/" + RXB + id + "spw-"; if (!c || !e.isConnected) throw 0; my.light = c.light;
+        var c = all[id], nm = c.nm || id, f = "/fx1/" + RXB + nm + "spw-"; if (!c || !e.isConnected) throw 0; my.light = c.light;
         e.sizes = img.sizes; e.srcset = [960, 1600, 2400].map(function (w) { return f + w + ".webp " + w + "w"; }).join(", "); e.src = f + "1600.webp"; e.style.objectPosition = img.style.objectPosition;
-        return Promise.all([dec(e), LV && slot.querySelector(".hlive") ? LV.angry(id, c, [1, 2, 3, "g"].map(function (n) { return RXB + id + "-" + n + ".webp"; })) : false]);
+        return Promise.all([dec(e), LV && slot.querySelector(".hlive") ? LV.angry(id, c, [1, 2, 3, "g"].map(function (n) { return RXB + nm + "-" + n + ".webp"; })) : false]);
       }).then(function (ok) { my.live = ok[1]; return my; }).catch(function () { e.remove(); if (rx === my) rx = null; return null; }));
     };
     var rxOff = function () { if (rx && rx.at) { if (LV && rx.live) LV.calm(rx.id); else { rx.held = false; rx.el.style.opacity = 0; } } }; // another Hunter is picked: back to normal on the way out

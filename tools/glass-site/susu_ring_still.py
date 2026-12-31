@@ -50,6 +50,11 @@ def gap(a, b):
 free = np.clip(np.minimum(gap(sn, HL), gap(sn, HR)) / 0.13, 0, 1)
 free = 0.10 + 0.90 * free * free * (3 - 2 * free)   # the hands let it slide but hold its place
 
+# in her hands the rope lies on the palm (live.js ringprep does the same)
+C0 = C.copy()
+for p_, reach, dx, dy in (((101, 392), 130, -12, 1), ((612, 727), 90, 1, 5)):
+    z = np.minimum(1, gap(sn, sn[np.argmin(np.linalg.norm(C0 - np.array(p_), axis=1))]) * LEN / reach)
+    C = C + ((1 - z * z) ** 2)[:, None] * np.array([dx, dy])
 
 tile = np.array(Image.open(FX / 'susu15-t.webp'), np.float32)
 PITCHES, REP = 3, 4
@@ -61,7 +66,7 @@ def pose():
     wave = 15 * np.sin(3 * w) + 8 * np.sin(5 * w + 1.1) + 7 * np.sin(2 * w + 2.3)
     sag = np.sin(.6) + .35 * np.sin(2.)
     lag = np.sin(-.7) + .35 * np.sin(.8)
-    tan = np.roll(C, -2, 0) - np.roll(C, 2, 0); tan /= np.linalg.norm(tan, axis=1)[:, None]
+    tan = np.roll(C0, -2, 0) - np.roll(C0, 2, 0); tan /= np.linalg.norm(tan, axis=1)[:, None]
     nor = np.stack([-tan[:, 1], tan[:, 0]], 1)
     P = C + nor * (wave * free)[:, None]
     P[:, 1] += 7 * sag * free
@@ -150,15 +155,15 @@ def strip(P, w, roll, i0, i1):
 def ring():
     P, width, roll = pose()
     left, right = round(HL * M), round(HR * M)
-    back, ba = strip(P, width, roll, right - 2, left + M + 6)
-    front, fa = strip(P, width, roll, left - 14, right + 6)
-    body, hands = np.array(Image.open(FX / 'susu15-k.webp'), np.float32).transpose(2, 0, 1)[:2] / 255
+    back, ba = strip(P, width, roll, right + 10, left + M + 6)
+    front, fa = strip(P, width, roll, left - 14, right + 18)
+    body, hands, shade = np.array(Image.open(FX / 'susu16-k.webp').convert('RGB'), np.float32).transpose(2, 0, 1) / 255  # susu-hand.py
     shadow = cv2.GaussianBlur(np.roll(fa, (15, 6), (0, 1)), (0, 0), 9) * body * (1 - hands) * .42
     rgb = shadow[..., None] * [92, 34, 52]
     alpha = shadow
     for col, coverage, mask in [(back, ba, body), (front, fa, hands)]:
         a = coverage * (1 - mask)
-        rgb = rgb * (1 - a[..., None]) + col * (1 - mask[..., None])
+        rgb = rgb * (1 - a[..., None]) + col * (1 - mask[..., None]) * (1 - shade[..., None] * [.50, .64, .62])
         alpha = alpha * (1 - a) + a
     rgba = np.dstack((rgb / np.maximum(alpha[..., None], 1e-6), alpha * 255))
     return Image.fromarray(np.clip(rgba.round(), 0, 255).astype('uint8'))
@@ -188,10 +193,7 @@ def bake():
         name = f'sususpw-{w}.webp'
         size = (w, w * 9 // 16)
         fg = figure.resize(size, Image.LANCZOS)
-        fg.save(FX / 'f' / name, quality=93)
-        for folder in ('lh15/h', 'lh16/h'):
-            (ROOT / folder / name).write_bytes((FX / 'f' / name).read_bytes())
-        plate.resize(size, Image.LANCZOS).save(FX / 'b' / name, quality=93)
+        fg.save(ROOT / 'lh16/h2' / name, quality=93)  # build.py FIGV
         splash = Image.alpha_composite(plate.convert('RGBA'), sprinkles).convert('RGB')
         splash.resize(size, Image.LANCZOS).save(art / name, quality=93)
         content = (art / name).read_bytes()
