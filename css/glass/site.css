@@ -819,3 +819,15 @@ a,button,summary,label,.tile,.card,.bk,.rare-egg{-webkit-tap-highlight-color:tra
   .ab .cap,.kit-list .is-passive .cap{display:none}
   .kit-list .is-passive h3 small{display:inline}
 }
+
+/* New Hunters, not in the game yet: picture, label, name and title */
+.up{margin-top:clamp(56px,6vw,96px)}
+.up-h{margin:0 0 18px;font:700 clamp(30px,2.6vw,46px)/1 var(--bs);letter-spacing:.03em;text-transform:uppercase}
+.up-l{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.up-l li{position:relative;overflow:hidden;aspect-ratio:4/5}
+.up-l img{width:100%;height:100%;object-fit:cover;display:block}
+.up-l .soon-tag{position:absolute;top:0;left:0}
+.up-l p{position:absolute;inset:auto 0 0;margin:0;padding:64px 16px 14px;background:linear-gradient(transparent,rgba(4,5,18,.94))}
+.up-l p b{display:block;font:700 clamp(24px,2.2vw,38px)/1 var(--bs);letter-spacing:.03em;text-transform:uppercase}
+.up-l p span{display:block;margin-top:4px;font:500 clamp(15px,1.2vw,19px)/1.2 var(--bc)}
+@media (max-width:899px){.up-l{grid-template-columns:1fr 1fr}.up-l p{padding:48px 10px 10px}}

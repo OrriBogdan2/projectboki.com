@@ -9,7 +9,7 @@ import hashlib, html, json, os, re
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))  # site root: pages are written here
 KITS = json.load(open(os.path.join(ROOT, "assets", "hunters.json")))
-V = "102"  # glass css cache version (bump when css/glass/site.css changes)
+V = "103"  # glass css cache version (bump when css/glass/site.css changes)
 JV = "103"  # glass js cache version (js/glass/site.js)
 TV = "12"  # assets/topbar.js cache version
 
@@ -356,6 +356,15 @@ def soon(hid):
 
 SOON = "<b>Upcoming</b><span>Not in the game yet</span>"
 SOON_TAG = '<span class="soon-tag">Upcoming</span>'
+# the next Hunters (owner 12-31): picture, name and title only, no page of their own yet
+UPCOMING = [("zitch", "Zitch", "The Second Hand"), ("maiko", "Maiko", "The Scarlet Host"), ("borgus", "Borgus", "The Hungry Crown"), ("shigure", "Shigure", "The Winter Coat"),
+            ("rukia", "Rukia", "The Bared Fang"), ("demi", "Demi", "The Bone Whistler"), ("vera", "Vera", "The Rose Colonel"), ("crow", "Crow", "The Grinning Omen")]
+
+
+def upcoming():
+    li = "\n".join(f'<li><img src="/assets/img/hunters/up/{i}-640.webp" width="640" height="800" alt="{n}, {t}" loading="lazy" decoding="async">{SOON_TAG}<p><b>{n}</b><span>{t}</span></p></li>'
+                   for i, n, t in UPCOMING)
+    return f'<div class="up" id="upcoming" data-r>\n<h2 class="up-h">New Hunters</h2>\n<ul class="up-l">\n{li}\n</ul>\n</div>'
 
 
 def write(rel, s):
@@ -414,6 +423,7 @@ def home():
 <p class="swipe">Swipe for all {len(HUNTERS)}</p>
 {rail("hunters/", vex[0], True)}
 <p class="all-h" data-r><a class="btn btn-ghost" href="hunters/">All Hunters</a></p>
+{upcoming()}
 </div>
 </section>
 
@@ -486,6 +496,7 @@ def hunters_index():
 <div class="grid-h">
 {chr(10).join(cards)}
 </div>
+{upcoming()}
 </div>
 </section>
 {join()}
