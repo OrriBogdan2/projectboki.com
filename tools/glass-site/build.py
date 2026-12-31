@@ -9,8 +9,8 @@ import hashlib, html, json, os, re
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))  # site root: pages are written here
 KITS = json.load(open(os.path.join(ROOT, "assets", "hunters.json")))
-V = "103"  # glass css cache version (bump when css/glass/site.css changes)
-JV = "103"  # glass js cache version (js/glass/site.js)
+V = "104"  # glass css cache version (bump when css/glass/site.css changes)
+JV = "104"  # glass js cache version (js/glass/site.js)
 TV = "12"  # assets/topbar.js cache version
 
 
@@ -231,6 +231,25 @@ def tail(extra=""):
 '''
 
 
+# the next Hunters (owner 12-31 "just add them to the scroll with an upcoming"): last in every Hunter list, no page of their own yet
+UPCOMING = [
+    ("zitch", "Zitch", "The Second Hand", "", "#b79aff", "Flip enemies into your sewn hands and let the hands throw them."),
+    ("maiko", "Maiko", "The Scarlet Host", "", "#e0304a", "Jump at enemies and kick off them to send them flying."),
+    ("borgus", "Borgus", "The Hungry Crown", "", "#8f5bff", "Bite a hole in the floor and yank enemies into it."),
+    ("shigure", "Shigure", "The Winter Coat", "", "#7fd0ff", "Let enemies come to you and cut them the moment they swing."),
+    ("rukia", "Rukia", "The Bared Fang", "", "#8fb4ff", "Chase a lone enemy and pound them with both fists."),
+    ("demi", "Demi", "The Bone Whistler", "", "#3f9fe0", "Throw your cloak on an enemy and call the ray to hunt them."),
+    ("vera", "Vera", "The Rose Colonel", "", "#ff5fb0", "Hold one lane with your long gun and shoot whoever crosses it."),
+    ("crow", "Crow", "The Grinning Omen", "", "#58e06a", "Fix your glowing eyes on an enemy and walk them down."),
+]
+KITS.update({u[0]: dict(color=u[4], style=u[5], soon=True, kit=[]) for u in UPCOMING})
+ALL = HUNTERS + [u[:4] for u in UPCOMING]
+
+
+def own_page(hid):
+    return hid not in {u[0] for u in UPCOMING}
+
+
 def face(hid, sizes="96px", lazy=True, big=False):
     l = ' loading="lazy" decoding="async"' if lazy else ""
     if big:  # Hunter-page roster: the computer faces are ~150 px wide, so a 2x screen takes the 320 file (phone keeps the 192)
@@ -243,10 +262,10 @@ def rail(p, on=None, go=False, big=False):
     go=True (home): big prev/next arrows on both sides; site.js steps the roster with them, the arrow keys and sideways wheel."""
     out = ['<div class="rail-row">', f'<button class="rail-go prev" type="button" aria-label="Previous Hunter">{cap("←")}</button>'] if go else []
     out.append('<ul class="rail" id="h-pick">')
-    for hid, name, title, role in HUNTERS:
+    for hid, name, title, role in ALL:
         col = KITS[hid]["color"]
         cls = "tile on" if hid == on else "tile"
-        out.append(f'<li><a class="{cls}" href="{p}{hid}/" style="--hc:{col}" aria-label="{e(name)}, {e(title)}"><span class="dia">{face(hid, big=big)}</span><span class="nm">{e(name)}</span>{SOON_TAG if soon(hid) else ""}</a></li>')
+        out.append(f'<li><a class="{cls}" href="{p}{hid + "/" if own_page(hid) else "#" + hid}" style="--hc:{col}" aria-label="{e(name)}, {e(title)}"><span class="dia">{face(hid, big=big)}</span><span class="nm">{e(name)}</span>{SOON_TAG if soon(hid) else ""}</a></li>')
     out.append("</ul>")
     if go:
         out += [f'<button class="rail-go next" type="button" aria-label="Next Hunter">{cap("→")}</button>', "</div>"]
@@ -345,6 +364,8 @@ def role_family(role):
 
 
 def role_line(role, title):
+    if not role:
+        return e(title)
     # owner 12-05: "Gunslinger, the Hired Gun" read as if Gunslinger were her name; title first, then class
     return f'{e(title)} <span class="h-role">&middot; <em class="r-{role_family(role)}">{e(role)}</em></span>'
 
@@ -356,17 +377,6 @@ def soon(hid):
 
 SOON = "<b>Upcoming</b><span>Not in the game yet</span>"
 SOON_TAG = '<span class="soon-tag">Upcoming</span>'
-# the next Hunters (owner 12-31): picture, name and title only, no page of their own yet
-UPCOMING = [("zitch", "Zitch", "The Second Hand"), ("maiko", "Maiko", "The Scarlet Host"), ("borgus", "Borgus", "The Hungry Crown"), ("shigure", "Shigure", "The Winter Coat"),
-            ("rukia", "Rukia", "The Bared Fang"), ("demi", "Demi", "The Bone Whistler"), ("vera", "Vera", "The Rose Colonel"), ("crow", "Crow", "The Grinning Omen")]
-
-
-def upcoming():
-    li = "\n".join(f'<li><img src="/assets/img/hunters/up/{i}-640.webp" width="640" height="800" alt="{n}, {t}" loading="lazy" decoding="async">{SOON_TAG}<p><b>{n}</b><span>{t}</span></p></li>'
-                   for i, n, t in UPCOMING)
-    return f'<div class="up" id="upcoming" data-r>\n<h2 class="up-h">New Hunters</h2>\n<ul class="up-l">\n{li}\n</ul>\n</div>'
-
-
 def write(rel, s):
     s = re.sub(r"(spw-\d+\.webp)(?![\w?])", r"\1?v=" + JV, s)  # new splash = new address: no cached old pose under a new figure
     assert chr(8212) not in s and chr(8211) not in s, "dash in " + rel
@@ -383,7 +393,7 @@ def home():
     vex = HUNTERS[0]
     k0 = KITS[vex[0]]
     data = [dict(id=h[0], name=h[1], title=h[2], role=h[3], color=KITS[h[0]]["color"], style=KITS[h[0]]["style"],
-                 alt=f"{h[1]}, {h[2]}", set=srcset(h[0]), src=art(h[0] + "spw", 1600), full=art(h[0] + "spw", 2400), fset=figset(h[0])[0], fsrc=figset(h[0])[1], **mist(h[0]), **living(h[0]), **phone(h[0]), **({"soon": 1} if soon(h[0]) else {})) for h in HUNTERS]
+                 alt=f"{h[1]}, {h[2]}", set=srcset(h[0]), src=art(h[0] + "spw", 1600), full=art(h[0] + "spw", 2400), fset=figset(h[0])[0], fsrc=figset(h[0])[1], **mist(h[0]), **living(h[0]), **phone(h[0]), **({"soon": 1} if soon(h[0]) else {}), **({} if own_page(h[0]) else {"nopage": 1})) for h in ALL]
     picture = live("hero-picture").replace('class="hero-art"', 'class="hero-img"')
     s = top(home_head(), "#how", ' class="home"').replace('<body class="home">\n', '<body class="home">\n' + LOADER, 1)
     s += nav(True)
@@ -408,7 +418,7 @@ def home():
 <div class="pin" id="st-pin">
 <div class="stage" id="stage" style="--hc:{k0["color"]}" data-r>
 <div class="stage-info" aria-live="polite">
-<p class="st-count"><span class="st-lab">Hunter</span> <b id="st-no">01</b><span class="st-of">/ {len(HUNTERS)}</span></p>
+<p class="st-count"><span class="st-lab">Hunter</span> <b id="st-no">01</b><span class="st-of">/ {len(ALL)}</span></p>
 <h3 class="slab" id="st-slab"><span class="bd" aria-hidden="true"></span><span id="st-name">{e(vex[1])}</span></h3>
 <p class="h-title" id="st-title">{role_line(vex[3], vex[2])}</p>
 <p class="soon" id="st-soon"{"" if soon(vex[0]) else " hidden"}>{SOON}</p>
@@ -420,10 +430,9 @@ def home():
 </div>
 <div class="pin-run" aria-hidden="true"></div>
 </div>
-<p class="swipe">Swipe for all {len(HUNTERS)}</p>
+<p class="swipe">Swipe for all {len(ALL)}</p>
 {rail("hunters/", vex[0], True)}
 <p class="all-h" data-r><a class="btn btn-ghost" href="hunters/">All Hunters</a></p>
-{upcoming()}
 </div>
 </section>
 
@@ -483,20 +492,20 @@ def hunters_index():
     s = top(page_head("Hunters: Project Boki", "Choose your Hunter. A top-down hero shooter with WASD controls.", "hunters/"), "#main", ' data-sec="hunters"')
     s += nav()
     cards = []
-    for n, (hid, name, title, role) in enumerate(HUNTERS):
+    for n, (hid, name, title, role) in enumerate(ALL):
         col = KITS[hid]["color"]
-        cards.append(f'''<a class="card" href="{hid}/" style="--hc:{col};--fi:{n % 3}" data-r>
+        tag, link = ("a", f'href="{hid}/"') if own_page(hid) else ("div", f'id="{hid}"')
+        cards.append(f'''<{tag} class="card" {link} style="--hc:{col};--fi:{n % 3}" data-r>
 <div class="card-art"><span class="crop">{spotlight(hid, f"{name}, {title}", "(min-width:1100px) 55vw, (min-width:700px) 84vw, 130vw", n > 2)}</span>{SOON_TAG if soon(hid) else ""}</div>
 <div class="card-t"><span class="dia">{face(hid)}</span><div><h2 class="slab"><span class="bd" aria-hidden="true"></span><span>{e(name)}</span></h2><p class="h-title">{role_line(role, title)}</p></div></div>
-</a>''')
+</{tag}>''')
     s += f'''<main id="main">
 <section class="sec page-top ground ground-b">
 <div class="wrap">
-{mark("Roster · " + str(len(HUNTERS)) + " Hunters", "Hunters", "Choose your Hunter. A top-down hero shooter with WASD controls.", "h1")}
+{mark("Roster · " + str(len(ALL)) + " Hunters", "Hunters", "Choose your Hunter. A top-down hero shooter with WASD controls.", "h1")}
 <div class="grid-h">
 {chr(10).join(cards)}
 </div>
-{upcoming()}
 </div>
 </section>
 {join()}
@@ -526,7 +535,7 @@ def hunter(i):
 <div class="h-art" data-at="{i}" data-roster="{roster}"><div class="blend">{spotlight(hid, f"{name}, {title}", ART_SIZES, False, "", True)}</div>{expand()}</div>
 <div class="wrap h-in">
 <div class="dos">
-<p class="pre">Roster · {i + 1:02d} / {len(HUNTERS)}</p>
+<p class="pre">Roster · {i + 1:02d} / {len(ALL)}</p>
 <h1 class="slab"><span class="bd" aria-hidden="true"></span><span>{e(name)}</span></h1>
 <p class="h-title">{role_line(role, title)}</p>{chr(10) + '<p class="soon">' + SOON + "</p>" if soon(hid) else ""}
 <p class="h-style">{e(k["style"])}</p>
@@ -544,7 +553,7 @@ def hunter(i):
 </section>
 <section class="sec more-h ground"><div class="wrap">
 {mark("Roster", "Choose your Hunter.")}
-<p class="swipe">Swipe for all {len(HUNTERS)}</p>
+<p class="swipe">Swipe for all {len(ALL)}</p>
 {rail("../", hid, big=True)}
 </div></section>
 {join()}
