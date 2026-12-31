@@ -191,6 +191,8 @@
       spare = img.cloneNode(false); spare.removeAttribute("id"); spare.alt = ""; spare.loading = "eager"; spare.decoding = "sync"; spare.f = mine.cloneNode(false);
       var c = spare; c.up = c.decode ? Promise.all([c.decode(), c.f.decode()]).catch(function () {}).then(function () { c.up = 0; }) : 0;
     };
+    // While a finger drags or a picked Hunter is still on its way, nothing else may ask for its files: on 4G they would share the line with the one being waited for
+    var swiping = function () { return !!(drag && drag.ax === 1) || busy || cur !== shown || peers.length > 0; }, lineFree = function () { return new Promise(function (ok) { (function look() { if (swiping()) setTimeout(look, 200); else ok(); })(); }); };
     var land = function () { idle(function () { ahead(shown + 1); ahead(shown - 1); }); if (!calm) copy(); };
     var setImg = function (h, i) {
       var q = pair[i]; // the very pictures that were loaded and unpacked ahead go on the page: nothing is asked for again, so nothing can be missing (owner 12-28 "flash")
@@ -261,10 +263,11 @@
       if (root.classList.contains("ld-on") && window.MutationObserver) { var mo = new MutationObserver(function () { if (!root.classList.contains("ld-on")) { mo.disconnect(); go(); } }); mo.observe(root, { attributes: true, attributeFilter: ["class"] }); }
       else addEventListener("load", function () { setTimeout(go, 2500); });
     });
-    if (!calm) soon.then(function () { ahead(cur + 1).then(function () { return ahead(cur); }).then(function () { ahead(cur - 1); }); }); // the next Hunter first (a swipe can come at once), then the one on the stage, then the one before
+    if (!calm) soon.then(function () { ahead(cur + 1).then(lineFree).then(function () { return ahead(cur); }).then(lineFree).then(function () { ahead(cur - 1); }); }); // the next Hunter first (a swipe can come at once), then the one on the stage, then the one before
     // The first Hunter is on the page as the plain painting; its part joins at rest from the painted pose (soft) with the base picture under it
     // With the base goes a copy of the painted figure that fades off it, so nothing on the page can jump at that moment.
     var lvWake = function () {
+      if (swiping()) return setTimeout(lvWake, 400);
       var i = shown, L = data[i];
       ahead(i).then(function () {
         if (cur !== i || busy || slot.querySelector(".hlive") || !LV.has(lvArt(L))) return;
@@ -288,11 +291,12 @@
     // (their phone-size files are already warm, see ahead). On release, past 25% of the width or a flick: ease the rest of the way
     // (DUR) from where the finger left it and step the Hunter; else spring back. Not with two fingers or a pinch-zoomed page.
     var DUR = calm ? 0 : 240, drag = null, springT = 0;
-    var peer = function (i) {
+    var peer = function (i, first) { // first: the promise of the neighbour the finger is pulling in; the other one waits for it
       var p = new Image(), w = d.createElement("div"); w.className = "pic"; w.setAttribute("aria-hidden", "true"); p.alt = ""; p.loading = "eager"; p.decoding = "sync";
-      var L = data[i]; p.sizes = img.sizes; p.srcset = L.set; p.src = L.src; p.style.objectPosition = img.style.objectPosition; w.style.pointerEvents = "none";
-      if (!ready[i]) { w.style.visibility = "hidden"; ahead(i).then(function () { w.style.visibility = ""; }); } /* not decoded yet (cold load): never a half-drawn neighbour in the drag */
-      /* a finger must never land on a copy: removed mid-touch, its events stop reaching the box */ w.appendChild(p); w.appendChild(fig(L, img)); mist(L, w); lvAdd(L, w, p); slot.parentNode.appendChild(w); return w;
+      var L = data[i]; p.style.objectPosition = img.style.objectPosition; w.style.pointerEvents = "none"; /* a finger must never land on a copy: removed mid-touch, its events stop reaching the box */
+      var fill = function () { p.sizes = img.sizes; p.srcset = L.set; p.src = L.src; w.appendChild(p); w.appendChild(fig(L, img)); mist(L, w); lvAdd(L, w, p); };
+      if (ready[i]) { fill(); slot.parentNode.appendChild(w); } else { slot.parentNode.appendChild(w); w.style.visibility = "hidden"; (first || Promise.resolve()).then(function () { return ahead(i); }).then(function () { if (w.parentNode) { fill(); w.style.visibility = ""; } }); } /* not decoded yet (cold load): never a half-drawn neighbour in the drag, and its pictures are named only once it is known which pair it uses (asking before fetched both pairs) */
+      return w;
     };
     var gap = function () { return parseFloat(getComputedStyle(slot).scale) || 1; }; // how much bigger than its box the picture is drawn (phones: 1); a transform is scaled with the box, so put() divides by it
     var put = function (x, ms, w) { // x px from rest for the stage picture; the neighbours follow a width either side
@@ -318,7 +322,7 @@
       } else { put(0, calm ? 0 : 200, g.w); springT = setTimeout(rest, 220); }
     };
     box.addEventListener("touchstart", function (e) {
-      drag = null; ahead(cur + 1); ahead(cur - 1); // the neighbours are decoded before the finger needs them
+      drag = null; ahead(cur + 1).then(function () { ahead(cur - 1); }); // the neighbours are decoded before the finger needs them
       if (e.touches.length !== 1 || (window.visualViewport && visualViewport.scale > 1.01)) return;
       var p = e.touches[0]; drag = { x: p.clientX, y: p.clientY, w: box.clientWidth, ax: 0, dx: 0, f: 0, s: [[performance.now(), 0]], late: busy || cur !== shown };
     }, { passive: true });
@@ -330,7 +334,7 @@
         if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
         if (Math.abs(dy) >= Math.abs(dx)) { g.ax = 2; return; }
         g.ax = 1; if (g.late) { g.dx = dx; return; }
-        clearTimeout(springT); rest(); peers = [peer(cur - 1 < 0 ? data.length - 1 : cur - 1), peer((cur + 1) % data.length)];
+        clearTimeout(springT); rest(); var pull = ahead(dx > 0 ? cur - 1 : cur + 1); peers = [peer(cur - 1 < 0 ? data.length - 1 : cur - 1, pull), peer((cur + 1) % data.length, pull)];
       }
       if (g.ax !== 1) return;
       if (g.late) { g.dx = dx; return; }
