@@ -1,13 +1,13 @@
 # /3d NEW side (not secret). Built by next_build.py
-sig 915bc09279f03c16
-main f5bbed5316b
+sig 8ea9d23c2a93c7fb
+main 60e2e62714d
 wpn_vex none
 new_vex fb5d9c4f349 from=hand-off gunslinger pr=4341 updated=2026-12-29T02:28Z file=92c77d23116bd0a5.bin kb=5202
 wpn_breaker ok hammer,shield
 new_breaker 5d43075fa84 from=4138 updated=2026-12-28T09:41Z file=d45179f1ae44ffb3.bin kb=3447
 same_claire 7d0ff6fe17f
 wpn_kael ok sword
-new_kael af27b4f613c from=4474 updated=2026-12-31T02:17Z file=33ccb859e1381c66.bin kb=4192
+new_kael ae40a63c50f from=4474 updated=2026-12-31T03:26Z file=6632b5341be6a45f.bin kb=4192
 same_cinder ab0061611db
 wpn_tarek none
 new_tarek d0b553338c0 from=4447 updated=2026-12-28T20:09Z file=de4344dddf23c2cd.bin kb=3872
