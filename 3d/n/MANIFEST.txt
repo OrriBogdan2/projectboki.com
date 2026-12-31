@@ -1,5 +1,5 @@
 # /3d NEW side (not secret). Built by next_build.py
-sig 9ac115694775f2e1
+sig e3cd0c1bd62d60cd
 main b2e922e02aa
 wpn_vex none
 new_vex fb5d9c4f349 from=hand-off gunslinger pr=4341 updated=2026-12-29T02:28Z file=92c77d23116bd0a5.bin kb=5202
@@ -26,6 +26,6 @@ new_gil ffa145eaf60 from=4126 updated=2026-12-27T18:15Z file=fc67e9fcd70dbd80.bi
 wpn_susu ok ring
 new_susu 63e053a744e from=4732 updated=2026-12-31T18:03Z file=fbe0d88f50963707.bin kb=5969
 wpn_kessa ok gun,moths
-new_kessa 7668f8a6e4d from=4487 updated=2026-12-29T00:38Z file=7eefd409daa1af85.bin kb=3192
+new_kessa 45fc3cca12e from=4734 updated=2026-12-31T18:51Z file=d6fa6ac7675a1c39.bin kb=4124
 wpn_hollis ok staff,lantern
 new_hollis 313d3d8402c from=ext/hollis-face-1228 updated=2026-12-28T21:51Z file=9a1564edcec8a735.bin kb=3783
