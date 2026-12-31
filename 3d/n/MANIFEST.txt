@@ -1,5 +1,5 @@
 # /3d NEW side (not secret). Built by next_build.py
-sig 67e53dcf033d66b4
+sig ae4fa682502b4ef5
 main b92d665e885
 wpn_vex none
 new_vex fb5d9c4f349 from=hand-off gunslinger pr=4341 updated=2026-12-29T02:28Z file=92c77d23116bd0a5.bin kb=5202
@@ -11,7 +11,7 @@ same_cinder ab0061611db
 wpn_tarek none
 new_tarek d0b553338c0 from=4447 updated=2026-12-28T20:09Z file=de4344dddf23c2cd.bin kb=3872
 wpn_ryzz none
-new_ryzz 909fa71720e from=4098 updated=2026-12-27T18:03Z file=d2952a1a2ae66519.bin kb=3203
+new_ryzz 7ea4994623a from=4746 updated=2026-12-31T21:55Z file=ff9f744517b7dbcb.bin kb=3030
 wpn_dredge none
 new_dredge 286a4d576ea from=4464 updated=2026-12-28T04:58Z file=257f8f8f4d0eac4d.bin kb=4348
 same_pip 1509d15f732
