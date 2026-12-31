@@ -67,10 +67,12 @@ if "Swipe left / right on an open entry" not in s:
 #     bare header, a, .brand, .btn, .wrap), so only the bar's own rules apply (not SVG children: `all` also resets the `d` property that draws a <path>). --tbo is the bar height, 0 while it is slid away;
 #     the page's sticky header and filter bar use it as their top offset (assets/topbar.js). The bar sits under the entry sheet
 #     (#detail is z-index 40), as the old bar did, and is solid ink (the page behind it is light; on the home page it is the dark hero).
+#     It is set to 0 on the two parts that use it, never on <html>: there it made the browser work out the style of every part of the page again
+#     each time the bar slid (phone, processor slowed 4x, one drag down the list: 120 to 180 ms of style work before, 25 after; measured 12-31).
 # owner 12-26 "match the bokidex top bar": these are the families css/glass/topbar.css names (Pirata One for the mark, Bebas Neue for the links) and the same URL as the home page
 GLASS_FONTS = "https://fonts.googleapis.com/css2?family=Pirata+One&family=Bebas+Neue&family=Barlow+Condensed:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@1,500;1,600&display=swap"
 TB_STYLE = ('<style id="tbdex">@layer dex,dexbar;@layer dexbar{.nav,.nav :not(svg *),.nav :not(svg *)::before,.nav :not(svg *)::after{all:revert}}'
-            'html.tb-dex{--tbh:72px;--tbo:var(--tbh)}@media (max-width:480px){html.tb-dex{--tbh:64px}}html.tb-dex.tb-hide{--tbo:0px}'
+            'html.tb-dex{--tbh:72px;--tbo:var(--tbh)}@media (max-width:480px){html.tb-dex{--tbh:64px}}html.tb-dex.tb-hide :is(header:not(.nav),.dbar){--tbo:0px}'
             'html.tb-dex #nav{z-index:35;background:var(--ink)}</style>\n')
 TB_HEAD = ('<!-- Shared top bar (site repo: tools/bokidex/patch.py + css/glass/topbar.css + assets/topbar.js). -->\n'
            '<script>document.documentElement.classList.add("tb-dex")</script>\n'
