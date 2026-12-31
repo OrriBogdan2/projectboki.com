@@ -1,7 +1,7 @@
 # Model Room source manifest (not secret). Stale check: build3d.py WORK --check
 ref origin/main
-commit c219ca542687012a2c608afc066cc207ad35034f
-built 2026-12-31T04:05Z
+commit 47d6756e8e710e336a718f5dffe21d447b407992
+built 2026-12-31T06:04Z
 w_sets 70149c00a139 weapon_sets.py
 h_vex cef4d15e3ff5a2860b844c3dc293e26d5337a46a art/wardens/vex/vex_meshy.glb 5b84f6e780fc 2026-12-27
 c_vex_0 4e4539410e0ee722ecbef8284924627eb99fb922 art/wardens/vex/vex_clips.glb clips=3
@@ -28,7 +28,7 @@ c_kael_4 6cb3351d4c79509c94bfd874627748b54f625a6c art/wardens/kael/kael_carry_cl
 c_kael_5 82d268f85ab6c22e09d83d6298cc1388d5bb9a4f art/wardens/kael/kael_body_clips.glb clips=12
 c_kael_6 f3369729f64a7f8748406e8cd97694849b814f1f art/wardens/kael/kael_stand_clips.glb clips=2
 c_kael_7 bd29b09effd7255e180a25da61794412462b409c art/wardens/kael/kael_base_clips.glb clips=7
-w_kael 1ac9a3ee6554 weapon pieces
+w_kael 0fb864442185 weapon pieces
 wpn_kael ok sword
 h_cinder ab0061611db37acbabee8961a0075fb9f69010a9 art/wardens/cinder/cinder_meshy.glb 14de49895c92 2026-12-27
 c_cinder_0 8c3918d18e28feb2dc47f2323e7c1e7d78a8a9b7 art/wardens/cinder/cinder_clips.glb clips=9
@@ -53,7 +53,7 @@ c_dredge_0 46e79a10a3c99fd0295be467dfee591f16d8c2f9 art/wardens/dredge/dredge_cl
 c_dredge_1 ad6472ded033f7f5345a0878a8beacfbd198e23e art/wardens/dredge/dredge_slam_clips.glb clips=3
 c_dredge_2 36571ff46c40162760731e88d1d19314d5ca2f8f art/wardens/dredge/dredge_moves_clips.glb clips=13
 c_dredge_3 5ebd8a84ade562e7b23de124e6e3f0b9d2618885 art/wardens/dredge/dredge_big_clips.glb clips=12
-w_dredge ce4fbd390368 weapon pieces
+w_dredge b3a105c9ee78 weapon pieces
 wpn_dredge none
 h_pip 1509d15f7320cb948ca2868bc3f888f447ec81dc art/wardens/pip/pip_meshy.glb 91b3cf1b0990 2026-12-28
 c_pip_0 1f9965821beeea896112eaaa53839dd344159015 art/wardens/pip/pip_clips.glb clips=11
@@ -78,14 +78,14 @@ c_ostra_4 70445f2263d807c7a8c04b69db8b46fa1d410e44 art/wardens/ostra/ostra_arm_c
 c_ostra_5 a81668a076aa801df50162216a45302ea8a138e5 art/wardens/ostra/ostra_arms_clips.glb clips=5
 c_ostra_6 d941657f6fa18e18eee2b49e5e5108756da08e4c art/wardens/ostra/ostra_arm_l_clips.glb clips=2
 c_ostra_7 c93762d2f524f4f78fa9a61e1f69f1cb2ad4d950 art/wardens/ostra/ostra_big_clips.glb clips=12
-w_ostra c765436a22c4 weapon pieces
-wpn_ostra ok cards
+w_ostra 56438636885a weapon pieces
+wpn_ostra MISSING cards
 h_gil 3f0a47b999712dd88621987d8f88e4ece256aec3 art/wardens/gil/gil_meshy.glb 3d864af8e8a3 2026-12-26
 c_gil_0 d29ffe83dc5224d0a8d671fe298e4e2af92097cd art/wardens/gil/gil_clips.glb clips=9
 c_gil_1 7ec6963582e95ee0893bd862c370bae8dd73301f art/wardens/gil/gil_moves_clips.glb clips=1
 c_gil_2 9bac88a2acb52b660fcd2b92e4c417ab9a0a8e66 art/wardens/gil/gil_fence_clips.glb clips=3
 c_gil_3 f25e83b5fa0ab105839c52917900eab99eec9bc3 art/wardens/gil/gil_stand_clips.glb clips=1
-w_gil 166881e146e8 weapon pieces
+w_gil 7b4c43c0e5c5 weapon pieces
 wpn_gil ok swordfish
 h_susu 6d8e0d94d83ad7ee9e0c16b5526fe120bf005d61 art/wardens/susu/susu_meshy.glb a41d4211b40f 2026-12-24
 c_susu_0 7a6d447844d8f67b256cc7e09d0845e12a9d026a art/wardens/susu/susu_clips.glb clips=18
@@ -364,7 +364,7 @@ b_orchisloth a5e4f2e900ece606b30355de7977f3bda89e6082 art/kin/orchisloth/orchisl
 b_umbrathere 4c984f28e3cbb3cfd7f99e4a5c9c03db0b23cb9d art/kin/umbrathere/umbrathere.glb 38436e0be3b7 2026-12-23
 b_wickapi 459424e22cb73cd67f6f12bae40e02c2f4d4381b art/kin/wickapi/wickapi.glb 38436e0be3b7 2026-12-23
 b_caecilith d4b7363e84dc983e4ccac384acea3d6b30c3464e art/kin/caecilith/caecilith.glb 38436e0be3b7 2026-12-23
-spec_warden_native.json 60d752dbb65f2b2a38d65ea0174bfc1f5754f695 content/rules/warden_native.json
+spec_warden_native.json ec4a199c850f08a49ed0930882002d2817c0f39d content/rules/warden_native.json
 spec_breaker.json fbb94ebe15b1cc627405e848889adc6cdfa8dda0 content/rules/warden_anim/breaker.json
 spec_pip.json d3efd2c1d2ddeeccd6eda6ab4a4b86b0674e76a1 content/rules/warden_anim/pip.json
 spec_room_clip_map.json d1a7108395af4c3ddb9dd57cd4d95c38fee296d3 content/rules/room_clip_map.json
