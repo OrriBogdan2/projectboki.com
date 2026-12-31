@@ -1,6 +1,6 @@
 """Vex's living part for the stage picture (owner 12-30, bigger and upright): breathing, hair lag, ember glow, warm light, muzzle smoke and sparks.
 Run after vex-picture.py:  python3 tools/glass-site/vex-live.py WORK/fig_rgba.png  (the 2400x1350 figure on the stage, written by vex-picture.py).
-Writes fx1/vex14-g.webp (the figure, drawn live), vex14-y.webp (breathing depth: G = body, B = hair that lags), vex14-s.webp (her outline, keeps warm light on her)
+Writes fx1/vex15-g.webp (the figure, drawn live), vex15-y.webp (breathing depth: G = body, B = hair that lags), vex15-s.webp (her outline, keeps warm light on her)
 and replaces the "vex" entry of DATA in js/glass/live.js. The gun will be replaced: MUZZLE is the one line to move."""
 import colorsys, json, os, sys
 import numpy as np
@@ -11,7 +11,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 MUZZLE = [1093, 1231]      # where the barrels end on the 2400x1350 stage: smoke, sparks and the barrel glow ride on this point
 HAIR_TIPS = [[1667, 229], [1410, 419], [1638, 464]]   # where the lit hair ends are
 CORE = [1623, 566]         # the glowing disc on her chest
-V = "14"
+V = "15"
 
 fig = np.asarray(Image.open(sys.argv[1]).convert("RGBA"))
 A = fig[..., 3]
