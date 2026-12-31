@@ -730,14 +730,17 @@
     lite = true; ready = false; gl = null; cv.remove(); wrap.classList.remove("gl"); wrap.style.transform = ""; const hd = wrap.querySelector(".bub-grab"); if (hd) hd.remove();
     btn.style.translate = ""; burst.style.translate = "";
   });
-  // Set up only when he is near the screen: the drawing context alone cost the page's first second 0.35 s on a phone (site-perf-1228).
+  // Not while the page loads (the drawing context alone cost its first second 0.35 s on a phone, site-perf-1228) and never under a moving hand
+  // (it held a scrolling page for 0.2 s even on a fast computer, site-perf-1231): in a quiet moment, in small steps. Till then he is the still painting.
   let ready = false, lite = false;
-  const begin = () => {
+  const breathe = () => new Promise((ok) => setTimeout(ok, 0));
+  const begin = async () => {
   if (lite) return;
   gl = cv.getContext("webgl", { premultipliedAlpha: true, alpha: true, antialias: false });
   if (!gl) return;
+  await breathe(); if (!gl) return;
   const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
-  const prog = (vs, fs) => { const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(p); return gl.getProgramParameter(p, gl.LINK_STATUS) ? p : null; };
+  const prog = (vs, fs) => { const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(p); return p; };
   const E1 = [0.4365, 0.372, 0.0615, 0.0635], E2 = [0.228, 0.393, 0.021, 0.057]; // the big eye and the side eye (center, radii)
   // where each part of him moves to: head after the pointer (and turning), body breathing and hopping, tail swaying
   const MOVE = `
@@ -803,7 +806,12 @@
       gl_Position = vec4(q.x * 2.0 - 1.0, 1.0 - q.y * 2.0, 0.0, 1.0); }`,
     `precision mediump float; varying vec2 v; uniform sampler2D tex; uniform mediump vec2 uC; uniform mediump float uR; uniform float uA;
      void main() { float d = length(v - uC) / uR; vec4 c = texture2D(tex, v); gl_FragColor = c * uA * (1.0 - smoothstep(0.96, 1.0, d)); }`);
-  if (!baseP || !bubP) { gl = null; return; }
+  // the graphics chip compiles by itself; asking for the result early would hold the page until it is done
+  const par = gl.getExtension("KHR_parallel_shader_compile"), until = performance.now() + 4000;
+  while (par && gl && !gl.isContextLost() && performance.now() < until && ![baseP, bubP].every((p) => gl.getProgramParameter(p, par.COMPLETION_STATUS_KHR))) await new Promise((ok) => setTimeout(ok, 16));
+  if (!gl) return;
+  if (![baseP, bubP].every((p) => gl.getProgramParameter(p, gl.LINK_STATUS))) { gl = null; return; }
+  await breathe(); if (!gl) return;
   const qb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, qb); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW);
   const texOf = (img) => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
@@ -814,8 +822,11 @@
   const load = (src) => (window.createImageBitmap && window.fetch ? fetch(src).then((r) => r.blob()).then((b) => createImageBitmap(b, { premultiplyAlpha: "premultiply" })).catch(() => plain(src)) : plain(src));
   const baseImg = wrap.querySelector(".bub-base"), fullImg = btn.querySelector("img");
   let tBase, tFull;
-  Promise.all([load(baseImg.currentSrc || baseImg.src), load(fullImg.currentSrc || fullImg.src)]).then(([b, f]) => {
-    tBase = texOf(b); tFull = texOf(f); ready = true; wrap.insertBefore(cv, wrap.firstChild); wrap.classList.add("gl"); size(); loop();
+  nearby.then(() => Promise.all([load(baseImg.currentSrc || baseImg.src), load(fullImg.currentSrc || fullImg.src)])).then(async ([b, f]) => {
+    if (!gl) return;
+    tBase = texOf(b); await breathe(); if (!gl) return;
+    tFull = texOf(f); await breathe(); if (!gl) return;
+    ready = true; wrap.insertBefore(cv, wrap.firstChild); wrap.classList.add("gl"); size(); loop();
   }).catch(() => { gl = null; });
   const size = () => { const w = wrap.offsetWidth, dpr = Math.min(2, devicePixelRatio || 1); cv.width = cv.height = Math.round(w * dpr); };
   addEventListener("resize", size);
@@ -1004,5 +1015,16 @@
     raf = requestAnimationFrame(frame);
   }
   };
-  new IntersectionObserver(([en], o) => { if (en.isIntersecting) { o.disconnect(); begin(); } }, { rootMargin: "800px 0px" }).observe(wrap);
+  let touched = 0, begun = false;
+  const hands = ["scroll", "wheel", "touchstart", "touchmove", "pointerdown", "keydown"], hand = () => { touched = performance.now(); };
+  hands.forEach((e) => addEventListener(e, hand, { capture: true, passive: true }));
+  const quiet = () => {
+    if (begun) return;
+    const wait = document.documentElement.classList.contains("ld-on") ? 900 : touched + 900 - performance.now(); // the opening plays, or a hand is on the page
+    if (touched && wait > 0 || wait === 900) return setTimeout(quiet, Math.max(100, wait));
+    begun = true; hands.forEach((e) => removeEventListener(e, hand, true)); begin();
+  };
+  const nearby = new Promise((ok) => new IntersectionObserver(([en], o) => { if (en.isIntersecting) { o.disconnect(); ok(); } }, { rootMargin: "800px 0px" }).observe(wrap));
+  const settle = () => setTimeout(quiet, 2500);
+  if (document.readyState === "complete") settle(); else addEventListener("load", settle);
 })();
