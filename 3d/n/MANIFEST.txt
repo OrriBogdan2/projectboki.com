@@ -1,6 +1,6 @@
 # /3d NEW side (not secret). Built by next_build.py
-sig 82c1b82fe513db29
-main 8f12232ebfd
+sig 7d5982cf524dd3ce
+main 92c1a349fbc
 wpn_vex none
 new_vex cadd8bd13ce from=4784 updated=2027-01-01T02:52Z file=a321fccd835e9af0.bin kb=6781
 wpn_breaker ok hammer,shield
@@ -15,8 +15,7 @@ wpn_ryzz none
 new_ryzz e974da95989 from=4098 updated=2027-01-01T01:21Z file=774a88f549b4df55.bin kb=3204
 wpn_dredge none
 new_dredge 0210804ef3a from=4849 updated=2027-01-01T15:05Z file=b492cac795d545c5.bin kb=3958
-wpn_pip ok sun,cloud
-new_pip 3a3b4ca3c60 from=4847 updated=2027-01-01T15:38Z file=3dd8e54bd13f57f1.bin kb=2005
+same_pip 3a3b4ca3c60
 wpn_sable ok blades
 new_sable fd0afa59b25 from=4793 updated=2027-01-01T15:06Z file=d13d9628b1fa2fc9.bin kb=5429
 wpn_hem ok bow
