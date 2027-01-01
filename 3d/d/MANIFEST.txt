@@ -1,7 +1,7 @@
 # Model Room source manifest (not secret). Stale check: build3d.py WORK --check
 ref origin/main
-commit 75ed3226dd6c2eeaaceaa8f4f41254dfbf322dcb
-built 2026-12-31T23:36Z
+commit 8f768133ad25c2e5fb96138e878c42efa8b6fb99
+built 2027-01-01T05:05Z
 w_sets 70149c00a139 weapon_sets.py
 h_vex f3234542bee0c12530a458fa402ac6b49dfd9b27 art/wardens/vex/vex_meshy.glb 03ed08b0b033 2026-12-28
 c_vex_0 4e4539410e0ee722ecbef8284924627eb99fb922 art/wardens/vex/vex_clips.glb clips=3
@@ -386,7 +386,7 @@ b_wickapi 459424e22cb73cd67f6f12bae40e02c2f4d4381b art/kin/wickapi/wickapi.glb 3
 b_caecilith d4b7363e84dc983e4ccac384acea3d6b30c3464e art/kin/caecilith/caecilith.glb 38436e0be3b7 2026-12-23
 spec_warden_native.json 9565a4e3e8a734174b312adbb7e29987830d94bd content/rules/warden_native.json
 spec_breaker.json fbb94ebe15b1cc627405e848889adc6cdfa8dda0 content/rules/warden_anim/breaker.json
-spec_pip.json d3efd2c1d2ddeeccd6eda6ab4a4b86b0674e76a1 content/rules/warden_anim/pip.json
+spec_pip.json a8ba314985de40da0c9d5a148c07174cdf0e0bcd content/rules/warden_anim/pip.json
 spec_room_clip_map.json d1a7108395af4c3ddb9dd57cd4d95c38fee296d3 content/rules/room_clip_map.json
 clips_vex 71 slots=22/30 moves=8
 clips_breaker 76 slots=21/30 moves=15
