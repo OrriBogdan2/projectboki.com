@@ -1,7 +1,7 @@
 # Model Room source manifest (not secret). Stale check: build3d.py WORK --check
 ref origin/main
-commit ab3a1914e211e510a7a1ce3dfe0b8c983b105a71
-built 2027-01-01T08:44Z
+commit a159dfbc4db68321905a201a4c2aa595e2be0aff
+built 2027-01-01T09:44Z
 w_sets 70149c00a139 weapon_sets.py
 h_vex f3234542bee0c12530a458fa402ac6b49dfd9b27 art/wardens/vex/vex_meshy.glb 03ed08b0b033 2026-12-28
 c_vex_0 4e4539410e0ee722ecbef8284924627eb99fb922 art/wardens/vex/vex_clips.glb clips=3
@@ -55,9 +55,9 @@ c_tarek_4 0d377d27501fda344dc0bc9d3cd7af6d7a050d76 art/wardens/tarek/tarek_life_
 c_tarek_5 1ca947cf6dbfc652324d9e5a4f0c3ad96d134738 art/wardens/tarek/tarek_big_clips.glb clips=16
 wpn_tarek none
 h_ryzz 8988aaac694748b8ff719030abdec23a2189cf0f art/wardens/ryzz/ryzz_meshy.glb 4e05a97f7be8 2026-12-16
-c_ryzz_0 78c00e24c12ff0f7f01ee460a9ab7a78c1fdcd85 art/wardens/ryzz/ryzz_clips.glb clips=16
+c_ryzz_0 ea269f3d379a72f80fabf087ad8999bca7639db5 art/wardens/ryzz/ryzz_clips.glb clips=16
 c_ryzz_1 91f153a59e0d2d9f43914bf2497cbe88a8e96580 art/wardens/ryzz/ryzz_moves_clips.glb clips=14
-c_ryzz_2 1fede6656d2be11e6ddcf557115d5e365cb5c1d6 art/wardens/ryzz/ryzz_life_clips.glb clips=40
+c_ryzz_2 310870db25ba2048b5089e140c9abcaf9d886006 art/wardens/ryzz/ryzz_life_clips.glb clips=40
 wpn_ryzz none
 h_dredge d57bd6461ae70b749ae5f900bb95e657c4d4bb77 art/wardens/dredge/dredge_meshy.glb 2e787aff4cf8 2026-12-27
 c_dredge_0 46e79a10a3c99fd0295be467dfee591f16d8c2f9 art/wardens/dredge/dredge_clips.glb clips=5
