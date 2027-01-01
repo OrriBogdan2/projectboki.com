@@ -1,5 +1,5 @@
 # /3d NEW side (not secret). Built by next_build.py
-sig 4bf9b604d599b050
+sig 6d7fbd7d806eef60
 main 2be8e2b2f33
 wpn_vex none
 new_vex cadd8bd13ce from=4784 updated=2027-01-01T02:52Z file=a321fccd835e9af0.bin kb=6781
