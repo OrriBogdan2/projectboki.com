@@ -17,13 +17,19 @@
     "float fk(float a){return .62+.5*textureLod(N,vec2(a*.9,.37)*.0625,0.).r+.22*(textureLod(N,vec2(a*6.3,5.1)*.0625,0.).r-.5);}" +
     "vec4 sm(vec2 a){return textureLod(S,uA.xy+clamp(a,uH,1.-uH)*uA.zw,uL.x);}" +
     "float n(vec2 a){return textureLod(N,a*.0625,0.).r;}" +
+    // the six new Hunters: where the painting has gone at this place. Wm: how far and how late hair and cloth swing (upper half), what the click presses (lower half);
+    // uw: [clock, how strong, how far pressed, second clock + 1; 0 = off]; uc: a cut through the picture [x, y, its way, how far its two sides have slipped]
+    "uniform sampler2D Wm;uniform vec4 uw,uc;vec2 swy(vec2 g){vec2 k=clamp(g/vec2(2400.,1350.),.002,.998);vec3 a=textureLod(Wm,k*vec2(1.,.5),0.).rgb;float f=a.b*6.28318;vec2 e=(a.rg*255.-128.)/127.*32.*uw.y*(.72*sin(uw.x-f)+.28*sin(uw.w-1.4*f));" +
+    "if(uw.z!=0.)e+=(textureLod(Wm,vec2(k.x,.5+.5*k.y),0.).rg*255.-128.)/127.*64.*uw.z;if(uc.w!=0.){vec2 m=vec2(cos(uc.z),sin(uc.z));e+=m*uc.w*(dot(g-uc.xy,vec2(-m.y,m.x))<0.?-1.:1.);}return e;}" +
     "float fb(vec2 a){return n(a)*.55+n(a*2.1+7.3)*.28+n(a*4.3+3.1)*.17;}" +
     "float h1(float a){return fract(sin(a*127.1+3.7)*43758.5453);}float jg(float x,float s){float i=floor(x);return mix(h1(i+s*13.),h1(i+1.+s*13.),x-i);}" +
     "float sn(float a,float b,float k){float h=clamp(.5+.5*(b-a)/k,0.,1.);return mix(b,a,h)-k*h*(1.-h);}float dp(vec2 q){q.x-=uW.x;float a=length(vec2(q.x,max(q.y-uW.z,min(q.y-uW.y+30.,0.))))-uR.z,b=length(vec2(q.x*(1.+.10*uR.w),(q.y-uR.x)/(1.+.22*uR.w)))-uR.y;" +
     "if(uW.w>.05){float v=clamp((q.y-uW.z)/max(uR.x-uW.z,1.),0.,1.);a=sn(a,length(vec2(q.x,q.y-mix(uW.z,uR.x,v)))-uW.w*(1.+1.4*pow(abs(v*2.-1.),3.)),7.);return sn(a,b,9.);}return min(a,b);}" +
     "void main0(){p=p0;u=u0;rr=r0;" +
+    // 50: a painted piece (r0 = its place in the picture, rope = light, see-through, mip)
+    "if(uK==50){vec4 c=textureLod(F,r0,rope.z);float a=c.a*rope.y;if(uR.y>0.)a*=smoothstep(0.,uR.y,uR.x-p.x);o=vec4(min(c.rgb*rope.x,1.)*a,a);return;}" +
     // painted depth: every layer is looked up where the body has gone at this place of the painting, so all of it breathes as one
-    "if(uN>0.){vec3 z=(textureLod(Q,(uY.z>0.?uY.xy:g0)/vec2(2400.,1350.),0.).rgb*255.-128.)/127.;vec2 e=inverse(mat2(uX))*vec2(0.,z.g*uQ.x+z.b*uQ.y);p-=e;u-=e/uD.zw;if(uK<41||uK>43) if(uK!=6&&(u.x<0.||u.y<0.||u.x>1.||u.y>1.)){o=vec4(0);return;}}" +
+    "if(uN>0.){vec3 z=(textureLod(Q,(uY.z>0.?uY.xy:g0)/vec2(2400.,1350.),0.).rgb*255.-128.)/127.;vec2 e=vec2(0.,z.g*uQ.x+z.b*uQ.y);if(uw.w>0.)e+=swy(g0);e=inverse(mat2(uX))*e;p-=e;u-=e/uD.zw;if(uK<41||uK>43) if(uK!=6&&(u.x<0.||u.y<0.||u.x>1.||u.y>1.)){o=vec4(0);return;}}" +
     // The mask follows the painting. rr follows the strip, with the same vertical displacement in its own coordinates.
     "if(uK>=41&&uK<=43){vec3 mask=texture(Fm,u).rgb;float edge=1.+.03*cos(25.13274123*rr.x+(rr.y>0.?0.:.3)),v=rr.y/edge;" +
     "if(uK==43){float a=.42*mask.r*(1.-mask.g)*smoothstep(-18.,18.,(edge-abs(rr.y))*rope.z);o=vec4(.361,.133,.204,1.)*a;return;}" +
@@ -155,9 +161,9 @@
     if (dead) return false;
     try {
       if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { window.BOKI_LIVE_ERR = [].map.call(gl.getAttachedShaders(prog), function (s) { return gl.getShaderInfoLog(s); }).join("\n"); throw 1; }
-      gl.useProgram(prog); "uD uV uX uK S M N V Fm Q uN uQ uY uA uM uG uP uF uB uR uW uC uH uL t uS uT uE uZ F cT cM cA cS cS2 cV cN cX cH cL uJn uJ uJw".split(" ").forEach(function (n) { U[n] = gl.getUniformLocation(prog, n); });
+      gl.useProgram(prog); "uD uV uX uK S M N V Fm Q uN uQ uY uA uM uG uP uF uB uR uW uC uH uL t uS uT uE uZ F cT cM cA cS cS2 cV cN cX cH cL uJn uJ uJw Wm uw uc".split(" ").forEach(function (n) { U[n] = gl.getUniformLocation(prog, n); });
       qb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, qb); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-      gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.uniform1i(U.S, 0); gl.uniform1i(U.M, 1); gl.uniform1i(U.N, 2); gl.uniform1i(U.V, 5); gl.uniform1i(U.Fm, 6); gl.uniform1i(U.Q, 3); gl.uniform1i(U.F, 4); gl.uniformMatrix3fv(U.uX, false, [1, 0, 0, 0, 1, 0, 0, 0, 1]);
+      gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.uniform1i(U.S, 0); gl.uniform1i(U.M, 1); gl.uniform1i(U.N, 2); gl.uniform1i(U.V, 5); gl.uniform1i(U.Fm, 6); gl.uniform1i(U.Q, 3); gl.uniform1i(U.F, 4); gl.uniform1i(U.Wm, 7); gl.uniformMatrix3fv(U.uX, false, [1, 0, 0, 0, 1, 0, 0, 0, 1]);
       // smooth, seamless noise: 16 random cells drawn at 128 px with quintic easing
       var c = 16, z = 128, r = [], px = new Uint8Array(z * z), i, x, y, sd = 7; for (i = 0; i < c * c; i++) { sd = (sd * 16807) % 2147483647; r.push(sd / 2147483647); }
       var ez = function (a) { return a * a * a * (a * (a * 6 - 15) + 10); };
@@ -168,14 +174,14 @@
     } catch (e) { dead = true; gl = null; return false; }
   }
   function up(unit, bm, mip) { var x = gl.createTexture(), T = gl.TEXTURE_2D; gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(T, x); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE); gl.texImage2D(T, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, bm); if (mip) gl.generateMipmap(T); gl.texParameteri(T, gl.TEXTURE_MIN_FILTER, mip ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR); gl.texParameteri(T, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(T, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(T, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); if (bm.close) bm.close(); return x; }
-  function get(f) { return fetch(BASE + f + (f === "r1/susu-g.webp" ? "?v=15" : VER)).then(function (r) { if (!r.ok) throw 2; return r.blob(); }).then(function (b) { return createImageBitmap(b, { premultiplyAlpha: "none", colorSpaceConversion: "none" }); }); }
+  function get(f) { return fetch(BASE + f + (f === "r1/susu-g.webp" ? "?v=15" : (DATA[/[a-z]+(?=\d*-)/.exec(f)[0]] || 0).q || VER)).then(function (r) { if (!r.ok) throw 2; return r.blob(); }).then(function (b) { return createImageBitmap(b, { premultiplyAlpha: "none", colorSpaceConversion: "none" }); }); }
   // load(id): true once this Hunter's moving part can be drawn
   function load(id) {
     var D = DATA[id]; if (!D || dead || !window.createImageBitmap || !window.fetch) return Promise.resolve(false);
     if (wait[id]) return wait[id]; begin();
-    return (wait[id] = Promise.all([D.s ? get(id + (D.v || "") + "-s.webp") : 0, D.m ? get(id + (D.v || "") + "-m.webp") : 0, D.g ? get(id + (D.v || "") + "-g.webp") : 0, D.g ? get(id + (D.v || "") + "-y.webp") : 0, D.rg ? get(D.rg[0]) : 0, D.rg ? get(D.rg[1]) : 0]).then(function (b) {
+    return (wait[id] = Promise.all([D.s ? get(id + (D.v || "") + "-s.webp") : 0, D.m ? get(id + (D.v || "") + "-m.webp") : 0, D.g ? get(id + (D.v || "") + "-g.webp") : 0, D.g ? get(id + (D.v || "") + "-y.webp") : 0, D.rg ? get(D.rg[0]) : 0, D.rg ? get(D.rg[1]) : 0, D.fx ? get(id + D.v + "-w.webp") : 0]).then(function (b) {
       var T = []; // one picture a task: four in one held the page
-      return made.then(function (ok) { return ok && [0, 1, 2, 3, 4].reduce(function (p, i) { return p.then(function () { return new Promise(function (go) { setTimeout(function () { T[i] = !dead && b[i] && up([0, 1, 0, 3, 5][i], b[i], i % 2 === 0); go(); }, 0); }); }); }, Promise.resolve()).then(function () { if (dead) return false; if (b[5]) {
+      return made.then(function (ok) { return ok && [0, 1, 2, 3, 4, 6].reduce(function (p, i) { return p.then(function () { return new Promise(function (go) { setTimeout(function () { T[i] = !dead && b[i] && up([0, 1, 0, 3, 5, 0, 7][i], b[i], i % 2 === 0); go(); }, 0); }); }); }, Promise.resolve()).then(function () { if (dead) return false; if (b[5]) {
         var R = T[5] = ringprep(), ext = gl.getExtension("EXT_texture_filter_anisotropic");
         gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_2D, T[4]);
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
@@ -285,7 +291,7 @@
     var D = e.D, X = tex[e.id], w, h, fl = fel[who(e.id)], fk = FEEL[who(e.id)], t = now + (fl ? fl.r : 0), E = e.t0 ? Math.min(1, (now - e.t0) / 1.6) : 1; if (!X || !place(e) || e.off) return; E = E * E * (3 - 2 * E); if (E === 1) e.t0 = 0;
     w = e.cv.width; h = e.cv.height; if (cv.width < w || cv.height < h) { cv.width = Math.max(cv.width, w); cv.height = Math.max(cv.height, h); }
     gl.viewport(0, cv.height - h, w, h); gl.enable(gl.SCISSOR_TEST); gl.scissor(0, cv.height - h, w, h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
-    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, X[0]); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, X[1] || noise);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, X[0] || X[2]); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, X[1] || noise);
     gl.uniform4fv(U.uV, e.V); upx = e.V[2] / w; gl.uniform2f(U.uL, 0, upx); gl.uniform1f(U.t, t); gl.uniform1f(U.uE, E); gl.uniform1f(U.uZ, fl ? fl.x * fk[1] : 0); var sw = D.s ? D.s[0] : 1, sh = D.s ? D.s[1] : 1;
     gl.uniform1f(U.uN, D.g ? 16 : 0);
     var rx = RX[e.id], rq = null, ra = 0, rf = 0; if (rx && rx.t0) { rq = rise(rx, now); if (rq) { ra = rq[0]; rf = rq[1]; rq = rx.c; } RA = ra; if (rx.f && rx.a !== ra) rx.f(rx.a = ra); if (!rq) rx.t0 = 0; }
@@ -293,10 +299,11 @@
     // the angry face: drawn with the same bend (and on the same moving piece) as the face under it, so it never slips
     var face = function () { gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, rx.x[rf - 1]); gl.activeTexture(gl.TEXTURE0); gl.uniform4fv(U.uD, rq.rect); lod(rq.rect, rq.rect[2], rq.rect[3]); gl.uniform1i(U.uK, 40); gl.uniform1f(U.cM, rq.fig); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); };
     if (D.arm) arm(D, e.id, now);
+    var C = D.fx && fxBegin(e, D, rx, now); f4(U.uw); f4(U.uc); if (C) fxMap(D, X, C, now, E); // the new six
     if (D.g) { // the whole figure first, then its moving parts, all through the same bend
-      gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, X[3]); var le = lean(D.br, now, E, fl ? fl.x : 0, fl ? fl.s * fk[2] : 0, fk ? fk[3] : 0); f4(U.uV, e.V[0] - le[0], e.V[1] - le[1], e.V[2], e.V[3]); gl.activeTexture(gl.TEXTURE0); D.L.forEach(function (l, li) { if (l.t === "m") { if (rq && rq.all && rq.all.indexOf(li) >= 0) gl.uniform1f(U.cM, 2); moths(D, l, t, E, true); if (rq) gl.uniform1f(U.cM, rq.fig); } }); gl.bindTexture(gl.TEXTURE_2D, X[2]); gl.uniform4fv(U.uD, D.g); f4(U.uA, 0, 0, 1, 1); lod(D.g, D.g[2], D.g[3]); gl.uniform1i(U.uK, 6); gl.uniformMatrix3fv(U.uX, false, I);
+      gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, X[3]); if (C) { C.ra = ra; } var le = lean(D.br, now, E, fl ? fl.x : 0, fl ? fl.s * fk[2] : 0, fk ? fk[3] : 0); if (C) { le[0] += C.j[0]; le[1] += C.j[1]; } f4(U.uV, e.V[0] - le[0], e.V[1] - le[1], e.V[2], e.V[3]); gl.activeTexture(gl.TEXTURE0); if (C) fxDraw(C, rx, "back"); D.L.forEach(function (l, li) { if (l.t === "m") { if (rq && rq.all && rq.all.indexOf(li) >= 0) gl.uniform1f(U.cM, 2); moths(D, l, t, E, true); if (rq) gl.uniform1f(U.cM, rq.fig); } }); gl.bindTexture(gl.TEXTURE_2D, X[2]); gl.uniform4fv(U.uD, D.g); f4(U.uA, 0, 0, 1, 1); lod(D.g, D.g[2], D.g[3]); gl.uniform1i(U.uK, 6); gl.uniformMatrix3fv(U.uX, false, I);
       if (rq) { gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, rx.x[3]); gl.activeTexture(gl.TEXTURE0); gl.uniform1f(U.cA, ra); gl.uniform1f(U.cT, 0); } gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); if (rq) { gl.uniform1f(U.cA, 0); gl.uniform1f(U.cT, ra); if (rf && rq.on == null) face(); }
-      gl.bindTexture(gl.TEXTURE_2D, X[0]);
+      gl.bindTexture(gl.TEXTURE_2D, X[0] || X[2]);
     }
     if (D.L.some(function (l) { return l.o; })) { if (Math.abs(t - spun) > .6) spin = t; spun = t; } // each time she comes on, the barrels start from slow
     D.L.forEach(function (l, li) {
@@ -383,6 +390,7 @@
         }
       }
     });
+    if (C) fxDraw(C, rx, "front");
     e.c.globalCompositeOperation = "copy"; e.c.drawImage(cv, 0, 0, w, h, 0, 0, w, h);
   }
   // which mip level to read: worked out from the sizes, never by the GPU. Its own guess is undefined next to a pixel that left early (iPhone: thin lines round every layer box)
@@ -541,6 +549,131 @@
     gl.bindBuffer(gl.ARRAY_BUFFER, qb); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
     gl.uniform1f(U.cA, 0); gl.uniform1f(U.cT, colour);
   }
+  // ==== the six new Hunters (owner 12-31 "the new hunters also need the click effect and vfx") ==================================================
+  // Their whole painting is one picture. A small map (fx1/ID16-w.webp) says where hair, cloth and tail swing, how far and how late; the lower half of it
+  // says what the click presses out of place (Rukia's ears). On a click their own painted pieces (fx1/r1/ID-e.webp) come in as textured triangles, one batch
+  // behind the Hunter and one in front, two draw calls in all. D.fx: { z: the size of that picture, s: [x, y, w, h] of every piece, and the places on the painting }.
+  var fv = null, fn = 0, fb = null, fc = null, fw = 1, fh = 1, TAU = 6.28318;
+  function hs(i) { i = Math.sin(i * 127.1 + 311.7) * 43758.5453; return i - Math.floor(i); }
+  function sm1(a, b, x) { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); }
+  function md(a, b) { return a - Math.floor(a / b) * b; }
+  function vx(x, y, u, v, l, a, m) { if (fn + 7 > fv.length) return; fv[fn++] = x; fv[fn++] = y; fv[fn++] = u; fv[fn++] = v; fv[fn++] = l; fv[fn++] = a; fv[fn++] = m; }
+  function mipOf(t, p) { return Math.min(5, Math.max(0, Math.log2(t / Math.max(1, p) * upx))); } // the mip level: texels against pixels on the canvas
+  // one piece: middle, width, turn, light, see-through, squash (the turning over of a feather; below 0 = its other side), and which part of its length shows
+  function piece(s, x, y, w, r, l, a, q, u0, u1) {
+    a *= sm1(640, 860, x + w * .3) * (fc && w < 400 ? sm1(125, 205, Math.hypot(x - fc[0], y - fc[1])) : 1); if (a <= .004) return; /* never over the words, never over the face */ if (q == null) q = 1; if (u0 == null) { u0 = 0; u1 = 1; } var h = w * s[3] / s[2] * q, c = Math.cos(r), n = Math.sin(r), m = mipOf(s[2], w), X0 = (u0 - .5) * w, X1 = (u1 - .5) * w, Y = h / 2,
+      U0 = (s[0] + s[2] * u0) / fw, U1 = (s[0] + s[2] * u1) / fw, V0 = s[1] / fh, V1 = (s[1] + s[3]) / fh, p = function (X, Yy, U, V) { vx(x + c * X - n * Yy, y + n * X + c * Yy, U, V, l, a, m); };
+    p(X0, -Y, U0, V0); p(X1, -Y, U1, V0); p(X0, Y, U0, V1); p(X0, Y, U0, V1); p(X1, -Y, U1, V0); p(X1, Y, U1, V1);
+  }
+  function sheet(nx, ny, f) { // a bent sheet: f(u, v) = [x, y, tex u, tex v, light, see-through, mip]
+    var g = [], i, j; for (j = 0; j <= ny; j++) for (i = 0; i <= nx; i++) g.push(f(i / nx, j / ny)); var o = function (k) { var a = g[k]; vx(a[0], a[1], a[2], a[3], a[4], a[5], a[6]); };
+    for (j = 0; j < ny; j++) for (i = 0; i < nx; i++) { var k = j * (nx + 1) + i; o(k); o(k + 1); o(k + nx + 1); o(k + nx + 1); o(k + 1); o(k + nx + 2); }
+  }
+  // thrown, then slowed by the air: where it is after t seconds. v = start speed, k = drag, g = pull
+  function fly(x, v, k, g, t) { var e = (1 - Math.exp(-k * t)) / k; return x + v * e + g / k * (t - e); }
+  // the clock of a reaction: s = in (1) or out (0), with weight: it comes in a touch too far and settles, it leaves without a bounce. b = every click on: [start, end]
+  function fxStep(r, now, wob) {
+    var f = r.fx, h = f && f.o === r.t0 ? now - f.at : -1; if (h < 0 && (!f || f.o !== r.t0)) f = r.fx = { at: now, o: r.t0, s: 0, v: 0, b: [], g: 0 };
+    if (r.tg !== f.g) { f.g = r.tg; if (r.tg) { f.b.push([now, 0]); if (f.b.length > 3) f.b.shift(); } else if (f.b.length) f.b[f.b.length - 1][1] = now; }
+    if (h > 0) { f.at = now; h = Math.min(h, .1); for (var n = Math.ceil(h / .004), k = h / n; n--;) { f.v += ((r.tg ? 105 : 80) * (r.tg - f.s) - (r.tg ? wob : 17.9) * f.v) * k; f.s += f.v * k; } }
+    f.b = f.b.filter(function (b) { return !b[1] || now - b[1] < .62; }); return f;
+  }
+  var FX = {
+    // Zitch: two big sewn hands reach in from the edges and snap their fingers, one after the other
+    zitch: { wob: 12, hand: function (C, i) {
+      var V = C.V, L = V[0], R = V[0] + V[2], wide = V[2] > 1300, k = wide ? (i ? .86 : .78) : .54, o = wide ? (i ? [R + 238, 76, -.86, .51] : [Math.max(L, 700) + 170, -120, .20, .98]) : (i ? [R + 100, -6, -.74, .67] : [L - 46, -110, .62, .78]);
+      var P = 2.6, x = md(C.T - .80 - i * P / 2, P), on = C.T > .80 + i * P / 2, d = i ? -1 : 1, pull = x > P - .30 ? sm1(P - .30, P - .02, x) : 0, hit = on ? Math.exp(-5.5 * x) : 0; if (!on && C.T < .5 + i * P / 2) pull = 0;
+      var a = Math.atan2(o[2], -o[3]) + d * (-.10 * pull + .17 * hit * Math.cos(15 * x) + .022 * Math.sin(C.now * 1.3 + i * 2)), out = (1 - C.s) * 1080 * k + 22 * pull - 34 * hit * Math.cos(11 * x) - 7 * Math.sin(C.now * .9 + i);
+      var X = o[0] - o[2] * out, Y = o[1] - o[3] * out, b = on && x < P - .56 ? 1 : 0; return { x: X, y: Y, a: a, k: k, d: d, b: b, hit: on ? Math.exp(-10 * x) : 0, t: on ? x : -1, n: Math.floor((C.T - .80 - i * P / 2) / P) };
+    }, at: function (h, x, y) { var c = Math.cos(h.a), n = Math.sin(h.a); x *= h.k * h.d; y *= h.k; return [h.x + c * x - n * y, h.y + n * x + c * y]; },
+    front: function (C) {
+      var F = this, S = C.f.s; [0, 1].forEach(function (i) {
+        var h = F.hand(C, i), put = function (s, al) { if (al <= 0) return; var m = mipOf(s[2], s[2] * h.k), l = 1.04 + .26 * h.hit; sheet(1, 1, function (u, v) { var p = F.at(h, (u - .5) * s[2], (v - 1) * s[3]); return [p[0], p[1], (s[0] + u * s[2]) / fw, (s[1] + v * s[3]) / fh, l, al, m]; }); };
+        put(S[h.b ? 1 : 0], C.a); // one hand or the other, never both see-through
+      });
+    } },
+    // Maiko: one smooth ribbon of blood starts as a point at the wrist, winds down the arm and leaves it as a long lashing tail that ends in a point again
+    maiko: { wob: 14, path: function (C, s) { // s = 0..1 along it: x, y, depth (above 0 = in front of the arm)
+      var A = C.D.fx.arm, w = A.wrist, e = A.elbow, t = C.now, h = .60, F = this, on = function (q) { var i = 3.05 - q * 13.85 + .10 * Math.sin(t * 1.3 - q * 5), r = 49 + 20 * q + 1.5 * Math.sin(t * 1.7 + q * 7); return [w[0] + (e[0] - w[0]) * q + 6 + r * Math.cos(i), w[1] + (e[1] - w[1]) * q + r * .60 * Math.sin(i), Math.sin(i)]; };
+      if (s <= h) return on(s / h); var q = (s - h) / (1 - h), a = on(1), b = on(.985), k = 1.9 / .015 * (1 - h) / h * .5, L = A.tail, q2 = q * q, q3 = q2 * q, H = [2 * q3 - 3 * q2 + 1, q3 - 2 * q2 + q, 3 * q2 - 2 * q3, q3 - q2], g = q2 * (3 - 2 * q);
+      return [0, 1].map(function (c) { return H[0] * a[c] + H[1] * (a[c] - b[c]) * k + H[2] * L[c] + H[3] * L[c + 2]; }).map(function (v, c) { return v + g * (c ? 46 : 12) * Math.sin(t * 2.3 - q * 4.4 + c * .6); }).concat(a[2] * (1 - q) + .5 * q);
+    }, rib: function (C, front) {
+      var n = 220, gr = Math.min(1, (C.s - .10) / .85), F = this, S = C.D.fx, H = S.h, W = 17, Ls = 0, j, last = null, P = []; if (gr < .03) return; for (j = -1; j <= n + 1; j++) P.push(F.path(C, Math.min(1, Math.max(0, j / n)) * gr)); P[0] = [2 * P[1][0] - P[2][0], 2 * P[1][1] - P[2][1], P[1][2]]; P[n + 2] = [2 * P[n + 1][0] - P[n][0], 2 * P[n + 1][1] - P[n][1], P[n + 1][2]];
+      for (j = 0; j <= n; j++) { var a = P[j], p = P[j + 1], b = P[j + 2], x1 = p[0] - a[0], y1 = p[1] - a[1], x2 = b[0] - p[0], y2 = b[1] - p[1], l1 = Math.hypot(x1, y1) || 1e-3, l2 = Math.hypot(x2, y2) || 1e-3, dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1e-3, q = j / n; Ls += l1;
+        var w = W * (.80 + .20 * sm1(.1, .45, q)) * Math.sqrt(sm1(-.02, .16, q)) * Math.pow(Math.min(1, (1 - q) / .40), .8) * (1 + .07 * Math.sin(Ls * .03 - C.now * 5)) * (.94 + .08 * p[2]), al = C.a * sm1(0, .07, 1 - q), cr = (x1 * y2 - y1 * x2) / (l1 * l2 * (l1 + l2) / 2), R = .97 / Math.max(1e-4, Math.abs(cr)), wi = Math.min(w = Math.max(w, upx * .8), R), A = cr > 0 ? wi : w, B = cr > 0 ? w : wi;
+        var nx = -dy / l, ny = dx / l, u = Ls / (W * 2 * S.z[0] / H) - C.now * .42, m = Math.min(5, mipOf(H, Math.max(5, w * 2))), c = [];
+        // seven points across it: a round body, and a thin outer rim that runs out to nothing, so its edge is smooth; the part behind the arm ends softly at the arm's own outline
+        for (var k = 0; k < 7; k++) { var o = k === 0 ? A + upx * 1.3 : k === 6 ? -B - upx * 1.3 : k < 4 ? A * (3 - k) / 2 : -B * (k - 3) / 2, x = p[0] + nx * o, y = p[1] + ny * o, E = F.edge, Y = Math.min(6.999, Math.max(0, (y - 400) / 40)), y0 = Math.floor(Y), f = Y - y0, out = Math.max(E[y0][0] + (E[y0 + 1][0] - E[y0][0]) * f - x, x - E[y0][1] - (E[y0 + 1][1] - E[y0][1]) * f);
+          c.push([x, y, u, (.07 + .86 * Math.min(1, Math.max(0, (k - 1) / 4))) * (H - 1) / fh, 1.04 + .30 * p[2] * (p[2] < 0 ? 1.5 : 1), k === 0 || k === 6 ? 0 : p[2] >= 0 || q * gr > .6 ? al : al * sm1(-1, 6, out), m]); } c.z = p[2];
+        if (last && (last.z + c.z > 0) === front) for (k = 0; k < 6; k++) [last[k], c[k], last[k + 1], last[k + 1], c[k], c[k + 1]].forEach(function (e) { vx(e[0], e[1], e[2], e[3], e[4], e[5], e[6]); }); last = c; }
+    }, edge: [[1938, 2006], [1947, 2010], [1951, 2022], [1951, 2036], [1944, 2045], [1941, 2048], [1942, 2033], [1975, 2020]], front: function (C) { // edge: the outline of the forearm, every 40 px from 400 down
+      var S = C.f.s, F = this, p = C.D.fx.arm.wrist, i, t, q; // the first drops fly up and away from him, never over his chest
+      if (C.T < 1.6) for (i = 0; i < 12; i++) { t = C.T - .04 - .012 * i; if (t < 0) break; var a = -1.45 + 1.35 * (i * .618 % 1), v = 380 + 760 * hs(i + 9), x = fly(p[0] + 60 * Math.cos(a), Math.cos(a) * v, 1.1, 0, t), y = fly(p[1], Math.sin(a) * v, 1.1, 1500, t), dy = Math.sin(a) * v * Math.exp(-1.1 * t) + 1500 / 1.1 * (1 - Math.exp(-1.1 * t)); piece(S[i % 3 === 2 ? 0 : 1], x, y, (14 + 16 * hs(i + 4)) * Math.min(1, t / .08), Math.atan2(dy, Math.cos(a) * v) - 1.57, 1.15, C.a * (1 - sm1(1.2, 1.6, t))); }
+      this.rib(C, false); this.rib(C, true);
+      for (i = 0; i < 6; i++) { var Q = 1.5 + .9 * hs(i + 20); q = C.T - .9 - Q * hs(i + 30); if (q < 0) continue; t = md(q, Q); var b = F.path({ D: C.D, now: C.now - t }, .70 + .24 * hs(i + 40 + Math.floor(q / Q))), g = Math.min(1, t / .22), y3 = b[1] + 16 * g + Math.max(0, t - .22) * Math.max(0, t - .22) * 760; piece(S[1], b[0], y3, (13 + 8 * hs(i + 50)) * g, 0, 1.12, C.a * (1 - sm1(Q - .2, Q, t)), 1 + Math.max(0, t - .22) * .5); }
+    } },
+    // Shigure: snow bursts off the fur, one clean cut crosses the picture, both sides of it slip and come back
+    shigure: { wob: 15, P: 5.2, W: .46, cut: function (C) { return C.b && !late(C, Math.floor(C.T / this.P) * this.P + this.W) ? md(C.T, this.P) - this.W : -1; }, slip: function (C) { var x = this.cut(C); if (x < .05) return 0; x -= .05; return 17 * (x < .16 ? 1 - Math.pow(1 - x / .16, 3) : (1 + 6 * (x - .16)) * Math.exp(-9.5 * (x - .16))) * C.s; },
+    snow: function (C, front) {
+      var S = C.f.s, F = C.D.fx, i, t; if (!front) for (i = 0; i < 18 && C.T < 1.9; i++) { var b = F.fur[i % F.fur.length], e = Math.atan2(b[3], b[2]) + (hs(i + 31) - .5) * .9, k = 260 + 420 * hs(i + 33), W = (110 + 120 * hs(i + 35)) * (.55 + .9 * sm1(0, 1.2, C.T)); (function (s, X, Y, W, al) { sheet(1, 1, function (u, z) { u = (u - .5) * (s[2] + 30); z = (z - .5) * (s[3] + 30); return [X + u / s[2] * W, Y + z / s[2] * W, (s[0] + s[2] / 2 + u) / fw, (s[1] + s[3] / 2 + z) / fh, 1.1, al, 3.3]; }); })(S[i % 4], fly(b[0], Math.cos(e) * k, 2.4, 0, C.T), fly(b[1], Math.sin(e) * k, 2.4, 160, C.T), W, .55 * C.a * sm1(0, .08, C.T) * (1 - sm1(.5, 1.8, C.T))); } // the powder hangs for a moment
+      for (i = 0; i < 150; i++) { if ((i % 5 < 2) !== front) continue; t = C.T - .012 * (i % 7); if (t < 0 || t > 2.2) continue; var p = F.fur[i % F.fur.length], a = Math.atan2(p[3], p[2]) + (hs(i) - .5) * 1.0, v = 420 + 900 * hs(i + 3), x = fly(p[0] + 60 * (hs(i + 6) - .5), Math.cos(a) * v, 2.6, 0, t), y = fly(p[1], Math.sin(a) * v, 2.6, 900, t), w = 6 + 20 * Math.pow(hs(i + 8), 2.5); piece(S[i % 9], x, y, w * (.75 + .35 * sm1(0, .25, t)) * (1 - .35 * sm1(.5, 2, t)), hs(i + 2) * 6 + (hs(i + 5) - .5) * 3 * t, 1.04, C.a * (1 - sm1(1.1, 2.1, t)) * sm1(0, .04, t)); }
+    }, back: function (C) { this.snow(C, false); }, front: function (C) {
+      this.snow(C, true); var x = this.cut(C), F = C.D.fx.cut, S = C.f.s, i; if (x < 0 || x > 1.6) return; var L = F[3], a = F[2], g = Math.min(1, x / .07), th = x < .16 ? 1 : Math.pow(Math.max(0, 1 - (x - .16) / .34), 1.5), c = Math.cos(a), n = Math.sin(a);
+      if (th > 0) piece(S[9], F[0], F[1], L, a, 1.06, C.a * Math.sqrt(th), 1.25 * Math.max(.34, th), 1 - g, 1);
+      for (i = 0; i < 14; i++) { var u = hs(i + 70), t = x - .07 * (1 - u); if (t < 0) continue; var sd = i % 2 ? 1 : -1, v = 160 + 330 * hs(i + 71); piece(S[[4, 8, 3, 2][i % 4]], fly(F[0] + c * L * (u - .5) * .8, -n * sd * v - c * 120, 3, 0, t), fly(F[1] + n * L * (u - .5) * .8, c * sd * v, 3, 800, t), 8 + 18 * hs(i + 72), i + t * 2 * sd, 1.05, C.a * (1 - sm1(.6, 1.5, t))); }
+    } },
+    // Rukia: bone breaks up behind, a claw swipe tears across and closes, splinters fly, the ears fold back (that part is the map's)
+    rukia: { wob: 12, P: 4.6, back: function (C) {
+      var S = C.f.s, F = C.D.fx; F.bone.forEach(function (b, i) { var t = C.T - .025 * i, g = C.b && C.b[1] ? C.s : t < 0 ? 0 : 1 - Math.exp(-9 * t) * Math.cos(13 * t), q = S[b[4]], w = b[3] * q[2] / q[3], a = b[2] + .012 * Math.sin(C.now * 1.5 + i * 1.7), z = Math.min(1, g * 1.5), h = b[3] * z, out = (g - .52) * h; w *= z; if (g > .02) piece(q, b[0] + Math.sin(a) * out, b[1] - Math.cos(a) * out, w, a - .20, .98, C.a); }); C.back = 1; this.front(C); C.back = 0;
+    }, front: function (C) {
+      var S = C.f.s, F = C.D.fx, n = Math.floor(C.T / this.P), x = C.T - n * this.P - .16, m = n % 2 ? -1 : 1, i, t; if (late(C, n * this.P + .16)) x = 9; if (C.back) [10, 11, 16].forEach(function (k, i) { var q = S[k], y = x - i * .028, f = F.claw; if (y < 0 || y > 1.3) return; var g = Math.min(1, y / .075), e = y < .45 ? 1 : 1 - sm1(.45, 1.25, y), o = (i - 1) * f[3]; claw(q, f[0] + m * o * .55, f[1] + o * .83, f[2] * [1, 1.06, .92][i], m, g, e, C.a); });
+      function claw(s, X, Y, w, m, g, e, al) { var a = s[2], b = s[3], z = w / a, L = Math.hypot(a, b), M = mipOf(a, w); al *= sm1(.08, .36, e); // laid along the gash itself, from the top end down: the running end is a point, e closes the gash across its own length
+        sheet(26, 2, function (u, v) { var t = u * g, o = v * 2 - 1, W = .24 * L, h = o > 0 ? o * Math.min(W, a * t * L / b, b * (1 - t) * L / a) : o * Math.min(W, a * (1 - t) * L / b, b * t * L / a), f = e * (g < 1 ? Math.min(1, (1 - u) * 1.9) : 1), x = a * (1 - t), y = b * t; return [X + m * (x + h * f * b / L - a / 2) * z, Y + (y + h * f * a / L - b / 2) * z, (s[0] + x + h * b / L) / fw, (s[1] + y + h * a / L) / fh, 1.12, al, M]; }); }
+      if (C.back) for (i = 0; i < 26; i++) { t = i < 16 ? C.T : x - .03; if (t < 0 || t > 1.8 || (i > 15 && n < 0)) continue; var q = i + (i > 15 ? n * 31 : 0), a = -1.57 + (hs(q) - .5) * 3.6, v = 420 + 760 * hs(q + 2), k = 1.1, o = i < 16 ? F.mid : F.claw; piece(S[[6, 7, 8, 9, 12, 13, 14, 15][i % 8]], fly(o[0] + (hs(q + 4) - .5) * 260, Math.cos(a) * v, k, 0, t), fly(o[1] + (hs(q + 5) - .5) * 200, Math.sin(a) * v, k, 1500, t), 20 + 44 * hs(q + 6), q + t * (9 - 18 * hs(q + 7)), 1.02, C.a * (1 - sm1(1.2, 1.7, t))); }
+    } },
+    // Vera: the long gun fires, kicks, smokes, and blows rose petals out of the muzzle and from behind the coat: they slow down in the air and are gone before they fall
+    vera: { wob: 14, P: 4.6, shot: function (C) { return !C.b ? -1 : late(C, Math.floor(C.T / this.P) * this.P + .10) ? 9 : md(C.T, this.P) - .10; }, jolt: function (C) { var x = this.shot(C), g = C.D.fx.gun; if (x < 0) return [0, 0]; x = 15 * Math.exp(-6 * x) * Math.cos(13 * x) * Math.min(1, x / .02) * C.s; return [-Math.cos(g[2]) * x, -Math.sin(g[2]) * x]; },
+    petals: function (C, front) {
+      var S = C.f.s, g = C.D.fx.gun, n = Math.floor(C.T / this.P), i, m; for (m = Math.max(0, n - 1); m <= n; m++) if (!late(C, m * this.P + .10)) for (i = 0; i < 46; i++) { if ((i > 11 || i % 3 === 0) === front) continue; var t = C.T - m * this.P - .11 - .02 * hs(i); if (t < 0 || t > 2.3) continue; var q = i + m * 41, R = i > 11, a = R ? (i % 2 ? .1 : 3.04) + (hs(q) - .62) * (i % 2 ? 1.9 : -1.9) : 1.2 + (hs(q) - .5) * 3.4, v = (R ? 1250 : 350) + 1300 * hs(q + 1), O = R ? [1620, 620] : g, k = 2.5 + hs(q + 2), sw = 1 - Math.exp(-1.6 * t), x = fly(O[0], Math.cos(a) * v, k, 0, t) + 34 * sw * Math.sin(t * 2.1 + q), y = fly(O[1], Math.sin(a) * v, k, 150, t) - 12 * sw * Math.cos(t * 4.2 + 2 * q), f = Math.cos(t * (1.6 + 1.6 * hs(q + 3)) + q);
+        piece(S[i % 11 === 10 ? 12 + q % 3 : q % 12], x, y, (i % 11 === 10 ? 70 : 34 + 30 * hs(q + 4)) * Math.min(1, .3 + t * 6), q + 1.1 * Math.sin(t * 1.9 + q) + t * (hs(q + 5) - .5), 1.02 + .16 * f, C.a * (1 - sm1(1.3, 2.3, t)), (Math.abs(f) * .72 + .28) * (f < 0 ? -1 : 1)); }
+    }, back: function (C) { this.petals(C, false); }, front: function (C) {
+      var S = C.f.s, g = C.D.fx.gun, x = this.shot(C), n = Math.floor(C.T / this.P), i, c = Math.cos(g[2]), d = Math.sin(g[2]), Z = g[3];
+      if (x >= 0) for (i = 4; i--;) { var t = x - .03 - i * .045; if (t < 0 || t > 2.4) continue; var sz = Z * (.42 + .30 * i) * (.45 + .75 * (1 - Math.exp(-2.6 * t))), o = Z * (.10 + .16 * i) * (1 - Math.exp(-3.4 * t)); piece(S[[15, 16, 18, 19][i]], g[0] + c * o + 110 * t * (i % 2 ? 1 : -.5), g[1] + d * o + 40 * t, sz, i * 1.3 + n + .35 * t * (i % 2 ? 1 : -1), .96, C.a * .92 * (1 - sm1(.5, 2.2, t))); }
+      if (x >= 0 && x < .15) { var q = S[17], w = Z * (x < .035 ? .62 : 1.12 - x * 1.2), h = x < .07 ? 1 : -1; piece(q, g[0] + c * w * .47, g[1] + d * w * .47, w, g[2] + 3.14159, 1.10, C.a * (1 - sm1(.10, .15, x)), h * (x < .035 ? .7 : 1)); }
+      this.petals(C, true);
+    } },
+    // Crow: feathers (the plain ones: the rolled-up ones read as hooks) burst out from behind the shoulders and hang in the air a moment; a smaller burst comes again
+    crow: { wob: 13, P: 4.4, feathers: function (C, front) {
+      var S = C.f.s, F = C.D.fx, n = Math.floor(C.T / this.P), i, t, f; if (late(C, n * this.P)) return; for (i = n ? 18 : 0; i < 46; i++) { if ((i % 6 === 5) !== front) continue; t = C.T - n * this.P - .01 * (i % 9); if (t < 0 || t > 2.6) continue; var p = F.from[i % F.from.length], a = Math.atan2(p[3], p[2]) + (hs(i + 1) - .5) * 2.3, v = 1000 + 2100 * hs(i + 2), k = 2.7 + 1.2 * hs(i + 3), sw = 1 - Math.exp(-1.5 * t), x = fly(p[0], Math.cos(a) * v, k, 0, t) + 60 * sw * Math.sin(t * 1.9 + i), y = fly(p[1], Math.sin(a) * v, k, 120, t) - 26 * sw * Math.abs(Math.sin(t * 1.9 + i)); f = Math.cos(t * 1.7 + i * 2);
+        piece(S[[0, 5, 3, 7, 1, 8, 3, 0, 2, 7, 5][i % 11]], x, y, (95 + 105 * hs(i + 4)) * (front ? .8 : 1) * Math.min(1, .35 + t * 5), a * Math.exp(-2 * t) + i * sw + .75 * Math.cos(t * 1.9 + i), 1.16 + .22 * f, C.a * (1 - sm1(1.5, 2.6, t)), (.45 + .55 * Math.abs(f)) * (f < 0 ? -1 : 1)); }
+    }, back: function (C) { this.feathers(C, false); }, front: function (C) { this.feathers(C, true); } }
+  };
+  function late(C, t) { return !!(C.b && C.b[1] && C.b[0] + t > C.b[1]); } // nothing new starts once the press is taken back
+  function fxBegin(e, D, r, now, E) { // once a frame and copy: the state everything below reads
+    var F = FX[e.id], f = r && r.t0 ? fxStep(r, now, F.wob) : null, b = f && f.b[f.b.length - 1], C = { D: D, f: D.fx, V: e.V, now: now, F: F, b: b, T: b ? now - b[0] : 0, s: f ? f.s : 0, v: f ? f.v : 0, a: 0 };
+    if (f) C.a = r.end ? Math.max(0, 1 - (now - r.end) / .3) : b && b[1] ? 1 - sm1(.22, .60, now - b[1]) : 1; if (b && b[1]) C.T = now - b[0]; if (r && r.end) C.s *= C.a; C.j = F.jolt ? F.jolt(C) : [0, 0]; return C;
+  }
+  function fxMap(D, X, C, now, E) { // the swing of hair and cloth, and what the click presses; Shigure's cut slips the painting along its line
+    if (!X[6]) return; gl.activeTexture(gl.TEXTURE7); gl.bindTexture(gl.TEXTURE_2D, X[6]); gl.activeTexture(gl.TEXTURE0); f4(U.uw, md(now * TAU / 3.6, TAU), E * (1 + .75 * Math.max(0, C.s)), C.s * E, 1 + md(now * TAU / 2.27, TAU));
+    var k = C.F.slip ? C.F.slip(C) : 0; if (k) f4(U.uc, D.fx.cut[0], D.fx.cut[1], D.fx.cut[2], k);
+  }
+  function fxFlush(k, mode) {
+    if (!fn) return; if (!fb) fb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, fb); gl.bufferData(gl.ARRAY_BUFFER, fv.subarray(0, fn), gl.DYNAMIC_DRAW); gl.enableVertexAttribArray(1); gl.enableVertexAttribArray(2);
+    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 28, 0); gl.vertexAttribPointer(1, 2, gl.FLOAT, false, 28, 8); gl.vertexAttribPointer(2, 3, gl.FLOAT, false, 28, 16); gl.uniformMatrix3fv(U.uX, false, I); f4(U.uD, 0, 0, 1, 1); gl.uniform1f(U.uN, 0); gl.uniform1i(U.uK, k); gl.uniform1f(U.cT, 0);
+    gl.drawArrays(gl.TRIANGLES, 0, fn / 7); gl.disableVertexAttribArray(1); gl.disableVertexAttribArray(2); gl.bindBuffer(gl.ARRAY_BUFFER, qb); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); fn = 0;
+  }
+  function fxDraw(C, r, part) { // the painted pieces behind or in front
+    if (!r || !r.x[4] || !C.F[part] || !C.b || C.a <= 0) return; if (!fv) fv = new Float32Array(7 * 14000); fn = 0; fw = C.f.z[0]; fh = C.f.z[1]; fc = part === "front" && [r.c.rect[0] + 192, r.c.rect[1] + 192]; C.F[part](C);
+    gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, r.x[4]); gl.activeTexture(gl.TEXTURE0); f4(U.uR, C.V[0] + C.V[2], C.V[2] > 1300 ? 130 : 0, 0, 0); /* on a wide picture nothing is cut at the right edge: it fades before it */ fxFlush(50); gl.uniform1f(U.uN, 16);
+  }
+  Object.assign(DATA, {
+    zitch: { base: true, v: "16", q: "?v=f9fd4cea", L: [], R: [560, 0, 2400, 1350], g: [1062,100,935,1250], br: [4.7,0.2], fx: { z: [1024,984], s: [[16,16,440,951],[472,16,440,951]] } },
+    maiko: { base: true, v: "16", q: "?v=27ac03d3", L: [], R: [560, 0, 2400, 1350], g: [1156,12,958,1338], br: [4.9,0.5], fx: { z: [1536,500], s: [[360,229,142,143],[16,229,107,214],[139,229,205,200],[951,229,194,118],[518,229,227,135],[1161,229,242,110],[761,229,174,128],[16,459,44,25],[1419,229,52,50],[1487,229,27,27]], h: 213, arm: { palm: [1965, 345], wrist: [1970, 430], elbow: [2002, 640], tail: [2335, 395, 250, -520] } } },
+    shigure: { base: true, v: "16", q: "?v=187e598a", L: [], R: [560, 0, 2400, 1350], g: [1128,12,1022,1338], br: [5.0,0.6], fx: { z: [1536,660], s: [[16,16,404,335],[436,16,298,275],[1085,16,267,216],[459,367,164,145],[813,367,98,96],[750,16,319,242],[16,367,225,180],[257,367,186,164],[639,367,158,114],[16,563,1462,80]], fur: [[1330, 360, -1, -.7], [1450, 270, -.5, -1], [1240, 440, -1, -.3], [1250, 1020, -1, -.3], [1980, 1060, 1, -.6], [2060, 1200, 1, -.3]], cut: [1640, 745, .2, 2000] } },
+    rukia: { base: true, v: "16", q: "?v=98d86c8b", L: [], R: [560, 0, 2400, 1350], g: [1164,24,884,1326], br: [4.6,0.35], fx: { z: [1280,1396], s: [[16,16,188,487],[453,16,211,486],[1054,16,189,483],[220,16,217,487],[680,16,175,486],[871,16,167,485],[440,922,201,160],[986,922,119,114],[657,922,137,151],[16,1263,149,114],[534,519,462,343],[16,519,502,387],[181,1263,97,95],[409,1263,63,65],[810,922,160,122],[294,1263,99,80],[16,922,408,325]], mid: [1610, 640], claw: [2080, 560, 620, 165], bone: [[1610, 760, -1.25, 540, 0], [1610, 760, -.86, 660, 1], [1610, 760, -.5, 730, 2], [1610, 760, .02, 690, 3], [1610, 760, .5, 740, 4], [1610, 760, .88, 650, 5], [1610, 760, 1.25, 540, 0]] } },
+    vera: { base: true, v: "16", q: "?v=d211505f", L: [], R: [560, 0, 2400, 1350], g: [1186,4,932,1346], br: [4.7,0.45], fx: { z: [1536,1300], s: [[16,860,246,221],[1051,860,181,208],[652,860,219,212],[278,860,166,216],[460,860,176,215],[681,1097,155,162],[1046,1097,260,148],[16,1097,214,187],[887,860,148,209],[1248,860,191,201],[246,1097,220,182],[482,1097,183,166],[726,531,314,260],[16,531,377,313],[1056,531,347,243],[852,1097,178,158],[409,531,301,280],[532,16,568,453],[1116,16,335,404],[16,16,500,499]], gun: [2066, 54, -.947, 430] } },
+    crow: { base: true, v: "16", q: "?v=25d4e2f0", L: [], R: [560, 0, 2400, 1350], g: [1110,76,1092,1274], br: [5.0,0.15], fx: { z: [1024,1252], s: [[268,16,551,327],[16,692,334,267],[16,382,321,294],[366,692,524,262],[639,975,330,230],[16,975,319,259],[16,16,236,350],[353,382,515,268],[351,975,272,235]], mid: [1630, 688], from: [[1320, 448, -1, -.5], [1780, 448, 1, -.5], [1290, 688, -1, 0], [1820, 688, 1, 0], [1440, 390, -.5, -1], [1760, 330, .6, -1]] } }
+  });
   function lod(d_, w, h) { var L = Math.max(0, Math.log2(w / d_[2] * upx)), q = .5 * Math.pow(2, Math.ceil(L)); gl.uniform2f(U.uL, L, upx); gl.uniform2f(U.uH, Math.min(.5, q / w), Math.min(.5, q / h)); }
   // Click reaction (owner 12-28 "when you click on a hunter they get angry", 12-29 "do it for all of them", 12-29 "on and off"): a click turns the picture's
   // second colour scheme on and it stays on; a click on the Hunter again fades the colours back. The angry face does the same (owner 12-29 "it still goes
@@ -552,7 +685,7 @@
   function colourAt(r, now) { var p = r.cd > 0 ? Math.min(1, Math.max(0, (now - r.ct) / r.cd)) : 1; return r.c0 + (r.tg - r.c0) * p * p * (3 - 2 * p); }
   function rise(r, now) {
     var q = r.end ? now - r.end : 0, n = r.end || now; if (!r.t0 || n < r.t0 || q > .3) return null;
-    var a = colourAt(r, n), f = faceAt(r, n); if (!r.end && !r.tg && a <= 0 && !f) return null; // faded back out, face done: off
+    var a = colourAt(r, n), f = faceAt(r, n); if (!r.end && !r.tg && a <= 0 && !f && (!r.x[4] || n - r.ct > .62)) return null; // faded back out, face done: off
     return [a * (1 - q / .3), Math.max(0, f - Math.floor(q / .05))];
   }
   function on(r) { return !!r.t0 && !!rise(r, clock()); } // held on counts: such a Hunter is never freed (see angry)
@@ -560,14 +693,14 @@
   // angry(id, numbers, files): true once this Hunter can react. Only one Hunter's extra pictures are kept on the graphics chip
   function angry(id, c, files) {
     if (dead || !tex[id]) return Promise.resolve(false); if (RX[id]) return RX[id].p;
-    Object.keys(RX).forEach(function (k) { if (!on(RX[k])) drop(k); }); var r = RX[id] = { c: c, x: [], t0: 0 };
-    return (r.p = Promise.all(files.map(get)).then(function (b) { return b.reduce(function (p, m) { return p.then(function () { return new Promise(function (go) { setTimeout(function () { if (RX[id] === r && !dead) r.x.push(up(4, m, true)); go(); }, 0); }); }); }, Promise.resolve()); })
-      .then(function () { return r.x.length === 4; }).catch(function () { delete RX[id]; return false; }));
+    if (DATA[id].fx) files = files.concat("r1/" + id + "-e.webp"); Object.keys(RX).forEach(function (k) { if (!on(RX[k])) drop(k); }); var r = RX[id] = { c: c, x: [], t0: 0 };
+    return (r.p = Promise.all(files.map(get)).then(function (b) { return b.reduce(function (p, m) { return p.then(function () { return new Promise(function (go) { setTimeout(function () { if (RX[id] === r && !dead) r.x.push(up(4, m, true)); if (r.x.length === 5) gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.MIRRORED_REPEAT); go(); }, 0); }); }); }, Promise.resolve()); })
+      .then(function () { return (r.ok = r.x.length === files.length); }).catch(function () { delete RX[id]; return false; }));
   }
   // react(id, f): a click. 1 = the colours go in, 2 = they go back out, false = this Hunter cannot react. A click while the colours are moving turns round from
   // where they are (the fade takes its time in proportion to what is left); the face turns round with them.
   function react(id, f) {
-    var r = RX[id]; if (!r || dead || r.x.length !== 4) return false; var now = clock(); r.f = f;
+    var r = RX[id]; if (!r || dead || !r.ok) return false; var now = clock(); r.f = f;
     if (!on(r) || r.end) { r.a = -1; r.end = 0; r.t0 = r.f0 = r.ct = now; r.c0 = 0; r.tg = 1; r.cd = .32; kick(); return 1; }
     var c = colourAt(r, now), x = now - r.f0; r.c0 = c; r.ct = now; r.tg = r.tg ? 0 : 1; r.cd = Math.max(.05, (r.tg ? .32 : .6) * (r.tg ? 1 - c : c));
     r.f0 = x < .10 ? now - (.10 - x) : now; kick(); return r.tg ? 1 : 2;
@@ -586,6 +719,7 @@
   // brighter; then all of it settles. y rises to the tap and falls, x follows y, so nothing starts or stops hard, also when taps come on top of each other.
   // Each: [seconds their own thing runs ahead, light, lean, breath]
   var FEEL = { ryzz: [1.3, .8, 1, 1], hollis: [1.1, .6, .8, .8], vex: [1.2, .8, 1, 1], breaker: [2.2, 1.1, .7, 0], claire: [1.6, .7, 1, 1], susu: [1.2, .6, 1, 1], kael: [1.2, .35, .9, 1], pip: [1.5, .8, 1.1, 1.2], tarek: [1.2, .8, .7, .7], cinder: [1.3, .6, 1, 1], gill: [1.3, .8, 1.1, 1.3], motley: [1.5, .8, .8, .8], kessa: [1.6, .8, 1, 1], grimble: [1.4, .8, .8, .9], lisette: [1.1, .9, .7, .7], sable: [1.1, .8, .9, .9] };
+  Object.assign(FEEL, { zitch: [1, 0, 0.8, 0.8], maiko: [1, 0, 0.8, 0.8], shigure: [1, 0, 0.8, 0.8], rukia: [1, 0, 0.8, 0.8], vera: [1, 0, 0.8, 0.8], crow: [1, 0, 0.8, 0.8] });
   var NAME = { sparkle: "ryzz", albert: "breaker", neve: "claire", meeko: "pip", tenzo: "tarek", gil: "gill", lace: "lisette" }, fel = {}, fed = 0;
   function who(id) { return id.replace("phone", ""); }
   function touch(t, w) { var k = NAME[t.id] || t.id, f = FEEL[k] && (fel[k] = fel[k] || { x: 0, y: 0, g: 0, u: 0, s: 0, h: -9, b: 0 }); if (f) { f.g = w; f.u = .17; f.b = clock(); if (w === 1) { f.s = t.x >= 0 ? t.x * 2 - 1 : 0; f.h = f.b; f.n = (f.n || 0) + 1; } } return f; }
