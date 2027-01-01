@@ -1,13 +1,12 @@
 # /3d NEW side (not secret). Built by next_build.py
-sig 7d5982cf524dd3ce
-main 92c1a349fbc
+sig 6d7fbd7d806eef60
+main 2be8e2b2f33
 wpn_vex none
 new_vex cadd8bd13ce from=4784 updated=2027-01-01T02:52Z file=a321fccd835e9af0.bin kb=6781
 wpn_breaker ok hammer,shield
 new_breaker 5d43075fa84 from=4138 updated=2026-12-28T09:41Z file=d45179f1ae44ffb3.bin kb=3447
 same_claire 7d0ff6fe17f
-wpn_kael ok sword
-new_kael 67eaeb86aa3 from=4776 updated=2027-01-01T14:15Z file=6b631e2235f2b2c7.bin kb=3486
+same_kael 67eaeb86aa3
 same_cinder ab0061611db
 wpn_tarek none
 new_tarek 0a2e7052663 from=4811 updated=2027-01-01T08:39Z file=333cd8aaa9d24525.bin kb=2726

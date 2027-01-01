@@ -74,7 +74,7 @@ def turned(h, a):
     if h == "vex": m = z * smooth(2, 9, d) * (1 - smooth(46, 56, d)) * smooth(.58, .72, S) * smooth(.14, .24, V); to, ks, kv = 355 + (d - 24) * .18, 1.04, np.where(d > 20, .97, 1)
     else:  # Meeko: her own sun, and all it lights
         yy, xx = np.mgrid[0:a.shape[0], 0:a.shape[1]]; near = ((xx > 1722) & (yy > 573)) | ((xx > 1611) & (yy > 573) & (yy < 709)) | ((xx > 1600) & (yy > 925)); z = np.maximum(z, blur(near, 6))
-        z = z * (1 - (yy < 690) * (1 - smooth(.38, .6, V)))  # her dark eyeliner and nose stay
+        z = z * (1 - (yy < 660) * (1 - smooth(.38, .6, V)))  # her dark eyeliner and nose stay
         m = z * smooth(-26 - 22 * blur(near, 6), -12 - 18 * blur(near, 6), d) * (1 - smooth(62, 72, d)) * smooth(.08, .20, S); sun = smooth(.55, .78, S); to, ks, kv = 212 - 8 * sun, .42 + .08 * sun, .97
     m = blur(m, .7)[..., None]; N = np.stack([np.broadcast_to(np.float32(to), d.shape) % 360, np.clip(S * ks, 0, 1), np.clip(V * kv, 0, 1)], -1).astype(np.float32); a[..., :3] = a[..., :3] * (1 - m) + cv2.cvtColor(N, cv2.COLOR_HSV2RGB) * 255 * m; return a
 
