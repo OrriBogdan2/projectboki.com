@@ -1,6 +1,6 @@
 # /3d NEW side (not secret). Built by next_build.py
-sig 92b6902333aeb802
-main bb80a0cca86
+sig 733c3f5a91cb9214
+main 9820a553411
 wpn_vex none
 new_vex cadd8bd13ce from=4784 updated=2027-01-01T02:52Z file=a321fccd835e9af0.bin kb=6781
 wpn_breaker ok hammer,shield
