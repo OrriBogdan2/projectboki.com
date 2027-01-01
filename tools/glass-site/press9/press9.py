@@ -55,12 +55,23 @@ FACE = dict(zitch=(1585, 310, 62, 86), maiko=(1688, 203, 66, 88), shigure=(1588,
 # second colours: hue in the middle, half width, soft edge, least colour from..to, new hue, colour x, light x(, not above this colour from..to)
 TURN = {
     "zitch": [(14, 15, 6, .52, .64, 312, 1.15, 1.25)], "maiko": [(318, 24, 10, .38, .52, 354, 1.25, 1.02), (275, 30, 10, .12, .3, 352, 1.8, .9)], 
-    "shigure": [(358, 14, 6, .55, .68, 192, .80, 1.45)], "rukia": [(216, 24, 10, .40, .55, 6, 1.15, 1.2)], "vera": [(335, 24, 10, .30, .44, 356, 1.25, .90)], "crow": [(100, 40, 12, .25, .4, 86, 1.35, 1.55)]}
-KEEP = {  # boxes that keep their painted colours (faces, skin): x0, y0, x1, y1
+    "shigure": [(358, 14, 6, .55, .68, 192, .80, 1.45)], "rukia": [], "vera": [(335, 24, 10, .30, .44, 356, 1.25, .90)], "crow": [(100, 32, 12, .18, .30, 86, 1.35, 1.55)]}
+KEEP = {
+    "zitch": [(1572, 336, 1606, 360)],  # boxes that keep their painted colours (faces, skin): x0, y0, x1, y1
     "shigure": [(1540, 220, 1690, 380)], "maiko": [(1590, 110, 1760, 310)], "crow": [(1580, 228, 1740, 438)]}
 HORNS = {  # hard bone: keeps its painted colour too (outlines on the 2400 x 1350 picture)
     "crow": [[(1438, 277), (1452, 283), (1475, 281), (1500, 273), (1528, 270), (1545, 278), (1556, 296), (1564, 262), (1545, 250), (1525, 242), (1505, 244), (1485, 252), (1465, 268)],
              [(1849, 236), (1835, 243), (1775, 248), (1752, 252), (1738, 268), (1730, 284), (1716, 262), (1722, 240), (1740, 222), (1762, 215), (1785, 219), (1810, 230)]]}
+
+# cloth that turns as one whole piece inside these outlines, folds and highlights too (else it turned in blotches): outlines, then the same numbers as TURN
+PART = {
+    "zitch": [([[(1670, 416), (1893, 373), (1979, 535), (1970, 973), (1779, 973), (1608, 745), (1608, 602), (1731, 459)], [(1665, 1340), (1836, 1097), (1955, 1340)], [(1160, 573), (1227, 573), (1284, 697), (1331, 697), (1331, 783), (1160, 783)], [(1189, 1340), (1227, 1135), (1265, 1135), (1236, 1340)], [(1634, 385), (1695, 385), (1695, 423), (1634, 423)]], (16, 15, 6, .44, .54, 312, 1.25, 1.25, 0, .62))],  # the darker half of every stitch (only dark paint: not skin, not the coat)
+    "vera": [([[(1150, 560), (2100, 560), (2100, 1350), (1150, 1350)]], (325, 33, 8, .12, .24, 356, 1.25, .92))],  # lilac lights on the coat and trousers
+    "rukia": [([[(1300, 689), (1362, 689), (1387, 683), (1423, 668), (1474, 632), (1512, 690), (1534, 698), (1502, 814), (1446, 792), (1351, 800), (1305, 782)], [(1634, 394), (1672, 388), (1600, 510), (1548, 612), (1518, 612), (1530, 590), (1563, 531), (1600, 470)],
+                [(1560, 625), (1665, 588), (1741, 574), (1800, 580), (1802, 606), (1741, 596), (1670, 612), (1565, 648)], [(1644, 390), (1740, 392), (1840, 362), (1900, 328), (1925, 325), (1978, 500), (1978, 515), (1885, 554), (1868, 540), (1866, 450), (1845, 390), (1750, 424), (1655, 428)],
+                [(1500, 843), (1530, 846), (1560, 868), (1680, 885), (1745, 930), (1790, 900), (1800, 860), (1880, 843), (1890, 960), (1990, 1120), (1960, 1150), (1250, 1180), (1250, 1050), (1440, 970)]], (216, 34, 14, .13, .24, 2, 1.25, 1.15))],
+    "shigure": [([[(1872, 762), (1879, 743), (1900, 738), (1921, 745), (1940, 772), (1933, 802), (1917, 800), (1921, 778), (1912, 763), (1896, 753)], [(1470, 738), (1530, 745), (1765, 772), (1765, 806), (1470, 790)]], (346, 28, 8, .26, .40, 192, .80, 1.45))]}
+PAINTED = {"crow": [[(1244, 1152), (1289, 1040), (1320, 975), (1393, 912), (1440, 882), (1511, 850), (1560, 836), (1615, 828), (1689, 820), (1740, 850), (1770, 900), (1785, 960), (1775, 1040), (1745, 1120), (1740, 1240), (1735, 1350), (1250, 1350)]]}  # her trousers keep their colour
 
 
 RAMP = {  # the stage on a click, dark to light: shadow, dark field, lit field, cone shade, cone light, dots
@@ -120,13 +131,19 @@ def tips(h, shape):
 
 
 def turned(h, a):
-    a = a.copy(); H = cv2.cvtColor(np.clip(a[..., :3] / 255, 0, 1).astype(np.float32), cv2.COLOR_RGB2HSV); out = a[..., :3].copy()
-    for c, w, s, s0, s1, to, ks, kv, *mx in TURN[h]:
-        d = np.abs((H[..., 0] - c + 180) % 360 - 180); m = (1 - smooth(w, w + s, d)) * smooth(s0, s1, H[..., 1]) * smooth(.04, .12, H[..., 2])
-        if mx: m *= 1 - smooth(mx[0], mx[1], H[..., 1])  # a coat, not the hair of nearly the same colour
+    a = a.copy(); H = cv2.cvtColor(np.clip(a[..., :3] / 255, 0, 1).astype(np.float32), cv2.COLOR_RGB2HSV); out = a[..., :3].copy(); T = H
+    if h == "crow": T = cv2.cvtColor(np.clip(cv2.GaussianBlur(a[..., :3], (0, 0), 2) / 255, 0, 1).astype(np.float32), cv2.COLOR_RGB2HSV)  # calm colour to choose by: no speckles
+    area = lambda ps, b: blur(cv2.fillPoly(np.zeros(H.shape[:2], np.float32), [np.int32(q) for q in ps], 1.0), b)
+    for c, w, s, s0, s1, to, ks, kv, *mx, ps in [(*t, None) for t in TURN[h]] + [(*t, ps) for ps, t in PART.get(h, [])]:
+        d = np.abs((T[..., 0] - c + 180) % 360 - 180); m = (1 - smooth(w, w + s, d)) * smooth(s0, s1, T[..., 1]) * smooth(.04, .12, H[..., 2])
+        if len(mx) > 1: m *= 1 - smooth(mx[1] - .06, mx[1] + .04, H[..., 2])
+        elif mx: m *= 1 - smooth(mx[0], mx[1], H[..., 1])  # a coat, not the hair of nearly the same colour
         for b in KEEP.get(h, []): k = np.zeros_like(m); k[b[1]:b[3], b[0]:b[2]] = 1; m = m * (1 - blur(k, 14))
         for poly in HORNS.get(h, []): k = np.zeros(m.shape, np.float32); cv2.fillPoly(k, [np.int32(poly)], 1.0); m = m * (1 - np.clip(blur(k, 2.2) * 1.25, 0, 1))
+        if h in PAINTED: m *= 1 - area(PAINTED[h], 2)
+        if ps: m *= np.clip(area(ps, 1.2) * 1.5, 0, 1)
         m = blur(m, .8); N = H.copy(); N[..., 0] = (to + ((H[..., 0] - c + 180) % 360 - 180) * .35) % 360; N[..., 1] = np.clip(H[..., 1] * ks, 0, 1); N[..., 2] = np.clip(H[..., 2] * kv, 0, 1)
+        if ps and h == 'rukia': N[..., 0] = to; N[..., 1] = np.maximum(N[..., 1], .86 * smooth(.28, .5, H[..., 1]))  # dark folds stay red, not brown
         out = out * (1 - m[..., None]) + cv2.cvtColor(N, cv2.COLOR_HSV2RGB) * 255 * m[..., None]
     if h in TIPS:
         R, G, B = a[..., 0], a[..., 1], a[..., 2]; m = blur(tips(h, R.shape), 2) * smooth(150, 190, R) * (1 - smooth(32, 52, G - B)) * smooth(8, 30, R - B) * smooth(70, 120, G); m = blur(m, .8)[..., None]  # pale and warm: not the glove, not the gold
@@ -148,7 +165,7 @@ def fitted(h, fig):
     p = HERE + f"/faces/{h}-face2.webp"
     if not os.path.exists(p): return None
     bx, by, bw, bh = json.load(open(HERE + "/faces/boxes.json"))[h]; sl = (slice(by, by + bh), slice(bx, bx + bw)); new = load(p, "RGB"); old = fig[sl][..., :3]; al = fig[sl][..., 3]; yy, xx = np.mgrid[by:by + bh, bx:bx + bw].astype(np.float32)
-    ring = (oval(h, yy, xx, 2.1) * (1 - oval(h, yy, xx, 1.0)) > .5) & (al > 250); g = lambda q: cv2.cvtColor(np.clip(q, 0, 255).astype(np.uint8), cv2.COLOR_RGB2GRAY)
+    ring = (oval(h, yy, xx, 2.1) * (1 - oval(h, yy, xx, 1.0)) > .5) & (al > 250); ring &= blur(np.abs(old - new).max(2), 2) < 40; g = lambda q: cv2.cvtColor(np.clip(q, 0, 255).astype(np.uint8), cv2.COLOR_RGB2GRAY)
     M = np.eye(2, 3, dtype=np.float32); cc, M = cv2.findTransformECC(g(old), g(new), M, cv2.MOTION_AFFINE, (3, 200, 1e-6), nd.binary_erosion(ring, iterations=2).astype(np.uint8), 5)
     fit = cv2.warpAffine(new, M, (bw, bh), flags=cv2.INTER_CUBIC | cv2.WARP_INVERSE_MAP, borderMode=cv2.BORDER_REPLICATE)
     if h in PINS:
@@ -156,7 +173,7 @@ def fitted(h, fig):
         d = I(np.stack([xx, yy], -1).reshape(-1, 2)).reshape(bh, bw, 2).astype(np.float32) * oval(h, yy, xx, 1.45)[..., None]; fit = cv2.remap(fit, xx - bx + d[..., 0], yy - by + d[..., 1], cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
     rim = ((oval(h, yy, xx, 1.15) > .05) & (oval(h, yy, xx, .9) < .9) & (al > 250)).astype(np.float32); rim *= np.abs(old - fit).max(2) < 40  # the same paint in both: that is where the light is compared
     w = blur(rim, 30) + 1e-3; gain = np.stack([(blur(old[..., c] * rim, 30) + 1e-3 * old[rim > 0][:, c].mean()) / (blur(fit[..., c] * rim, 30) + 1e-3 * fit[rim > 0][:, c].mean()) for c in range(3)], 2); res = np.abs(old - fit * gain).max(2)[ring]
-    print(h, "fit: shift %.2f %.2f, match %.4f, left over in the head round the face %.1f, light x%s" % (M[0, 2] + M[0, 0] * bw / 2 + M[0, 1] * bh / 2 - bw / 2, M[1, 2] + M[1, 0] * bw / 2 + M[1, 1] * bh / 2 - bh / 2, cc, res.mean(), np.round(gain[rim > 0].mean(0), 3)))
+    assert cc > .95, (h, "the second face does not lie on the live one", cc); print(h, "fit: shift %.2f %.2f, match %.4f, left over in the head round the face %.1f, light x%s" % (M[0, 2] + M[0, 0] * bw / 2 + M[0, 1] * bh / 2 - bw / 2, M[1, 2] + M[1, 0] * bw / 2 + M[1, 1] * bh / 2 - bh / 2, cc, res.mean(), np.round(gain[rim > 0].mean(0), 3)))
     fit = np.clip(fit * np.clip(gain, .85, 1.18), 0, 255)
     if h in MARKS:
         r = (old[..., 0] - np.maximum(old[..., 1], old[..., 2]) > 55) & (old[..., 0] > 90) & (oval(h, yy, xx) > .5); l, n = nd.label(nd.binary_dilation(r, iterations=2)); z = nd.sum(r, l, range(1, n + 1)); r &= np.isin(l, 1 + np.where(z > 100)[0]); k = np.clip(blur(nd.binary_dilation(r, iterations=3), 1.3), 0, 1)[..., None]; fit = old * k + fit * (1 - k)
@@ -219,14 +236,25 @@ def clean(fig):
 def unblue(fig):
     """Crow's cut-out: navy smears of an old backdrop between her locks take the green of the hair beside them; torn shreds on the left go"""
     f = fig.copy(); a = f[..., 3]; rgb = f[..., :3]; R, G, B = rgb[..., 0], rgb[..., 1], rgb[..., 2]; disk = lambda r: np.uint8(np.hypot(*np.mgrid[-r:r + 1, -r:r + 1]) <= r + .3)
-    blue = (a > 0) & (B > G - 1) & (B > R) & (B < 130); blue = cv2.dilate(np.uint8(blue), disk(3)) > 0; good = ~blue & (a > 250) & (G > B + 6) & (G >= R * .9)
-    i = nd.distance_transform_edt(~good, return_distances=False, return_indices=True); w = cv2.GaussianBlur(blue.astype(np.float32), (0, 0), 1.2)[..., None]; f[..., :3] = rgb * (1 - w) + cv2.GaussianBlur(rgb[i[0], i[1]], (0, 0), 1.2) * w
+    blue = (a > 0) & (B > G - 1) & (B > R) & (B < 130); air = nd.distance_transform_edt(a > 90)
+    yy, xx = np.mgrid[:a.shape[0], :a.shape[1]]; side = (yy > 302) & (yy < 800) & ((xx > 1735) & (yy < 655) | (xx < 1420)); blue |= side & (a > 0) & (air < 9) & (np.maximum(R, B) < 125) & (G < np.maximum(R, B) + 5); blue |= (yy > 302) & (yy < 620) & (xx < 1420) & (a > 0) & (air < 8) & (rgb.max(2) - rgb.min(2) < 42) & (rgb.max(2) < 185)  # and the grey rim and threads of her outer hair
+    blue = cv2.dilate(np.uint8(blue), disk(3)) > 0; good = ~blue & (a > 250) & (G > B + 6) & (G >= R * .9) & (np.maximum(R, G) < 150); good |= (a > 250) & ~blue & (yy < 600) & (xx < 1420) & (G > B + 30) & (air < 30)
+    i = nd.distance_transform_edt(~good, return_distances=False, return_indices=True); w = cv2.GaussianBlur(blue.astype(np.float32), (0, 0), 1.2)[..., None]; g = good.astype(np.float32)[..., None]; v = lambda q: cv2.GaussianBlur(q, (0, 0), sigmaX=2, sigmaY=12)
+    long = (v(rgb * g) / (v(np.repeat(g, 3, 2)) + 1e-4))[i[0], i[1]]; long = cv2.GaussianBlur(long, (0, 0), sigmaX=1.2, sigmaY=6); k = blur(side, 3)[..., None]  # along the lock, so the rim gets no steps
+    f[..., :3] = rgb * (1 - w) + (cv2.GaussianBlur(rgb[i[0], i[1]], (0, 0), 1.2) * (1 - k) + long * k) * w
     X = np.interp(np.arange(540, 818), [540, 558, 580, 604, 634, 660, 684, 710, 740, 770, 798, 818], [1297, 1290, 1281.5, 1274, 1265.5, 1259.5, 1254.5, 1250.5, 1247.5, 1245.5, 1242, 1240])[:, None]  # the outer edge of her first whole lock
     f[540:818, :1310, 3] = a[540:818, :1310] * np.clip((np.arange(1310)[None] - X) / 1.8 + .5, 0, 1)
     return f
 
 
-CLEAN = {"vera": clean, "crow": unblue}  # cut-outs with crumbs of an old backdrop round the hair
+def unnavy(fig):
+    """Rukia's cut-out: navy bits of an old backdrop under her arm and in her hair become the plum shade of her hair"""
+    f = fig.copy(); rgb = f[..., :3]; H = cv2.cvtColor(rgb / 255, cv2.COLOR_RGB2HSV); k = np.zeros(H.shape[:2], np.uint8); [cv2.fillPoly(k, [np.int32(q)], 1) for ps, _ in PART["rukia"] for q in ps]
+    m = smooth(185, 200, H[..., 0]) * (1 - smooth(255, 275, H[..., 0])) * smooth(.12, .22, H[..., 1]) * (1 - smooth(.36, .46, H[..., 2])) * (1 - k); m = blur(m, 1)[..., None]; y = (rgb @ np.float32([.3, .5, .2]))[..., None]
+    f[..., :3] = rgb * (1 - m) + np.clip(y * np.float32([1.32, .86, 1.02]), 0, 255) * m; return f
+
+
+CLEAN = {"vera": clean, "crow": unblue, "rukia": unnavy}  # cut-outs with crumbs of an old backdrop round the hair
 
 
 def bake(h):
