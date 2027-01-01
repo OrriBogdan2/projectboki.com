@@ -5,7 +5,7 @@
 What moves and how it moves stays as it was: only the OUTLINES of the old cut-outs are used (fx1/<id><old version>-g/-s.webp over the old still), every colour comes from lh16/<FIGV>/IDspw-2400.webp.
 writes  fx1/<id>17-g/-s/-m/-y.webp, fx1/b17/, fx1/f17/ (empty), fx1/r1/<id>*.webp, assets/img/hunters/IDspw-*.webp, lh13/h/, and the version in js/glass/live.js and fx1/r1/react.json.
 """
-import json, os, re, shutil, sys
+import hashlib, json, os, re, shutil, sys
 import cv2
 import numpy as np
 from PIL import Image
@@ -74,6 +74,7 @@ def turned(h, a):
     if h == "vex": m = z * smooth(2, 9, d) * (1 - smooth(46, 56, d)) * smooth(.58, .72, S) * smooth(.14, .24, V); to, ks, kv = 355 + (d - 24) * .18, 1.04, np.where(d > 20, .97, 1)
     else:  # Meeko: her own sun, and all it lights
         yy, xx = np.mgrid[0:a.shape[0], 0:a.shape[1]]; near = ((xx > 1722) & (yy > 573)) | ((xx > 1611) & (yy > 573) & (yy < 709)) | ((xx > 1600) & (yy > 925)); z = np.maximum(z, blur(near, 6))
+        z = z * (1 - (yy < 690) * (1 - smooth(.38, .6, V)))  # her dark eyeliner and nose stay
         m = z * smooth(-26 - 22 * blur(near, 6), -12 - 18 * blur(near, 6), d) * (1 - smooth(62, 72, d)) * smooth(.08, .20, S); sun = smooth(.55, .78, S); to, ks, kv = 212 - 8 * sun, .42 + .08 * sun, .97
     m = blur(m, .7)[..., None]; N = np.stack([np.broadcast_to(np.float32(to), d.shape) % 360, np.clip(S * ks, 0, 1), np.clip(V * kv, 0, 1)], -1).astype(np.float32); a[..., :3] = a[..., :3] * (1 - m) + cv2.cvtColor(N, cv2.COLOR_HSV2RGB) * 255 * m; return a
 
@@ -100,12 +101,13 @@ def bake(h):
         if os.path.exists(ROOT + f"fx1/{h}{v}-{k}.webp"): shutil.copy(ROOT + f"fx1/{h}{v}-{k}.webp", ROOT + f"fx1/{h}{NEW}-{k}.webp")
     save(turned(h, full)[y:y + hh, x:x + w], f"fx1/r1/{h}-g.webp", 90); R = json.load(open(ROOT + "fx1/r1/react.json")); rect = R[h]["rect"]; P.face(h, full, rect)
     a = Image.fromarray(still[..., 3].astype(np.uint8)).resize((800, 450), Image.LANCZOS); Image.merge("RGBA", [Image.new("L", a.size, 255)] * 3 + [a]).save(ROOT + f"lh13/h/{SITE.get(h, h)}.webp", "WEBP", quality=80, method=6, exact=True)
-    p, t, i, n, D = data(); s = t[i:i + n]
-    if D[h]["v"] != NEW:
-        d = D[h]; d["v"] = NEW; d["L"] = [l for q, l in enumerate(d["L"]) if q not in DROP.get(h, [])]; new = f'"{h}":' + json.dumps(d, separators=(",", ":"), ensure_ascii=False); b = s.index(f'"{h}":{{"base"'); _, m = json.JSONDecoder().raw_decode(s[b + len(h) + 3:]); s = s[:b] + new + s[b + len(h) + 3 + m:]; assert json.loads(s) == D; open(p, "w", encoding="utf8").write(t[:i] + s + t[i + n:])
-        if h in DROP: R[h]["all"] = [q - sum(z < q for z in DROP[h]) for q in R[h]["all"] if q not in DROP[h]]
-        if h == "pip": R[h].update(pick=[2], S=[.06, .08, .04, .08], S2=[.04, 0, .9, 1], V=[.12, .30, .12, .30])  # the sunlit tip of the small tail turns with the sun
-        open(ROOT + "fx1/r1/react.json", "w").write("{" + ",\n".join(f'"{a}":{json.dumps(q, separators=(",", ":"))}' for a, q in R.items()) + "\n}\n")
+    p, t, i, n, D = data(); s = t[i:i + n]; d = D[h]; first = d["v"] != NEW; q = hashlib.md5(b"".join(open(ROOT + "fx1/" + f, "rb").read() for f in [f"{h}{NEW}-g.webp", f"{h}{NEW}-s.webp"] + [f"r1/{h}-{n}.webp" for n in "123g"] + [f"r1/{h}spw-{n}.webp" for n in (960, 1600, 2400)])).hexdigest()[:8]
+    if first: d["v"] = NEW; d["L"] = [l for z, l in enumerate(d["L"]) if z not in DROP.get(h, [])]
+    d["q"] = R[h]["q"] = f"?v={q}"  # the address of this bake: no old picture is ever mixed with a new one
+    b = s.index(f'"{h}":{{"base"'); _, m = json.JSONDecoder().raw_decode(s[b + len(h) + 3:]); s = s[:b] + f'"{h}":' + json.dumps(d, separators=(",", ":"), ensure_ascii=False) + s[b + len(h) + 3 + m:]; assert json.loads(s) == D; open(p, "w", encoding="utf8").write(t[:i] + s + t[i + n:])
+    if first and h in DROP: R[h]["all"] = [a - sum(z < a for z in DROP[h]) for a in R[h]["all"] if a not in DROP[h]]
+    if h == "pip": R[h].update(pick=[2], S=[.06, .14, .06, .08], S2=[.04, 0, .9, 1], V=[.12, .30, .12, .30])  # the sunlit tip of the small tail turns with the sun
+    open(ROOT + "fx1/r1/react.json", "w").write("{" + ",\n".join(f'"{a}":{json.dumps(z, separators=(",", ":"))}' for a, z in R.items()) + "\n}\n")
     print(h, "done", flush=True)
 
 
