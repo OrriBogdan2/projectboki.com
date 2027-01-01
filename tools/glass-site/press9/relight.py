@@ -38,13 +38,21 @@ def figure(h):
 
 def atlas(h, still, D):
     """the moving parts: the old outlines, the new paint"""
-    v, f = OLD[h]; s = load(ROOT + f"fx1/{h}{v}-s.webp"); ao, an = load(ROOT + f"lh16/{f}/{h}spw-2400.webp")[..., 3], still[..., 3]; near = bleed(still)[..., :3]; out = s.copy()
+    v, f = OLD[h]; s = load(ROOT + f"fx1/{h}{v}-s.webp"); ao, an = load(ROOT + f"lh16/{f}/{h}spw-2400.webp")[..., 3], still[..., 3]; near = bleed(still)[..., :3]; oldp = bleed(load(ROOT + f"lh16/{f}/{h}spw-2400.webp"))[..., :3]; out = s.copy()
     if h == "vex": out[..., 3] = s[..., 3]; return out  # only a soft shape that holds her glows, no paint
     for l in D["L"]:
         if l["t"] != "f": continue
         x, y, w, hh = l["d"]; X, Y, W, H = l["a"]; x1, y1 = min(x + w, 2400), min(y + hh, 1350); a = s[Y:Y + H, X:X + W, 3]; W, H = a.shape[::-1]; z = lambda q: cv2.resize(cv2.copyMakeBorder(q[y:y1, x:x1], 0, y + hh - y1, 0, x + w - x1, cv2.BORDER_REPLICATE), (W, H), interpolation=cv2.INTER_AREA)
         c = z(near); r = np.clip(z(an) / np.maximum(z(ao), 1), 0, 1); r = np.where(z(ao) > 8, r, 0)
+        if l.get("st") != 2:  # what stood in front of this part was painted out of it (Kael's flames out of his cape): keep that paint, in the new light
+            b = s[Y:Y + H, X:X + W, :3]; e = z(oldp); other = nd.binary_opening((np.abs(blur(b[..., 0] - e[..., 0], .7)) + np.abs(blur(b[..., 1] - e[..., 1], .7)) + np.abs(blur(b[..., 2] - e[..., 2], .7)) > 30) & (a > 60), iterations=1); q, m = nd.label(other); other = np.isin(q, 1 + np.where(nd.sum(other, q, range(1, m + 1)) > 60)[0])
+            if h == "kael" and other.any():
+                same = ((~nd.binary_dilation(other, iterations=4)) & (a > 250)).astype(np.float32); k = np.clip(blur(nd.binary_dilation(other, iterations=4), 1.2), 0, 1)[..., None]
+                gain = np.stack([(blur(c[..., i] * same, 16) + 1e-2) / (blur(b[..., i] * same, 16) + 1e-2) for i in range(3)], -1); c = c * (1 - k) + np.clip(b * np.clip(gain, .6, 1.6), 0, 255) * k
+            print(h, l["d"], "painted in: %d px" % other.sum())
         if l.get("st") == 2: k = (a / 255)[..., None]; c = np.stack([blur(c[..., i] * k[..., 0], 2) for i in range(3)], -1) / np.maximum(blur(k[..., 0], 2), 1e-3)[..., None]; r = 1  # a soft glow: soft colour
+        if h == "kael" and w == 1200:  # his flames bend a lot: their soft rim takes the flame's own colour, or specks of the cape behind them flash up
+            core = nd.binary_erosion(a > 235); i = nd.distance_transform_edt(~core, return_distances=False, return_indices=True); k = blur(core, .6)[..., None]; c = c * k + c[i[0], i[1]] * (1 - k)
         out[Y:Y + H, X:X + W, :3] = c; out[Y:Y + H, X:X + W, 3] = a * r
     return out
 
