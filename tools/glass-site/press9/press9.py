@@ -192,6 +192,9 @@ def face(h, fig, rect):
         for n in (1, 2, 3): Image.new("RGBA", (w, w), (0, 0, 0, 0)).save(ROOT + f"fx1/r1/{h}-{n}.webp", "WEBP", lossless=True)
         return None
     yy, xx = np.mgrid[y:y + w, x:x + w].astype(np.float32); m = oval(h, yy, xx); A = turned(h, fig)[sl]; B = turned(h, new)[sl]; M = np.maximum(m, .0)[..., None]; B[..., :3] = A[..., :3] * (1 - oval(h, yy, xx, 1.25)[..., None]) + B[..., :3] * oval(h, yy, xx, 1.25)[..., None]
+    if h == "rukia":  # the strip in her teeth is the same in both faces: it is left to the figure, so it turns red in one go and not first at the mouth
+        s = [(lambda H: (np.abs(H[..., 0] - 214) < 24) & (H[..., 1] > .45) & (H[..., 2] > .14))(cv2.cvtColor(np.clip(q[sl][..., :3] / 255, 0, 1).astype(np.float32), cv2.COLOR_RGB2HSV)) for q in (fig, new)]
+        m = m * (1 - np.clip(blur(nd.binary_dilation(nd.binary_closing(s[0] & s[1], iterations=2)), .8), 0, 1))
     ga, gb = [cv2.cvtColor(np.clip(q[..., :3], 0, 255).astype(np.uint8), cv2.COLOR_RGB2GRAY) for q in (A, B)]; f, g = [cv2.calcOpticalFlowFarneback(*q, None, .5, 4, 25, 5, 7, 1.5, 0) for q in ((ga, gb), (gb, ga))]; yy, xx = np.mgrid[0:w, 0:w].astype(np.float32)
     for n, t in ((1, 1 / 3), (2, 2 / 3), (3, 1)):
         k = t * t * (3 - 2 * t); a = cv2.remap(A, xx - k * f[..., 0], yy - k * f[..., 1], cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE); b = cv2.remap(B, xx - (1 - k) * g[..., 0], yy - (1 - k) * g[..., 1], cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
