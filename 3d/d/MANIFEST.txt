@@ -1,7 +1,7 @@
 # Model Room source manifest (not secret). Stale check: build3d.py WORK --check
 ref origin/main
-commit 66025004a8accc70b0ea4d00bb65b1ba303a7f3f
-built 2027-01-01T13:25Z
+commit 92c1a349fbc934dac383b436b606e15dfbb78b7f
+built 2027-01-01T19:04Z
 w_sets 70149c00a139 weapon_sets.py
 h_vex f3234542bee0c12530a458fa402ac6b49dfd9b27 art/wardens/vex/vex_meshy.glb 03ed08b0b033 2026-12-28
 c_vex_0 4e4539410e0ee722ecbef8284924627eb99fb922 art/wardens/vex/vex_clips.glb clips=3
@@ -67,7 +67,7 @@ c_dredge_3 5ebd8a84ade562e7b23de124e6e3f0b9d2618885 art/wardens/dredge/dredge_bi
 c_dredge_4 a35c39f18cc4a1fa600b5af782d85a6a2b1f75ec art/wardens/dredge/dredge_life_clips.glb clips=40
 w_dredge 1625d055ca41 weapon pieces
 wpn_dredge none
-h_pip 1509d15f7320cb948ca2868bc3f888f447ec81dc art/wardens/pip/pip_meshy.glb 91b3cf1b0990 2026-12-28
+h_pip 3a3b4ca3c60e4fcd3945356b9c9aa2bc838d2a86 art/wardens/pip/pip_meshy.glb 49231ecbb50d 2027-01-01
 c_pip_0 1f9965821beeea896112eaaa53839dd344159015 art/wardens/pip/pip_clips.glb clips=11
 c_pip_1 d075e4b09a9633a7cd29d0fcf1a6af680687f87f art/wardens/pip/pip_moves_clips.glb clips=12
 c_pip_2 48be12037fe749b5949c829f361359e386a76985 art/wardens/pip/pip_life_clips.glb clips=41

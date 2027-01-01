@@ -10,7 +10,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))  # site root: pages are written here
 KITS = json.load(open(os.path.join(ROOT, "assets", "hunters.json")))
 V = "106"  # glass css cache version (bump when css/glass/site.css changes)
-JV = "110"  # glass js cache version (js/glass/site.js)
+JV = "111"  # glass js cache version (js/glass/site.js)
 TV = "12"  # assets/topbar.js cache version
 
 
@@ -234,10 +234,10 @@ def tail(extra=""):
 # the next Hunters (owner 12-31 "just add them to the scroll with an upcoming"): last in every Hunter list, no page of their own yet
 UPCOMING = [
     ("maiko", "Maiko", "The Scarlet Host", "", "#e0304a", "Jump at enemies and kick off them to send them flying."),
+    ("vera", "Vera", "The Rose Colonel", "", "#ff5fb0", "Hold one lane with your long gun and shoot whoever crosses it."),
     ("zitch", "Zitch", "The Second Hand", "", "#b79aff", "Flip enemies into your sewn hands and let the hands throw them."),
     ("shigure", "Shigure", "The Winter Coat", "", "#7fd0ff", "Let enemies come to you and cut them the moment they swing."),
     ("rukia", "Rukia", "The Bared Fang", "", "#8fb4ff", "Chase a lone enemy and pound them with both fists."),
-    ("vera", "Vera", "The Rose Colonel", "", "#ff5fb0", "Hold one lane with your long gun and shoot whoever crosses it."),
     ("crow", "Crow", "The Grinning Omen", "", "#58e06a", "Fix your glowing eyes on an enemy and walk them down."),
 ]
 KITS.update({u[0]: dict(color=u[4], style=u[5], soon=True, kit=[]) for u in UPCOMING})
@@ -289,7 +289,7 @@ def mist(hid):
 
 
 # a picture that changes after it went live gets a new address (the CDN keeps the old one): folder of the figure (lh16/), of the base pair (fx1/b, fx1/f), name of the mist
-FIGV = {"pip": "h24", "susu": "h28", "vex": "h17", "motley": "h18", "vera": "h19", "rukia": "h30", "borgus": "h21", "maiko": "h27", "shigure": "h27", "gill": "h2", "kael": "h21", "breaker": "h13", "breakerphone": "h9", "grimble": "h3", "grimblephone": "h6", "tarek": "h5", "hollis": "h7", "crow": "h31"}
+FIGV = {"pip": "h24", "susu": "h28", "vex": "h17", "motley": "h18", "vera": "h32", "rukia": "h32", "borgus": "h21", "maiko": "h32", "shigure": "h32", "gill": "h2", "kael": "h21", "breaker": "h13", "breakerphone": "h9", "grimble": "h3", "grimblephone": "h6", "tarek": "h5", "hollis": "h7", "crow": "h32", "zitch": "h32"}
 PAIRV = {"kael": "11", "breaker": "14", "breakerphone": "14", "grimble": "12", "grimblephone": "12", "hollis": "12", "motley": "12", "tarek": "11", "ryzz": "12", "claire": "11", "vex": "12", "susu": "17", "pip": "12", "cinder": "13", "lisette": "12", "kessa": "11", "gill": "15", "sable": "13",
          "zitch": "16", "maiko": "16", "shigure": "16", "rukia": "16", "vera": "16", "crow": "16"}  # the last six: fx1/<art>16-g/-w/-y.webp, made by press9/press9.py
 MISTV = {"breaker": "mist13", "breakerphone": "mist9"}
