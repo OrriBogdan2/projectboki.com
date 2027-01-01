@@ -1,6 +1,6 @@
 # /3d NEW side (not secret). Built by next_build.py
-sig 9b59aaa3de1f36cb
-main 668f88f4317
+sig 84cb050d6189319e
+main 5342c260982
 wpn_vex none
 new_vex fb5d9c4f349 from=hand-off gunslinger pr=4341 updated=2026-12-29T02:28Z file=92c77d23116bd0a5.bin kb=5202
 wpn_breaker ok hammer,shield
@@ -15,7 +15,8 @@ new_ryzz e974da95989 from=4098 updated=2027-01-01T01:21Z file=774a88f549b4df55.b
 wpn_dredge none
 new_dredge 286a4d576ea from=4464 updated=2026-12-28T04:58Z file=257f8f8f4d0eac4d.bin kb=4348
 same_pip 1509d15f732
-same_sable 9fb8bbea93d
+wpn_sable ok blades
+new_sable 36a1b1cde48 from=4793 updated=2027-01-01T07:22Z file=0a933e71e6f18497.bin kb=6735
 wpn_hem ok bow
 new_hem 6d5469775be from=4756 updated=2027-01-01T02:01Z file=113905648ad9405f.bin kb=4854
 wpn_ostra ok cards
