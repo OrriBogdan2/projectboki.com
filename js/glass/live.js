@@ -307,7 +307,7 @@
     }
     if (D.L.some(function (l) { return l.o; })) { if (Math.abs(t - spun) > .6) spin = t; spun = t; } // each time she comes on, the barrels start from slow
     D.L.forEach(function (l, li) {
-      if (rq) { if (rf && rq.on != null && li === rq.on + 1) face(); if (rf && rq.hide && rq.hide.indexOf(li) >= 0) return; gl.uniform1f(U.cM, (rq.all && rq.all.indexOf(li) >= 0) ? 2 : (rq.pick && rq.pick.indexOf(li) >= 0) ? 1 : rq.fig); }
+      if (rq) { if (rf && rq.on != null && li === rq.on + 1) face(); if (rf && rq.hide && rq.hide.indexOf(li) >= 0) return; var pk = rq.pick && rq.pick.indexOf(li) >= 0; gl.uniform1f(U.cM, (rq.all && rq.all.indexOf(li) >= 0) ? 2 : pk ? 1 : rq.fig); if (rq.HP) gl.uniform4fv(U.cH, pk ? rq.HP : rq.H); }
       if (l.t === "m") { moths(D, l, t, E, false); return; }
       gl.uniform4fv(U.uD, l.d); if (l.a) { f4(U.uA, l.a[0] / sw, l.a[1] / sh, l.a[2] / sw, l.a[3] / sh); lod(l.hd ? [0, 0, 2 * Math.hypot(l.hd[4], l.hd[5])] : l.d, l.a[2], l.a[3]); }
       if (l.t === "f") {
