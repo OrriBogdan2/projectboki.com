@@ -1,5 +1,5 @@
 """Susu's living parts, cut from her finished still picture (owner 01-01 "the bottom hand for susu on website needs to be better in terms of holding the mochi ring").
-    python3 tools/glass-site/susu-ring.py PICTURE.png      needs numpy, Pillow, opencv, scipy. PICTURE = her cut-out, 2400x1350, ring painted in
+    python3 tools/glass-site/susu-ring.py PICTURE.png [WRIST.png]      needs numpy, Pillow, opencv, scipy. PICTURE = her cut-out, 2400x1350, ring painted in
 Writes the still figure lh16/h28, the stage pictures assets/img/hunters/sususpw-*, and what live.js draws: fx1/susu17-{g,k,t,s,m,y} and, for the click, fx1/r1/susu17-* (react.json "nm").
 K is the ring as painted: every 20th of 720 even steps round its middle line: x, y, half width, and how far the stripes run ahead of an even twist (in stripe pairs; 14 pairs to a
 turn). live.js ringprep has the same table and starts from exactly this pose, so the still turns into the living picture without a jump."""
@@ -42,7 +42,8 @@ def save(a, name, **kw):
 
 src = Image.open(sys.argv[1]).convert("RGBA")
 assert src.size == (2400, 1350)
-new = np.asarray(src.crop((X0, Y0, X0 + W, Y0 + H)), np.float32)
+# a second picture (optional) = where her wrist and the stripes are cut from: the one whose wrist has no ring paint on it
+new = np.asarray(Image.open(sys.argv[-1]).convert("RGBA").crop((X0, Y0, X0 + W, Y0 + H)), np.float32)
 g = np.asarray(fx("susu15-g.webp").convert("RGBA"), np.float32)
 yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
 
