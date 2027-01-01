@@ -1,6 +1,6 @@
 # /3d NEW side (not secret). Built by next_build.py
-sig 9db9672bf1dc6d77
-main ab3a1914e21
+sig cc7a78932a71f0ac
+main ff4412aa85f
 wpn_vex none
 new_vex fb5d9c4f349 from=4341 updated=2026-12-29T02:27Z file=92c77d23116bd0a5.bin kb=5202
 wpn_breaker ok hammer,shield
@@ -26,4 +26,4 @@ new_gil 189f520564e from=4801 updated=2027-01-01T08:19Z file=c9aa31c365e031c4.bi
 same_susu 63e053a744e
 same_kessa 45fc3cca12e
 wpn_hollis ok staff,lantern
-new_hollis 313d3d8402c from=ext/hollis-face-1228 updated=2026-12-28T21:51Z file=9a1564edcec8a735.bin kb=3783
+new_hollis 83d052db96a from=4805 updated=2027-01-01T08:42Z file=b84dcfb7ce6042f7.bin kb=4274
