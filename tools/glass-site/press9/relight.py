@@ -69,7 +69,7 @@ def graphics(h, a):
     """exactly the sum the graphics chip does for his moving parts (js/glass/live.js, cM = 1), so figure, cape and flames turn alike"""
     R = json.load(open(ROOT + "fx1/r1/react.json"))[h]; yy, xx = np.mgrid[0:a.shape[0], 0:a.shape[1]].astype(np.float32); k = cv2.cvtColor(np.clip(cv2.GaussianBlur(a[..., :3], (0, 0), .8) / 255, 0, 1).astype(np.float32), cv2.COLOR_RGB2HSV); H = cv2.cvtColor(np.clip(a[..., :3] / 255, 0, 1).astype(np.float32), cv2.COLOR_RGB2HSV)
     rc = lambda r: smooth(r[0] - 24, r[0] + 24, xx) * (1 - smooth(r[2] - 24, r[2] + 24, xx)) * smooth(r[1] - 24, r[1] + 24, yy) * (1 - smooth(r[3] - 24, r[3] + 24, yy)); S, S2, V, X = R["S"], R["S2"], R["V"], R["X"]
-    g = np.max([rc(R["N"][i:i + 4]) for i in range(0, 16, 4) if R["N"][i + 2] > 0], 0); dh = (k[..., 0] / 360 - S[0] + .5) % 1 - .5; up = S[3] + S2[1] * smooth(S2[2], S2[3], k[..., 1]); lo, hi = V[0] + (V[2] - V[0]) * g, V[1] + (V[3] - V[1]) * g
+    g = np.max([xx * 0] + [rc(R["N"][i:i + 4]) for i in range(0, 16, 4) if R["N"][i + 2] > 0], 0); dh = (k[..., 0] / 360 - S[0] + .5) % 1 - .5; up = S[3] + S2[1] * smooth(S2[2], S2[3], k[..., 1]); lo, hi = V[0] + (V[2] - V[0]) * g, V[1] + (V[3] - V[1]) * g
     w = (1 - smooth(S[1], S[1] + S[2], -dh)) * (1 - smooth(0, S2[0], dh - up)) * smooth(0, 1, (k[..., 1] - lo) / (hi - lo)) * (1 - rc(X)); w = blur(w, .6)[..., None]; dh = (H[..., 0] / 360 - S[0] + .5) % 1 - .5
     c = cv2.cvtColor(np.stack([(R["H"][0] + dh * .5) % 1 * 360, np.clip(H[..., 1] * R["H"][1], 0, 1), np.clip(H[..., 2] * R["H"][2], 0, 1)], -1).astype(np.float32), cv2.COLOR_HSV2RGB) * 255
     a = a.copy(); a[..., :3] = np.clip((a[..., :3] * (1 - w) + c * w) * (1 + (np.float32(R["L"]) - 1) * (1 - w) * R["H"][3]), 0, 255); return a
@@ -87,7 +87,7 @@ def turned(h, a):
         head = (1 - smooth(690, 730, yy.astype(np.float32))) * (1 - smooth(1818, 1834, xx.astype(np.float32)))  # her pink eyes stay
         lock = blur(cv2.fillPoly(np.zeros(V.shape, np.float32), [np.int32([[1566, 690], [1615, 716], [1652, 745], [1645, 800], [1620, 810], [1584, 804], [1592, 760]])], 1.0), 2) * (1 - smooth(27, 33, d)); z = np.maximum(z, lock)
         lit = np.maximum(blur(near, 6), lock) * smooth(-88 + 76 * head, -48 + 52 * head, d) * (1 - smooth(74, 92, d)) * smooth(.05, .12, S) * (1 - sun)  # its warm light on her fur goes back to her own lilac, by and by: no white fingers, no pink seams
-        m = np.maximum(z * sun, z * lit); q = sun / np.maximum(sun + lit, 1e-3); to = 210 - 8 * y; N0 = cv2.cvtColor(np.stack([np.float32(to), (.62 - .38 * y).astype(np.float32), np.clip(V * (.90 + .10 * y), 0, 1).astype(np.float32)], -1), cv2.COLOR_HSV2RGB)
+        m = z * np.minimum(1, sun + lit / np.maximum(1 - sun, .02) * (1 - sun ** 2)); q = sun / np.maximum(sun + lit, 1e-3); to = 210 - 8 * y; N0 = cv2.cvtColor(np.stack([np.float32(to), (.62 - .38 * y).astype(np.float32), np.clip(V * (.90 + .10 * y), 0, 1).astype(np.float32)], -1), cv2.COLOR_HSV2RGB)
         N1 = cv2.cvtColor(np.stack([np.full_like(V, 256), np.clip(.13 + .30 * (1 - V), 0, .34).astype(np.float32), np.clip(V * (1 - .16 * S), 0, 1).astype(np.float32)], -1), cv2.COLOR_HSV2RGB)
         m = blur(m, .7)[..., None]; q = blur(q, .7)[..., None]; a[..., :3] = a[..., :3] * (1 - m) + (N0 * q + N1 * (1 - q)) * 255 * m; return a
     m = blur(m, .7)[..., None]; N = np.stack([np.broadcast_to(np.float32(to), d.shape) % 360, np.clip(S * ks, 0, 1), np.clip(V * kv, 0, 1)], -1).astype(np.float32); a[..., :3] = a[..., :3] * (1 - m) + cv2.cvtColor(N, cv2.COLOR_HSV2RGB) * 255 * m; return a
@@ -120,7 +120,7 @@ def bake(h):
     d["q"] = R[h]["q"] = f"?v={q}"  # the address of this bake: no old picture is ever mixed with a new one
     b = s.index(f'"{h}":{{"base"'); _, m = json.JSONDecoder().raw_decode(s[b + len(h) + 3:]); s = s[:b] + f'"{h}":' + json.dumps(d, separators=(",", ":"), ensure_ascii=False) + s[b + len(h) + 3 + m:]; assert json.loads(s) == D; open(p, "w", encoding="utf8").write(t[:i] + s + t[i + n:])
     if first and h in DROP: R[h]["all"] = [a - sum(z < a for z in DROP[h]) for a in R[h]["all"] if a not in DROP[h]]
-    if h == "pip": R[h].update(pick=[2], S=[.06, .14, .06, .08], S2=[.04, 0, .9, 1], V=[.12, .30, .12, .30])  # the sunlit tip of the small tail turns with the sun
+    if h == "pip": R[h].update(pick=[2], S=[.06, .12, .08, .08], S2=[.04, 0, .9, 1], V=[.05, .15, .05, .15], H=[.78, .52, .97, .5])  # the sunlit tip of the big tail goes back to her lilac, like the rest of her fur
     open(ROOT + "fx1/r1/react.json", "w").write("{" + ",\n".join(f'"{a}":{json.dumps(z, separators=(",", ":"))}' for a, z in R.items()) + "\n}\n")
     print(h, "done", flush=True)
 
