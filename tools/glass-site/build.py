@@ -289,7 +289,7 @@ def mist(hid):
 
 
 # a picture that changes after it went live gets a new address (the CDN keeps the old one): folder of the figure (lh16/), of the base pair (fx1/b, fx1/f), name of the mist
-FIGV = {"pip": "h32", "susu": "h28", "vex": "h32", "motley": "h18", "vera": "h32", "rukia": "h33", "borgus": "h21", "maiko": "h32", "shigure": "h34", "gill": "h2", "kael": "h32", "breaker": "h13", "breakerphone": "h9", "grimble": "h3", "grimblephone": "h6", "tarek": "h5", "hollis": "h7", "crow": "h32", "zitch": "h32"}
+FIGV = {"pip": "h32", "susu": "h28", "vex": "h32", "motley": "h18", "vera": "h32", "rukia": "h35", "borgus": "h21", "maiko": "h32", "shigure": "h34", "gill": "h2", "kael": "h32", "breaker": "h13", "breakerphone": "h9", "grimble": "h3", "grimblephone": "h6", "tarek": "h5", "hollis": "h7", "crow": "h32", "zitch": "h32"}
 PAIRV = {"kael": "17", "breaker": "14", "breakerphone": "14", "grimble": "12", "grimblephone": "12", "hollis": "12", "motley": "12", "tarek": "11", "ryzz": "12", "claire": "11", "vex": "17", "susu": "17", "pip": "17", "cinder": "13", "lisette": "12", "kessa": "11", "gill": "15", "sable": "13",
          "zitch": "16", "maiko": "16", "shigure": "16", "rukia": "16", "vera": "16", "crow": "16"}  # the last six: fx1/<art>16-g/-w/-y.webp, made by press9/press9.py
 MISTV = {"breaker": "mist13", "breakerphone": "mist9"}
