@@ -81,9 +81,15 @@ def turned(h, a):
     x, y, w, hh = BOX[h]; z = np.zeros(a.shape[:2], np.float32); z[y:y + hh, x:x + w] = kept(h); z = np.clip(blur(z, 1.5), 0, 1); a = a.copy(); H = cv2.cvtColor(np.clip(a[..., :3] / 255, 0, 1).astype(np.float32), cv2.COLOR_RGB2HSV); d = (H[..., 0] + 180) % 360 - 180; S, V = H[..., 1], H[..., 2]
     if h == "vex": m = z * smooth(2, 9, d) * (1 - smooth(46, 56, d)) * smooth(.58, .72, S) * smooth(.14, .24, V); to, ks, kv = 355 + (d - 24) * .18, 1.04, np.where(d > 20, .97, 1)
     else:  # Meeko: her own sun, and all it lights
-        yy, xx = np.mgrid[0:a.shape[0], 0:a.shape[1]]; near = ((xx > 1722) & (yy > 573)) | ((xx > 1611) & (yy > 573) & (yy < 709)) | ((xx > 1600) & (yy > 925)); z = np.maximum(z, blur(near, 6))
+        yy, xx = np.mgrid[0:a.shape[0], 0:a.shape[1]]; near = ((xx > 1722) & (yy > 573)) | ((xx > 1611) & (yy > 573) & (yy < 709)) | ((xx > 1600) & (yy > 925)) | ((xx > 1644) & (yy > 700)); z = np.maximum(z, blur(near, 6))
         z = z * (1 - (yy < 660) * (1 - smooth(.38, .6, V)))  # her dark eyeliner and nose stay
-        m = z * smooth(-26 - 22 * blur(near, 6), -12 - 18 * blur(near, 6), d) * (1 - smooth(62, 72, d)) * smooth(.08, .20, S); sun = smooth(.55, .78, S); to, ks, kv = 212 - 8 * sun, .42 + .08 * sun, .97
+        sun = np.maximum(smooth(.50, .68, S), smooth(37, 45, d) * smooth(.30, .42, S)) * smooth(8, 18, d) * (1 - smooth(74, 92, d)); y = smooth(24, 52, d)  # the sun itself: orange is its depth, yellow its light
+        head = (1 - smooth(690, 730, yy.astype(np.float32))) * (1 - smooth(1818, 1834, xx.astype(np.float32)))  # her pink eyes stay
+        lock = blur(cv2.fillPoly(np.zeros(V.shape, np.float32), [np.int32([[1566, 690], [1615, 716], [1652, 745], [1645, 800], [1620, 810], [1584, 804], [1592, 760]])], 1.0), 2) * (1 - smooth(27, 33, d)); z = np.maximum(z, lock)
+        lit = np.maximum(blur(near, 6), lock) * smooth(-88 + 76 * head, -48 + 52 * head, d) * (1 - smooth(74, 92, d)) * smooth(.05, .12, S) * (1 - sun)  # its warm light on her fur goes back to her own lilac, by and by: no white fingers, no pink seams
+        m = np.maximum(z * sun, z * lit); q = sun / np.maximum(sun + lit, 1e-3); to = 210 - 8 * y; N0 = cv2.cvtColor(np.stack([np.float32(to), (.62 - .38 * y).astype(np.float32), np.clip(V * (.90 + .10 * y), 0, 1).astype(np.float32)], -1), cv2.COLOR_HSV2RGB)
+        N1 = cv2.cvtColor(np.stack([np.full_like(V, 256), np.clip(.13 + .30 * (1 - V), 0, .34).astype(np.float32), np.clip(V * (1 - .16 * S), 0, 1).astype(np.float32)], -1), cv2.COLOR_HSV2RGB)
+        m = blur(m, .7)[..., None]; q = blur(q, .7)[..., None]; a[..., :3] = a[..., :3] * (1 - m) + (N0 * q + N1 * (1 - q)) * 255 * m; return a
     m = blur(m, .7)[..., None]; N = np.stack([np.broadcast_to(np.float32(to), d.shape) % 360, np.clip(S * ks, 0, 1), np.clip(V * kv, 0, 1)], -1).astype(np.float32); a[..., :3] = a[..., :3] * (1 - m) + cv2.cvtColor(N, cv2.COLOR_HSV2RGB) * 255 * m; return a
 
 
