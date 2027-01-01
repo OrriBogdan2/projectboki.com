@@ -1,6 +1,6 @@
 # /3d NEW side (not secret). Built by next_build.py
-sig c3e30abac7d98095
-main 6389c969a3c
+sig 26c41ada98f5b7f1
+main 66025004a8a
 wpn_vex none
 new_vex cadd8bd13ce from=4784 updated=2027-01-01T02:52Z file=a321fccd835e9af0.bin kb=6781
 wpn_breaker ok hammer,shield
@@ -19,11 +19,9 @@ wpn_sable ok blades
 new_sable 36a1b1cde48 from=4793 updated=2027-01-01T07:22Z file=0a933e71e6f18497.bin kb=6735
 wpn_hem ok bow
 new_hem 6d5469775be from=4756 updated=2027-01-01T02:01Z file=113905648ad9405f.bin kb=4854
-wpn_ostra MISSING cards
-new_ostra 7f39fbf23bd from=4826 updated=2027-01-01T12:03Z file=6f941620a85691f2.bin kb=2580
+same_ostra 7f39fbf23bd
 wpn_gil ok swordfish
 new_gil 189f520564e from=4801 updated=2027-01-01T08:19Z file=c9aa31c365e031c4.bin kb=2506
 same_susu 63e053a744e
 same_kessa 45fc3cca12e
-wpn_hollis ok staff,lantern
-new_hollis 27b62d77627 from=4826 updated=2027-01-01T12:03Z file=53a8a9c9dca1fc73.bin kb=3799
+same_hollis 27b62d77627
