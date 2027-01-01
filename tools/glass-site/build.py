@@ -289,7 +289,7 @@ def mist(hid):
 
 
 # a picture that changes after it went live gets a new address (the CDN keeps the old one): folder of the figure (lh16/), of the base pair (fx1/b, fx1/f), name of the mist
-FIGV = {"pip": "h24", "susu": "h2", "vex": "h17", "motley": "h18", "vera": "h19", "rukia": "h26", "borgus": "h21", "maiko": "h27", "shigure": "h27", "gill": "h2", "kael": "h21", "breaker": "h13", "breakerphone": "h9", "grimble": "h3", "grimblephone": "h6", "tarek": "h5", "hollis": "h7", "crow": "h25"}
+FIGV = {"pip": "h24", "susu": "h2", "vex": "h17", "motley": "h18", "vera": "h19", "rukia": "h30", "borgus": "h21", "maiko": "h27", "shigure": "h27", "gill": "h2", "kael": "h21", "breaker": "h13", "breakerphone": "h9", "grimble": "h3", "grimblephone": "h6", "tarek": "h5", "hollis": "h7", "crow": "h25"}
 PAIRV = {"kael": "11", "breaker": "14", "breakerphone": "14", "grimble": "12", "grimblephone": "12", "hollis": "12", "motley": "12", "tarek": "11", "ryzz": "12", "claire": "11", "vex": "12", "susu": "12", "pip": "12", "cinder": "13", "lisette": "12", "kessa": "11", "gill": "15", "sable": "13"}
 MISTV = {"breaker": "mist13", "breakerphone": "mist9"}
 NO_LIVE = set()  # Hunters whose living part must stay off (a painting changed and the part was not redrawn yet)
