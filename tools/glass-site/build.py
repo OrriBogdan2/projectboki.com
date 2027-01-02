@@ -237,7 +237,7 @@ def tail(extra=""):
 UPCOMING = [
     ("maiko", "Maiko", "The Scarlet Host", "", "#e0304a", "Jump at enemies and kick off them to send them flying."),
     ("vera", "Vera", "The Rose Colonel", "", "#ff5fb0", "Hold one lane with your long gun and shoot whoever crosses it."),
-    ("zitch", "Zitch", "The Second Hand", "", "#b79aff", "Flip enemies into your sewn hands and let the hands throw them."),
+    ("zitch", "Zuri", "The Second Hand", "", "#b79aff", "Flip enemies into your sewn hands and let the hands throw them."),
     ("shigure", "Shigure", "The Winter Coat", "", "#7fd0ff", "Let enemies come to you and cut them the moment they swing."),
     ("rukia", "Rukia", "The Bared Fang", "", "#8fb4ff", "Chase a lone enemy and pound them with both fists."),
     ("crow", "Crow", "The Grinning Omen", "", "#58e06a", "Fix your glowing eyes on an enemy and walk them down."),
