@@ -1,0 +1,13 @@
+window.BOKI_LIVE_SOFT=1;
+(function(){var P=performance,rn=P.now.bind(P),rd=Date.now.bind(Date),rr=requestAnimationFrame.bind(window),cr=cancelAnimationFrame.bind(window),st=setTimeout.bind(window),ct=clearTimeout.bind(window);
+var V=window.BV={on:false,t:0,d:0,raf:[],tm:[],id:1e7};
+P.now=function(){return V.on?V.t:rn();};Date.now=function(){return V.on?V.d+V.t:rd();};
+window.requestAnimationFrame=function(f){if(!V.on)return rr(function(t){if(V.on){V.raf.push([V.id++,f]);return;}f(t);});var i=V.id++;V.raf.push([i,f]);return i;};
+window.cancelAnimationFrame=function(i){V.raf=V.raf.filter(function(x){return x[0]!==i;});if(i<1e7)cr(i);};
+window.setTimeout=function(f,ms){if(!V.on||typeof f!=='function')return st.apply(null,arguments);var a=[].slice.call(arguments,2),i=V.id++;V.tm.push([i,V.t+(+ms||0),function(){f.apply(null,a);}]);return i;};
+window.clearTimeout=function(i){V.tm=V.tm.filter(function(x){return x[0]!==i;});if(!(i>=1e7))ct(i);};
+var held=new Map();
+V.start=function(){V.t=rn();V.d=rd()-V.t;V.on=true;document.getAnimations().forEach(function(a){a.pause();held.set(a,1);});};
+V.step=function(dt){V.t+=dt;document.getAnimations().forEach(function(a){if(!held.has(a)){held.set(a,1);a.pause();}if(a.playState!=='finished'){var e=a.effect&&a.effect.getComputedTiming().endTime;a.currentTime=(+a.currentTime||0)+dt;if(e!==Infinity&&a.currentTime>=e)a.finish();}});
+var due=V.tm.filter(function(x){return x[1]<=V.t;}).sort(function(a,b){return a[1]-b[1];});V.tm=V.tm.filter(function(x){return x[1]>V.t;});due.forEach(function(x){try{x[2]();}catch(e){console.error(e);}});
+var q=V.raf;V.raf=[];q.forEach(function(x){x[1](V.t);});};})();
