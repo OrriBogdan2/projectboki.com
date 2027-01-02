@@ -799,7 +799,34 @@
     }, back: function (C) { this.rain(C, false); }, front: function (C) {
       var S = C.f.s, m = this.mouth(C), r = m[2]; [[.18, 4, 250, 1], [.46, 0, 200, -1]].forEach(function (b) { var t = C.T - b[0]; if (t < 0 || t > .62) return; var s = S[b[1]], g = spr(t, 11, 13) * (1 - sm1(.22, .60, t)) * .8, w = b[2] * (.6 + .5 * Math.min(1, t / .2)), h = w * s[3] / s[2] * g; piece(s, m[0] + Math.sin(r) * h / 2, m[1] - Math.cos(r) * h / 2, w, r, 1.15, C.a * (1 - sm1(.5, .62, t)), g); });
       this.rain(C, true);
-    } }
+    } },
+    // Motley: the whole pack springs from the lower hand over his back into the claw
+    motley: { wob: 12, jolt: function (C) { var x = C.T - .62; return x < 0 || !C.b ? [0, 0] : [8 * Math.exp(-6 * x) * Math.cos(14 * x), -5 * Math.exp(-6 * x) * Math.sin(14 * x)]; }, back: function (C) {
+      var S = C.f.s, A = [[1440, 900], [900, 640], [1010, -330], [1700, -180], [2030, 395]], i, n = 20; for (i = 0; i < n; i++) { var t = C.T - .02 - i * .030, u = t / .56; if (u < 0 || u > 1) continue; u = u * u * (3 - 2 * u) * .55 + u * .45; var f = function (k) { var v = 1 - u, c = A.map(function (p) { return p[k]; }); return v * v * v * v * c[0] + 4 * v * v * v * u * c[1] + 6 * v * v * u * u * c[2] + 4 * v * u * u * u * c[3] + u * u * u * u * c[4]; }, w = 142 * (.55 + .45 * Math.sin(3.1416 * Math.min(1, u * 1.1)) + .1), F = Math.cos(t * 13 + i * .5);
+        piece(S[F < 0 ? 5 : i % 5], f(0) + 14 * Math.sin(i * 2.4), f(1) + 14 * Math.cos(i * 1.7), w * sm1(0, .08, u) * (1 - .5 * sm1(.93, 1, u)), -1.2 + 3.4 * u + .3 * Math.sin(i), 1.25 + .25 * F, C.a, F < 0 ? Math.min(-.12, F) : Math.max(.12, F)); }
+    } },
+    // Kessa: she calls the whole swarm: her own robot moths break out from behind her and stream away overhead
+    kessa: { wob: 12, swarm: function (l, C, t0) {
+      var a = C.a, T = C.T, l2 = Object.assign({}, l, { o3: [], s: l.s * (a || .01), P: 999, z: [] }), i; for (i = 0; i < 20; i++) { l2.o3.push([0, 0, 400]); l2.z.push(1.15 + 1.5 * Math.pow(hs(i + 5), 1.6)); } l2.sw = function (i, t) {
+        var T1 = Math.max(.001, T + t - t0 - .018 * i), b = hs(i + 1), c = hs(i + 7), p = -.3 + TAU * i / 20 + 1.5 * (1 - Math.exp(-1.3 * T1)), R = (470 + 270 * b) * (1 - Math.exp(-4.2 * T1)), f = Math.max(0, T1 - .85 - .25 * c), x = R * Math.cos(p); return [1580 + (x < 0 ? .88 : 1.05) * x + 18 * Math.sin(t * 5 + i), 560 + .80 * R * Math.sin(p) + 14 * Math.sin(t * 7 + i * 2) - 260 * f - 2100 * f * f, -.25 - .6 * c, 0]; }; return l2;
+    } },
+    // Grimble: his great watch swings up behind him, the hands race round and strike, and the works fly out of it
+    grimble: { wob: 12, H: .74, jolt: function (C) { var x = C.T - this.H; return x < 0 || !C.b ? [0, 0] : [0, 15 * Math.exp(-6 * x) * Math.cos(14 * x)]; }, back: function (C) {
+      var S = C.f.s, c = C.D.fx.c, t = C.T - .02, H = this.H - .02, y = t - H, i; if (t < 0 || t > 1.9) return; var g = spr(t, 9, 12), o = sm1(.42, .78, y), z = g * (1 - o), w = c[2] * z, d = S[1], k = w / d[2], hit = y > 0 ? Math.exp(-5 * y) : 0, sh = y > 0 ? 12 * Math.exp(-9 * y) * Math.sin(60 * y) : 0, tilt = -.5 * (1 - Math.min(1, g)) + .8 * o, X = c[0] + sh, Y = c[1] + 500 * o;
+      for (i = 0; i < 12 && y > 0; i++) { var a = -1.57 + (i / 11 - .5) * 3.6, v = 1000 + 800 * hs(i); piece(S[[0, 3, 4, 6, 7][i % 5]], fly(c[0] + Math.cos(a) * c[2] * .38, Math.cos(a) * v, .6, 0, y), fly(c[1] + Math.sin(a) * c[2] * .38, Math.sin(a) * v, .6, 3000, y), [170, 130, 100, 96, 66][i % 5] * (.8 + .5 * hs(i + 5)), i + y * (i % 2 ? 7 : -7), 1.15, C.a * (1 - sm1(.9, 1.1, y))); }
+      if (w < 30) return; piece(d, X + Math.sin(tilt) * .11 * d[3] * k, Y - Math.cos(tilt) * .11 * d[3] * k, w, tilt, .86 + .5 * hit, C.a);
+      var r = Math.min(1, t / H), e = r < .5 ? 4 * r * r * r : 1 - Math.pow(2 - 2 * r, 3) / 2; if (y > 0) e = 1 + .012 * Math.exp(-8 * y) * Math.sin(50 * y); [[5, .30, 2 * TAU * e - .55 * (1 - Math.min(1, e))], [2, .44, 5 * TAU * e]].forEach(function (b) { var s = S[b[0]], L = b[1] * w, q = tilt + b[2], m = mipOf(s[3], L), hw = L * s[2] / s[3] * 1.25; sheet(1, 1, function (u, v) { var x = (u - .5) * hw, yy = (v - .94) * L; return [X + Math.cos(q) * x - Math.sin(q) * yy, Y + Math.sin(q) * x + Math.cos(q) * yy, (s[0] + u * s[2]) / fw, (s[1] + v * s[3]) / fh, .9 + .8 * hit, C.a, m]; }); });
+    } },
+    // Lace: five arrows come down behind her, one after another, in one straight row, and stand still. She does not move.
+    lisette: { wob: 12, back: function (C) {
+      var S = C.f.s, o = gone(C), i; for (i = 0; i < 5; i++) { var t = C.T - .06 - .15 * i, P = .13, x = Math.min(1, t / P), y = t - P, s = S[i % 4], w = 800, a = 1.5708 + .12, u = .965, r = a + (y > 0 ? .030 * Math.exp(-6 * y) * Math.sin(46 * y) : 0), d = (1 - x) * 1500 + (o ? 2600 * o * o : 0), X = 1010 + i * 285, Y = 1190 - (i % 2 ? 26 : 0); if (t < 0) continue;
+        piece(s, X - Math.cos(r) * (w * (u - .5) + d), Y - Math.sin(r) * (w * (u - .5) + d), w, r, 1.18 + .5 * (y > 0 ? Math.exp(-7 * y) : 0), o ? 1 - sm1(.4, .6, o) : 1, 1.5, 0, u); }
+    } },
+    // Sable: her blades open behind her like a fan, catch the light, and are thrown
+    sable: { wob: 12, back: function (C) {
+      var S = C.f.s, i, n = 11; for (i = 0; i < n; i++) { var k = i - (n - 1) / 2, A = k * .275, t = C.T - .02, g = spr(t - .012 * Math.abs(k), 9, 12), x = t - .66 - .026 * i, a = -1.5708 + A * g, f = x > 0 ? 3800 * x * x + 700 * x : 0, R = 120 + 330 * Math.min(1.05, g) - (x < 0 ? 46 * sm1(-.16, 0, x) : 46) + f, w = 560; if (t < 0 || f > 2600) continue;
+        var li = 1.05 + .9 * Math.exp(-90 * Math.pow(t - .36 - .022 * i, 2)); piece(S[i % 5], 1520 + Math.cos(a) * R, 640 + Math.sin(a) * R, w * Math.min(1, .4 + .6 * g), a + 3.14159, li, C.a * sm1(0, .06, t), 1.25); }
+    }, jolt: function (C) { var x = C.T - .68; return x < 0 || !C.b ? [0, 0] : [0, 8 * Math.exp(-6 * x) * Math.cos(13 * x)]; } }
   });
   var MO = {
     ryzz: { n: 1, z: [1536,920], s: [[16,652,1370,249],[16,16,1378,306],[16,338,1378,298]] },
@@ -813,7 +840,13 @@
     pip: { n: 1, z: [768,584], s: [[182,182,150,142],[16,182,150,143],[348,341,150,94],[348,182,150,135],[16,16,150,150],[514,182,150,132],[16,341,150,120],[182,16,140,150],[182,341,150,98],[338,16,111,150],[514,341,150,92],[465,16,110,150],[16,477,150,90],[591,16,133,150]] },
     tarek: { n: 1, z: [1024,620], s: [[16,16,222,230],[682,16,209,222],[673,262,140,156],[254,16,186,230],[16,489,105,113],[450,262,207,171],[456,16,210,230],[137,489,117,113],[16,262,175,211],[829,262,156,130],[207,262,227,196],[270,489,78,73]] },
     cinder: { n: 1, palm: [1238, 500], z: [1280,804], s: [[608,16,237,758],[16,16,278,770],[310,16,282,764]] },
-    gill: { n: 1, cup: [1324, 150], z: [1024,664], s: [[16,16,400,321],[722,524,30,30],[481,524,63,59],[856,524,16,19],[432,16,400,246],[560,524,39,38],[814,524,26,25],[615,524,38,38],[300,524,83,78],[768,524,30,30],[794,353,129,129],[198,353,89,154],[399,524,66,66],[669,524,37,35],[16,524,143,123],[303,353,128,144],[447,353,179,137],[175,524,109,107],[16,353,166,155],[642,353,136,137]] }
+    gill: { n: 1, cup: [1324, 150], z: [1024,664], s: [[16,16,400,321],[722,524,30,30],[481,524,63,59],[856,524,16,19],[432,16,400,246],[560,524,39,38],[814,524,26,25],[615,524,38,38],[300,524,83,78],[768,524,30,30],[794,353,129,129],[198,353,89,154],[399,524,66,66],[669,524,37,35],[16,524,143,123],[303,353,128,144],[447,353,179,137],[175,524,109,107],[16,353,166,155],[642,353,136,137]] },
+    motley: { n: 1, z: [1024,608], s: [[16,16,199,280],[231,16,199,280],[446,16,199,280],[661,16,199,280],[16,312,200,280],[232,312,200,280]] },
+    kessa: { n: 1, raw: 1 },
+    grimble: { n: 1, c: [1570, 470, 1060], z: [1280,1120], s: [[903,16,308,299],[16,16,636,853],[668,16,100,582],[16,885,218,217],[250,885,162,165],[784,16,103,322],[428,885,143,147],[587,885,95,93]] },
+    grimblephone: { n: 1, e: "grimble", c: [1560, 430, 940], z: [1280,1120], s: [[903,16,308,299],[16,16,636,853],[668,16,100,582],[16,885,218,217],[250,885,162,165],[784,16,103,322],[428,885,143,147],[587,885,95,93]] },
+    lisette: { n: 1, z: [1152,440], s: [[16,16,1009,90],[16,122,1010,90],[16,228,1009,90],[16,334,1010,89]] },
+    sable: { n: 1, z: [1024,544], s: [[16,334,613,89],[16,439,613,89],[16,16,614,90],[16,122,614,90],[16,228,615,90]] }
   }; Object.keys(MO).forEach(function (k) { var D = DATA[k]; D.R0 = reach(D); D.R = [640, 0, 2400, 1350]; D.fx = MO[k]; if (MO[k].e) FX[k] = FX[MO[k].e]; });
   // ---- end of the moments
   function lod(d_, w, h) { var L = Math.max(0, Math.log2(w / d_[2] * upx)), q = .5 * Math.pow(2, Math.ceil(L)); gl.uniform2f(U.uL, L, upx); gl.uniform2f(U.uH, Math.min(.5, q / w), Math.min(.5, q / h)); }
