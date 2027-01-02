@@ -94,7 +94,7 @@
     "vec2 eb=min(u,1.-u);o=vec4(c,al)*uE*smoothstep(0.,.03,min(eb.x,eb.y));return;}" +
     // 25: the fire's light on her (hand, the edge of her hair and dress that faces it), in the fire's own rhythm; a tint laid over, so nothing bleaches
     "if(uK==25){float lt=textureLod(M,uM.xy+clamp(u,.004,.996)*uM.zw,0.).r*uR.x*fk(t);o=vec4(uC*lt,lt*uR.y)*uE;return;}" +
-    "if(uK==1){vec4 c=sm(u);float l=max(c.r,max(c.g,c.b));c.rgb*=uR.x*(1.+uR.y*smoothstep(.42,.8,l));c.a*=1.-uR.z;o=vec4(min(c.rgb,1.)*c.a,c.a);return;}" +
+    "if(uK==1){vec4 c=sm(u);if(uR.w==7.)c.rgb=pow(c.rgb,vec3(1.9));float l=max(c.r,max(c.g,c.b));c.rgb*=uR.x*(1.+uR.y*smoothstep(.42,.8,l));c.a*=1.-uR.z;o=vec4(min(c.rgb,1.)*c.a,c.a);return;}" +
     // field: how each point of the painted part moves
     "vec4 m=vec4(uM.xy+u*uM.zw,0,0);vec3 a=textureLod(M,m.xy,0.).rgb,b=textureLod(M,m.xy+vec2(uM.z,0),0.).rgb;vec2 r=a.xy*2.-1.;r/=max(length(r),.2);float s=b.x*uS,g=b.y,fl=b.z;" +
     "vec2 nn=vec2(-r.y,r.x);float h=s*uP.z-t*uP.w,w=sin(h)*.60+sin(h*1.73+1.9)*.27;vec2 q=p*.0052+vec2(t*.03,t*.10);w+=(n(q*1.3)-.5)*.9;" +
@@ -269,11 +269,11 @@
       var A = mothAt(l, i, t, E); if (A[2] < 0 !== back) return; var B = mothAt(l, i, t - .06, E), C = mothAt(l, i, t + .06, E), w = A[3], st = Math.min(1, Math.max(0, (w - .90) / .10)); st = st * st * (3 - 2 * st);
       var z3 = o[2] * .8, v = nrm([C[0] - B[0], (C[1] - B[1]) * .7 - 6, (C[2] - B[2]) * z3]), h = l.p[2], F = nrm([v[0] + (h[0] - v[0]) * st, v[1] + (h[1] - v[1]) * st, v[2] + (h[2] - v[2]) * st]);
       var up = nrm([0, -1, .75]), d = up[0] * F[0] + up[1] * F[1] + up[2] * F[2], T = nrm([up[0] - d * F[0], up[1] - d * F[1], up[2] - d * F[2]]), R = crs(F, T); // forward, its back, its side
-      var g = l.s * (l.z ? l.z[i] : 1 + .2 * A[2]), x = A[0], y = A[1] - (w > 0 ? 4.6 * breath(t / D.br[0] + D.br[1]) * E * w : 0), dim = (A[2] < 0 ? .74 : 1) * (l.z ? .70 : 1), ph = t * 6.28318 * 6.2 + i * 2.1, fl = .22 + .95 * Math.sin(ph), hl = .12 + .80 * Math.sin(ph - .9), idle = .16 * Math.sin(t * 1.9 + i);
+      var g = l.s * (l.z ? l.z[i] : 1 + .2 * A[2]), x = A[0], y = A[1] - (w > 0 ? 4.6 * breath(t / D.br[0] + D.br[1]) * E * w : 0), dim = (A[2] < 0 ? .74 : 1) * (l.z ? .92 : 1), ph = t * 6.28318 * 6.2 + i * 2.1, fl = .22 + .95 * Math.sin(ph), hl = .12 + .80 * Math.sin(ph - .9), idle = .16 * Math.sin(t * 1.9 + i);
       fl += (.62 + idle - fl) * st; hl += (.40 + idle * .7 - hl) * st;
       gl.uniform1i(U.uK, 4); gl.uniformMatrix3fv(U.uX, false, I); f4(U.uD, x - 95, y - 95, 190, 190); f4(U.uW, x - F[0] * g * .2, y - F[1] * g * .2, 1); f4(U.uR, .62 * dim, 95, 0); gl.uniform1f(U.uT, .9 + .1 * Math.sin(t * 2.2 + i * 2)); gl.uniform3f(U.uC, .30, .62, 1); gl.uniform1f(U.uE, 1); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.uniform1f(U.uE, E);
       gl.uniform1i(U.uK, 1); f4(U.uD, 0, 0, 1, 1);
-      var put = function (a, M, sz, lum) { f4(U.uA, a[0] / S[0], a[1] / S[1], a[2] / S[0], a[3] / S[1]); lod([0, 0, Math.max(6, sz)], a[2], a[3]); gl.uniformMatrix3fv(U.uX, false, M); f4(U.uR, lum, 0); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); };
+      var put = function (a, M, sz, lum) { f4(U.uA, a[0] / S[0], a[1] / S[1], a[2] / S[0], a[3] / S[1]); lod([0, 0, Math.max(6, sz)], a[2], a[3]); gl.uniformMatrix3fv(U.uX, false, M); f4(U.uR, lum, 0, 0, l.z ? 7 : 0); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); };
       var parts = []; [-1, 1].forEach(function (s) {
         [[l.a, .56, .16, fl, .16, -1.05, .10], [l.a2, .45, -.02, hl, -.52, -1.22, .05]].forEach(function (W) { // picture, length, where along the body, how high the beat stands, swept back in flight and folded
           var c = Math.cos(W[3]), q = Math.sin(W[3]), a = [s * R[0] * c + T[0] * q, s * R[1] * c + T[1] * q, s * R[2] * c + T[2] * q], sw = W[4] + (W[5] - W[4]) * st, cs = Math.cos(sw), sn = Math.sin(sw), L = W[1] * g, Hh = L * W[0][3] / W[0][2];
