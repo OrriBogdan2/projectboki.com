@@ -159,6 +159,6 @@
 <script>(function(){var g=document.getElementById("pk-boki");if(!g)return;fetch("/assets/boki.json").then(function(r){return r.json()}).then(function(x){var l=(x.revealed||[]).slice().sort(function(a,b){return a.name.localeCompare(b.name)});if(!l.length)return;l.forEach(function(b){var a=document.createElement("a"),i=new Image(),c=document.createElement("span"),s=function(w){return"/assets/img/boki-front/"+b.id+"-"+w+".webp?v="+b.v};a.className="pk-boki";a.href=s(960);a.target="_blank";i.loading="lazy";i.alt=b.name+" art";i.src=s(480);c.className="pk-cap";c.textContent=b.name;a.append(i,c);g.append(a)});g.hidden=false;document.getElementById("pk-soon").hidden=true}).catch(function(){})})();</script>
 <script src="/assets/signup.min.js?v=17284c2755"></script>
 <script src="/assets/topbar.js?v=12" defer></script>
-<script src="/js/glass/site.js?v=109" defer></script>
+<script src="/js/glass/site.js?v=112" defer></script>
 </body>
 </html>

@@ -10,7 +10,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))  # site root: pages are written here
 KITS = json.load(open(os.path.join(ROOT, "assets", "hunters.json")))
 V = "106"  # glass css cache version (bump when css/glass/site.css changes)
-JV = "109"  # glass js cache version (js/glass/site.js)
+JV = "112"  # glass js cache version (js/glass/site.js)
 TV = "12"  # assets/topbar.js cache version
 
 
@@ -289,8 +289,9 @@ def mist(hid):
 
 
 # a picture that changes after it went live gets a new address (the CDN keeps the old one): folder of the figure (lh16/), of the base pair (fx1/b, fx1/f), name of the mist
-FIGV = {"pip": "h24", "susu": "h28", "vex": "h17", "motley": "h18", "vera": "h32", "rukia": "h36", "borgus": "h21", "maiko": "h32", "shigure": "h34", "gill": "h2", "kael": "h21", "breaker": "h13", "breakerphone": "h9", "grimble": "h3", "grimblephone": "h6", "tarek": "h5", "hollis": "h7", "crow": "h32", "zitch": "h32"}
-PAIRV = {"kael": "11", "breaker": "14", "breakerphone": "14", "grimble": "12", "grimblephone": "12", "hollis": "12", "motley": "12", "tarek": "11", "ryzz": "12", "claire": "11", "vex": "12", "susu": "17", "pip": "12", "cinder": "13", "lisette": "12", "kessa": "11", "gill": "15", "sable": "13"}
+FIGV = {"pip": "h32", "susu": "h28", "vex": "h32", "motley": "h18", "vera": "h32", "rukia": "h36", "borgus": "h21", "maiko": "h32", "shigure": "h34", "gill": "h2", "kael": "h32", "breaker": "h13", "breakerphone": "h9", "grimble": "h3", "grimblephone": "h6", "tarek": "h5", "hollis": "h7", "crow": "h32", "zitch": "h32"}
+PAIRV = {"kael": "17", "breaker": "14", "breakerphone": "14", "grimble": "12", "grimblephone": "12", "hollis": "12", "motley": "12", "tarek": "11", "ryzz": "12", "claire": "11", "vex": "17", "susu": "17", "pip": "17", "cinder": "13", "lisette": "12", "kessa": "11", "gill": "15", "sable": "13",
+         "zitch": "16", "maiko": "16", "shigure": "16", "rukia": "16", "vera": "16", "crow": "16"}  # the last six: fx1/<art>16-g/-w/-y.webp, made by press9/press9.py
 MISTV = {"breaker": "mist13", "breakerphone": "mist9"}
 NO_LIVE = set()  # Hunters whose living part must stay off (a painting changed and the part was not redrawn yet)
 
@@ -300,7 +301,7 @@ def living(hid):
     Where the part moves off its painted spot there is a base picture and figure without it (fx1/b, fx1/f): the stage swaps to those once
     the part can be drawn; the painting itself stays the fallback (reduced motion, no WebGL2, a missing file)."""
     a = ART_ID.get(hid, hid)
-    if a in NO_LIVE or not os.path.exists(os.path.join(ROOT, "fx1", f"{a}-s.webp")):
+    if a in NO_LIVE or not any(os.path.exists(os.path.join(ROOT, "fx1", f)) for f in (f"{a}-s.webp", f"{a}{PAIRV.get(a, '')}-g.webp")):
         return {}
     d = {"lv": 1}
     if os.path.exists(os.path.join(ROOT, "fx1", "b" + PAIRV.get(a, ""), f"{a}spw-1600.webp")):

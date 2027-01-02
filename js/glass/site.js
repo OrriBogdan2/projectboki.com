@@ -4,6 +4,7 @@
   var d = document, root = d.documentElement;
   root.classList.add("js");
   var calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var VER = (/\?.*/.exec((d.currentScript || 0).src) || [""])[0]; // this file's own version: react.json changes with it, so it gets the same address ending (a copy without one stays in browsers and the CDN)
   var two = function (n) { return (n < 10 ? "0" : "") + n; };
   // swipe left or right on an element: dir is +1 (next) or -1 (previous)
   var swipe = function (el, fn, both) { // both: up / down swipes count too (up = next)
@@ -110,12 +111,12 @@
       var i = shown, L = data[i], id = lvArt(L), my = rx; if (busy || cur !== i || dragged) return Promise.resolve(null);
       if (my && my.i === i && my.el.isConnected) { if (my.live !== false || !slot.querySelector(".hlive")) return my.p; my.el.remove(); }
       my = rx = { i: i, id: id, el: new Image(), at: 0 };
-      rxAll = rxAll || fetch("/fx1/" + RXB + "react.json").then(function (r) { if (!r.ok) throw 0; return r.json(); }); rxAll.catch(function () { rxAll = null; });
+      rxAll = rxAll || fetch("/fx1/" + RXB + "react.json" + VER).then(function (r) { if (!r.ok) throw 0; return r.json(); }); rxAll.catch(function () { rxAll = null; });
       var e = my.el; e.className = "rx"; e.alt = ""; e.setAttribute("aria-hidden", "true"); e.decoding = "async"; e.style.opacity = 0;
       img.insertAdjacentElement("afterend", e); // above the backdrop, under the light, the figure and its moving parts
       return (my.p = rxAll.then(function (all) {
         var c = all[id], nm = c.nm || id, f = "/fx1/" + RXB + nm + "spw-"; if (!c || !e.isConnected) throw 0; my.light = c.light;
-        e.sizes = img.sizes; e.srcset = [960, 1600, 2400].map(function (w) { return f + w + ".webp " + w + "w"; }).join(", "); e.src = f + "1600.webp"; e.style.objectPosition = img.style.objectPosition;
+        e.sizes = img.sizes; e.srcset = [960, 1600, 2400].map(function (w) { return f + w + ".webp" + (c.q || "") + " " + w + "w"; }).join(", "); e.src = f + "1600.webp" + (c.q || ""); e.style.objectPosition = img.style.objectPosition;
         return Promise.all([dec(e), LV && slot.querySelector(".hlive") ? LV.angry(id, c, [1, 2, 3, "g"].map(function (n) { return RXB + nm + "-" + n + ".webp"; })) : false]);
       }).then(function (ok) { my.live = ok[1]; return my; }).catch(function () { e.remove(); if (rx === my) rx = null; return null; }));
     };
