@@ -24,7 +24,14 @@
     sable: ["#b79aff", ["smoke", 12, ["#120a26", "#2b1a52", "#43307a"]], ["mote", 14, ["#e6dcff"]]],
     albert: ["#e8963a", ["ember", 24, ["#ffd98a", "#ffae4a"]]],
     kessa: ["#4aa3ff", ["mote", 12, ["#d6efff"]]],
-    hollis: ["#8a5cff", ["smoke", 12, ["#0d2c30", "#164a4c", "#2a1b52"]], ["mote", 26, ["#c9a2ff", "#7fe0d0"]]]
+    hollis: ["#8a5cff", ["smoke", 12, ["#0d2c30", "#164a4c", "#2a1b52"]], ["mote", 26, ["#c9a2ff", "#7fe0d0"]]],
+    // the six to come (owner 01-01 "they don't have ambient vfx throughout"); their painted pieces are in js/glass/live.js, AMB
+    maiko: ["#c2184f", ["mote", 20, ["#ff3a5e", "#a3122f"]], ["smoke", 10, ["#2a0410", "#4a0a1c"]]],
+    vera: ["#ffb070", ["mote", 24, ["#ffd9a0", "#ff9ab0"]], ["smoke", 8, ["#4a2a30", "#6b4038"]]],
+    zitch: ["#8f6bff", ["mote", 34, ["#b79aff", "#7d5cff", "#d9c8ff"]], ["smoke", 8, ["#1a1036", "#2c1c52"]]],
+    shigure: ["#9fb0ff", ["snow", 44, ["#ffffff", "#cfdcff"]], ["smoke", 8, ["#4f63a0", "#7f93cc"]]],
+    rukia: ["#e0a060", ["ember", 26, ["#ff5a3c", "#ffb070"]], ["mote", 20, ["#ffe2b0", "#d9a870"]], ["smoke", 10, ["#3a2414", "#5a3a22"]]],
+    crow: ["#3fbf8f", ["mote", 34, ["#9dffb0", "#3fe0a0"]], ["smoke", 12, ["#04140f", "#0c2a20"]]]
   };
   var st = d.getElementById("st-img"), H = window.BOKI_HUNTERS;
   if (st && H) (function () {
