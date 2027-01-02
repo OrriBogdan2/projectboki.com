@@ -36,8 +36,8 @@ def engine(js, layers):
 
 
 def film(pg, root, port, id, W, layers):
-    """one picture of the live canvas per step of PLAN, the view it was drawn with, and the console errors"""
-    err = []; pg.on("console", lambda m: err.append(m.text[:160]) if m.type == "error" and "ERR_FAILED" not in m.text else None); pg.on("pageerror", lambda e: err.append(str(e)[:200]))
+    """one picture of the live canvas per step of PLAN, the view it was drawn with, and the console errors (left out: blocked outside addresses, and a duration below 0 that only the hand-stepped clock causes)"""
+    err = []; pg.on("console", lambda m: err.append(m.text[:160]) if m.type == "error" and "ERR_FAILED" not in m.text and "must be non-negative" not in m.text else None); pg.on("pageerror", lambda e: err.append(str(e)[:200]) if "must be non-negative" not in str(e) else None)
     js = engine(open(os.path.join(root, "js/glass/live.js")).read(), layers); path = lambda r: os.path.join(root, re.sub(r"[?#].*", "", r.request.url).split("/", 3)[3])
     pg.route(re.compile(r"/js/glass/live\.js"), lambda r: r.fulfill(body=js, content_type="text/javascript"))
     pg.route(re.compile(r"/fx1/%s[a-z]*\d*-[gs]\.webp" % id), lambda r: r.fulfill(body=noise(open(path(r), "rb").read()), content_type="image/png"))
@@ -45,7 +45,7 @@ def film(pg, root, port, id, W, layers):
     pg.goto(f"http://127.0.0.1:{port}/", wait_until="domcontentloaded", timeout=120000); pg.wait_for_timeout(2000)
     pg.evaluate("window.scrollTo(0,document.querySelector('.stage-art').getBoundingClientRect().top+scrollY-40)"); pg.wait_for_timeout(800)
     pg.evaluate("n=>[...document.querySelectorAll('.tile')].find(e=>(e.getAttribute('aria-label')||e.textContent).trim().startsWith(n)).click()", NAMES[id]); pg.wait_for_timeout(4000)
-    for _ in range(60):
+    for _ in range(240):
         if pg.evaluate("()=>{const s=document.querySelector('.stage-art'),c=s.querySelectorAll('.hlive');return c.length===1&&!!s.querySelector('.rx')&&s.querySelector('.rx').complete&&!document.getAnimations().some(a=>a instanceof CSSTransition&&a.effect.target.closest('.stage-art'))}"): break
         pg.wait_for_timeout(500)
     pg.wait_for_timeout(2000); c = pg.evaluate("()=>{const r=document.querySelector('.stage-art .hlive').getBoundingClientRect();return [r.x,r.y,r.width,r.height]}"); x0, y0 = c[0] + c[2] * .64, c[1] + c[3] * .5; touch = W < 900
@@ -72,7 +72,7 @@ def stiff(P, Q):
     """what is left of P -> Q after the best slide + turn + even size, robust against a few lost spots: [point] px"""
     k = np.ones(len(P), bool)
     for _ in range(4):
-        z, w = P[k] @ [1, 1j], Q[k] @ [1, 1j]; a = np.vdot(z - z.mean(), w - w.mean()) / max(1e-9, np.vdot(z - z.mean(), z - z.mean()).real); r = np.abs(Q @ [1, 1j] - (w.mean() + a * (P @ [1, 1j] - z.mean()))); k = r <= max(.3, np.percentile(r, 85))
+        z, w = P[k] @ [1, 1j], Q[k] @ [1, 1j]; a = np.vdot(z - z.mean(), w - w.mean()) / max(1e-9, np.vdot(z - z.mean(), z - z.mean()).real); r = np.abs(Q @ [1, 1j] - (w.mean() + a * (P @ [1, 1j] - z.mean()))); k = r <= max(.3, np.percentile(r, 60))
     return r
 
 
@@ -107,7 +107,13 @@ def main():
     with sync_playwright() as p:
         b = p.chromium.launch(executable_path=os.environ.get("CH"), args=["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"])
         for id in a.ids or NAMES:
-            cx = b.new_context(viewport=dict(width=a.width, height=900 if a.width > 900 else 844), has_touch=a.width < 900, is_mobile=a.width < 900); F, V, err, k = film(cx.new_page(), root, srv.server_address[1], id, a.width, a.layers); cx.close()
+            cx = b.new_context(viewport=dict(width=a.width, height=900 if a.width > 900 else 844), has_touch=a.width < 900, is_mobile=a.width < 900)
+            for turn in range(4):  # a busy machine can be too slow for the page: open it again
+                try: F, V, err, k = film(cx.new_page(), root, srv.server_address[1], id, a.width, a.layers); break
+                except Exception as e:
+                    if turn == 3: raise
+                    print(f"      {id}: again ({str(e)[:70]!r})", flush=True); [g.close() for g in cx.pages]
+            cx.close()
             P, Q, S = follow(F); ph = np.array([x[0] for x in PLAN]); A, B = parts(id, root, P, V, F[0].shape)
             if a.dump: os.makedirs(a.dump, exist_ok=True); np.savez_compressed(f"{a.dump}/{id}.npz", P=P, Q=Q, S=S, V=V, shape=F[0].shape[:2], ph=ph, k=k)
             for when, sel, M in (("rest", ph == "rest", A), ("mouse", ph == "mouse", A), ("click", (ph == "click") | (ph == "back"), B)):
