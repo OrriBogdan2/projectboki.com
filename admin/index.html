@@ -362,6 +362,20 @@ ul.bul,ol.bul{margin:2px 0 0;padding-left:18px;font-size:var(--t-sm);line-height
 .pp-more{display:block;margin-top:var(--s3);font-size:var(--t-md)}
 @media (max-width:719px){.pp-col{padding:var(--s4)}.pp-big{font-size:32px}}
 .hlist{display:grid;gap:var(--s4);grid-template-columns:minmax(0,1fr)}
+/* what is fixed, per Hunter (owner 2027-01-02): one row per Hunter, four columns; on a phone two by two */
+.hf{--hfg:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)}.hf-sum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--s3);margin:0 0 var(--s4)}.hf-sum>div{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:10px 14px}.hf-sum b{display:block;font-size:var(--t-md)}
+.hf-bar{display:flex;gap:2px;height:8px;margin:8px 0 6px}.hf-bar i{display:block;border-radius:2px;min-width:3px}
+.hf-k,.hf-r{display:grid;grid-template-columns:96px var(--hfg);gap:0 var(--s4);padding:12px var(--s4)}.hf-k{padding:0 var(--s4) 6px;font-size:var(--t-sm);color:var(--muted);font-weight:600}.hf-l{border:1px solid var(--line);border-radius:12px;background:var(--surface)}.hf-r{scroll-margin-top:72px}.hf-r+.hf-r{border-top:1px solid var(--line)}
+.hf-n{font-size:var(--t-md);font-weight:600;overflow-wrap:anywhere}.hf-c{min-width:0;font-size:var(--t-sm)}.hf-h{display:none}
+.hf-p{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-bottom:8px}.hf-p figure{margin:0;min-width:0;position:relative}.hf-p .hbox{aspect-ratio:1;background:#8b8f96;border-radius:8px;overflow:hidden;position:relative;display:block}.hf-p .one{grid-column:1/-1}.hf-p .one .hbox{aspect-ratio:2.06}
+.hf .hf-p .hzoom img{width:100%;height:100%;max-width:none;max-height:none;object-fit:cover}.hf .hf-p.m .hbox:not(.none){background:#9a9db0}.hf .hf-p.m .hzoom img,.hf .hf-p .both .hzoom img{object-fit:contain}.hf .hf-p .both .hbox{background:#1c1c20}.hf-p .hbox.none{display:flex;align-items:center;justify-content:center;background:var(--surface2);color:var(--muted);text-align:center;padding:6px;font-size:12px;line-height:1.3}
+.hf-t{display:block;font-size:12px;line-height:16px;margin-bottom:3px;color:var(--ink2);white-space:nowrap}
+.hf-s{display:flex;gap:7px;align-items:baseline;font-weight:600;line-height:1.3}.hf-s i,.hf-key i{flex:0 0 10px;width:10px;height:10px;border-radius:50%;display:inline-block}.hf-c .small{display:block;margin-top:2px;line-height:1.4}.hf-c a{white-space:nowrap}
+.hf-f{margin-top:6px;min-height:34px;padding:4px 12px;font-size:var(--t-sm)}.hf-m{margin-top:4px}.hf-m summary{cursor:pointer;color:var(--muted);font-size:13px;padding:4px 0}.hf-m li{margin:0 0 6px;line-height:1.35}.hf-m ul{margin:4px 0 0;padding-left:16px}
+.hf-o{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:4px var(--s4);margin:0 0 var(--s5)}.hf-o a,.hf-oh{display:grid;grid-template-columns:96px var(--hfg);gap:0 var(--s4);align-items:center;min-height:30px;color:inherit;text-decoration:none;font-size:var(--t-sm)}.hf-o a+a{border-top:1px solid var(--line)}.hf-o a:hover{background:var(--surface2)}.hf-oh{color:var(--muted);font-weight:600}
+.hf-o span{display:flex;gap:6px;align-items:center;min-width:0;white-space:nowrap}.hf-o i{flex:0 0 9px;width:9px;height:9px;border-radius:50%}.hf-o .sh{display:none}
+.hf-key{display:flex;flex-wrap:wrap;gap:4px 16px;margin:0 0 var(--s3)}.hf-key span{display:inline-flex;gap:6px;align-items:center}.hf-old{margin:var(--s5) 0}
+@media (max-width:899px){.hf-k{display:none}.hf-r{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px;padding:12px}.hf-n{grid-column:1/-1;font-size:var(--t-lg)}.hf-h{display:block;font-weight:600;color:var(--muted);margin-bottom:4px}.hf-sum{grid-template-columns:minmax(0,1fr);gap:8px}.hf-sum>div{padding:8px 12px}.hf-f{min-height:44px;width:100%}.hf-m summary{padding:12px 0}.hf-o{padding:2px 10px}.hf-o a,.hf-oh{grid-template-columns:56px var(--hfg);gap:0 4px;min-height:44px;font-size:12px}.hf-o i{flex-basis:8px;width:8px;height:8px}.hf-oh{min-height:32px}.hf-o .lo{display:none}.hf-o .sh{display:inline}.hf-o span{gap:4px}.hf .section-h .small{text-align:left}}
 .hcard{padding:0;overflow:hidden}.hsum{cursor:pointer;display:block}.hsum:hover{background:var(--surface2)}.hsum:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 /* master and latest, 2D and 3D: always visible, big (owner 12-28). Mid grey behind them, so dark and light see-through paintings both read. */
 .hnow{display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));gap:var(--s3);padding:10px var(--s4) 12px}.hslot{margin:0;min-width:0}.hslot .hbox{aspect-ratio:1/1.1;background:#8b8f96}.hslot .hbox.none{background:var(--surface2);padding:12px;text-align:center}
@@ -642,7 +656,7 @@ const LEAD = {
   patches: p => { const np = p.next_patch || {}, b = (np.blockers || []).length; return `Players have <b>${esc(np.last_tag || '—')}</b>. Next, ${esc(np.version || '—')}: <b>${(np.contents || []).length}</b> changes, ${b ? `<b class="vc v-bad">${b} holding it up</b>` : 'nothing holding it up'}.`; },
   agents: a => { const L = a.last24 || {}, r = a.jobs.filter(j => j.running).length; return `<b>${r}</b> agents working now. Last 24 h: <b>${L.done ?? '—'}</b> of <b>${L.total ?? '—'}</b> jobs finished cleanly.` + legend(['running','done','partial','failed','blocked','skipped','redo','queued']); },
   progress: p => { const A = p.areas || [], act = A.filter(a => a.running).length; return `<b>${act}</b> of ${A.length} areas have an agent on them. <b>${A.reduce((x, a) => x + (a.done_24h || 0), 0)}</b> jobs finished in 24 h.` + legend(['running','queued','partial']); },
-  hunters: c => { const H = c.hunters || [], R = H.filter(h => (h.running_now || []).length).length; return `<b>${H.length}</b> Hunters, same list and order as the website, each with its master and its latest picture, 2D and 3D. <b>${H.filter(h => h.in_game).length}</b> have their 3D model in the game code, <b>${R}</b> ${R === 1 ? 'has a 3D job' : 'have 3D jobs'} running now.`; },
+  hunters: c => { if (c.panel && (c.panel.rows || []).length) return 'For every Hunter: what is fixed and in the game, what comes with the next release, and what is still being worked on. The states are read from GitHub and the newest release every 15 minutes.'; const H = c.hunters || [], R = H.filter(h => (h.running_now || []).length).length; return `<b>${H.length}</b> Hunters, same list and order as the website, each with its master and its latest picture, 2D and 3D. <b>${H.filter(h => h.in_game).length}</b> have their 3D model in the game code, <b>${R}</b> ${R === 1 ? 'has a 3D job' : 'have 3D jobs'} running now.`; },
   turnarounds: t => !t.tracked ? 'There is no picture list yet. It appears here as soon as the picture agents start their list.' : `<b>${t.ready}</b> of <b>${t.total}</b> pictures ready, <b>${t.approved}</b> approved by Orri. Last updated ${esc(tEST(t.updated))}.`,
   servers: s => { const w = s.workers || [], on = w.filter(x => x.online).length; return `<b>${on}</b> of ${w.length} worker computers online. Render jobs: <b>${s.jobq.running.length}</b> running, <b>${s.jobq.queue.length}</b> waiting.` + legend(['running','queued']); },
   capacity: c => { const u = c.cpu || {}; return u.cores ? `<b>${Math.round(u.idle_cores ?? 0)}</b> of ${u.cores} server cores are free right now. Free cores mean room for more agents.` : ''; },
@@ -2957,12 +2971,55 @@ VIEWS.hunters = (c, el) => {
       </div>${artBox(h)}${partsBox(h)}</div></div>`;
   };
   const anyOpen = c.hunters.some(h => open['c:' + h.key]), mr = c.model_room || {};
-  el.innerHTML = `<div class="note chips"><b>3D models:</b> <a href="/3d/" target="_blank" rel="noopener">Model Room</a>${mr.built3d ? ` <span class="muted">built ${esc(rTime(Date.parse(mr.built3d) / 1000))} from the game code</span>` : ''}</div>
+  // What is fixed: hunters.json "panel", built by hunter_panel.py from GitHub, the release tag and the running jobs. No state is typed here.
+  const P = c.panel && (c.panel.rows || []).length ? c.panel : null, HFC = {game: 'var(--good)', merged: 'var(--accent)', ready: 'var(--warn)', work: 'var(--serious)', none: 'var(--muted)'};
+  const HFW = [['game', 'In the game'], ['merged', 'Merged, next release'], ['ready', 'Ready, waiting to merge'], ['work', 'Being worked on'], ['none', 'Not started']];
+  const hfDot = s => `<i style="${s === 'none' ? 'box-shadow:inset 0 0 0 2px var(--muted)' : 'background:' + (HFC[s] || 'var(--muted)')}" aria-hidden="true"></i>`;
+  const hfPr = n => `<a href="https://github.com/OrriBogdan2/project-boki/pull/${Number(n)}" target="_blank" rel="noopener">PR #${Number(n)}</a>`;
+  const hfDay = t => new Date(t * 1000).toLocaleDateString('en-US', {month: 'short', day: 'numeric', timeZone: 'America/New_York'});
+  const hfItems = (r, k) => {   // the pictures and films of one cell, in viewer order
+    const x = r.cells[k], w = (P.cols.find(y => y[0] === k) || [])[1], was = x.pic_game || (x.state === 'game' && x.new), A = was ? 'Before' : 'Now', B = was ? 'Now' : 'New', out = [];
+    const add = (o, tag, sub) => o && out.push({t: o.t, full: o.f, tag, cap: `${r.name} · ${w} · ${tag}`, sub, dl: `${r.name}-${k}-${tag}.webp`.toLowerCase().replace(/ /g, '-')});
+    add(x.now, A, A === 'Now' ? 'In the game now' : 'Before the fix'); add(x.new, B, B === 'Now' ? 'In the game now' : `With the fix${x.pic_pr || x.pr ? `, PR #${x.pic_pr || x.pr}` : ''}`);
+    add(x.sheet, x.pic_game ? 'Before and now' : 'Now and new', `Both in one picture${x.pic_pr || x.pr ? `, PR #${x.pic_pr || x.pr}` : ''}`);
+    if (x.film_before) out.push({film: 1, t: x.now && x.now.t, full: x.film_before, cap: `${r.name} · ${w} · film, ${A.toLowerCase()}`, dl: 'film.webp'});
+    if (x.film) out.push({film: 1, t: (x.new || x.now || x.sheet || {}).t, full: x.film, cap: `${r.name} · ${w} · film${x.film_before ? ', ' + B.toLowerCase() : ''}`, dl: 'film.webp'});
+    return out;
+  };
+  const hfParts = x => { const g = new Map(); (x.parts || []).forEach(y => { const id = y.state + ':' + (y.pr || ''); g.has(id) ? g.get(id)[1].push(y.k) : g.set(id, [y, [y.k]]); }); return [...g.values()]; };   // parts with the same state and PR share a line
+  const hfCell = (r, k, w) => {
+    const x = r.cells[k], L = hfItems(r, k), pics = L.filter(y => !y.film), fi = L.findIndex(y => y.film), at = x.at ? hfDay(x.at).replace(' ', '\u00a0') : '';
+    const fig = (y, one) => `<figure class="${one ? 'one' : ''}${/ and /.test(y.tag) ? ' both' : ''}"><span class="hf-t">${esc(y.tag)}</span><div class="hbox"><button type="button" class="hzoom" data-hf="${esc(r.key)}" data-c="${k}" data-i="${L.indexOf(y)}" aria-label="Enlarge: ${esc(y.cap)}"><img alt="${esc(y.cap)}" ${src(y.t)}></button></div></figure>`;
+    const x0 = pics.find(y => y.tag === 'New'), none = (w2, t) => `<figure><span class="hf-t">${w2}</span><div class="hbox none">${t}</div></figure>`;
+    const duo = pics.length === 1 && !/ and /.test(pics[0].tag) ? (pics[0] === x0 ? none('Now', 'No picture kept') + fig(pics[0]) : fig(pics[0]) + none('New', x.state === 'game' ? 'Nothing newer' : 'No new picture yet')) : pics.map(y => fig(y, pics.length === 1)).join('');
+    const when = {game: x.tag ? `since ${esc(x.tag)}${at ? ', ' + at : ''}` : '', merged: at && `merged ${at}`, ready: at && `updated ${at}`, work: at && `${x.pr || x.nopr ? 'updated' : 'started'} ${at}`}[x.state] || '';
+    const sub = [x.pr ? hfPr(x.pr) : x.nopr ? 'no PR yet' : '', when].filter(Boolean).join(' · ');
+    return `<div class="hf-c"><span class="hf-h">${esc(w)}</span><div class="hf-p${k === 'model' ? ' m' : ''}">${duo || `<figure class="one"><div class="hbox none">No picture yet</div></figure>`}</div>
+      <div class="hf-s">${hfDot(x.state)}<span>${esc(x.word)}</span></div>${sub ? `<span class="small muted">${sub}</span>` : ''}${x.keep ? `<span class="small muted">${esc(x.keep)}</span>` : ''}
+      ${x.wait ? '<span class="small"><b>Waits for your OK</b></span>' : ''}${x.job ? `<span class="small">An agent is ${x.state === 'game' ? 'improving' : 'working on'} it now</span>` : ''}
+      ${hfParts(x).map(([y, ks]) => `<span class="small"><b>${esc(ks.join(', ').toLowerCase().replace(/^./, m => m.toUpperCase()))}:</b> ${({game: 'in the game', merged: 'next release', ready: 'ready', work: 'being worked on', none: 'not started'})[y.state]}${y.pr && y.pr !== x.pr ? ' ' + hfPr(y.pr) : ''}</span>`).join('')}
+      ${fi >= 0 ? `<button type="button" class="hf-f" data-hf="${esc(r.key)}" data-c="${k}" data-i="${fi}" aria-label="Play the film: ${esc(r.name)}, ${esc(w)}">▶ Play film</button>` : ''}
+      ${(x.more || []).length ? `<details class="hf-m" data-o="hf:${esc(r.key)}:${k}"${open['hf:' + r.key + ':' + k] ? ' open' : ''}><summary>${x.more.length} more ${x.more.length === 1 ? 'change' : 'changes'}</summary><ul>${x.more.map(y => `<li>${esc(y.title)} <span class="muted">${esc(y.word.toLowerCase())}</span> ${hfPr(y.pr)}</li>`).join('')}</ul></details>` : ''}</div>`;
+  };
+  const fixed = P ? `<section class="hf"><div class="section-h"><h2>What is fixed, per Hunter</h2><span class="small muted">${P.stale ? `<b style="color:var(--crit)">GitHub did not answer. This is the table from ${esc(rTime(P.ts))}.</b>` : `Checked ${esc(rTime(P.ts))}`} · newest release ${esc(P.release.tag)}, ${hfDay(P.release.at)}</span></div>
+    <div class="hf-sum">${P.cols.map(([k, w]) => { const n = P.counts[k]; return `<div><b>${esc(w)}: ${n.game} of ${n.total} in the game</b><div class="hf-bar" aria-hidden="true">${HFW.filter(([s]) => n.by[s]).map(([s]) => `<i style="flex:${n.by[s]};${s === 'none' ? 'box-shadow:inset 0 0 0 1px var(--muted)' : 'background:' + HFC[s]}"></i>`).join('')}</div>
+      <span class="small muted">${HFW.slice(1).filter(([s]) => n.by[s]).map(([s, t]) => `${n.by[s]} ${({merged: 'in the next release', ready: 'ready to merge', work: 'being worked on', none: 'not started'})[s]}`).join(', ')}${Object.keys(n.parts).length ? `<br>In the game: ${Object.entries(n.parts).map(([a, b]) => `${esc(a.toLowerCase())} ${b}`).join(', ')}` : ''}</span></div>`; }).join('')}</div>
+    <div class="hf-key small">${HFW.map(([s, t]) => `<span>${hfDot(s)}${t}</span>`).join('')}</div>
+    <div class="hf-o"><div class="hf-oh"><span>Hunter</span>${P.cols.map(([k, w]) => `<span>${esc(k === 'model' ? w : w === 'Animations' && phone() ? 'Animation' : w)}</span>`).join('')}</div>${P.rows.map(r => `<a href="#hunters" data-go="${esc(r.key)}"><b>${esc(r.name)}</b>${P.cols.map(([k]) => { const x = r.cells[k]; return `<span>${hfDot(x.state)}<span class="lo">${esc(x.word)}</span><span class="sh">${({game: 'In game', merged: 'Next', ready: 'Ready', work: 'Working', none: 'Not yet'})[x.state]}</span></span>`; }).join('')}</a>`).join('')}</div>
+    <div class="hf-k"><span>Hunter</span>${P.cols.map(([, w]) => `<span>${esc(w)}</span>`).join('')}</div>
+    <div class="hf-l">${P.rows.map(r => `<div class="hf-r" data-h="${esc(r.key)}"><div class="hf-n">${esc(r.name)}</div>${P.cols.map(([k, w]) => hfCell(r, k, w)).join('')}</div>`).join('')}</div>
+    <p class="small muted">Posture and Animations count as "in the game" only when every part is. Tap a picture to see it big. The 3D model and Face pictures show the exact model file in the release and in the PR. Posture and animation pictures are the before and after of their PR.</p></section>
+    <button type="button" id="hfold" class="hf-old" aria-expanded="${open.old ? 'true' : 'false'}">${open.old ? 'Hide' : 'Show'} the older sections: art, scores, 3D rounds, ideas for new Hunters</button>` : '';
+  const older = P && !open.old ? '' : `<div class="note chips"><b>3D models:</b> <a href="/3d/" target="_blank" rel="noopener">Model Room</a>${mr.built3d ? ` <span class="muted">built ${esc(rTime(Date.parse(mr.built3d) / 1000))} from the game code</span>` : ''}</div>
   <div class="section-h"><h2>Hunters</h2><span class="small muted">Updated ${esc(rTime(c.ts))}, refreshes every 15 minutes</span><span class="grow"></span><button type="button" id="hall">${anyOpen ? 'Close all' : 'Open all'}</button></div>
   <div class="hlist">${c.hunters.map(card).join('')}</div>${ppSection(c.prospects, open)}`;
+  el.innerHTML = fixed + older;
+  const hfo = $('#hfold', el); if (hfo) hfo.onclick = () => { open.old = !open.old; render(); };
+  el.querySelectorAll('.hf-o a').forEach(a => a.onclick = e => { e.preventDefault(); const n = el.querySelector(`.hf-r[data-h="${a.dataset.go}"]`); if (n) n.scrollIntoView({block: 'start'}); });
+  el.querySelectorAll('.hf-m').forEach(d => d.ontoggle = () => { open[d.dataset.o] = d.open; });
   const ppk = $('#ppk', el); if (ppk) ppk.onclick = () => { open.pp = !open.pp; render(); };
   el.querySelectorAll('.hsum').forEach(n => { const t = () => { open['c:' + n.dataset.hk] = !open['c:' + n.dataset.hk]; render(); }; n.onclick = e => { if (e.target.closest('a')) return; t(); }; n.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); t(); } }; });
-  $('#hall', el).onclick = () => { c.hunters.forEach(h => open['c:' + h.key] = !anyOpen); render(); };
+  const hall = $('#hall', el); if (hall) hall.onclick = () => { c.hunters.forEach(h => open['c:' + h.key] = !anyOpen); render(); };
   el.querySelectorAll('.hform').forEach(f => {
     const k = f.dataset.hk, keep = () => { drafts[k] = {score: f.score.value, note: f.note.value}; };
     f.score.oninput = keep; f.note.oninput = keep;
@@ -2982,7 +3039,8 @@ VIEWS.hunters = (c, el) => {
   el.querySelectorAll('.hach').forEach(b => b.onclick = () => { open['a:' + b.dataset.hk] = b.dataset.f; open['n:' + b.dataset.hk] = 0; render(); });
   el.querySelectorAll('.hasort').forEach(b => b.onclick = () => { open['s:' + b.dataset.hk] = open['s:' + b.dataset.hk] === 'old' ? 'new' : 'old'; render(); });
   el.querySelectorAll('.hamore').forEach(b => b.onclick = () => { open['n:' + b.dataset.hk] = (open['n:' + b.dataset.hk] || 24) + 48; render(); });
-  el.querySelectorAll('.hzoom').forEach(b => b.onclick = () => {
+  el.querySelectorAll('.hzoom,.hf-f').forEach(b => b.onclick = () => {
+    if (b.dataset.hf) { const q = P.rows.find(x => x.key === b.dataset.hf); if (q) LB.open(hfItems(q, b.dataset.c), +b.dataset.i); return; }
     if (b.dataset.pk) { const q = c.prospects.find(x => x.key === b.dataset.pk); if (q) LB.open(ppItems(q), +b.dataset.i); return; }
     const h = c.hunters.find(x => x.key === b.dataset.hk); if (!h) return;
     const g = b.dataset.art ? artView(h).list.map(it => artItem(h, it)) : gallery(h), k = g.findIndex(x => x.full === b.dataset.full);
@@ -2997,7 +3055,7 @@ VIEWS.hunters = (c, el) => {
       im.src = imgs[p];
     } catch(e) { im.replaceWith(Object.assign(document.createElement('span'), {className: 'small muted', textContent: 'picture failed to load'})); }
   };
-  el.querySelectorAll('img[data-hp]').forEach(im => { if (io && im.closest('.hart-grid,.pcard')) io.observe(im); else loadImg(im); });
+  el.querySelectorAll('img[data-hp]').forEach(im => { if (io && im.closest('.hart-grid,.pcard,.hf')) io.observe(im); else loadImg(im); });
 };
 // Work flow: see wfRender (above, next to the finished-work helpers). Refreshes with the 60 s view reload.
 // Turnarounds (owner 12-29): every reference picture of every Hunter and where it stands. The list comes from /admin/turnarounds (tool admin_turnarounds.py, every 5 min);
