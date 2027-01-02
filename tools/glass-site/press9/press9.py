@@ -4,7 +4,7 @@
 
 reads   lh16/<FIGV>/IDspw-2400.webp (the figure that is live), press9/faces/ID-face2.webp (the same picture with the second face; missing = the face stays)
 writes  fx1/b16/, fx1/r1/IDspw-*.webp, assets/img/hunters/IDspw-*.webp (the stage, the stage on a click, the whole picture; then run tools/hunters/hashart.py),
-        fx1/ID16-g/-w/-y.webp (figure, sway map, breathing), fx1/r1/ID-g/-1/-2/-3.webp (second colours, second face in three steps),
+        fx1/ID16-g/-w.webp (figure; where loose hair and cloth may swing, see ../loose/loose.py: a new picture needs a new mask there, without one it stands still), fx1/r1/ID-g/-1/-2/-3.webp (second colours, second face in three steps),
         lh13/h/ID.webp (the white shape the opening door loads), and the numbers of the six in js/glass/live.js and fx1/r1/react.json. Needs numpy, scipy, pillow, opencv.
 """
 import hashlib, json, os, re, sys
@@ -15,6 +15,7 @@ from scipy import ndimage as nd
 from scipy.interpolate import RBFInterpolator
 
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(os.path.join(HERE, "..", "..", "..")) + "/"
+sys.path.insert(0, HERE + "/../loose"); import loose  # noqa: E402
 IDS = "zitch maiko shigure rukia vera crow".split()
 PW, PH, W0, H0, AM = 2400, 1350, 600, 338, 32.0
 FIGV = eval(re.search(r"^FIGV = (\{.*\})", open(ROOT + "tools/glass-site/build.py", encoding="utf8").read(), re.M).group(1))
@@ -100,27 +101,11 @@ def bleed(a):
     i = nd.distance_transform_edt(~m, return_distances=False, return_indices=True); near = a[i[0], i[1], :3]; w = np.clip(a[..., 3:] / 255 * 4 - .2, 0, 1); b = a.copy(); b[..., :3] = a[..., :3] * w + near * (1 - w); return b
 
 
-def capsule(xx, yy, x0, y0, x1, y1, r0, r1, lo, hi, head=1.6, foot=.55):
-    dx, dy = x1 - x0, y1 - y0; n = np.hypot(dx, dy); s = ((xx - x0) * dx + (yy - y0) * dy) / n / n; c = np.clip(s, 0, 1); q = np.abs((xx - x0) * dy - (yy - y0) * dx) / n
-    return 1 - smooth(lo, hi, np.sqrt(q * q + (np.maximum(s - 1, 0) * n * foot) ** 2 + (np.maximum(-s, 0) * n * head) ** 2) / (r0 + (r1 - r0) * c)), c, np.array([abs(dy), -dx * (1 if dy > 0 else -1)]) / n
-
-
 def swaymap(h):
-    """upper half: sway (r, g = shift / AM, b = how late); lower half: what the click pushes (r, g = shift / AM / 2)"""
-    yy, xx = np.mgrid[0:H0, 0:W0].astype(np.float32); xx = (xx + .5) * PW / W0; yy = (yy + .5) * PH / H0
-    D = np.zeros((H0, W0, 2), np.float32); ph = np.zeros((H0, W0), np.float32); wt = np.full((H0, W0), 1e-3, np.float32); hold = np.ones((H0, W0), np.float32); E = np.zeros_like(D)
-    for x0, y0, x1, y1, r0, r1, a0, a1, f in SWAY[h]:
-        w, c, n = capsule(xx, yy, x0, y0, x1, y1, r0, r1, .55, 1.35); D += ((a0 + (a1 - a0) * c ** 1.5) * w)[..., None] * n; ph += w * (f + .30 * c); wt += w
-    for x0, y0, x1, y1, r in STILL.get(h, []): hold *= 1 - capsule(xx, yy, x0, y0, x1, y1, r, r, .8, 1.5, 1, 1)[0]
-    for x, y, rx, ry, dx, dy in PRESS.get(h, []): E += (1 - smooth(.35, 1.25, np.hypot((xx - x) / rx, (yy - y) / ry)))[..., None] * np.float32([dx, dy])
-    ph = blur(ph, 3) / blur(wt, 3); D = nd.gaussian_filter(D * hold[..., None], (2.5, 2.5, 0)); a = np.zeros((H0 * 2, W0, 3), np.float32) + 128
-    a[:H0, :, :2] += D / AM * 127; a[:H0, :, 2] = np.clip(ph, 0, .99) * 255; a[H0:, :, :2] += nd.gaussian_filter(E, (1.5, 1.5, 0)) / AM * 127 * .5
-    return a, D
-
-
-def breath(h, D):
-    y = (np.arange(169) + .5) * PH / 169; g = 1 - smooth(*BREATH[h], y); a = np.zeros((169, 300, 3), np.float32) + 128; a[..., 1] += 127 * g[:, None]
-    a[..., 2] += np.clip(cv2.resize(np.hypot(D[..., 0], D[..., 1]), (300, 169)) / 16, 0, 1) * 46 * (.35 + .65 * g[:, None]); return a
+    """the swing, only inside this picture's painted loose hair and cloth; hard parts never bend, neither at rest nor on a click (STILL and PRESS above are no longer read)"""
+    if loose.label(h) is None: print(h, "has no mask for this picture yet (loose.py mask, show): it stands still"); return
+    if h == "maiko": import maiko; maiko.bake()
+    else: loose.bake(h, SWAY[h])
 
 
 # pale ends of a Hunter's hair: in the second colours they must turn with the hair, or they stay behind as a cream fringe
@@ -227,17 +212,17 @@ def bake(h):
     fig = load(ROOT + f"lh16/{FIGV.get(h, 'h')}/{h}spw-2400.webp"); fig = CLEAN[h](fig) if h in CLEAN else fig; ys, xs = np.where(fig[..., 3] > 2); m = 40
     x, y, X, Y = int(max(0, xs.min() - m)) & ~1, int(max(0, ys.min() - m)) & ~1, int(min(PW, xs.max() + m)), int(min(PH, ys.max() + m)); rect = [FACE[h][0] - 192, max(0, FACE[h][1] - 192), 384, 384]
     stages(h, fig)
-    save(bleed(fig[y:Y, x:X]), f"fx1/{h}16-g.webp", 92); save(bleed(turned(h, fig)[y:Y, x:X]), f"fx1/r1/{h}-g.webp", 90); w, D = swaymap(h); save(w, f"fx1/{h}16-w.webp", lossless=True); save(breath(h, D), f"fx1/{h}16-y.webp", lossless=True)
+    save(bleed(fig[y:Y, x:X]), f"fx1/{h}16-g.webp", 92); save(bleed(turned(h, fig)[y:Y, x:X]), f"fx1/r1/{h}-g.webp", 90); swaymap(h)
     a = Image.fromarray(fig[..., 3].astype(np.uint8)).resize((800, 450), Image.LANCZOS); Image.merge("RGBA", [Image.new("L", a.size, 255)] * 3 + [a]).save(ROOT + f"lh13/h/{h}.webp", "WEBP", quality=80, method=6, exact=True)  # the white shape the opening door asks for, of every Hunter (it was a 404 for the eight)
     st = face(h, fig, rect); stamp(h, [x, y, X - x, Y - y], rect); print(h, [x, y, X - x, Y - y], "second face" if st else "NO SECOND FACE", flush=True)
 
 
 def stamp(h, g, rect):
     """this Hunter's numbers; q = the address of this bake (a hash of its pictures), so no old copy is ever mixed with a new one"""
-    k = hashlib.md5(b"".join(open(ROOT + "fx1/" + f, "rb").read() for f in [f"{h}16-{n}.webp" for n in "gwy"] + [f"r1/{h}-{n}.webp" for n in "123ge"] + [f"r1/{h}spw-{n}.webp" for n in (960, 1600, 2400)])).hexdigest()[:8]
+    w = loose.label(h) is not None; k = hashlib.md5(b"".join(open(ROOT + "fx1/" + f, "rb").read() for f in [f"{h}16-{n}.webp" for n in ("gw" if w else "g")] + [f"r1/{h}-{n}.webp" for n in "123ge"] + [f"r1/{h}spw-{n}.webp" for n in (960, 1600, 2400)])).hexdigest()[:8]
     js = lambda v: json.dumps(v, separators=(",", ":")); p = ROOT + "js/glass/live.js"; s = open(p, encoding="utf8").read(); pl = PLACE.get(h)
-    line = f'    {h}: {{ base: true, v: "16", q: "?v={k}", L: [], R: [560, 0, 2400, 1350], g: {js(g)}, br: {js(LEAN[h])}, fx: {{ z: {js(ATLAS[h]["z"])}, s: {js(ATLAS[h]["s"])}{", " + pl if pl else ""} }} }}'
-    s, n = re.subn(rf'^    {h}: \{{ base: true, v: "16".*?(,?)$', lambda m: line + m.group(1), s, flags=re.M); assert n == 1, (h, n); open(p, "w", encoding="utf8").write(s)
+    line = f'    {h}: {{ base: true, {"w: true, " if w else ""}v: "16", q: "?v={k}", L: [], R: [560, 0, 2400, 1350], g: {js(g)}, br: {js(LEAN[h])}, fx: {{ z: {js(ATLAS[h]["z"])}, s: {js(ATLAS[h]["s"])}{", " + pl if pl else ""} }} }}'
+    s, n = re.subn(rf'^    {h}: \{{ base: true, (?:w: true, )?v: "16".*?(,?)$', lambda m: line + m.group(1), s, flags=re.M); assert n == 1, (h, n); open(p, "w", encoding="utf8").write(s)
     p = ROOT + "fx1/r1/react.json"; R = json.load(open(p)); R[h] = {"fig": 0, **{a: R["sable"][a] for a in ("S", "S2", "V", "N", "X")}, "H": [0, 0, 1, 0], "L": [1, 1, 1], "all": [], "rect": rect, "light": LIGHT[h], "q": f"?v={k}"}
     open(p, "w").write("{" + ",\n".join(f'"{a}":{js(v)}' for a, v in R.items()) + "\n}\n")
 
