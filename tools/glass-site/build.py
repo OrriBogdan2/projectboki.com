@@ -10,7 +10,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))  # site root: pages are written here
 KITS = json.load(open(os.path.join(ROOT, "assets", "hunters.json")))
 V = "106"  # glass css cache version (bump when css/glass/site.css changes)
-JV = "122"  # glass js cache version (js/glass/site.js)
+JV = "123"  # glass js cache version (js/glass/site.js)
 TV = "12"  # assets/topbar.js cache version
 
 
@@ -289,7 +289,7 @@ def mist(hid):
 
 
 # a picture that changes after it went live gets a new address (the CDN keeps the old one): folder of the figure (lh16/), of the base pair (fx1/b, fx1/f), name of the mist
-FIGV = {"pip": "h39", "susu": "h28", "vex": "h32", "motley": "h18", "vera": "h39", "rukia": "h38", "borgus": "h21", "maiko": "h37", "shigure": "h39", "gill": "h2", "kael": "h32", "breaker": "h13", "breakerphone": "h9", "grimble": "h3", "grimblephone": "h6", "tarek": "h5", "hollis": "h7", "crow": "h39", "zitch": "h39", "cinder": "h39", "claire": "h39"}
+FIGV = {"pip": "h39", "susu": "h28", "vex": "h32", "motley": "h18", "vera": "h39", "rukia": "h38", "borgus": "h21", "maiko": "h37", "shigure": "h39", "gill": "h2", "kael": "h41", "breaker": "h13", "breakerphone": "h9", "grimble": "h3", "grimblephone": "h6", "tarek": "h5", "hollis": "h7", "crow": "h40", "zitch": "h39", "cinder": "h39", "claire": "h39"}
 PAIRV = {"kael": "17", "breaker": "14", "breakerphone": "14", "grimble": "12", "grimblephone": "12", "hollis": "12", "motley": "12", "tarek": "11", "ryzz": "12", "claire": "16", "vex": "17", "susu": "17", "pip": "16", "cinder": "16", "lisette": "12", "kessa": "11", "gill": "15", "sable": "13",
          "zitch": "16", "maiko": "16", "shigure": "16", "rukia": "16", "vera": "16", "crow": "16"}  # the last six: fx1/<art>16-g/-w/-y.webp, made by press9/press9.py
 MISTV = {"breaker": "mist13", "breakerphone": "mist9"}

@@ -92,6 +92,7 @@ body.sheet #revbar{display:none}
   <div id="labels"></div>
   <div class="bar">
     <h1>Height lineup</h1>
+    <div data-admin-search></div>
     <div class="grp" role="group" aria-label="Layout">
       <button data-mode="split" aria-pressed="true">Side by side</button>
       <button data-mode="mixed" aria-pressed="false">Mixed</button>
@@ -622,5 +623,6 @@ window.__lineup = () => models.map(m => ({grp: m.grp, name: m.name, x: +m.x.toFi
   review, nvo, scale: scaleOf(m), top: +(new THREE.Box3().setFromObject(m.g.children[0], true).max.y).toFixed(3), bottom: +m.bottom.toFixed(3)}));
 boot();
 </script>
+<script src="/admin/search.js?v=604560cd" data-index="/admin/search-index.json?v=4351cbb4"></script>
 </body>
 </html>
