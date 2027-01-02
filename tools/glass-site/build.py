@@ -9,8 +9,8 @@ import hashlib, html, json, os, re
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))  # site root: pages are written here
 KITS = json.load(open(os.path.join(ROOT, "assets", "hunters.json")))
-V = "106"  # glass css cache version (bump when css/glass/site.css changes)
-JV = "122"  # glass js cache version (js/glass/site.js)
+V = "107"  # glass css cache version (bump when css/glass/site.css changes)
+JV = "123"  # glass js cache version (js/glass/site.js)
 TV = "12"  # assets/topbar.js cache version
 
 
@@ -233,7 +233,7 @@ def tail(extra=""):
 '''
 
 
-# the next Hunters (owner 12-31 "just add them to the scroll with an upcoming"): last in every Hunter list, no page of their own yet
+# the next Hunters (owner 12-31 "just add them to the scroll with an upcoming"): last in every Hunter list; their page says "Coming soon" where the abilities go (owner 01-02)
 UPCOMING = [
     ("maiko", "Maiko", "The Scarlet Host", "", "#e0304a", "Jump at enemies and kick off them to send them flying."),
     ("vera", "Vera", "The Rose Colonel", "", "#ff5fb0", "Hold one lane with your long gun and shoot whoever crosses it."),
@@ -246,8 +246,9 @@ KITS.update({u[0]: dict(color=u[4], style=u[5], soon=True, kit=[]) for u in UPCO
 ALL = HUNTERS + [u[:4] for u in UPCOMING]
 
 
-def own_page(hid):
-    return hid not in {u[0] for u in UPCOMING}
+def slug(hid):
+    """the page address: the name people know, where the picture files still carry an older one"""
+    return {"zitch": "zuri"}.get(hid, hid)
 
 
 def face(hid, sizes="96px", lazy=True, big=False):
@@ -265,7 +266,7 @@ def rail(p, on=None, go=False, big=False):
     for hid, name, title, role in ALL:
         col = KITS[hid]["color"]
         cls = "tile on" if hid == on else "tile"
-        out.append(f'<li><a class="{cls}" href="{p}{hid + "/" if own_page(hid) else "#" + hid}" style="--hc:{col}" aria-label="{e(name)}, {e(title)}"><span class="dia">{face(hid, big=big)}</span><span class="nm">{e(name)}</span>{SOON_TAG if soon(hid) else ""}</a></li>')
+        out.append(f'<li><a class="{cls}" href="{p}{slug(hid)}/" style="--hc:{col}" aria-label="{e(name)}, {e(title)}"><span class="dia">{face(hid, big=big)}</span><span class="nm">{e(name)}</span>{SOON_TAG if soon(hid) else ""}</a></li>')
     out.append("</ul>")
     if go:
         out += [f'<button class="rail-go next" type="button" aria-label="Next Hunter">{cap("→")}</button>', "</div>"]
@@ -394,7 +395,7 @@ def home():
     vex = HUNTERS[0]
     k0 = KITS[vex[0]]
     data = [dict(id=h[0], name=h[1], title=h[2], role=h[3], color=KITS[h[0]]["color"], style=KITS[h[0]]["style"],
-                 alt=f"{h[1]}, {h[2]}", set=srcset(h[0]), src=art(h[0] + "spw", 1600), full=art(h[0] + "spw", 2400), fset=figset(h[0])[0], fsrc=figset(h[0])[1], **mist(h[0]), **living(h[0]), **phone(h[0]), **({"soon": 1} if soon(h[0]) else {}), **({} if own_page(h[0]) else {"nopage": 1})) for h in ALL]
+                 alt=f"{h[1]}, {h[2]}", set=srcset(h[0]), src=art(h[0] + "spw", 1600), full=art(h[0] + "spw", 2400), fset=figset(h[0])[0], fsrc=figset(h[0])[1], **mist(h[0]), **living(h[0]), **phone(h[0]), **({"soon": 1} if soon(h[0]) else {}), **({} if slug(h[0]) == h[0] else {"slug": slug(h[0])})) for h in ALL]
     picture = live("hero-picture").replace('class="hero-art"', 'class="hero-img"')
     s = top(home_head(), "#how", ' class="home"').replace('<body class="home">\n', '<body class="home">\n' + LOADER, 1)
     s += nav(True)
@@ -495,7 +496,7 @@ def hunters_index():
     cards = []
     for n, (hid, name, title, role) in enumerate(ALL):
         col = KITS[hid]["color"]
-        tag, link = ("a", f'href="{hid}/"') if own_page(hid) else ("div", f'id="{hid}"')
+        tag, link = "a", f'href="{slug(hid)}/" id="{hid}"' if soon(hid) else f'href="{hid}/"'
         cards.append(f'''<{tag} class="card" {link} style="--hc:{col};--fi:{n % 3}" data-r>
 <div class="card-art"><span class="crop">{spotlight(hid, f"{name}, {title}", "(min-width:1100px) 55vw, (min-width:700px) 84vw, 130vw", n > 2)}</span>{SOON_TAG if soon(hid) else ""}</div>
 <div class="card-t"><span class="dia">{face(hid)}</span><div><h2 class="slab"><span class="bd" aria-hidden="true"></span><span>{e(name)}</span></h2><p class="h-title">{role_line(role, title)}</p></div></div>
@@ -518,18 +519,19 @@ def hunters_index():
 
 # ------------------------------------------------------------------ hunter detail
 def hunter(i):
-    hid, name, title, role = HUNTERS[i]
+    hid, name, title, role = ALL[i]
     k = KITS[hid]
     col = k["color"]
-    prev, nxt = HUNTERS[i - 1], HUNTERS[(i + 1) % len(HUNTERS)]
+    prev, nxt = ALL[i - 1], ALL[(i + 1) % len(ALL)]
     # the full-art viewer browses these (owner 12-22)
-    roster = e(json.dumps([[h[0], art(h[0] + "spw", 2400), f"{h[1]}, {h[2]}"] for h in HUNTERS], separators=(",", ":")))
+    roster = e(json.dumps([[slug(h[0]), art(h[0] + "spw", 2400), f"{h[1]}, {h[2]}"] for h in ALL], separators=(",", ":")))
     abil = []
     for n, a in enumerate(k["kit"]):
         key = a.get("key") or "Passive"
         kind = f"<small>{e(a['kind'] if a.get('key') else 'Passive')}</small>"  # Passive shows on phones only: on a computer the box says it
         abil.append(f'<li class="ab{'' if a.get("key") else ' is-passive'}" style="--fi:{n}">{cap(key)}<div><h3>{e(a["name"])}{kind}</h3><p>{e(a["line"])}</p></div></li>')
-    s = top(page_head(f"{name}, {title}: Project Boki", ("Upcoming Hunter, not in the game yet. " if soon(hid) else "") + k["style"], f"hunters/{hid}/", preload(hid, ART_SIZES)), "#main", ' data-sec="hunters"')
+    kit = '<p class="kit-soon">Coming soon</p>' if soon(hid) else '<ul class="kit-list">\n' + "\n".join(abil) + "\n</ul>"
+    s = top(page_head(f"{name}, {title}: Project Boki", ("Upcoming Hunter, not in the game yet. " if soon(hid) else "") + k["style"], f"hunters/{slug(hid)}/", preload(hid, ART_SIZES)), "#main", ' data-sec="hunters"')
     s += nav()
     s += f'''<main id="main" style="--hc:{col}">
 <section class="h-roster ground ground-b">
@@ -541,12 +543,10 @@ def hunter(i):
 <p class="h-title">{role_line(role, title)}</p>{chr(10) + '<p class="soon">' + SOON + "</p>" if soon(hid) else ""}
 <p class="h-style">{e(k["style"])}</p>
 <p class="pre kit-pre">Abilities</p>
-<ul class="kit-list">
-{chr(10).join(abil)}
-</ul>
+{kit}
 <nav class="pn" aria-label="More Hunters">
-<a href="../{prev[0]}/" data-key="ArrowLeft">{cap("←")}<span>{e(prev[1])}</span></a>
-<a href="../{nxt[0]}/" data-key="ArrowRight">{cap("→")}<span>{e(nxt[1])}</span></a>
+<a href="../{slug(prev[0])}/" data-key="ArrowLeft">{cap("←")}<span>{e(prev[1])}</span></a>
+<a href="../{slug(nxt[0])}/" data-key="ArrowRight">{cap("→")}<span>{e(nxt[1])}</span></a>
 <a href="../">{cap("Esc")}<span>All Hunters</span></a>
 </nav>
 </div>
@@ -561,14 +561,14 @@ def hunter(i):
 </main>
 '''
     s += foot() + tail()
-    write(f"hunters/{hid}/index.html", s)
+    write(f"hunters/{slug(hid)}/index.html", s)
 
 
 home()
 hunters_index()
-for n in range(len(HUNTERS)):
+for n in range(len(ALL)):
     hunter(n)
-print("built", 2 + len(HUNTERS), "pages")
+print("built", 2 + len(ALL), "pages")
 
 import pages  # noqa: E402  the devlog, press kit, privacy and 404 pages wear the same bar, fonts and footer
 

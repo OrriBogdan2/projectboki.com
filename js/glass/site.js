@@ -173,7 +173,7 @@
       set("st-name", h.name); set("st-style", h.style); set("st-no", two(i + 1));
       var tl = d.getElementById("st-title"), sp = d.createElement("span"), em = d.createElement("em");
       tl.textContent = h.title + " "; if (h.role) { sp.className = "h-role"; sp.textContent = "· "; em.textContent = h.role; var rf = h.role.toLowerCase(); em.className = "r-" + (rf === "gunslinger" || rf === "sniper" ? "marksman" : rf); sp.appendChild(em); tl.appendChild(sp); }
-      var sl = d.getElementById("st-link"); sl.classList.toggle("none", !!h.nopage); if (h.nopage) sl.removeAttribute("href"); else sl.href = "hunters/" + h.id + "/"; d.getElementById("st-soon").hidden = !h.soon;
+      var sl = d.getElementById("st-link"); sl.href = "hunters/" + (h.slug || h.id) + "/"; d.getElementById("st-soon").hidden = !h.soon;
     };
     // A picture loaded ahead is also HELD (pair): let go, the browser may drop it, and the new box slid in empty for a moment (owner 12-28 "flash")
     var pair = {}, warm = {}, ready = {}, ahead = function (i) { // load a Hunter's stage picture (the size this window uses) before it is needed

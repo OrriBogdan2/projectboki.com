@@ -515,6 +515,7 @@ html.lb-open{overflow:hidden}
 .dos .slab{font-size:clamp(60px,6vw,112px)}
 .kit-pre{margin-top:clamp(20px,2vw,32px)}
 .kit-list{margin:14px 0 0;padding:0;list-style:none}
+.kit-soon{margin:14px 0 clamp(20px,5vh,48px);font:900 clamp(40px,4.4vw,68px)/1 var(--bs);letter-spacing:.03em;text-transform:uppercase;color:var(--hc)}
 .ab{display:grid;grid-template-columns:62px 1fr;gap:14px;align-items:start;padding:6px 0}
 .ab .cap{margin-top:2px;justify-self:start;font-size:13px}
 .ab h3{margin:0;font:700 clamp(24px,1.8vw,31px)/1 var(--bs);text-transform:uppercase;letter-spacing:.03em}
@@ -753,7 +754,7 @@ button,a,[role="button"],.arrow,.arrows,.rail-go{touch-action:manipulation}
   .dos .slab{font-size:46px}
   .dos .h-title{margin-top:18px;font-size:21px}
   .dos .h-style{margin-block:6px 0;max-width:none;font-size:17px;line-height:1.35}
-  .kit-pre{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}
+  .kit-pre:not(:has(+ .kit-soon)){position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}
   .kit-list{margin-top:16px;border-top:1px solid rgba(241,233,220,.16)}
   .ab{grid-template-columns:48px 1fr;gap:14px;padding-block:11px;border-bottom:1px solid rgba(241,233,220,.16)}
   .ab .cap{justify-self:stretch;box-sizing:border-box;width:48px;height:32px;margin-top:1px;padding:0;display:flex;align-items:center;justify-content:center;font-size:12px;letter-spacing:.06em;text-indent:0}
