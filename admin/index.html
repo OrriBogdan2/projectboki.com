@@ -137,6 +137,17 @@ nav.bottom{display:none}
 .lk-u{margin-top:auto;padding-top:6px;color:var(--muted);font-size:13px;font-family:var(--mono);overflow-wrap:anywhere}
 .lk-tag{align-self:flex-start;margin-top:6px;font-size:13px;color:var(--accent);background:color-mix(in srgb,var(--accent) 11%,transparent);border-radius:999px;padding:0 8px;line-height:18px;font-weight:600}
 @media (max-width:719px){.lk-grid{grid-template-columns:1fr}}
+/* Resources tab (drawn by admin/resources.js) */
+.rs-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:var(--s3);margin-top:10px}.rs-grid.small{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+.rs-i{display:flex;flex-direction:column;gap:3px;padding:var(--s3)}.rs-i>b{font-weight:600}.rs-i .d{color:var(--ink2);font-size:13px}.rs-f{color:var(--muted);font-size:13px;overflow-wrap:anywhere}
+.rs-pic{aspect-ratio:16/9;border-radius:var(--r-sm);overflow:hidden;margin-bottom:8px;background:var(--surface2);border:1px solid var(--line)}.rs-pic img,.rs-pic video{width:100%;height:100%;object-fit:contain;display:block}
+.rs-pic.cover img{object-fit:cover}.rs-pic.dark{background:#21172f}.rs-pic.light{background:#fff}.rs-pic.chk{background:conic-gradient(#d9d9dc 25%,#f4f4f6 0 50%,#d9d9dc 0 75%,#f4f4f6 0) 0 0/20px 20px}.rs-grid.small .rs-pic{aspect-ratio:1}
+.rs-font{display:grid;place-content:center;text-align:center;font-size:30px;line-height:1.15;color:var(--ink)}.rs-font small{font-size:18px;color:var(--ink2)}
+.rs-bs{display:flex;gap:8px;margin-top:auto;padding-top:8px}.rs-b{flex:1 1 0;display:inline-grid;place-items:center;min-height:36px;padding:4px 8px;border:1px solid var(--line2);border-radius:var(--r-sm);background:var(--surface);color:var(--ink);font-weight:600;font-size:14px;white-space:nowrap}
+.rs-b:hover{background:var(--surface2);text-decoration:none}.rs-b.go{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}.rs-b.go:hover{background:var(--accent);filter:brightness(1.08)}
+.rs-more{font-size:13px;color:var(--muted);margin-top:8px;display:grid;gap:4px}.rs-jump{margin:var(--s3) 0 0}.rs-jump .chip{padding:6px 12px}.rs-jump .chip:hover{text-decoration:none;border-color:var(--line2)}
+.spot{outline:3px solid var(--accent);outline-offset:3px;border-radius:var(--r-sm)}
+@media (max-width:719px){.rs-grid{grid-template-columns:1fr}.rs-grid.small{grid-template-columns:repeat(2,minmax(0,1fr))}.rs-b{min-height:44px}.rs-grid.small .rs-bs{flex-direction:column}.rs-jump .chip{padding:9px 14px}}
 .card.click,a.card{cursor:pointer;transition:border-color .12s,box-shadow .12s;color:inherit;display:block}.card.click:hover,a.card:hover{border-color:var(--line2);box-shadow:var(--shadow);text-decoration:none}
 .card h3{margin-bottom:var(--s2)}
 .kpi{font-size:var(--t-kpi);font-weight:650;letter-spacing:-.02em;line-height:1.1;color:var(--ink)}
@@ -527,6 +538,7 @@ details.cg>summary:hover{background:var(--surface2)}
 <div class="drawer" id="drawer" aria-hidden="true"><div class="dh"><div class="grow"><h2 id="dtitle"></h2><div class="small muted" id="dsub"></div></div><button class="icon" id="dclose" aria-label="Close">✕</button></div><div class="db" id="dbody"></div></div>
 <div class="tip" id="tip"></div>
 
+<script src="/admin/resources.js?v=78b9a574"></script>
 <script>
 'use strict';
 // ------------------------------------------------------------------ config & state
@@ -556,13 +568,14 @@ const SECTIONS = [
   ['alerts','Alerts','M12 3l10 18H2zM12 10v4M12 17.5h.01','today'],
   ['site','Site','M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18','audience'],
   ['signups','Signups','M3 6h18v12H3zM3 7l9 6 9-6','audience'],
+  ['resources','Resources','M4 5h16v14H4zM4 15l4.5-4.5 4 4 2.5-2.5 5 5M15.5 9h.01','pages'],   // logo, colours, pictures, links to hand out: list built by tools/admin/build.py
   ['links','Links','M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1','pages'],
 ];
 // the 15 sections keep their keys and hashes; the nav only shows them in five labelled groups
 const GROUPS = [['today','Today'],['game','Game'],['fleet','Fleet'],['money','Money'],['audience','Audience'],['pages','Pages']];
 let PRIMARY_MOBILE = ['home','focus','patches','agents'];
 const phone = () => innerWidth < 720;
-const ENDPOINT = {home:'overview',focus:'focus',patches:'patches',fyi:'fyi',agents:'agents',team:'team',progress:'progress',perf:'(static)',servers:'servers',capacity:'capacity',system:'system',hunters:'hunters',turnarounds:'turnarounds',money:'money',usage:'usage/data',backlog:'backlog',alerts:'alerts',site:'traffic',signups:'signups',links:'(local)'};   // links is drawn in the page, no API call
+const ENDPOINT = {home:'overview',focus:'focus',patches:'patches',fyi:'fyi',agents:'agents',team:'team',progress:'progress',perf:'(static)',servers:'servers',capacity:'capacity',system:'system',hunters:'hunters',turnarounds:'turnarounds',money:'money',usage:'usage/data',backlog:'backlog',alerts:'alerts',site:'traffic',signups:'signups',links:'(local)',resources:'(local)'};   // links is drawn in the page, no API call
 const ACC = {Cory:'var(--c-cory)',GC:'var(--c-gc)',OrriB:'var(--c-orrib)',ProjectBoki:'var(--c-coord)',corybogdan:'var(--c-cory)','Outlook 1':'var(--c-yellow)','Outlook 2':'var(--c-magenta)',acct:'var(--muted)'};
 const STATUS = {done:'var(--good)',running:'var(--accent)',partial:'var(--c-yellow)',failed:'var(--crit)',blocked:'var(--crit)',skipped:'var(--muted)',other:'var(--muted)',redo:'var(--muted)'};
 const AREA_LABEL = {feel:'Game feel',farm:'Farm and Boki',combat:'Combat',anim:'Animation',vfx:'VFX',sfx:'SFX',ui:'UI',tutorial:'Tutorial',
@@ -776,7 +789,8 @@ function showApp(){
   setTimeout(() => { if (cur !== 'backlog' && !data.backlog && ENDPOINT.backlog) load('backlog', true, true); }, 300);   // 12-28: have the Merge queue ready before it is tapped
   
   document.addEventListener('visibilitychange', () => { if (!document.hidden && token) load(cur, true, true); });   // a tab left in the background catches up the moment it is shown
-  addEventListener('hashchange', () => { const s = location.hash.replace('#','').split('/')[0]; if (s && s !== cur && ENDPOINT[s]) go(s, true); });
+  addEventListener('hashchange', () => { const s = location.hash.replace('#','').split('/')[0]; if (s && s !== cur && ENDPOINT[s]) go(s, true);
+    else if (s === cur && hashSpot(s)) { SPOT = hashSpot(s); SPOT_T = 0; closeDrawer(); spotGo(); } });
   let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(rerender, 150); });
 }
 function openSheet(){
@@ -788,7 +802,21 @@ function openSheet(){
   $('#sheet-out', sheet).onclick = () => { close(); signout(true); };
   document.body.append(scrim, sheet);
 }
+// #tab/spot goes to one thing inside a tab: a Resources item (data-spot) or a heading, by its words ("#servers/gpu-jobs"). Used by the search bar and by links people copy.
+let SPOT = '', SPOT_T = 0;
+const slug = t => String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const hashSpot = sec => { const h = location.hash.slice(1).split('/'); return h[0] === sec && sec !== 'agents' ? (h[1] || '') : ''; };
+function spotGo(){
+  if (!SPOT || (SPOT_T && Date.now() - SPOT_T > 4000)) { SPOT = ''; return; }
+  const v = $('#view'), n = [...v.querySelectorAll('[data-spot]')].find(x => x.dataset.spot === SPOT) || [...v.querySelectorAll('h2,h3,summary>span:first-child,.hname')].find(x => slug(x.textContent) === SPOT);
+  if (!n) return; if (!SPOT_T) SPOT_T = Date.now();   // later redraws in the next seconds (fresh numbers arriving) keep the place
+  for (let p = n.closest('details'); p; p = p.parentElement.closest('details')) p.open = true;
+  const box = n.closest('.card,.section-h,summary') || n; box.style.scrollMarginTop = ($('.topbar').offsetHeight + 12) + 'px'; box.scrollIntoView({block: 'start'});
+  if (!n.matches('section')) { box.classList.add('spot'); setTimeout(() => box.classList.remove('spot'), 2500); }
+}
+for (const ev of ['wheel','touchstart','keydown','mousedown']) addEventListener(ev, () => { if (SPOT_T) SPOT = ''; }, {passive: true});
 function go(sec, fromHash){
+  SPOT = hashSpot(sec); SPOT_T = 0;
   cur = sec; st.section = sec; saveState(); closeDrawer();
   if (!fromHash || location.hash.replace('#','').split('/')[0] !== sec) history.replaceState(null,'',location.pathname+location.search+'#'+sec);
   document.querySelectorAll('.navitem').forEach(a => a.classList.toggle('on', a.dataset.s === sec));
@@ -803,6 +831,12 @@ async function load(sec, quiet, force){
   if (!force && quiet && document.hidden) return;
   if (!force && quiet && sec === 'hunters' && loadedAt[sec] && now() - loadedAt[sec] < 290) return;   // hunters.json is rebuilt every 15 min; poll it every 5
   if (sec === 'links') { data.links = {}; if (sec === cur) render(); return; }   // Links tab has no API data
+  if (sec === 'resources') {   // a file on the website, no API: admin/resources.json, built by tools/admin/build.py
+    if (data.resources) return;
+    try { const r = await fetch(RES_LIST); if (!r.ok) throw new Error('HTTP ' + r.status); data.resources = await r.json(); loadedAt[sec] = now(); }
+    catch(e) { if (sec === cur) $('#view').innerHTML = '<div class="empty">Could not load the resources. Trying again in a minute.</div>'; return; }
+    if (sec === cur) render(); return;
+  }
   if (sec === 'perf') {   // static files in admin/perf/, no API: machines.json (tool perf-machines) and perf.json (cron, coord perf-expedition/perf_matrix.py)
     const get = async f => { const r = await fetch('/admin/perf/' + f, {cache: 'no-store'}); if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); };
     const [machines, daily] = await Promise.all(['machines.json', 'perf.json'].map(f => get(f).catch(() => null)));   // (either may be missing: the page shows the other)
@@ -875,7 +909,7 @@ function sideCounts(o){ if(!o) return; const set=(k,v,hot)=>{ const el=$('#cnt-'
   set('agents', o.running && o.running.count); set('alerts', o.health && o.health.alerts, o.health && o.health.level!=='good'); set('backlog', o.backlog); }
 // 12-28 saved copies: the last answer of each tab is kept in this browser (same device that already holds the sign-in), drawn at once on the next visit and
 // refreshed behind it. A saved copy is always marked ("Saved copy from ... Updating") until the first fresh answer replaces it. Not kept: Team (drafts), Money, Signups (emails).
-const CACHE_PFX = 'boki_admin_c_', CACHE_V = 1, CACHE_MAX = 450000, CACHE_SKIP = ['team','money','signups','links','perf'];
+const CACHE_PFX = 'boki_admin_c_', CACHE_V = 1, CACHE_MAX = 450000, CACHE_SKIP = ['team','money','signups','links','perf','resources'];
 const stale = {}, staleFail = {};   // tab -> epoch ms of the saved copy on screen / true when the refresh failed
 function cacheGet(sec){ try { const e = JSON.parse(localStorage.getItem(CACHE_PFX + sec)); if (e && e.v === CACHE_V && me && e.u === me.id && e.r === me.role && e.d) return e; } catch(x) {} return null; }
 function cachePut(sec, d){ if (!me || CACHE_SKIP.includes(sec)) return; try { const s = JSON.stringify({v: CACHE_V, t: Date.now(), u: me.id, r: me.role, d}); if (s.length > CACHE_MAX) localStorage.removeItem(CACHE_PFX + sec); else localStorage.setItem(CACHE_PFX + sec, s); } catch(x) { cacheClear(); } }
@@ -888,7 +922,7 @@ function staleBar(sec){
 }
 function paintBar(sec){ if (sec !== cur) return; const v = $('#view'), old = $('#stalebar', v), h = staleBar(sec); if (old) old.remove(); if (h) v.insertAdjacentHTML('afterbegin', h); }
 function rerender(){ if (data[cur]) render(); if (drawerRender) drawerRender(); }
-function render(){ const d = data[cur]; const fn = VIEWS[cur]; $('#view').innerHTML = ''; try { fn(d, $('#view')); const _l = leadLine(cur, d); if (_l && !$('#view .leadline')) $('#view').insertAdjacentHTML('afterbegin', _l); const _b = staleBar(cur); if (_b) $('#view').insertAdjacentHTML('afterbegin', _b); } catch(e) { $('#view').innerHTML = `<div class="empty">This tab could not be drawn. It tries again on the next update.<br><span class="small">${esc(e.message)}</span></div>`; console.error(e); } }
+function render(){ const d = data[cur]; const fn = VIEWS[cur]; $('#view').innerHTML = ''; try { fn(d, $('#view')); const _l = leadLine(cur, d); if (_l && !$('#view .leadline')) $('#view').insertAdjacentHTML('afterbegin', _l); const _b = staleBar(cur); if (_b) $('#view').insertAdjacentHTML('afterbegin', _b); } catch(e) { $('#view').innerHTML = `<div class="empty">This tab could not be drawn. It tries again on the next update.<br><span class="small">${esc(e.message)}</span></div>`; console.error(e); } spotGo(); }
 
 // ------------------------------------------------------------------ drawer
 function openDrawer(title, sub, renderFn){
@@ -3280,6 +3314,8 @@ const LINK_GROUPS = [
  ]],
 ];
 
+const RES_LIST = '/admin/resources.json?v=9793c997';
+VIEWS.resources = (d, el) => { el.innerHTML = BokiResources.html(d, !isTeam()); };
 VIEWS.links = (_, el) => {
   const admin = !isTeam();
   const tabOk = h => { const m = /^\/admin\/#([a-z]+)$/.exec(h); return !m || !!ENDPOINT[m[1]]; };   // a tab this role does not have is not listed
