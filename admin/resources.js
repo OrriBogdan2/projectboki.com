@@ -25,10 +25,18 @@
     const more = (i.more || []).map(m => m.href ? `<a href="${esc(m.href)}">${esc(m.t)}</a>` : `<a href="${esc(m.f)}" download="${esc(m.dl)}">${esc(m.t)}</a> <span>${esc(facts(m))}</span>`).map(x => `<div>${x}</div>`).join('');
     return `<div class="card rs-i" data-spot="${esc(i.id)}">${pic(i)}<b>${esc(i.t)}</b>${i.d ? `<span class="d">${esc(i.d)}</span>` : ''}<span class="rs-f">${fact}</span><div class="rs-bs">${btn}</div>${more ? `<div class="rs-more">${more}</div>` : ''}</div>`;
   }
+  let gotFonts = false;
+  function fonts(list) {   // the samples are drawn in the real fonts, loaded only when this tab is opened
+    if (gotFonts) return; gotFonts = true;
+    const F = list.groups.flatMap(g => g.items).filter(i => i.font), goo = F.filter(i => i.href), own = F.filter(i => i.f);
+    if (goo.length) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?' + goo.map(i => `family=${i.font.replace(/ /g, '+')}:${i.it ? 'ital,wght@1,' : 'wght@'}${i.wt}`).join('&') + '&display=swap'; document.head.append(l); }
+    if (own.length) { const s = document.createElement('style'); s.textContent = own.map(i => `@font-face{font-family:'${i.font}';src:url('${i.f}');font-display:swap}`).join(''); document.head.append(s); }
+  }
   window.BokiResources = {
     html(list, admin) {
+      fonts(list);
       const G = list.groups.map(g => ({...g, items: g.items.filter(i => admin || !i.a)})).filter(g => g.items.length);
-      return `<p class="leadline">Logos, pictures, colours and links for anyone on the team. Everything here is already public on the website.</p>` +
+      return `<p class="leadline">Logos, pictures, colours and links for anyone on the team. The files are already public on the website, so you can share them.</p>` +
         (G.length > 1 ? `<div class="chips rs-jump">${G.map(g => `<a class="chip" href="#resources/${esc(g.id)}">${esc(g.t)} <span class="n">${g.items.length}</span></a>`).join('')}</div>` : '') +
         G.map(g => `<section data-spot="${esc(g.id)}"><h2 class="lk-h">${esc(g.t)}</h2>${g.d ? `<div class="small muted">${esc(g.d)}</div>` : ''}<div class="rs-grid ${esc(g.k || '')}">${g.items.map(item).join('')}</div></section>`).join('');
     },

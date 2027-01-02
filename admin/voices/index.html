@@ -135,7 +135,7 @@ aside{margin-top:30px}
 <div id="gate" hidden><div><h1>Hunter voices</h1><p>Admins only. Sign in with the Google account you use for the admin pages.</p><div id="gsi"></div><p id="gmsg"></p><p class="err" id="gerr" role="alert"></p><a href="/admin/">Back to the admin pages</a></div></div>
 <button id="pill" hidden></button>
 <div class="w" id="app" hidden>
-<header class="top"><a class="adm" href="/admin/">Admin</a><h1 id="h"></h1><p class="soft" id="sub"></p></header>
+<header class="top"><a class="adm" href="/admin/">Admin</a><h1 id="h"></h1><p class="soft" id="sub"></p><div data-admin-search></div></header>
 <main><section id="rec" hidden></section><div id="in"></div><section id="none" hidden><p>Nothing waiting.</p><p id="nx"></p></section></main>
 <aside><div class="sh"><h2>Decided</h2><button id="copy">Copy my notes</button></div><ul id="dec"></ul><button id="more" hidden></button><p id="sync" class="soft" role="status"></p></aside>
 <section id="all"><h2>Every line, by Hunter</h2><input id="q" type="search" placeholder="Search a line or a Hunter" aria-label="Search a line or a Hunter" autocomplete="off"><div id="hs"></div><p id="empty" class="soft" hidden>Nothing matches.</p></section>
@@ -309,5 +309,6 @@ if(f.length){const p=$('#pill');p.textContent=f.length===1?`New from ${who(f[0].
 if(hot?.ready)hot.ready(back);else back(hot?.data);
 };
 </script>
+<script src="/admin/search.js?v=604560cd" data-index="/admin/search-index.json?v=4351cbb4"></script>
 </body>
 </html>
