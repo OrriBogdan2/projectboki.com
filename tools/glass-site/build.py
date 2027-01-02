@@ -217,7 +217,9 @@ LOADER = live("loadin") + "\n"
 
 # Living first screen, hunter lights and shiny cards (owner 12-25 "ship the website improvements"). Files in /lh5, asked
 # for only after the page has loaded; new version = new folder name (the CDN ignores ?v=).
-LIVING = '''<script>window.BOKI_XB="/lh15/";window.BOKI_LH={mode:"C",base:"/lh15/"};(function(f){document.documentElement.classList.contains("ld-on")||document.readyState==="complete"?f():addEventListener("load",f)})(function(){var d=document,n=0,b="/lh15/",c=["living-hero.css","extras.css","../lh20/card.css"],j=["/lh15/living-hero.js","/lh23/extras.js","/lh20/card.js"];function go(){if(++n==c.length)j.forEach(function(u){var s=d.createElement("script");s.src=u+"?v=12";d.body.appendChild(s)})}c.forEach(function(u){var l=d.createElement("link");l.rel="stylesheet";l.href=b+u+"?v=11";l.onload=l.onerror=go;d.head.appendChild(l)})})</script>
+# living-hero.js (the moving top picture) is off since 01-02: its layers are cut from the OLD top picture and left holes
+# in Neve on the new one. Put it back only with layers cut from the picture that is live.
+LIVING = '''<script>window.BOKI_XB="/lh15/";window.BOKI_LH={mode:"C",base:"/lh15/"};(function(f){document.documentElement.classList.contains("ld-on")||document.readyState==="complete"?f():addEventListener("load",f)})(function(){var d=document,n=0,b="/lh15/",c=["living-hero.css","extras.css","../lh20/card.css"],j=["/lh23/extras.js","/lh20/card.js"];d.lhReady=1;d.dispatchEvent(new Event("lh-ready"));function go(){if(++n==c.length)j.forEach(function(u){var s=d.createElement("script");s.src=u+"?v=12";d.body.appendChild(s)})}c.forEach(function(u){var l=d.createElement("link");l.rel="stylesheet";l.href=b+u+"?v=11";l.onload=l.onerror=go;d.head.appendChild(l)})})</script>
 '''
 
 
