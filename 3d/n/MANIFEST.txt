@@ -1,5 +1,5 @@
 # /3d NEW side (not secret). Built by next_build.py
-sig 2320c3af61e125e9
+sig ea8320e37720034e
 main 9de579d777e
 wpn_vex none
 new_vex d4994f06c72 from=4841 updated=2027-01-02T01:19Z file=d118298b0a200386.bin kb=5260
@@ -25,7 +25,8 @@ wpn_ostra MISSING cards
 new_ostra 01118e391ab from=4886 updated=2027-01-01T23:14Z file=b5622bc13ae284fe.bin kb=2177
 wpn_gil ok swordfish
 new_gil 189f520564e from=4801 updated=2027-01-01T08:19Z file=c9aa31c365e031c4.bin kb=2506
-same_susu 63e053a744e
+wpn_susu ok ring
+new_susu 674ca97aefa from=4868 updated=2027-01-02T01:49Z file=4cd3d2f4f92c4a3b.bin kb=4697
 same_kessa 45fc3cca12e
 wpn_hollis ok staff,lantern
 new_hollis 73080f0c21c from=4876 updated=2027-01-01T20:00Z file=79ec069ee6aa9801.bin kb=3975
