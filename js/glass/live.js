@@ -27,7 +27,7 @@
     "if(uW.w>.05){float v=clamp((q.y-uW.z)/max(uR.x-uW.z,1.),0.,1.);a=sn(a,length(vec2(q.x,q.y-mix(uW.z,uR.x,v)))-uW.w*(1.+1.4*pow(abs(v*2.-1.),3.)),7.);return sn(a,b,9.);}return min(a,b);}" +
     "void main0(){p=p0;u=u0;rr=r0;" +
     // 50: a painted piece (r0 = its place in the picture, rope = light, see-through, mip)
-    "if(uK==50){vec4 c=textureLod(F,r0,rope.z);float a=c.a*rope.y;if(uR.y>0.)a*=smoothstep(0.,uR.y,uR.x-p.x);o=vec4(min(c.rgb*rope.x,1.)*a,a);return;}" +
+    "if(uK==50){vec4 c=textureLod(F,r0,rope.z);if(uR.z>0.)c=mix(c,textureLod(F,r0+vec2(0.,.5),rope.z),uR.z);float a=c.a*rope.y;if(uR.y>0.)a*=smoothstep(0.,uR.y,uR.x-p.x);o=vec4(min(c.rgb*rope.x,1.)*a,a);return;}" +
     // painted depth: every layer is looked up where the body has gone at this place of the painting, so all of it breathes as one
     "if(uN>0.){vec3 z=(textureLod(Q,(uY.z>0.?uY.xy:g0)/vec2(2400.,1350.),0.).rgb*255.-128.)/127.;vec2 e=vec2(0.,z.g*uQ.x+z.b*uQ.y);if(uw.w>0.)e+=swy(g0);e=inverse(mat2(uX))*e;p-=e;u-=e/uD.zw;if(uK<41||uK>43) if(uK!=6&&(u.x<0.||u.y<0.||u.x>1.||u.y>1.)){o=vec4(0);return;}}" +
     // The mask follows the painting. rr follows the strip, with the same vertical displacement in its own coordinates.
@@ -190,7 +190,7 @@
         R.buffer = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, R.buffer);
         gl.bufferData(gl.ARRAY_BUFFER, R.vertices.byteLength, gl.DYNAMIC_DRAW);
         gl.bindBuffer(gl.ARRAY_BUFFER, qb); gl.activeTexture(gl.TEXTURE0);
-      } tex[id] = T; return true; }); });
+      } tex[id] = T; if (AMB[id]) get(id + D.v + "-a.webp").then(function (b) { if (dead) return; T[7] = up(4, b, true); if (AMB[id].w) gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.MIRRORED_REPEAT); kick(); }).catch(function () { }); return true; }); });
     }).catch(function () { return false; }));
   }
   // the part of the picture the moving things can reach
@@ -301,7 +301,7 @@
     if (D.arm) arm(D, e.id, now);
     var C = D.fx && fxBegin(e, D, rx, now); f4(U.uw); f4(U.uc); if (C) fxMap(D, X, C, now, E); // the new six
     if (D.g) { // the whole figure first, then its moving parts, all through the same bend
-      gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, X[3]); if (C) { C.ra = ra; } var le = lean(D.br, now, E, fl ? fl.x : 0, fl ? fl.s * fk[2] : 0, fk ? fk[3] : 0); if (C) { le[0] += C.j[0]; le[1] += C.j[1]; } f4(U.uV, e.V[0] - le[0], e.V[1] - le[1], e.V[2], e.V[3]); gl.activeTexture(gl.TEXTURE0); if (C) fxDraw(C, rx, "back"); D.L.forEach(function (l, li) { if (l.t === "m") { if (rq && rq.all && rq.all.indexOf(li) >= 0) gl.uniform1f(U.cM, 2); moths(D, l, t, E, true); if (rq) gl.uniform1f(U.cM, rq.fig); } }); gl.bindTexture(gl.TEXTURE_2D, X[2]); gl.uniform4fv(U.uD, D.g); f4(U.uA, 0, 0, 1, 1); lod(D.g, D.g[2], D.g[3]); gl.uniform1i(U.uK, 6); gl.uniformMatrix3fv(U.uX, false, I);
+      gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, X[3]); if (C) { C.ra = ra; } var le = lean(D.br, now, E, fl ? fl.x : 0, fl ? fl.s * fk[2] : 0, fk ? fk[3] : 0); if (C) { le[0] += C.j[0]; le[1] += C.j[1]; } f4(U.uV, e.V[0] - le[0], e.V[1] - le[1], e.V[2], e.V[3]); gl.activeTexture(gl.TEXTURE0); if (C) { ambDraw(e.id, X, C, E, false); fxDraw(C, rx, "back"); } D.L.forEach(function (l, li) { if (l.t === "m") { if (rq && rq.all && rq.all.indexOf(li) >= 0) gl.uniform1f(U.cM, 2); moths(D, l, t, E, true); if (rq) gl.uniform1f(U.cM, rq.fig); } }); gl.bindTexture(gl.TEXTURE_2D, X[2]); gl.uniform4fv(U.uD, D.g); f4(U.uA, 0, 0, 1, 1); lod(D.g, D.g[2], D.g[3]); gl.uniform1i(U.uK, 6); gl.uniformMatrix3fv(U.uX, false, I);
       if (rq) { gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, rx.x[3]); gl.activeTexture(gl.TEXTURE0); gl.uniform1f(U.cA, ra); gl.uniform1f(U.cT, 0); } gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); if (rq) { gl.uniform1f(U.cA, 0); gl.uniform1f(U.cT, ra); if (rf && rq.on == null) face(); }
       gl.bindTexture(gl.TEXTURE_2D, X[0] || X[2]);
     }
@@ -390,7 +390,7 @@
         }
       }
     });
-    if (C) fxDraw(C, rx, "front");
+    if (C) { ambDraw(e.id, X, C, E, true); fxDraw(C, rx, "front"); }
     e.c.globalCompositeOperation = "copy"; e.c.drawImage(cv, 0, 0, w, h, 0, 0, w, h);
   }
   // which mip level to read: worked out from the sizes, never by the GPU. Its own guess is undefined next to a pixel that left early (iPhone: thin lines round every layer box)
@@ -558,7 +558,7 @@
   function sm1(a, b, x) { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); }
   function md(a, b) { return a - Math.floor(a / b) * b; }
   function vx(x, y, u, v, l, a, m) { if (fn + 7 > fv.length) return; fv[fn++] = x; fv[fn++] = y; fv[fn++] = u; fv[fn++] = v; fv[fn++] = l; fv[fn++] = a; fv[fn++] = m; }
-  function mipOf(t, p) { return Math.min(5, Math.max(0, Math.log2(t / Math.max(1, p) * upx))); } // the mip level: texels against pixels on the canvas
+  var soft_ = 0; function mipOf(t, p) { return Math.min(5, Math.max(0, Math.log2(t / Math.max(1, p) * upx)) + soft_); } // the mip level: texels against pixels on the canvas
   // one piece: middle, width, turn, light, see-through, squash (the turning over of a feather; below 0 = its other side), and which part of its length shows
   function piece(s, x, y, w, r, l, a, q, u0, u1) {
     a *= sm1(640, 860, x + w * .3) * (fc && w < 400 ? sm1(125, 205, Math.hypot(x - fc[0], y - fc[1])) : 1); if (a <= .004) return; /* never over the words, never over the face */ if (q == null) q = 1; if (u0 == null) { u0 = 0; u1 = 1; } var h = w * s[3] / s[2] * q, c = Math.cos(r), n = Math.sin(r), m = mipOf(s[2], w), X0 = (u0 - .5) * w, X1 = (u1 - .5) * w, Y = h / 2,
@@ -666,6 +666,49 @@
     if (!r || !r.x[4] || !C.F[part] || !C.b || C.a <= 0) return; if (!fv) fv = new Float32Array(7 * 14000); fn = 0; fw = C.f.z[0]; fh = C.f.z[1]; fc = part === "front" && [r.c.rect[0] + 192, r.c.rect[1] + 192]; C.F[part](C);
     gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, r.x[4]); gl.activeTexture(gl.TEXTURE0); f4(U.uR, C.V[0] + C.V[2], C.V[2] > 1300 ? 130 : 0, 0, 0); /* on a wide picture nothing is cut at the right edge: it fades before it */ fxFlush(50); gl.uniform1f(U.uN, 16);
   }
+
+  // ---- what drifts round the six new Hunters all the time (owner 01-01 "i dislike how they don't have ambient vfx throughout"). Their own painted pieces
+  // (fx1/ID16-a.webp: upper half in the resting colours, lower half in the second ones), most behind them and a few in front at the sides, never over the face.
+  // Every piece comes in above the picture and leaves below it (Rukia's bones rise), so nothing ever appears or fades in view. A click only changes their colour.
+  // A lane: [how many behind, in front, pieces, small, large, slow (s), quick (s), sway, turn, how much it rolls over, light]
+  function lanes(C, front, o) {
+    var S = C.f.s, V = C.V, L = Math.max(V[0], 880), W = V[0] + V[2] - L, H = V[3], nar = W < 1000, n = front ? o[1] : nar ? Math.ceil(o[0] * .72) : o[0], g = C.D.g, t = C.now;
+    for (var i = 0; i < n; i++) {
+      var j = i + (front ? 40 : 0) + o[3] * 7, T = o[5] + (o[6] - o[5]) * hs(j + 2), up = T < 0, z = front ? .8 + .2 * hs(j + 1) : hs(j + 1), q; T = Math.abs(T); q = t / T + md(i * .618 + .25 * hs(j + 3), 1) + hs(o[3]); var c = Math.floor(q), f = q - c, a = hs(j + c * 13.7 + 5), b = hs(j + c * 3.1 + 9), s = S[o[2][Math.floor(a * o[2].length)]], w = (o[3] + (o[4] - o[3]) * z) * (nar ? .84 : 1) * (front ? 1.12 : 1);
+      var lane = ((i * 7 + c * 3) % n + .12 + .76 * b) / n, x = front ? ((i + c) % 2 ? g[0] + g[2] + 8 + 120 * b : g[0] - 70 + 120 * b) : L + W * lane, m = Math.max(w, w * s[3] / s[2]) * .75 + 10, y = V[1] - m + (H + 2 * m) * f, k = TAU / (3.6 + 2.6 * hs(j + 4)), ph = TAU * a, sw = o[7] * (.6 + .6 * b);
+      if (front) x = Math.min(Math.max(x, V[0] + 60), V[0] + V[2] - 60); if (up) y = V[1] + V[3] - (y - V[1]);
+      var ro = o[8] > 0 ? TAU * a + t * o[8] * (b > .5 ? 1 : -1) * (.6 + .8 * a) : -o[8] * Math.cos(t * k + ph) + (a - .5) * .5, fl = 1 - o[9] + o[9] * Math.cos(t * k * .8 + ph * 1.7);
+      if (Math.abs(fl) < .10) fl = fl < 0 ? -.10 : .10;
+      piece(s, x + sw * Math.sin(t * k + ph) + .25 * sw * Math.sin(t * k * 1.9 + a * 9), y + .22 * sw * Math.cos(2 * (t * k + ph)), w, ro, (front ? 1.02 : .62 + .34 * z) * o[10] * (.82 + .18 * Math.abs(fl)), C.am, fl);
+    }
+  }
+  var AMB = {
+    // Zitch: scraps off the coat, sewn leather and canvas, tumbling slowly
+    zitch: { f: {z:[1024,1120],s:[[16,16,199,210],[450,16,210,204],[231,16,203,210],[676,16,210,187],[16,431,210,110],[242,431,210,104],[468,242,210,144],[16,242,210,173],[242,242,210,168],[694,242,210,114]]}, go: function (C, front) { lanes(C, front, [12, 2, [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], 66, 132, 15, 22, 46, .22, .42, 1]); } },
+    // Maiko: dark drops that hang more than they fall, and one long thin ribbon of blood winding slowly behind him, a point at each end
+    maiko: { w: true, f: {z:[768,576],s:[[16,122,75,150],[273,122,142,143],[107,122,150,146],[431,122,52,50],[499,122,27,27]]}, go: function (C, front) {
+      if (!front) { var t = C.now, V = C.V, L = Math.max(V[0] + 10, 930), R = V[0] + V[2] - (V[2] > 1300 ? 150 : 10), W = R - L, H0 = 106 / fh * .5, n = 72, w = W < 1000 ? 13 : 17, P = [], k; for (k = 0; k <= n; k++) { var q = k / n; P.push([L + W * (q + .030 * Math.sin(t * .31 + q * 7)), 640 - 190 * Math.sin(q * 5.2 - t * .22 + .6) - 70 * Math.sin(q * 11 - t * .37) - 120 * (q - .5)]); }
+        sheet(n, 1, function (u, v) { var i = Math.round(u * n), a = P[Math.max(0, i - 1)], b = P[Math.min(n, i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, h = w * Math.pow(Math.sin(3.14159 * u), .7) * (.62 + .38 * Math.sin(u * 15 - t * .6)) * (v - .5) * 2; return [P[i][0] - dy / l * h, P[i][1] + dx / l * h, u * 2.1 - md(t * .035, 2), .004 + v * (H0 - .008), .86 + .16 * Math.sin(u * 9 - t * .5), C.am * sm1(640, 900, P[i][0]), 1.2]; }); }
+      lanes(C, front, [17, 2, [0, 0, 1, 3, 4, 2], 20, 50, 9, 14, 9, -.10, 0, 1]);
+    } },
+    // Shigure: loose winter fur and little clumps of snow
+    shigure: { f: {z:[1024,1312],s:[[599,16,210,175],[16,16,154,210],[468,242,210,140],[186,16,204,210],[16,428,210,117],[16,242,210,170],[694,242,210,124],[406,16,177,210],[242,242,210,167],[482,428,210,95],[368,428,98,96],[834,428,110,83],[708,428,110,88],[242,428,110,97],[16,561,110,79]]}, go: function (C, front) { lanes(C, front, [11, 2, [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], 64, 124, 15, 22, 64, -.55, .30, 1]); if (!front) lanes(C, front, [8, 0, [10, 11, 12, 13, 14], 24, 50, 9, 13, 22, .30, 0, 1]); } },
+    // Rukia: chips of bone, drawn slowly UP out of the dust, turning over
+    rukia: { f: {z:[640,560],s:[[285,16,130,103],[150,16,119,114],[16,16,118,130],[431,16,130,99],[162,162,97,95],[390,162,63,65],[16,162,130,99],[275,162,99,80]]}, go: function (C, front) { lanes(C, front, [18, 2, [0, 1, 2, 3, 4, 5, 6, 7], 44, 108, -12, -19, 16, .42, .25, 1.06]); } },
+    // Vera: rose petals, and a thin wisp of smoke that never stops leaving the gun
+    vera: { f: {z:[1024,984],s:[[696,222,130,117],[590,16,113,130],[404,222,130,126],[719,16,100,130],[835,16,106,130],[16,222,124,130],[162,368,130,74],[842,222,130,114],[156,222,92,130],[264,222,124,130],[16,368,130,108],[550,222,130,118],[190,16,190,177],[396,16,178,158],[16,16,158,190]]}, go: function (C, front) {
+      if (!front) { var P = 7, n = 7, i; soft_ = 2.2; for (i = 0; i < n; i++) { var q = C.now / P + i / n, c = Math.floor(q), f = q - c, r = hs(i + c * 5.3), s = C.f.s[12 + Math.floor(r * 3)], e = 1 - (1 - f) * (1 - f); piece(s, 2066 + 190 * e + 26 * Math.sin(C.now * .7 + f * 5), 62 + 250 * f * f - 46 * Math.sin(f * 3.14), 30 + 190 * e, r * 6 + C.now * .12, .9, .30 * C.am * sm1(0, .18, f) * (1 - sm1(.4, 1, f))); } soft_ = 0; }
+      lanes(C, front, [20, 3, [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], 38, 84, 12, 18, 58, .34, .45, 1]);
+    } },
+    // Crow: dark feathers that swing down from side to side
+    crow: { f: {z:[1024,896],s:[[332,16,300,240],[332,276,300,150],[16,16,300,244],[16,276,300,156],[648,16,272,235]]}, go: function (C, front) { lanes(C, front, [11, 2, [0, 1, 2, 3, 4], 92, 196, 16, 24, 104, -.62, .22, 1]); } }
+  }, amIn = {};
+  function ambDraw(id, X, C, E, front) { // once their pieces are there they come in softly, one time
+    var A = AMB[id], f = C.f; if (!A || !X[7]) return; var t0 = amIn[id] || (amIn[id] = C.now); C.am = window.BOKI_LIVE_T !== undefined ? 1 : sm1(0, 1.2, C.now - t0); if (C.am <= 0) return; if (!fv) fv = new Float32Array(7 * 14000);
+    C.f = A.f; fn = 0; fw = A.f.z[0]; fh = A.f.z[1]; fc = front && FACE[id]; A.go(C, front); C.f = f;
+    gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, X[7]); gl.activeTexture(gl.TEXTURE0); f4(U.uR, C.V[0] + C.V[2], C.V[2] > 1300 ? 130 : 0, RA, 0); fxFlush(50); f4(U.uR, 1, 0, 0, 0); gl.uniform1f(U.uN, 16);
+  }
+  var FACE = { maiko: [1688, 203], shigure: [1625, 232], rukia: [1660, 358], vera: [1602, 310], crow: [1665, 328], zitch: [1585, 310] };
   Object.assign(DATA, {
     zitch: { base: true, v: "16", q: "?v=d8baf8a2", L: [], R: [560, 0, 2400, 1350], g: [1062,96,936,1254], br: [4.7,0.2], fx: { z: [1024,984], s: [[16,16,440,951],[472,16,440,951]] } },
     maiko: { base: true, v: "16", q: "?v=24ff9e8d", L: [], R: [560, 0, 2400, 1350], g: [1158,14,956,1336], br: [4.9,0.5], fx: { z: [1536,500], s: [[360,229,142,143],[16,229,107,214],[139,229,205,200],[951,229,194,118],[518,229,227,135],[1161,229,242,110],[761,229,174,128],[16,459,44,25],[1419,229,52,50],[1487,229,27,27]], h: 213, arm: { palm: [1965, 345], wrist: [1970, 430], elbow: [2002, 640], tail: [2335, 395, 250, -520] } } },
