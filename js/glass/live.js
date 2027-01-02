@@ -27,7 +27,7 @@
     "if(uW.w>.05){float v=clamp((q.y-uW.z)/max(uR.x-uW.z,1.),0.,1.);a=sn(a,length(vec2(q.x,q.y-mix(uW.z,uR.x,v)))-uW.w*(1.+1.4*pow(abs(v*2.-1.),3.)),7.);return sn(a,b,9.);}return min(a,b);}" +
     "void main0(){p=p0;u=u0;rr=r0;" +
     // 50: a painted piece (r0 = its place in the picture, rope = light, see-through, mip)
-    "if(uK==50){vec4 c=textureLod(F,r0,rope.z);if(uR.z>0.)c=mix(c,textureLod(F,r0+vec2(0.,.5),rope.z),uR.z);float a=c.a*rope.y;if(uR.y>0.)a*=smoothstep(0.,uR.y,uR.x-p.x);o=vec4(min(c.rgb*rope.x,1.)*a,a);return;}" +
+    "if(uK==50){vec4 c=textureLod(F,r0,rope.z);if(uR.z>0.)c=mix(c,textureLod(F,r0+vec2(0.,.5),rope.z),uR.z);float a=c.a*rope.y;if(uR.y>0.)a*=smoothstep(0.,uR.y,uR.x-p.x);if(uR.w>0.)a*=smoothstep(uR.w,uR.w+150.,p.x);o=vec4(min(c.rgb*abs(rope.x),1.)*a,rope.x<0.?a*.4:a);return;}" +
     // painted depth: every layer is looked up where the body has gone at this place of the painting, so all of it breathes as one
     "if(uN>0.){vec3 z=(textureLod(Q,(uY.z>0.?uY.xy:g0)/vec2(2400.,1350.),0.).rgb*255.-128.)/127.;vec2 e=vec2(0.,z.g*uQ.x+z.b*uQ.y);if(uw.w>0.)e+=swy(g0);e=inverse(mat2(uX))*e;p-=e;u-=e/uD.zw;if(uK<41||uK>43) if(uK!=6&&(u.x<0.||u.y<0.||u.x>1.||u.y>1.)){o=vec4(0);return;}}" +
     // The mask follows the painting. rr follows the strip, with the same vertical displacement in its own coordinates.
@@ -179,7 +179,7 @@
   function load(id) {
     var D = DATA[id]; if (!D || dead || !window.createImageBitmap || !window.fetch) return Promise.resolve(false);
     if (wait[id]) return wait[id]; begin();
-    return (wait[id] = Promise.all([D.s ? get(id + (D.v || "") + "-s.webp") : 0, D.m ? get(id + (D.v || "") + "-m.webp") : 0, D.g ? get(id + (D.v || "") + "-g.webp") : 0, D.g ? get(id + (D.v || "") + "-y.webp") : 0, D.rg ? get(D.rg[0]) : 0, D.rg ? get(D.rg[1]) : 0, D.fx ? get(id + D.v + "-w.webp") : 0]).then(function (b) {
+    return (wait[id] = Promise.all([D.s ? get(id + (D.v || "") + "-s.webp") : 0, D.m ? get(id + (D.v || "") + "-m.webp") : 0, D.g ? get(id + (D.v || "") + "-g.webp") : 0, D.g ? get(id + (D.v || "") + "-y.webp") : 0, D.rg ? get(D.rg[0]) : 0, D.rg ? get(D.rg[1]) : 0, D.fx && !D.fx.n ? get(id + D.v + "-w.webp") : 0]).then(function (b) {
       var T = []; // one picture a task: four in one held the page
       return made.then(function (ok) { return ok && [0, 1, 2, 3, 4, 6].reduce(function (p, i) { return p.then(function () { return new Promise(function (go) { setTimeout(function () { T[i] = !dead && b[i] && up([0, 1, 0, 3, 5, 0, 7][i], b[i], i % 2 === 0); go(); }, 0); }); }); }, Promise.resolve()).then(function () { if (dead) return false; if (b[5]) {
         var R = T[5] = ringprep(), ext = gl.getExtension("EXT_texture_filter_anisotropic");
@@ -202,7 +202,7 @@
     var o = getComputedStyle(e.im).objectPosition, key = W + "," + H + o; if (e.key === key) return true; e.key = key; o = o.split(" ");
     var s = Math.max(W / PW, H / PH), ox = (W - PW * s) * parseFloat(o[0]) / 100, oy = (H - PH * s) * parseFloat(o[1]) / 100, R = reach(e.D);
     var x0 = Math.max(0, Math.floor(ox + R[0] * s)), y0 = Math.max(0, Math.floor(oy + R[1] * s)), x1 = Math.min(W, Math.ceil(ox + R[2] * s)), y1 = Math.min(H, Math.ceil(oy + R[3] * s)); if (x1 <= x0 || y1 <= y0) { e.off = true; return true; }
-    e.off = false; var z = parseFloat(getComputedStyle(e.bx).scale) || 1, k = Math.min((window.devicePixelRatio || 1) * z, 1.1 / s, Math.sqrt(2.2e6 / ((x1 - x0) * (y1 - y0)))), st = e.cv.style, w = Math.round((x1 - x0) * k), h = Math.round((y1 - y0) * k);
+    e.off = false; var z = parseFloat(getComputedStyle(e.bx).scale) || 1, R0 = e.D.R0, ar = (x1 - x0) * (y1 - y0), k; if (R0) ar = Math.max(ar / 1.7, (Math.min(W, ox + R0[2] * s) - Math.max(0, ox + R0[0] * s)) * (Math.min(H, oy + R0[3] * s) - Math.max(0, oy + R0[1] * s))); /* room for the click beside the Hunter never costs the Hunter any sharpness */ k = Math.min((window.devicePixelRatio || 1) * z, 1.1 / s, Math.sqrt(2.2e6 / ar)); var st = e.cv.style, w = Math.round((x1 - x0) * k), h = Math.round((y1 - y0) * k);
     st.left = x0 + "px"; st.top = y0 + "px"; st.width = x1 - x0 + "px"; st.height = y1 - y0 + "px"; if (e.cv.width !== w) e.cv.width = w; if (e.cv.height !== h) e.cv.height = h;
     e.V = [(x0 - ox) / s, (y0 - oy) / s, (x1 - x0) / s, (y1 - y0) / s]; return true;
   }
@@ -213,14 +213,14 @@
   function joints(l, t, E) {
     var M = I; (l.jo || []).forEach(function (j) { var r = (j[2] * Math.sin(t * 6.28318 / j[3] + j[4]) * (.88 + .12 * Math.sin(t * .41 + j[4])) + (j[5] || 0) + (j[6] ? j[6][3] * bump(t, j[6]) : 0) + (j[7] ? j[7] * RA : 0)) * E, c = Math.cos(r), s = Math.sin(r); M = mul(M, [c, s, 0, -s, c, 0, j[0] - c * j[0] + s * j[1], j[1] - s * j[0] - c * j[1], 1]); }); return M;
   }
-  // Gil's raised arm (owner 12-31): shoulder, elbow and wrist bend one painted sleeve. D.arm: [x, y, way along the arm x, y, where the bend starts and ends along it,
-  // turn on a click, idle swing, its seconds, its phase] from the shoulder out. A click is one lift with weight: the shoulder goes, the elbow and the flask come after,
-  // it passes the top a little and settles once. The tonic stays level and sloshes with the push. State on D, so every copy of him shows the same instant.
+  // Gil's raised arm (owner 12-31): shoulder, elbow and wrist bend one painted sleeve, in the slow idle swing only. D.arm: [x, y, way along the arm x, y, where the bend
+  // starts and ends along it, (not used since 01-01: turn on a click), idle swing, its seconds, its phase] from the shoulder out. A click never moves the arm
+  // (owner 01-01: effects never bend a Hunter); it only makes the tonic slosh. State on D, so every copy of him shows the same instant.
   function arm(D, id, now) {
     var A = D.arm, S = D.ar, h = S ? now - S.at : 9, r = RX[id], g = r && r.t0 && r.tg && !r.end ? 1 : 0;
     if (!S || h < 0 || h > .5) S = D.ar = { at: now, g: g, x: g, v: 0, y: g, w: 0, q: 0, u: 0 };
     else if (h > 0) { S.at = now; for (var n = Math.ceil(h / .004), k = h / n, a; n--;) { S.g += (g - S.g) * k * 16; a = 52 * (S.g - S.x) - 7.6 * S.v; S.v += a * k; S.x += S.v * k; S.w += (90 * (S.x - S.y) - 13 * S.w) * k; S.y += S.w * k; S.u += (-150 * S.q - 3.6 * S.u - 1.5 * a) * k; S.q += S.u * k; } }
-    S.r = A.map(function (j, i) { return j[6] * (i ? S.y : S.x) + j[7] * Math.sin(now * 6.28318 / j[8] + j[9]); }); return S;
+    S.r = A.map(function (j, i) { return j[7] * Math.sin(now * 6.28318 / j[8] + j[9]); }); return S;
   }
   function armAt(D, E) { var M = I; D.arm.forEach(function (j, i) { var r = D.ar.r[i] * E, c = Math.cos(r), s = Math.sin(r); M = mul(M, [c, s, 0, -s, c, 0, j[0] - c * j[0] + s * j[1], j[1] - s * j[0] - c * j[1], 1]); }); return M; }
   var mb = null, MN = 0;
@@ -252,13 +252,13 @@
   function breath(x) { x -= Math.floor(x); x = x < .38 ? x / .38 : x < .88 ? 1 - (x - .38) / .5 : 0; return x * x * (3 - 2 * x); }
   function lean(b, now, E, x, s, h) {
     var k = Math.min(.1, Math.max(0, now - at)) * 3.2; if (at !== now) { bx_ += (ax - bx_) * k; by_ += (ay - by_) * k; at = now; }
-    f4(U.uQ, (-4.6 * breath(now / b[0] + b[1]) - 4.5 * x * h) * E, (-6.2 * breath((now - .5) / b[0] + b[1]) - 5.5 * x * h) * E); f4(U.uY, 0, 0); return [(8 * bx_ + 9 * s * x) * E, 4 * by_ * E];
+    /* a click never swells or bends the body (owner 01-01): only the slow breath stays */ f4(U.uQ, -4.6 * breath(now / b[0] + b[1]) * E, -6.2 * breath((now - .5) / b[0] + b[1]) * E); f4(U.uY, 0, 0); return [(8 * bx_ + 9 * s * x) * E, 4 * by_ * E];
   }
   // Kessa's robot moths (owner 12-28): each flies its own tilted ring round her, low in front and high behind, so never over her face; every 12 s one lands on her shoulder.
   // Where each one is follows from the clock alone. o: [middle x, y, reach x, front-back height, left-right height, laps a round, phase]; l.p: the place on her shoulder; l.P: seconds a round
   function sits(x) { var r = function (u) { u = Math.min(1, Math.max(0, u)); return [u * u * (3 - 2 * u), u * u * u - u * u * u * u / 2]; }, a = r(x / 2.4), b = r((x - 6.6) / 2.2); return [a[0] - b[0], 2.4 * a[1] + Math.max(0, x - 2.4) - 2.2 * b[1] - Math.max(0, x - 8.8)]; }
   function mothAt(l, i, t, E) {
-    var o = l.o3[i], n = l.o3.length, x = (t - i * l.P / n) % l.P, k = (o[5] * 6.28318) / (l.P - 6.5), q, w, a, c, z; if (x < 0) x += l.P; q = sits(x); w = q[0]; a = o[6] + k * (x - q[1] - 1.2); c = Math.cos(a); z = Math.sin(a);
+    if (l.sw) return l.sw(i, t); var o = l.o3[i], n = l.o3.length, x = (t - i * l.P / n) % l.P, k = (o[5] * 6.28318) / (l.P - 6.5), q, w, a, c, z; if (x < 0) x += l.P; q = sits(x); w = q[0]; a = o[6] + k * (x - q[1] - 1.2); c = Math.cos(a); z = Math.sin(a);
     var X = o[0] + o[2] * c + 22 * Math.sin(t * 1.7 + i * 2), Y = o[1] + o[3] * z + o[4] * c + 16 * Math.sin(t * 2.6 + i * 1.3) + 9 * Math.sin(t * 5.1 + i), f = 1 - E;
     return [X + (l.p[0] - X) * w + (X < 1640 ? -230 : 200) * f, Y + (l.p[1] - Y) * w - 60 * w * (1 - w) * 4 * .5 - 900 * f, z + (.45 - z) * w, w];
   }
@@ -269,7 +269,7 @@
       var A = mothAt(l, i, t, E); if (A[2] < 0 !== back) return; var B = mothAt(l, i, t - .06, E), C = mothAt(l, i, t + .06, E), w = A[3], st = Math.min(1, Math.max(0, (w - .90) / .10)); st = st * st * (3 - 2 * st);
       var z3 = o[2] * .8, v = nrm([C[0] - B[0], (C[1] - B[1]) * .7 - 6, (C[2] - B[2]) * z3]), h = l.p[2], F = nrm([v[0] + (h[0] - v[0]) * st, v[1] + (h[1] - v[1]) * st, v[2] + (h[2] - v[2]) * st]);
       var up = nrm([0, -1, .75]), d = up[0] * F[0] + up[1] * F[1] + up[2] * F[2], T = nrm([up[0] - d * F[0], up[1] - d * F[1], up[2] - d * F[2]]), R = crs(F, T); // forward, its back, its side
-      var g = l.s * (1 + .2 * A[2]), x = A[0], y = A[1] - (w > 0 ? 4.6 * breath(t / D.br[0] + D.br[1]) * E * w : 0), dim = A[2] < 0 ? .74 : 1, ph = t * 6.28318 * 6.2 + i * 2.1, fl = .22 + .95 * Math.sin(ph), hl = .12 + .80 * Math.sin(ph - .9), idle = .16 * Math.sin(t * 1.9 + i);
+      var g = l.s * (l.z ? l.z[i] : 1 + .2 * A[2]), x = A[0], y = A[1] - (w > 0 ? 4.6 * breath(t / D.br[0] + D.br[1]) * E * w : 0), dim = (A[2] < 0 ? .74 : 1) * (l.z ? .70 : 1), ph = t * 6.28318 * 6.2 + i * 2.1, fl = .22 + .95 * Math.sin(ph), hl = .12 + .80 * Math.sin(ph - .9), idle = .16 * Math.sin(t * 1.9 + i);
       fl += (.62 + idle - fl) * st; hl += (.40 + idle * .7 - hl) * st;
       gl.uniform1i(U.uK, 4); gl.uniformMatrix3fv(U.uX, false, I); f4(U.uD, x - 95, y - 95, 190, 190); f4(U.uW, x - F[0] * g * .2, y - F[1] * g * .2, 1); f4(U.uR, .62 * dim, 95, 0); gl.uniform1f(U.uT, .9 + .1 * Math.sin(t * 2.2 + i * 2)); gl.uniform3f(U.uC, .30, .62, 1); gl.uniform1f(U.uE, 1); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.uniform1f(U.uE, E);
       gl.uniform1i(U.uK, 1); f4(U.uD, 0, 0, 1, 1);
@@ -299,9 +299,9 @@
     // the angry face: drawn with the same bend (and on the same moving piece) as the face under it, so it never slips
     var face = function () { gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, rx.x[rf - 1]); gl.activeTexture(gl.TEXTURE0); gl.uniform4fv(U.uD, rq.rect); lod(rq.rect, rq.rect[2], rq.rect[3]); gl.uniform1i(U.uK, 40); gl.uniform1f(U.cM, rq.fig); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); };
     if (D.arm) arm(D, e.id, now);
-    var C = D.fx && fxBegin(e, D, rx, now); f4(U.uw); f4(U.uc); if (C) fxMap(D, X, C, now, E); // the new six
+    var C = D.fx && fxBegin(e, D, rx, now); f4(U.uw); f4(U.uc); if (C) fxMap(D, X, C, now, E); // the six new ones, and the click of the others
     if (D.g) { // the whole figure first, then its moving parts, all through the same bend
-      gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, X[3]); if (C) { C.ra = ra; } var le = lean(D.br, now, E, fl ? fl.x : 0, fl ? fl.s * fk[2] : 0, fk ? fk[3] : 0); if (C) { le[0] += C.j[0]; le[1] += C.j[1]; } f4(U.uV, e.V[0] - le[0], e.V[1] - le[1], e.V[2], e.V[3]); gl.activeTexture(gl.TEXTURE0); if (C) { ambDraw(e.id, X, C, E, false); fxDraw(C, rx, "back"); } D.L.forEach(function (l, li) { if (l.t === "m") { if (rq && rq.all && rq.all.indexOf(li) >= 0) gl.uniform1f(U.cM, 2); moths(D, l, t, E, true); if (rq) gl.uniform1f(U.cM, rq.fig); } }); gl.bindTexture(gl.TEXTURE_2D, X[2]); gl.uniform4fv(U.uD, D.g); f4(U.uA, 0, 0, 1, 1); lod(D.g, D.g[2], D.g[3]); gl.uniform1i(U.uK, 6); gl.uniformMatrix3fv(U.uX, false, I);
+      gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, X[3]); if (C) { C.ra = ra; } var le = lean(D.br, now, E, fl ? fl.x : 0, fl ? fl.s * fk[2] : 0, fk ? fk[3] : 0); if (C) { le[0] += C.j[0]; le[1] += C.j[1]; } f4(U.uV, e.V[0] - le[0], e.V[1] - le[1], e.V[2], e.V[3]); gl.activeTexture(gl.TEXTURE0); if (C) { ambDraw(e.id, X, C, E, false); fxDraw(C, rx, "back"); } D.L.forEach(function (l, li) { if (l.t === "m") { if (rq && rq.all && rq.all.indexOf(li) >= 0) gl.uniform1f(U.cM, 2); moths(D, l, t, E, true); if (C && C.F.swarm && C.b && C.a > 0 && C.T < 2.4) { moths(D, C.F.swarm(l, C, t), t, 1, true); gl.uniform1f(U.uE, E); } if (rq) gl.uniform1f(U.cM, rq.fig); } }); gl.bindTexture(gl.TEXTURE_2D, X[2]); gl.uniform4fv(U.uD, D.g); f4(U.uA, 0, 0, 1, 1); lod(D.g, D.g[2], D.g[3]); gl.uniform1i(U.uK, 6); gl.uniformMatrix3fv(U.uX, false, I);
       if (rq) { gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, rx.x[3]); gl.activeTexture(gl.TEXTURE0); gl.uniform1f(U.cA, ra); gl.uniform1f(U.cT, 0); } gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); if (rq) { gl.uniform1f(U.cA, 0); gl.uniform1f(U.cT, ra); if (rf && rq.on == null) face(); }
       gl.bindTexture(gl.TEXTURE_2D, X[0] || X[2]);
     }
@@ -664,7 +664,7 @@
   }
   function fxDraw(C, r, part) { // the painted pieces behind or in front
     if (!r || !r.x[4] || !C.F[part] || !C.b || C.a <= 0) return; if (!fv) fv = new Float32Array(7 * 14000); fn = 0; fw = C.f.z[0]; fh = C.f.z[1]; fc = part === "front" && [r.c.rect[0] + 192, r.c.rect[1] + 192]; C.F[part](C);
-    gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, r.x[4]); gl.activeTexture(gl.TEXTURE0); f4(U.uR, C.V[0] + C.V[2], C.V[2] > 1300 ? 130 : 0, 0, 0); /* on a wide picture nothing is cut at the right edge: it fades before it */ fxFlush(50); gl.uniform1f(U.uN, 16);
+    gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, r.x[4]); gl.activeTexture(gl.TEXTURE0); f4(U.uR, C.V[0] + C.V[2], C.V[2] > 1300 ? 130 : 0, 0, C.f.n ? 690 : 0); /* on a wide picture nothing is cut at the right edge: it fades before it */ fxFlush(50); gl.uniform1f(U.uN, 16);
   }
 
   // ---- what drifts round the six new Hunters all the time (owner 01-01 "i dislike how they don't have ambient vfx throughout"). Their own painted pieces
@@ -717,6 +717,67 @@
     vera: { base: true, v: "16", q: "?v=005f6627", L: [], R: [560, 0, 2400, 1350], g: [1184,4,933,1346], br: [4.7,0.45], fx: { z: [1536,1300], s: [[16,860,246,221],[1051,860,181,208],[652,860,219,212],[278,860,166,216],[460,860,176,215],[681,1097,155,162],[1046,1097,260,148],[16,1097,214,187],[887,860,148,209],[1248,860,191,201],[246,1097,220,182],[482,1097,183,166],[726,531,314,260],[16,531,377,313],[1056,531,347,243],[852,1097,178,158],[409,531,301,280],[532,16,568,453],[1116,16,335,404],[16,16,500,499]], gun: [2066, 54, -.947, 430] } },
     crow: { base: true, v: "16", q: "?v=a86bc9e0", L: [], R: [560, 0, 2400, 1350], g: [1112,78,1086,1272], br: [5.0,0.15], fx: { z: [1024,1252], s: [[268,16,551,327],[16,692,334,267],[16,382,321,294],[366,692,524,262],[639,975,330,230],[16,975,319,259],[16,16,236,350],[353,382,515,268],[351,975,272,235]], mid: [1630, 688], from: [[1320, 448, -1, -.5], [1780, 448, 1, -.5], [1290, 688, -1, 0], [1820, 688, 1, 0], [1440, 390, -.5, -1], [1760, 330, .6, -1]] } }
   });
+  // ==== the one thing that happens when you click a released Hunter (owner 01-01 "i love how the new vfx has a 'moment' and thing happens when pressed ...
+  // add that for the rest"). Each comes from that Hunter's own kit, in their own painted pieces (fx1/r1/ID-e.webp, tools/glass-site/press10/mom.py), once a
+  // click, about a second, then the second colours stay. What stands there afterwards (ice, stones, arrows, cupcakes) leaves with the next click.
+  function spr(t, k, w) { return t <= 0 ? 0 : 1 - Math.exp(-k * t) * Math.cos(w * t); } // in with weight: a little too far, then still
+  function gone(C) { return C.b && C.b[1] ? C.now - C.b[1] : 0; } // seconds since the second click
+  function stand(s, x, y, w, a, g, l, al, q) { if (g <= .01) return; var k = Math.min(1, g), d = w * (k - .5) + w * (k < g ? g - 1 : 0); piece(s, x - Math.cos(a) * d, y - Math.sin(a) * d, w, a, l, al, q, 0, k); } // grows out of the floor: s lies on its side, its foot right; (x, y) = the foot, a = which way down is
+  Object.assign(FX, {
+    // Sparkle: three bolts strike the floor round her, one after the other, each with a flare along the ground
+    ryzz: { wob: 12, jolt: function (C) { var x = C.T - .05; return x < 0 || !C.b ? [0, 0] : [7 * Math.exp(-7 * x) * Math.sin(70 * x), 0]; }, back: function (C) {
+      var S = C.f.s; [[1900, .03, 0, 1.64, 1330], [1130, .20, 1, 1.50, 1250], [2110, .36, 2, 1.70, 1180]].forEach(function (b, n) {
+        var y = C.T - b[1], i, c = Math.cos(b[3]), d = Math.sin(b[3]), Y = 1150; if (y < 0 || y > .62) return; var g = Math.min(1, y / .045), dark = y > .10 && y < .135, k = y > .135 ? (b[2] + 1) % 3 : b[2], h = (y < .10 ? 1.5 : 1.25) * (1 - .82 * sm1(.26, .6, y)), a = C.a * (dark ? .06 : 1) * (1 - sm1(.44, .53, y));
+        piece(S[k], b[0] - c * b[4] / 2, Y - d * b[4] / 2, b[4], b[3], -1.25 - .5 * Math.exp(-9 * y), a, h * (k === b[2] ? 1 : -1), 0, g);
+        if (g === 1) for (i = 0; i < 7; i++) { var e = -2.95 + i * .47 + .3 * hs(i + n * 9), L = (170 + 210 * hs(i + n * 7)) * (.5 + .5 * Math.min(1, (y - .04) / .06)), X = Math.cos(e), Z = Math.sin(e) * .55; piece(S[(i + n) % 3], b[0] + X * L * .5, Y + Z * L * .5, L, Math.atan2(Z, X) + 3.14159, -1.5, a * (1 - sm1(.14, .42, y)), 1.1, .45, 1); }
+      }); } },
+    // Hollis: all the smoke on the stage is wound into the lantern, and the lantern takes it with one deep pulse; a slow whorl stays behind it
+    hollis: { wob: 12, back: function (C) {
+      var S = C.f.s, t = C.T, L = C.D.fx.lamp, H = .66, i, y = t - H; if (y < 0) for (i = 0; i < 2; i++) { var g = sm1(-.02, .13, t - i * .05), z = Math.pow(Math.max(0, 1 - Math.pow(t / H, 2.2)), .8), w = (i ? 760 : 1240) * (.55 + .45 * g) * z + 70; piece(S[0], L[0] - 60 * z, L[1] + 40 * z, w, -(1.5 * t + 11 * t * t) * (i ? 1.35 : 1) + i * 2, 1 + .5 * (1 - z), C.a * g * (i ? .9 : .75), i ? -1 : 1); }
+      else { var e = 1 - Math.exp(-6.5 * y), r = -5.8 - 2.2 * e - y * .42; if (y < .6) piece(S[0], L[0], L[1], 90 + 950 * e, r, -1.3, C.a * .8 * (1 - sm1(.06, .6, y)), 1); piece(S[0], L[0], L[1], (70 + 390 * spr(y, 6, 9) + 12 * Math.sin(C.now * 1.6)) * Math.max(0, C.s), r, 1.05 + .9 * Math.exp(-5 * y), C.a * .8, 1); }
+    }, jolt: function (C) { var x = C.T - .66; return x < 0 || !C.b ? [0, 0] : [0, 9 * Math.exp(-6 * x) * Math.cos(15 * x)]; } },
+    // Vex: one burst out of the big gun: six flashes, hot brass thrown clear, smoke off the barrels
+    vex: { wob: 12, N: 7, st: .10, jolt: function (C) { var x = C.T - .04, n = Math.min(this.N - 1, Math.floor(x / this.st)); if (x < 0 || !C.b) return [0, 0]; x -= n * this.st; x = 13 * Math.exp(-9 * x) * Math.cos(20 * x); return [x * .45, -x]; }, star: function (C, D, W) { // the flash is a star of tongues round the barrels, another one every shot
+      var S = C.f.s, m = C.D.fx.gun, x = C.T - .04, n = Math.floor(x / this.st), y = x - n * this.st; if (x < 0 || n >= this.N) return; D.forEach(function (d, i) { d += .30 * (hs(n * 4 + i) - .5); var w = W * (.68 + .55 * hs(n * 5 + i * 3)) * (y < .02 ? .75 : 1); piece(S[0], m[0] + Math.cos(d) * w * .44, m[1] + Math.sin(d) * w * .44, w, d + 3.14159, 1.12, C.a * (1 - sm1(.055, .095, y)), ((n + i) % 2 ? 1 : -1) * 1.1); });
+    }, back: function (C) {
+      var S = C.f.s, m = C.D.fx.gun, x = C.T - .04, i; for (i = 5; i--;) { var t = x - .34 - i * .08; if (t < 0 || t > 1.5) continue; piece(S[11 + i % 3], m[0] - 70 + 46 * (i - 2) - 90 * t, m[1] - 20 - 430 * (1 - Math.exp(-1.5 * t)), 150 + 290 * (1 - Math.exp(-2 * t)), i * 1.7 + t * .5, .7, C.a * .45 * sm1(0, .15, t) * (1 - sm1(.45, 1.4, t))); }
+      this.star(C, [3.5, 4.0, 4.55, 5.25, 5.85, 6.25], 560);
+    }, front: function (C) {
+      var S = C.f.s, m = C.D.fx.gun, x = C.T - .04, i; if (x < 0) return; this.star(C, [3.2, 2.7, .1], 430);
+      for (i = 0; i < 18; i++) { var t = x - i * .038; if (t < 0 || t > 1.3) continue; var a = -2.1 + 1.25 * (hs(i) - .5), v = 900 + 950 * hs(i + 1); piece(S[1 + i % 10], fly(m[0] + 130, Math.cos(a) * v, .6, 0, t), fly(m[1] - 330, Math.sin(a) * v, .6, 3300, t), 58 + 30 * hs(i + 2), i * 2 + t * (11 + 9 * hs(i + 3)) * (i % 2 ? 1 : -1), 1.25, C.a * (1 - sm1(1.1, 1.3, t))); }
+    } },
+    // Albert: he drops his weight, the ground jumps, and the paw on his shield comes off it as light
+    breaker: { wob: 12, jolt: function (C) { var t = C.T, x = t - .13; return !C.b ? [0, 0] : [0, x < 0 ? -24 * sm1(0, .10, t) : 30 * Math.exp(-6.5 * x) * Math.cos(15 * x)]; }, back: function (C) {
+      var S = C.f.s, G = C.D.fx.gr, i, t; for (i = 0; i < 30; i++) { t = C.T - .13 - .012 * (i % 5); if (t < 0 || t > 1.5) continue; var R = i % 3 === 2, o = R ? G[1] + G[3] * hs(i + 2) : G[0] + G[3] * hs(i + 2); piece(S[1 + i % 9], fly(o, (R ? 300 : -190) * hs(i + 4), .4, 0, t), fly(G[2], -1500 - 1250 * hs(i + 3), .4, 3900, t), 60 + 130 * hs(i + 5) * hs(i + 6) + 20 * (i % 3), i + t * (6 * hs(i + 7) - 3), 1.15, C.a); }
+      for (i = 0; i < 12; i++) { t = C.T - .14; if (t < 0 || t > 1.5) continue; var r = i % 2, e = 1 - Math.exp(-2.8 * t); piece(S[10 + i % 3], (r ? G[1] + G[3] : G[0]) + (r ? 1 : -1) * (i * 24 - 120 + 90 * e), G[2] - 20 - (60 + 26 * i) * e, 210 + 270 * e, i + t * .4, .85, C.a * .55 * sm1(0, .07, t) * (1 - sm1(.35, 1.4, t))); }
+    }, front: function (C) {
+      var p = C.D.fx.paw, y = C.T - .13, i, e; if (y >= 0) for (i = 2; i--;) { var u = y - i * .10; if (u < 0 || u > .6) continue; e = 1 - Math.exp(-5 * u); piece(C.f.s[0], p[0] + p[3] * e, p[1] - 40 * e, p[2] * (1 + (i ? .45 : .95) * e), p[4], -.95, C.a * (i ? .6 : .85) * sm1(0, .03, u) * (1 - sm1(.10, i ? .45 : .6, u))); }
+    } },
+    // Neve: a wall of ice breaks up out of the floor behind her, from the middle out, and stays at half its height
+    claire: { wob: 12, back: function (C) {
+      var S = C.f.s, t = C.T, o = gone(C), i; [[1500, 900, .02, 3, 0], [1330, 800, -.07, 1, .05], [1740, 900, .07, 0, .05], [1180, 990, -.13, 5, .11], [1890, 1060, .12, 3, .11], [1060, 700, -.22, 2, .18], [2030, 830, .20, 6, .18], [965, 430, -.33, 4, .25], [2160, 560, .30, 1, .25]].forEach(function (b, n) {
+        var x = t - .03 - b[4], h = spr(x, 9, 15) * (1 - .40 * sm1(.55, 1.05, x)) * (o ? Math.max(0, C.s) : 1); stand(S[b[3]], b[0], 1215, b[1], 1.5708 + b[2], h, 1 + .7 * Math.exp(-7 * Math.max(0, x)) - .10 * (n % 2), o ? 1 - sm1(.35, .6, o) : 1, 1.12); });
+      for (i = 0; i < 30; i++) { var x = t - .06 - .008 * i; if (x < 0 || x > 1.3) continue; var a = -1.57 + (i / 29 - .5) * 2.0, v = 1250 + 900 * hs(i + 1); piece(S[7 + i % 8], fly(1550 + 560 * (i / 29 - .5) * 2, Math.cos(a) * v * .6, .7, 0, x), fly(1200, Math.sin(a) * v, .7, 2900, x), 30 + 62 * hs(i + 3), i + x * (8 * hs(i + 4) - 4), 1.2, C.a * (1 - sm1(.9, 1.3, x))); }
+    } },
+    // Susu: three lemon cupcakes hop out from behind her, land with a squash and stay for the show
+    susu: { wob: 12, back: function (C) {
+      var S = C.f.s, o = gone(C), i; [[1035, 1182, 236, 0, .03, 900], [1985, 1182, 250, 2, .12, 1040], [2170, 1150, 190, 1, .22, 760]].forEach(function (b, n) {
+        var t = C.T - b[4], P = .56, x = Math.min(1, t / P), y = t - P, s = S[b[3]], h = b[2] * s[3] / s[2], q = y < 0 ? 1 + .12 * Math.cos(3 * x) : 1 - .34 * Math.exp(-6.5 * y) * Math.cos(17 * y), X, Y; if (t < 0) return;
+        X = 1540 + (b[0] - 1540) * x; Y = 860 + (b[1] - 860) * x - b[5] * x * (1 - x) * 1.9; if (o) { Y += -520 * o + 3600 * o * o; }
+        piece(s, X, Y - h * q / 2, b[2] * (1.5 - .5 * q) * sm1(0, .1, t), y < 0 ? (1 - x) * (n ? 1 : -1) * -5.6 : 0, 1.05, o ? 1 - sm1(.45, .6, o) : 1, q);
+        if (y > 0 && y < .8) for (i = 0; i < 9; i++) { var a = -2.9 + i * .33, v = 420 + 560 * hs(i + n * 11); piece(S[[6, 7, 8, 5][i % 4]], fly(b[0], Math.cos(a) * v, .8, 0, y), fly(b[1] - 20, Math.sin(a) * v, .8, 2700, y), 26 + 30 * hs(i + n), a + 1.57, 1.1, C.a * (1 - sm1(.55, .8, y))); }
+      }); } }
+  });
+  var MO = {
+    ryzz: { n: 1, z: [1536,920], s: [[16,652,1370,249],[16,16,1378,306],[16,338,1378,298]] },
+    hollis: { n: 1, lamp: [2014, 523], z: [896,852], s: [[16,16,818,819]] },
+    vex: { n: 1, gun: [1090, 1235], z: [1024,1012], s: [[16,16,825,428],[665,716,150,122],[182,882,150,71],[831,716,150,117],[681,460,113,150],[499,716,150,124],[810,460,120,150],[16,882,150,114],[16,716,139,150],[171,716,149,150],[336,716,147,150],[487,460,178,158],[231,460,240,223],[16,460,199,240]] },
+    breaker: { n: 1, paw: [2136, 815, 400, 40, .10], gr: [900, 2130, 1360, 170], z: [1024,1496], s: [[16,16,615,650],[16,1148,250,181],[16,682,250,229],[538,682,250,216],[513,927,250,182],[16,927,250,205],[282,927,215,205],[282,1148,213,177],[705,1148,161,144],[16,1345,137,134],[511,1148,178,158],[282,682,240,223],[647,16,199,240]] },
+    breakerphone: { n: 1, e: "breaker", paw: [2172, 745, 300, 30, .05], gr: [1180, 2100, 1180, 150], z: [1024,1496], s: [[16,16,615,650],[16,1148,250,181],[16,682,250,229],[538,682,250,216],[513,927,250,182],[16,927,250,205],[282,927,215,205],[282,1148,213,177],[705,1148,161,144],[16,1345,137,134],[511,1148,178,158],[282,682,240,223],[647,16,199,240]] },
+    claire: { n: 1, z: [1024,1388], s: [[16,414,614,165],[16,773,525,159],[16,595,548,162],[16,16,619,197],[16,229,527,169],[16,1115,564,129],[16,948,560,151],[241,1260,113,105],[857,1115,111,110],[596,1115,117,126],[120,1260,105,106],[729,1115,112,120],[592,948,113,143],[16,1260,88,109],[370,1260,85,94]] },
+    susu: { n: 1, z: [1024,828], s: [[16,16,219,300],[251,16,239,300],[506,16,234,300],[16,332,300,274],[332,332,278,226],[626,332,290,205],[16,622,115,189],[147,622,79,118],[242,622,75,70]] }
+  }; Object.keys(MO).forEach(function (k) { var D = DATA[k]; D.R0 = reach(D); D.R = [640, 0, 2400, 1350]; D.fx = MO[k]; if (MO[k].e) FX[k] = FX[MO[k].e]; });
+  // ---- end of the moments
   function lod(d_, w, h) { var L = Math.max(0, Math.log2(w / d_[2] * upx)), q = .5 * Math.pow(2, Math.ceil(L)); gl.uniform2f(U.uL, L, upx); gl.uniform2f(U.uH, Math.min(.5, q / w), Math.min(.5, q / h)); }
   // Click reaction (owner 12-28 "when you click on a hunter they get angry", 12-29 "do it for all of them", 12-29 "on and off"): a click turns the picture's
   // second colour scheme on and it stays on; a click on the Hunter again fades the colours back. The angry face does the same (owner 12-29 "it still goes
@@ -736,7 +797,7 @@
   // angry(id, numbers, files): true once this Hunter can react. Only one Hunter's extra pictures are kept on the graphics chip
   function angry(id, c, files) {
     if (dead || !tex[id]) return Promise.resolve(false); if (RX[id]) return RX[id].p;
-    if (DATA[id].fx) files = files.concat("r1/" + id + "-e.webp"); Object.keys(RX).forEach(function (k) { if (!on(RX[k])) drop(k); }); var r = RX[id] = { c: c, x: [], t0: 0 };
+    var mo = DATA[id].fx; if (mo && !mo.raw) files = files.concat("r1/" + (mo.e || id) + "-e.webp"); Object.keys(RX).forEach(function (k) { if (!on(RX[k])) drop(k); }); var r = RX[id] = { c: c, x: [], t0: 0 };
     return (r.p = Promise.all(files.map(get)).then(function (b) { return b.reduce(function (p, m) { return p.then(function () { return new Promise(function (go) { setTimeout(function () { if (RX[id] === r && !dead) r.x.push(up(4, m, true)); if (r.x.length === 5) gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.MIRRORED_REPEAT); go(); }, 0); }); }); }, Promise.resolve()); })
       .then(function () { return (r.ok = r.x.length === files.length); }).catch(function () { delete RX[id]; return false; }));
   }
